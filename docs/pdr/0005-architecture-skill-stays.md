@@ -41,3 +41,13 @@ count as the arms with the skill on each task.
 ## Links
 
 #87, #99, PR #169, #170, #171
+
+## Checked
+
+- 2026-12-01 #521: the product check of a default file size in each
+  conventions skill, and of the first architecture file offered at the
+  first task, read this ground again. It holds, and it was the evidence
+  against a bare number: the split came in 0 of 5 runs with the
+  architecture file alone, so a size that the agent only reads is no proof
+  that it changes what the agent writes. #521 went to `Later`, blocked by
+  #520. Its first step is 10 runs on the base text, after #520 is decided.
