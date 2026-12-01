@@ -320,8 +320,9 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7: what to use,
-and at which moment. The reasons stay in #522 and in the new PDR. With
+A section of `SKILL.md`, one line for each decision of Q1 to Q7 and for the
+rule for tests of Q9: what to use, and at which moment. The reasons stay in
+#522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
 of the skill is the agent's pick after a no, and the first option of the
 question after a yes. A module that consistently uses another library keeps
@@ -420,14 +421,16 @@ the lint config checks gets no sentence (ADR 0009, step 4).
 
 ## The inventory of candidate rules
 
-`tests/go_conventions_rules.tsv` has one line for each candidate rule of the
-document, in plain words of its own:
+`tests/go_conventions_rules.txt` has one line for each candidate rule of the
+document, in plain words of its own, its fields split by a tab. A `.txt` file
+is data for I-8, as `tests/text_size.txt` is:
 
 ```
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7); `practice`, whose
+- `kind`: `choice`, a decision of the person (Q1 to Q7, and the rule for
+  tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
 - `file`: the file of the map where the rule goes when it passes.
