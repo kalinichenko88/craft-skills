@@ -1,0 +1,126 @@
+# The config of golangci-lint v2 for a Go module. The local-prefixes of
+# goimports, at the end, hold the path of the module.
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - copyloopvar
+    - dupl
+    - durationcheck
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - fatcontext
+    - gochecknoinits
+    - gocritic
+    - gocyclo
+    - godoclint
+    - gosec
+    - govet
+    - ineffassign
+    - intrange
+    - lll
+    - makezero
+    - misspell
+    - modernize
+    - nakedret
+    - nestif
+    - nilerr
+    - nilnil
+    - noctx
+    - nolintlint
+    - perfsprint
+    - prealloc
+    - predeclared
+    - reassign
+    - revive
+    - sqlclosecheck
+    - staticcheck
+    - testifylint
+    - tparallel
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+    - whitespace
+    - wrapcheck
+
+  # Each linter that is not here keeps its defaults. No linter limits the
+  # length of a function or of a file.
+  settings:
+    dupl:
+      threshold: 100
+    exhaustive:
+      default-signifies-exhaustive: true
+    gocritic:
+      enabled-tags: [performance, style, experimental]
+      disabled-checks: [wrapperFunc, hugeParam, rangeValCopy]
+    gocyclo:
+      min-complexity: 20
+    govet:
+      enable: [shadow]
+    lll:
+      line-length: 140
+    misspell:
+      locale: US
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: early-return
+        - name: indent-error-flow
+        - name: superfluous-else
+        - name: unreachable-code
+        - name: empty-block
+        - name: redefines-builtin-id
+        # ctx and three more parameters; revive counts ctx too
+        - name: argument-limit
+          arguments: [4]
+        - name: function-result-limit
+          arguments: [3]
+
+  exclusions:
+    generated: lax
+    rules:
+      # A package needs no doc comment. revive runs only the rules above, and
+      # staticcheck leaves ST1000 off, so these two act only if one is turned on.
+      - linters: [revive]
+        text: should have a package comment
+      - linters: [staticcheck]
+        text: at least one file in a package should have a package comment
+      # nolintlint checks that each //nolint gives its reason
+      - linters: [gocritic]
+        text: "^whyNoLint: "
+      - linters: [gocritic]
+        text: "^(unnamedResult|commentedOutCode): "
+      - linters: [govet]
+        text: struct literal uses unkeyed fields
+      - linters: [revive, unparam, unused]
+        path: _test\.go$
+        text: "unused-parameter: | - \\S+ is unused$"
+      - linters: [dupl, noctx, usestdlibvars]
+        path: _test\.go$
+      # Each unchecked Close. The error of a write can show only at Close, so
+      # the code still checks the Close of a file that it wrote.
+      - linters: [errcheck]
+        text: "Error return value of `.+\\.Close` is not checked"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - example.com/module # the path of the module
+  exclusions:
+    generated: lax
