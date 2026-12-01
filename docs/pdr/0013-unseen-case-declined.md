@@ -89,3 +89,8 @@ added twice in one month.
   20 narrated Opus runs lacked them, on the old text and after the cut. The
   review's guess that a vague request then gets the full report before its
   question got none either: `plain` of `tests/product_eval.sh` passed 5 of 5.
+- 2026-12-01 #521: the issue's guess, that with no architecture file and
+  no default size in a conventions skill an agent grows a file past what
+  the person accepts, got no sentence. No run shows the failure, and the
+  meaning of a size signal waits on #520. The issue went to `Later`, with
+  10 runs on the base text as its first step.
