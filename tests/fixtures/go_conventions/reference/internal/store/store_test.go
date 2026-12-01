@@ -7,6 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"example.com/bookmarks/internal/store/mocks"
 )
 
 func TestOpen(t *testing.T) {
@@ -56,7 +58,7 @@ func TestStore_List(t *testing.T) {
 func TestStore_Add(t *testing.T) {
 	st := newTestStore(t)
 	added := time.Date(2026, 12, 1, 10, 30, 0, 123456789, time.FixedZone("UTC+3", 3*60*60))
-	st.now = func() time.Time { return added }
+	st.clock = &mocks.ClockMock{NowFunc: func() time.Time { return added }}
 
 	b, err := st.Add(t.Context(), Bookmark{URL: "https://example.com", Title: "Example"})
 	require.NoError(t, err)

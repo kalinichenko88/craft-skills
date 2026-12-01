@@ -18,9 +18,9 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	_, err := New(nil, Config{Token: "secret"})
+	_, err := New(nil, "secret")
 	require.Error(t, err, "a server needs a store")
-	_, err = New(&mocks.BookmarkStoreMock{}, Config{})
+	_, err = New(&mocks.BookmarkStoreMock{}, "")
 	require.Error(t, err, "a server needs a token")
 }
 
@@ -30,16 +30,14 @@ func TestServer_Run(t *testing.T) {
 		require.NoError(t, err)
 		defer ln.Close()
 		srv := newTestServer(t, &mocks.BookmarkStoreMock{})
-		srv.cfg.Address = ln.Addr().String()
-		require.ErrorContains(t, srv.Run(t.Context()), "listen on")
+		require.ErrorContains(t, srv.Run(t.Context(), ln.Addr().String()), "listen on")
 	})
 
 	t.Run("the end of the context stops the server", func(t *testing.T) {
 		srv := newTestServer(t, &mocks.BookmarkStoreMock{})
-		srv.cfg.Address = "127.0.0.1:0"
 		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
-		require.NoError(t, srv.Run(ctx))
+		require.NoError(t, srv.Run(ctx, "127.0.0.1:0"))
 	})
 }
 
@@ -180,7 +178,7 @@ func TestServer_handleDelete(t *testing.T) {
 // newTestServer makes a server over st, with the token "secret".
 func newTestServer(t *testing.T, st bookmarkStore) *Server {
 	t.Helper()
-	srv, err := New(st, Config{Token: "secret"})
+	srv, err := New(st, "secret")
 	require.NoError(t, err)
 	return srv
 }
@@ -188,6 +186,6 @@ func newTestServer(t *testing.T, st bookmarkStore) *Server {
 // serve sends req through the routes and the middleware of srv, and records the answer.
 func serve(srv *Server, req *http.Request) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
-	srv.routes().ServeHTTP(rec, req)
+	srv.handler().ServeHTTP(rec, req)
 	return rec
 }

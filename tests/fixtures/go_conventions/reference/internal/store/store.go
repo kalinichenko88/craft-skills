@@ -33,10 +33,23 @@ type Bookmark struct {
 	Added time.Time `json:"added"`
 }
 
+//go:generate go tool moq -out mocks/clock.go -pkg mocks -skip-ensure . clock:ClockMock
+
+// clock gives Add the time of a new bookmark.
+type clock interface {
+	Now() time.Time
+}
+
+// systemClock is the clock of the computer.
+type systemClock struct{}
+
+// Now returns the current time.
+func (systemClock) Now() time.Time { return time.Now() }
+
 // Store keeps the bookmarks. It is safe for concurrent use.
 type Store struct {
-	db  *sql.DB
-	now func() time.Time // the clock of Add; a test sets its own
+	db    *sql.DB
+	clock clock // a test sets a clock with a fixed time
 }
 
 // Open opens the database file at path, and makes the file and its table when they do not exist.
@@ -52,7 +65,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if _, err := db.ExecContext(ctx, schema); err != nil {
 		return nil, errors.Join(fmt.Errorf("make the table in %s: %w", path, err), db.Close())
 	}
-	return &Store{db: db, now: time.Now}, nil
+	return &Store{db: db, clock: systemClock{}}, nil
 }
 
 // Close closes the database.
@@ -87,7 +100,7 @@ func (s *Store) List(ctx context.Context) ([]Bookmark, error) {
 
 // Add keeps the URL and the title of b as a new bookmark, and returns it with its id and the time it was added.
 func (s *Store) Add(ctx context.Context, b Bookmark) (Bookmark, error) {
-	b.Added = s.now().UTC()
+	b.Added = s.clock.Now().UTC()
 	err := s.db.QueryRowContext(ctx, "INSERT INTO bookmarks (url, title, added) VALUES (?, ?, ?) RETURNING id",
 		b.URL, b.Title, b.Added).Scan(&b.ID)
 	if err != nil {

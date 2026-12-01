@@ -59,57 +59,52 @@ type bookmarkStore interface {
 	Delete(ctx context.Context, id int64) error
 }
 
-// Config is what the server takes from the options of the program.
-type Config struct {
-	Address string // host:port to listen on
-	Token   string // the bearer token that adding and deleting a bookmark need
-}
-
 // Server serves the API.
 type Server struct {
 	store bookmarkStore
-	cfg   Config
+	token string // the bearer token that adding and deleting a bookmark need
 }
 
 // New makes a server over the store. It fails with no store or with an empty token.
-func New(st bookmarkStore, cfg Config) (*Server, error) {
+func New(st bookmarkStore, token string) (*Server, error) {
 	if st == nil {
 		return nil, errors.New("no store")
 	}
-	if cfg.Token == "" {
+	if token == "" {
 		return nil, errors.New("empty token")
 	}
-	return &Server{store: st, cfg: cfg}, nil
+	return &Server{store: st, token: token}, nil
 }
 
-// Run serves the API until ctx ends, then shuts the server down within shutdownLimit.
-func (s *Server) Run(ctx context.Context) error {
-	var lc net.ListenConfig
-	ln, err := lc.Listen(ctx, "tcp", s.cfg.Address)
+// Run listens on addr and answers requests until ctx ends. Then it closes the listener and gives
+// the requests in progress up to shutdownLimit to finish.
+func (s *Server) Run(ctx context.Context, addr string) error {
+	var listenCfg net.ListenConfig
+	listener, err := listenCfg.Listen(ctx, "tcp", addr)
 	if err != nil {
-		return fmt.Errorf("listen on %s: %w", s.cfg.Address, err)
+		return fmt.Errorf("listen on %s: %w", addr, err)
 	}
-	srv := &http.Server{
-		Handler:           s.routes(),
-		ReadHeaderTimeout: 5 * time.Second,
+	httpServer := &http.Server{
 		ReadTimeout:       10 * time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       time.Minute,
+		Handler:           s.handler(),
 	}
 
-	// When ctx ends, Shutdown closes the listener, and Serve returns. Then Shutdown waits for the
-	// requests in progress, up to shutdownLimit, on a new context, because ctx has ended.
+	// When ctx ends, AfterFunc starts the shutdown: Serve returns at once, and Shutdown waits for
+	// the requests in progress. Shutdown gets a new context, because ctx has ended.
 	stopped := make(chan error, 1) // buffered: after a failed Serve, Run returns and reads nothing
 	stopOnEnd := context.AfterFunc(ctx, func() {
 		limitCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownLimit)
 		defer cancel()
-		stopped <- srv.Shutdown(limitCtx)
+		stopped <- httpServer.Shutdown(limitCtx)
 	})
 	defer stopOnEnd()
 
-	log.Printf("[INFO] serve on %s", ln.Addr())
-	if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
-		return fmt.Errorf("serve on %s: %w", ln.Addr(), err)
+	log.Printf("[INFO] serve on %s", listener.Addr())
+	if err := httpServer.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("serve on %s: %w", listener.Addr(), err)
 	}
 	if err := <-stopped; err != nil {
 		return fmt.Errorf("shut down the server: %w", err)
@@ -118,9 +113,9 @@ func (s *Server) Run(ctx context.Context) error {
 	return nil
 }
 
-func (s *Server) routes() http.Handler {
-	router := routegroup.New(http.NewServeMux())
-	router.Use(
+func (s *Server) handler() http.Handler {
+	mux := routegroup.New(http.NewServeMux())
+	mux.Use(
 		rest.Recoverer(lgr.Std),
 		rest.Throttle(inFlightLimit),
 		rest.SizeLimit(bodyLimit),
@@ -128,19 +123,19 @@ func (s *Server) routes() http.Handler {
 		logger.New(logger.Log(lgr.Std), logger.Prefix("[DEBUG]")).Handler,
 		http.NewCrossOriginProtection().Handler,
 	)
-	api := router.Mount("/api/v1")
+	api := mux.Mount("/api/v1")
 	api.HandleFunc("GET /bookmarks", s.handleList)
 	api.HandleFunc("GET /bookmarks/{id}", s.handleGet)
 	api.With(s.authorize).HandleFunc("POST /bookmarks", s.handleAdd)
 	api.With(s.authorize).HandleFunc("DELETE /bookmarks/{id}", s.handleDelete)
-	return router
+	return mux
 }
 
 // authorize lets a request through only when its bearer token is the token of the server.
 func (s *Server) authorize(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !ok || subtle.ConstantTimeCompare([]byte(token), []byte(s.cfg.Token)) != 1 {
+		if !ok || subtle.ConstantTimeCompare([]byte(token), []byte(s.token)) != 1 {
 			rest.SendErrorJSON(w, r, lgr.Std, http.StatusUnauthorized, errors.New("no valid bearer token"), "unauthorized")
 			return
 		}

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -38,6 +39,10 @@ func main() {
 		}
 		os.Exit(exitUsage) // go-flags has printed the error
 	}
+	if err := opts.validate(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(exitUsage)
+	}
 	setupLog(opts.Debug, opts.Token)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -47,6 +52,22 @@ func main() {
 		log.Printf("[ERROR] %v", err)
 		os.Exit(exitError)
 	}
+}
+
+// validate checks the values that go-flags lets through. go-flags takes an environment variable
+// that is set but empty, as TOKEN=, as the value of its option, also of a required option.
+func (o options) validate() error {
+	var errs []error
+	if o.Token == "" {
+		errs = append(errs, errors.New("--token (TOKEN) is empty: set the bearer token that adding and deleting a bookmark need"))
+	}
+	if o.DB == "" {
+		errs = append(errs, errors.New("--db (DB) is empty: set the path of the SQLite database file"))
+	}
+	if _, port, err := net.SplitHostPort(o.Address); err != nil || port == "" {
+		errs = append(errs, fmt.Errorf("--address (ADDRESS) %q has no port: set it as host:port, for example 127.0.0.1:8080", o.Address))
+	}
+	return errors.Join(errs...)
 }
 
 // run serves the bookmarks until ctx ends.
@@ -62,11 +83,11 @@ func run(ctx context.Context, opts options) (err error) {
 		}
 	}()
 
-	srv, err := server.New(st, server.Config{Address: opts.Address, Token: opts.Token})
+	srv, err := server.New(st, opts.Token)
 	if err != nil {
 		return fmt.Errorf("make the server: %w", err)
 	}
-	if err = srv.Run(ctx); err != nil {
+	if err = srv.Run(ctx, opts.Address); err != nil {
 		return fmt.Errorf("run the server: %w", err)
 	}
 	return nil
