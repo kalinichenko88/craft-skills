@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # Sourced by tests/skill_load_eval.sh: the checks of the TypeScript and React tasks.
 # shellcheck disable=SC2034 # failed is read by tests/skill_load_eval.sh
 # braced <file>...: the written files with no implicit arrow return, which the
