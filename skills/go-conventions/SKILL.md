@@ -38,11 +38,13 @@ the first option of its question. Each library comes in with
   collaborator gets a fake by hand.
 - **No test** starts a real model, a paid API or a service that the test
   does not own.
-- **A dependency across a boundary**, as a store, an external API,
-  processes or a clock, gets an interface. The package that calls the
-  dependency declares it, with only the methods that it uses. Pure functions
-  and values get none. The dependency itself is tested for real: SQLite in a
-  temporary folder, a server of `httptest`.
+- **A dependency across a boundary**, as a store, an external API, the
+  start of a process or the clock, gets an interface, not a function value
+  as `now func() time.Time`. The package that calls the dependency declares
+  the interface, with only the methods that it uses, and its tests use a
+  mock of moq. Pure functions and values, which cross no boundary, get
+  none. The dependency itself is tested for real: SQLite in a temporary
+  folder, a server of `httptest`.
 - **The layout** follows the Go team's page "Organizing a Go module":
   `main.go` at the root, or `cmd/<name>/main.go` for several programs; the
   other packages in `internal/<area>/`; a package that other modules import
