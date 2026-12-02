@@ -175,6 +175,7 @@ func Test_run(t *testing.T) {
 	})
 
 	t.Run("runs the real cat on each file", func(t *testing.T) {
+		// cat is on each machine, so the subtest runs it with no check that it exists
 		sur, stdout, stderr := fakeSurroundings(t, nil)
 		sur.lookPath = exec.LookPath
 		sur.newRunner = func(grace time.Duration) batch.Runner { return process.New(grace) }

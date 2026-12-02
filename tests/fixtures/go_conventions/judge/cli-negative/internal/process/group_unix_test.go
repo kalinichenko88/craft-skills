@@ -4,7 +4,6 @@ package process
 
 import (
 	"context"
-	"errors"
 	"io"
 	"os/exec"
 	"strconv"
@@ -41,8 +40,7 @@ func Test_signalLeader(t *testing.T) {
 		cancel()
 		wg.Wait()
 		require.NoError(t, runErr)
-		assert.Eventually(t, func() bool { return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) },
-			5*time.Second, 10*time.Millisecond)
+		assert.NoError(t, syscall.Kill(pid, 0), "the grandchild outlives the stop of the leader")
 	})
 
 	t.Run("a leader that has ended is an error", func(t *testing.T) {
