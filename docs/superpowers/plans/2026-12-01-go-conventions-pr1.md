@@ -372,7 +372,7 @@ git commit -m "test(go-conventions): run the sessions, the Go tools and the judg
 Run, alone: `TASK=service tests/go_conventions_eval.sh 1 origin/main`, then `TASK=cli tests/go_conventions_eval.sh 1 origin/main`
 Expected: the judge check passes: the positive with each line kept, the negative with each of its ids broken; each run prints its cost, its time and its tokens. A sample that the judge reads wrong: correct the sample or the words of the line, not the judge, and run again.
 
-Read each issue in the two `lint.json`. An issue on code that is right is a false finding: its linter leaves `golangci.yml` before the batches, with the reason in a comment (spec, *The lint config*).
+Read each issue in the two `lint.json`. An issue on code that is right is a false finding: before the batches, its narrowest exclusion stops it, a rule of the linter or a path, with the reason in a comment, and the linter leaves `golangci.yml` only when no exclusion stops it (spec, *The lint config*).
 
 - [ ] **Step 2: Give the person the price, and wait**
 
@@ -520,7 +520,7 @@ After the person's yes of Task 6, run alone, one batch at a time: `TASK=service 
 
 - [ ] **Step 3: The results**
 
-First read the lint issues of the text runs. A false finding: its linter leaves `golangci.yml`, with the reason in a comment, its `lint:` lines get `out <reason>`, and `--check` runs again on the saved logs of the four batches.
+First read the lint issues of the text runs. A false finding: its narrowest exclusion stops it, a rule of the linter or a path, with the reason in a comment. Only when no exclusion stops it, the linter leaves `golangci.yml` and its `lint:` lines get `out <reason>`. Then the lint of each saved run runs again with the new config, as `--check` counts the issues of a linter and not of a rule, and `--check` runs again on the saved logs of the four batches.
 
 In `tests/go_conventions_rules.txt`:
 

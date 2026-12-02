@@ -243,6 +243,9 @@ help with practices that a model does not know, and cost about 20% more).
   document, and two formatters. Zero issues is the gate. The version is
   pinned, never `latest`, and installed as the released binary. A linter that
   gives false findings leaves the config when that happens, with the reason.
+  On 2026-12-02 the person chose the narrow form for gosec and bodyclose: a
+  false finding goes out through its narrowest exclusion, a rule or a path,
+  and the two linters stay (*The lint config*).
 - **Q6** No `vendor/`. CI caches the modules through `actions/setup-go`, and a
   Dockerfile downloads them in a layer of their own.
 - **Q7 Sizes.** The shape of a function goes into the lint config. No gate on
@@ -356,11 +359,10 @@ the build, in a few lines.
 
 `golangci.yml`, written from the docs of golangci-lint v2:
 
-- `version: "2"`; `linters: default: none` and the 43 linters of the file,
-  which are the 45 of the document less bodyclose and gosec (see the end of
-  this section): asciicheck, bidichk, copyloopvar, dupl, durationcheck,
+- `version: "2"`; `linters: default: none` and the 45 linters of the
+  document: asciicheck, bidichk, bodyclose, copyloopvar, dupl, durationcheck,
   errcheck, errname, errorlint, exhaustive, fatcontext, gochecknoinits,
-  gocritic, gocyclo, godoclint, govet, ineffassign, intrange, lll,
+  gocritic, gocyclo, godoclint, gosec, govet, ineffassign, intrange, lll,
   makezero, misspell, modernize, nakedret, nestif, nilerr, nilnil, noctx,
   nolintlint, perfsprint, predeclared, prealloc, reassign, revive,
   sqlclosecheck, staticcheck, testifylint, tparallel, unconvert, unparam,
@@ -393,10 +395,15 @@ the build, in a few lines.
   module as its local prefix.
 - No gate on length: no `funlen`, and no revive `file-length-limit` or
   `function-length` (#520).
-- A linter that the pinned version does not have, or one that gives false
-  findings in the eval, leaves the config, with the reason in a comment.
-  After the pilot, bodyclose and gosec left the config, and the lines
-  `close-body`, `file-modes` and `server-timeouts` of the inventory are out.
+- A linter that the pinned version does not have leaves the config, with the
+  reason in a comment. A false finding in the eval goes out through its
+  narrowest exclusion, a rule of the linter or a path, with the reason in a
+  comment. The linter leaves only when no exclusion stops it. So gosec and
+  bodyclose stay: gosec runs without G104, which repeats the check of
+  errcheck and does not know the exclusions of errcheck, and without G706,
+  which reports the program's own settings as tainted input; bodyclose does
+  not run on `_test.go` files, as it does not see a `Close` in `t.Cleanup` or
+  in a test helper.
 
 ### The side files
 

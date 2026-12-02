@@ -58,8 +58,10 @@ the first option of its question. Each library comes in with
   of a package that exists.
 - **Lint and format** go through golangci-lint v2 and the config of this
   skill, with gofmt -s and goimports as its formatters. Zero issues is the
-  gate, as *The check of a module* sets it up. A linter that gives false
-  findings leaves `.golangci.yml`, with the reason in a comment.
+  gate, as *The check of a module* sets it up. A false finding goes out
+  through its narrowest exclusion in `.golangci.yml`, a rule of the linter or
+  a path, with the reason in a comment. The linter leaves only when no
+  exclusion stops it.
 - **Modules** stay out of the repository: no `vendor/`. CI caches them
   through `actions/setup-go`, and a Dockerfile downloads them in a layer of
   their own.

@@ -26,7 +26,7 @@ so.
 - **The layout.** The Go team's page "Organizing a Go module": `main.go` at
   the root or in `cmd/<name>/`, the other packages in `internal/`, one area
   to a package, and a new package only for one of five reasons.
-- **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 43
+- **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint. Zero
   issues is the gate.

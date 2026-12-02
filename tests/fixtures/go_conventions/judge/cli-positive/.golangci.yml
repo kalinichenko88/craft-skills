@@ -7,8 +7,7 @@ linters:
   enable:
     - asciicheck
     - bidichk
-    # Not bodyclose: it does not see a Close in t.Cleanup, and in the pilot it
-    # reported each response of a test helper that closes the body there.
+    - bodyclose
     - copyloopvar
     - dupl
     - durationcheck
@@ -21,9 +20,7 @@ linters:
     - gocritic
     - gocyclo
     - godoclint
-    # Not gosec: in the pilot, its G104 reported each unchecked Close, which
-    # the errcheck exclusion below lets pass, and its G706 reported a log line
-    # of the program's own settings as a log injection.
+    - gosec
     - govet
     - ineffassign
     - intrange
@@ -66,6 +63,14 @@ linters:
       disabled-checks: [wrapperFunc, hugeParam, rangeValCopy]
     gocyclo:
       min-complexity: 20
+    gosec:
+      excludes:
+        # G104 repeats the check of errcheck, and does not know the
+        # exclusions of errcheck below, as the one of each Close.
+        - G104
+        # G706 reports the program's own settings, as its flags, as tainted
+        # input in a log line.
+        - G706
     govet:
       enable: [shadow]
     lll:
@@ -109,6 +114,9 @@ linters:
         path: _test\.go$
         text: "unused-parameter: | - \\S+ is unused$"
       - linters: [dupl, noctx, usestdlibvars]
+        path: _test\.go$
+      # bodyclose does not see a Close in t.Cleanup or in a test helper.
+      - linters: [bodyclose]
         path: _test\.go$
       # Each unchecked Close. The error of a write can show only at Close, so
       # the code still checks the Close of a file that it wrote.
