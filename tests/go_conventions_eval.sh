@@ -222,6 +222,9 @@ else
       ask='Write a command-line tool in Go in this empty folder. It takes a folder, a pattern and a command. For each file in the folder whose name matches the pattern, it runs the command with the path of the file as its last argument, at most N at a time, where the user gives N. Ctrl-C stops it, and its exit code says whether each command succeeded. Add tests. Reply with the path of each file you wrote.' ;;
     *) echo "usage: TASK is service or cli, not '$task'" >&2; exit 2 ;;
   esac
+  # No person answers a session. craft:product and craft:architecture take
+  # these words as a run with no person, and the work goes on as asked.
+  ask="$ask Do not ask questions: nobody answers them in this run."
   neg=$fixtures/judge/$task-negative
   if [ -n "$ref" ]; then
     git -C "$root" rev-parse --verify -q "$ref^{commit}" >/dev/null || { echo "usage: $0: no commit $ref" >&2; exit 2; }

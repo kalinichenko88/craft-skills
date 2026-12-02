@@ -240,7 +240,7 @@ live() {
   while [ "$1" != -- ]; do env+=("$1"); shift; done
   shift
   code=0
-  rm -f "$stub/called" "$stub/tools.log"
+  rm -f "$stub/called" "$stub/tools.log" "$stub"/ask-*
   out=$(cd "${checkout:-$root}" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
   logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
 }
@@ -303,8 +303,8 @@ rm -rf "$logs"
 # and the judge of each run with a result: only run 1, as run 2 has no module
 # and run 3 ended in an error. go list -json, the last tool of a run, fails,
 # and the eval still ends with Logs:. Each session and each tool runs with
-# <run>.tmp as TMPDIR, and the eval removes it. Each session gets no MCP
-# server and no setting of this machine or its account.
+# <run>.tmp as TMPDIR, and the eval removes it. A session gets no MCP server
+# or setting of this machine, and its ask ends with "Do not ask questions".
 echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE"
 live JOBS=2 -- 3
 [ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
@@ -320,6 +320,8 @@ log=$(cat "$stub/tools.log")
 [ "$(grep -c '^claude ' <<<"$log")" = 3 ] || fail 'the live arm ran another number of sessions than 3' "$log"
 [ -z "$(awk '/^claude / && !(/ --strict-mcp-config( |$)/ && / --setting-sources project( |$)/)' <<<"$log")" ] ||
   fail 'a session ran without --strict-mcp-config and --setting-sources project' "$log"
+[ -z "$(cd "$stub" && grep -L 'Do not ask questions: nobody answers them in this run\.$' ask-service-{1,2,3} 2>&1)" ] ||
+  fail 'the ask of a session does not end with: Do not ask questions: nobody answers them in this run.' "$(cat "$stub"/ask-*)"
 [ -z "$(awk -v l="$logs" '$3 != l "/" $2 ".tmp"' <<<"$log")" ] || fail 'a session or a tool ran with a TMPDIR other than <run>.tmp' "$log"
 grep -qxF "go service-1 $logs/service-1.tmp build -o /dev/null ./..." <<<"$log" || fail 'run 1 has no go build -o /dev/null ./...' "$log"
 [ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"

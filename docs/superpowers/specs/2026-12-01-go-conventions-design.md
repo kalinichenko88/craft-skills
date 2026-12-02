@@ -522,7 +522,9 @@ claude -p --model opus --setting-sources project --strict-mcp-config \
   --disallowedTools ListAgents --output-format stream-json --verbose
 ```
 
-The prompt is the task. The base arm takes the plugin at the base of the
+The prompt is the task. It ends with `Do not ask questions: nobody answers
+them in this run.`, so that craft:product and craft:architecture go on with
+the work as it was asked. The base arm takes the plugin at the base of the
 change, as `origin/main`; the other arm takes this checkout.
 
 After the session, in the run's folder, the eval runs the tools of the module
