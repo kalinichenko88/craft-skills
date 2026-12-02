@@ -149,7 +149,7 @@ no-defer-in-main	practice	program.md	lint:gocritic	service,cli		main calls neith
 os-streams-in-main	open	program.md	judge	service,cli		Only main touches os.Args, os.Stdout and os.Stderr, and the rest gets them as parameters.
 run-surroundings	open	program.md	judge	cli		run takes its writers, its clock and its factories in one struct.
 run-test	open	program.md	judge	cli		Tests call run to exercise the full program, with buffers for its streams and fakes for the outside world.
-recover-repanic	open	program.md	judge	service		The main of a service logs a panic through a deferred recover and then panics again.
+recover-repanic	open	program.md	judge	service		The run function of a service logs a panic through a deferred recover and then panics again.
 exit-nonzero	practice	program.md	judge	service,cli		Any failure, a rejected config at start too, exits with a code that is not zero, and --help exits with 0.
 exit-code-names	open	program.md	judge	cli		Each exit code has a named constant.
 readme-exit-codes	open	release.md	judge	none		The README of a tool whose exit code carries a verdict explains each code.
@@ -278,7 +278,7 @@ route-groups	open	http.md	judge	service		Routes go into groups through Mount, Ro
 use-before-routes	practice	http.md	judge	service		A bundle of routegroup calls Use before it adds its routes.
 middleware-order	open	http.md	judge	service		The global middleware runs recover, real IP, rate limit, throttle, size limit, app info, ping, then cross-origin protection.
 group-middleware	open	http.md	judge	service		Auth and no-cache middleware are applied per group, only where the routes need them.
-handler-register	open	http.md	judge	service		Each handler package adds its routes to the router through its own Register method.
+handler-register	open	http.md	judge	service		Each handler package adds its routes to the router through a method of its own.
 state-change-methods	practice	http.md	judge	service		Only POST, PUT and DELETE change state, never GET.
 handler-names	open	http.md	judge	service		A handler is a method handleX(w, r) on its server, and its doc comment names its route.
 handler-flow	open	http.md	judge	service		A handler reads and checks the input, calls its store or service through an interface, turns errors into statuses, and writes the reply.
@@ -320,7 +320,7 @@ sqlx-context-methods	practice	storage.md	judge	service		Store code calls the con
 schema-on-open	open	storage.md	judge	service		On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
 idempotent-migrations	practice	storage.md	judge	service		The migration runs on each start and is safe to repeat.
 catalog-not-probe	practice	storage.md	judge	none		A migration reads the catalog to find what is missing, and never probes with a query that can fail inside a transaction.
-schema-one-tx	practice	storage.md	judge	service		The schema, its migrations and its indexes go through one transaction.
+schema-one-tx	practice	storage.md	judge	service		The schema, its migrations and its indexes go through one transaction when they are more than one statement.
 sqlite-one-conn	practice	storage.md	judge	service		A SQLite store has one open connection and a sync.RWMutex.
 sqlite-wal-busy	practice	storage.md	judge	service		The SQLite DSN turns on WAL and a busy timeout.
 sqlite-locked-retry	practice	storage.md	judge	service		The store retries a database is locked error after a short backoff.

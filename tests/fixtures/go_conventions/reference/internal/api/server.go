@@ -20,7 +20,7 @@ import (
 	"github.com/go-pkgz/rest/realip"
 	"github.com/go-pkgz/routegroup"
 
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 const (
@@ -38,10 +38,10 @@ const (
 
 // bookmarkStore keeps the bookmarks for the handlers, with one method for each route.
 type bookmarkStore interface {
-	List(ctx context.Context) ([]store.Bookmark, error)
-	Add(ctx context.Context, b store.Bookmark) (store.Bookmark, error)
-	Get(ctx context.Context, id store.ID) (store.Bookmark, error)
-	Delete(ctx context.Context, id store.ID) error
+	List(ctx context.Context) ([]bookmark.Link, error)
+	Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error)
+	Get(ctx context.Context, id bookmark.ID) (bookmark.Link, error)
+	Delete(ctx context.Context, id bookmark.ID) error
 }
 
 // Config holds the settings of a Server. A zero time limit takes its default. A HeaderTimeout below
@@ -122,13 +122,14 @@ func (s *Server) Run(ctx context.Context, ln net.Listener) error {
 	return err
 }
 
-// handler returns the routes of the API behind the global middleware, and the security headers on
-// each reply, the replies of the middleware too.
+// handler returns the routes of the API behind the global middleware. The security headers come
+// right after the recover, so that each reply of the middleware after them carries them too.
 func (s *Server) handler() http.Handler {
 	limit := tollbooth.NewLimiter(rateLimit, &limiter.ExpirableOptions{DefaultExpirationTTL: rateMemory})
 	router := routegroup.New(http.NewServeMux())
 	router.Use(
 		rest.Recoverer(lgr.Func(s.logError)),
+		rest.Secure(rest.SecContentSecurityPolicy(contentPolicy)),
 		rest.RealIPWithTrustedProxies(s.proxies),
 		tollbooth.HTTPMiddleware(limit.SetIgnoreURL(true)),
 		rest.Throttle(inFlightLimit),
@@ -137,13 +138,13 @@ func (s *Server) handler() http.Handler {
 		rest.Ping,
 		http.NewCrossOriginProtection().Handler,
 	)
-	router.Mount("/api/v1").Route(s.Register)
-	return rest.Secure(rest.SecContentSecurityPolicy(contentPolicy))(router)
+	router.Mount("/api/v1").Route(s.register)
+	return router
 }
 
-// Register adds the routes of the bookmarks to routes: the reads for each client, and the changes
+// register adds the routes of the bookmarks to routes: the reads for each client, and the changes
 // for the holders of the token.
-func (s *Server) Register(routes *routegroup.Bundle) {
+func (s *Server) register(routes *routegroup.Bundle) {
 	routes.Use(logger.New(logger.Log(lgr.Default()), logger.Prefix("[DEBUG]")).Handler, rest.NoCache)
 	routes.HandleFunc("GET /bookmarks", s.handleList)
 	routes.HandleFunc("GET /bookmarks/{id}", s.handleGet)

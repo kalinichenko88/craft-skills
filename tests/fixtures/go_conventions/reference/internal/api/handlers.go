@@ -13,7 +13,7 @@ import (
 	"github.com/go-pkgz/lgr"
 	"github.com/go-pkgz/rest"
 
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 // handleList answers GET /api/v1/bookmarks with each bookmark, oldest first.
@@ -24,7 +24,7 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if bookmarks == nil {
-		bookmarks = []store.Bookmark{} // the reply is a JSON list, also when it is empty
+		bookmarks = []bookmark.Link{} // the reply is a JSON list, also when it is empty
 	}
 	rest.RenderJSON(w, bookmarks)
 }
@@ -57,7 +57,7 @@ func (s *Server) handleAdd(w http.ResponseWriter, r *http.Request) {
 		rest.SendErrorJSON(w, r, nil, http.StatusBadRequest, err, err.Error())
 		return
 	}
-	b, err := s.bookmarks.Add(r.Context(), store.Bookmark{URL: req.URL, Title: req.Title})
+	b, err := s.bookmarks.Add(r.Context(), bookmark.Link{URL: req.URL, Title: req.Title})
 	if err != nil {
 		s.sendStoreError(w, r, err)
 		return
@@ -83,18 +83,18 @@ func (s *Server) handleDelete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (*Server) pathID(r *http.Request) (store.ID, error) {
+func (*Server) pathID(r *http.Request) (bookmark.ID, error) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("parse the id: %w", err)
 	}
-	return store.ID(id), nil
+	return bookmark.ID(id), nil
 }
 
 // sendStoreError answers a failed call of the store: 404 for a bookmark that is not there, and else
 // 500 with no text of the error, which goes to one line of the log.
 func (s *Server) sendStoreError(w http.ResponseWriter, r *http.Request, err error) {
-	if errors.Is(err, store.ErrNotFound) {
+	if errors.Is(err, bookmark.ErrNotFound) {
 		rest.SendErrorJSON(w, r, nil, http.StatusNotFound, err, "no such bookmark")
 		return
 	}

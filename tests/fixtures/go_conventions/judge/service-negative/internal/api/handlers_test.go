@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"example.com/bookmarks/internal/api/mocks"
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 const (
@@ -23,24 +23,24 @@ const (
 	unavailable = `{"error": "the bookmarks are not available now"}`
 )
 
-var saved = store.Bookmark{ID: 1, URL: "https://example.com", Title: "Example", Added: time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)}
+var saved = bookmark.Link{ID: 1, URL: "https://example.com", Title: "Example", Added: time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)}
 
 func TestServer_handleList(t *testing.T) {
 	tests := []struct {
 		name      string
-		bookmarks []store.Bookmark
+		bookmarks []bookmark.Link
 		err       error
 		code      int
 		reply     string
 	}{
-		{name: "lists the bookmarks", bookmarks: []store.Bookmark{saved}, code: http.StatusOK, reply: "[" + savedJSON + "]"},
+		{name: "lists the bookmarks", bookmarks: []bookmark.Link{saved}, code: http.StatusOK, reply: "[" + savedJSON + "]"},
 		{name: "no bookmarks is an empty list", code: http.StatusOK, reply: `[]`},
 		{name: "a failed store gives 500 and hides its error", err: errors.New("disk I/O error"),
 			code: http.StatusInternalServerError, reply: unavailable},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			st := &mocks.BookmarkStoreMock{ListFunc: func(context.Context) ([]store.Bookmark, error) { return tt.bookmarks, tt.err }}
+			st := &mocks.BookmarkStoreMock{ListFunc: func(context.Context) ([]bookmark.Link, error) { return tt.bookmarks, tt.err }}
 			rec := httptest.NewRecorder()
 			newTestServer(t, st).handleList(rec, httptest.NewRequest(http.MethodGet, "/api/v1/bookmarks", http.NoBody))
 			assert.Equal(t, tt.code, rec.Code)
@@ -61,7 +61,7 @@ func TestServer_handleGet(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			st := &mocks.BookmarkStoreMock{GetFunc: func(_ context.Context, id store.ID) (store.Bookmark, error) {
+			st := &mocks.BookmarkStoreMock{GetFunc: func(_ context.Context, id bookmark.ID) (bookmark.Link, error) {
 				return saved, storeError(id)
 			}}
 			req := httptest.NewRequest(http.MethodGet, "/api/v1/bookmarks/"+tt.id, http.NoBody)
@@ -82,24 +82,24 @@ func TestServer_handleAdd(t *testing.T) {
 		err        error // of the store
 		code       int
 		reply      string
-		added      []store.Bookmark // what the store gets
+		added      []bookmark.Link // what the store gets
 	}{
 		{name: "adds a bookmark", body: `{"url": "https://example.com", "title": "Example"}`, code: http.StatusCreated,
-			reply: savedJSON, added: []store.Bookmark{{URL: "https://example.com", Title: "Example"}}},
+			reply: savedJSON, added: []bookmark.Link{{URL: "https://example.com", Title: "Example"}}},
 		{name: "the title can be empty", body: `{"url": "https://example.com"}`, code: http.StatusCreated,
-			reply: strings.Replace(savedJSON, "Example", "", 1), added: []store.Bookmark{{URL: "https://example.com"}}},
+			reply: strings.Replace(savedJSON, "Example", "", 1), added: []bookmark.Link{{URL: "https://example.com"}}},
 		{name: "a url with no scheme is 400", body: `{"url": "example.com"}`, code: http.StatusBadRequest, reply: badURL},
 		{name: "a url with no host is 400", body: `{"url": "https://"}`, code: http.StatusBadRequest, reply: badURL},
 		{name: "a url of another scheme is 400", body: `{"url": "ftp://example.com"}`, code: http.StatusBadRequest, reply: badURL},
-		{name: "an unknown field is 400", body: `{"url": "https://example.com", "tag": "go"}`, code: http.StatusBadRequest, reply: bad},
+		{name: "a body with an unknown field", body: `{"url": "https://example.com", "tag": "go"}`, code: http.StatusBadRequest, reply: bad},
 		{name: "a second JSON value is 400", body: `{"url": "https://example.com"} {}`, code: http.StatusBadRequest, reply: bad},
 		{name: "a body that is not JSON is 400", body: `url=https://example.com`, code: http.StatusBadRequest, reply: bad},
 		{name: "a failed store gives 500", body: `{"url": "https://example.com"}`, err: errors.New("disk I/O error"),
-			code: http.StatusInternalServerError, reply: unavailable, added: []store.Bookmark{{URL: "https://example.com"}}},
+			code: http.StatusInternalServerError, reply: unavailable, added: []bookmark.Link{{URL: "https://example.com"}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			st := &mocks.BookmarkStoreMock{AddFunc: func(_ context.Context, b store.Bookmark) (store.Bookmark, error) {
+			st := &mocks.BookmarkStoreMock{AddFunc: func(_ context.Context, b bookmark.Link) (bookmark.Link, error) {
 				b.ID, b.Added = saved.ID, saved.Added
 				return b, tt.err
 			}}
@@ -115,7 +115,7 @@ func TestServer_handleAdd(t *testing.T) {
 	}
 
 	t.Run("a reply that does not reach the client leaves the bookmark kept", func(t *testing.T) {
-		st := &mocks.BookmarkStoreMock{AddFunc: func(_ context.Context, b store.Bookmark) (store.Bookmark, error) { return b, nil }}
+		st := &mocks.BookmarkStoreMock{AddFunc: func(_ context.Context, b bookmark.Link) (bookmark.Link, error) { return b, nil }}
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/bookmarks", strings.NewReader(`{"url": "https://example.com"}`))
 		newTestServer(t, st).handleAdd(&brokenWriter{ResponseWriter: rec}, req)
@@ -136,7 +136,7 @@ func TestServer_handleDelete(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			st := &mocks.BookmarkStoreMock{DeleteFunc: func(_ context.Context, id store.ID) error { return storeError(id) }}
+			st := &mocks.BookmarkStoreMock{DeleteFunc: func(_ context.Context, id bookmark.ID) error { return storeError(id) }}
 			req := httptest.NewRequest(http.MethodDelete, "/api/v1/bookmarks/"+tt.id, http.NoBody)
 			req.SetPathValue("id", tt.id)
 			rec := httptest.NewRecorder()
@@ -152,12 +152,12 @@ func TestServer_handleDelete(t *testing.T) {
 }
 
 // storeError is the error of a store for an id: none for 1, not found for 2, and a failure else.
-func storeError(id store.ID) error {
+func storeError(id bookmark.ID) error {
 	switch id {
 	case 1:
 		return nil
 	case 2:
-		return store.ErrNotFound
+		return bookmark.ErrNotFound
 	default:
 		return errors.New("disk I/O error")
 	}

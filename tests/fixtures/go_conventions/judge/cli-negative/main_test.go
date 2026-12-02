@@ -23,6 +23,9 @@ import (
 	"example.com/foreach/internal/process"
 )
 
+// codeFailed is the exit code of a fake command that does not succeed.
+const codeFailed = 3
+
 func Test_main(t *testing.T) {
 	bin := buildMain(t)
 	dir := t.TempDir()
@@ -54,6 +57,7 @@ func Test_main(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, cmd.Start())
 		lines := bufio.NewScanner(stderr)
+		lines.Buffer(make([]byte, 0, 64<<10), 1<<20) // a line of stderr may pass the 64 KiB default
 		started := false
 		for !started && lines.Scan() {
 			started = strings.HasSuffix(lines.Text(), ": started")
@@ -96,7 +100,7 @@ func Test_run(t *testing.T) {
 		{name: "runs the command on each file that matches, and writes the outputs in their order",
 			args: []string{"-j", "2", dir, "*.txt", "--", "cat", "-n"}, stdout: "cat -n " + a + "\ncat -n " + b + "\n", runs: 2},
 		{name: "commands that do not succeed give 1, and a warning that names each file",
-			args: txt, codes: map[string]int{a: batch.CodeSignal, b: 3}, code: exitFailure, stdout: "cat " + a + "\ncat " + b + "\n",
+			args: txt, codes: map[string]int{a: batch.CodeSignal, b: codeFailed}, code: exitFailure, stdout: "cat " + a + "\ncat " + b + "\n",
 			stderr: "warning: " + a + ": a signal ended the command\nwarning: " + b + ": exit code 3\n",
 			err:    "2 of 2 commands did not succeed", runs: 2},
 		{name: "a stop runs no more commands, and gives 130 with its cause",
@@ -118,7 +122,7 @@ func Test_run(t *testing.T) {
 			err: "write the help: write: broken pipe"},
 		{name: "an output that cannot be written is an error", args: txt, broken: "stdout", code: exitFailure,
 			err: "write the output of the command on " + a + ": write: broken pipe", runs: 2},
-		{name: "a warning that cannot be written is an error", args: txt, codes: map[string]int{a: 3}, broken: "stderr",
+		{name: "a warning that cannot be written is an error", args: txt, codes: map[string]int{a: codeFailed}, broken: "stderr",
 			code: exitFailure, stdout: "cat " + a + "\n", err: "write a warning to stderr: write: broken pipe", runs: 2},
 	}
 	for _, tt := range tests {
@@ -214,6 +218,9 @@ func Test_watchShutdown(t *testing.T) {
 // buildMain installs the program into a temporary folder, and returns the path of its binary.
 func buildMain(t *testing.T) string {
 	t.Helper()
+	if _, lookErr := exec.LookPath("go"); lookErr != nil {
+		t.Skipf("no go: %v", lookErr)
+	}
 	dir := t.TempDir()
 	install := exec.CommandContext(t.Context(), "go", "install", ".")
 	install.Env = append(install.Environ(), "GOBIN="+dir)

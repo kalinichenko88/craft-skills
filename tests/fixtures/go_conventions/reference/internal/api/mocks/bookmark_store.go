@@ -5,7 +5,7 @@ package mocks
 
 import (
 	"context"
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 	"sync"
 )
 
@@ -15,16 +15,16 @@ import (
 //
 //		// make and configure a mocked api.bookmarkStore
 //		mockedbookmarkStore := &BookmarkStoreMock{
-//			AddFunc: func(ctx context.Context, b store.Bookmark) (store.Bookmark, error) {
+//			AddFunc: func(ctx context.Context, b bookmark.Link) (bookmark.Link, error) {
 //				panic("mock out the Add method")
 //			},
-//			DeleteFunc: func(ctx context.Context, id store.ID) error {
+//			DeleteFunc: func(ctx context.Context, id bookmark.ID) error {
 //				panic("mock out the Delete method")
 //			},
-//			GetFunc: func(ctx context.Context, id store.ID) (store.Bookmark, error) {
+//			GetFunc: func(ctx context.Context, id bookmark.ID) (bookmark.Link, error) {
 //				panic("mock out the Get method")
 //			},
-//			ListFunc: func(ctx context.Context) ([]store.Bookmark, error) {
+//			ListFunc: func(ctx context.Context) ([]bookmark.Link, error) {
 //				panic("mock out the List method")
 //			},
 //		}
@@ -35,16 +35,16 @@ import (
 //	}
 type BookmarkStoreMock struct {
 	// AddFunc mocks the Add method.
-	AddFunc func(ctx context.Context, b store.Bookmark) (store.Bookmark, error)
+	AddFunc func(ctx context.Context, b bookmark.Link) (bookmark.Link, error)
 
 	// DeleteFunc mocks the Delete method.
-	DeleteFunc func(ctx context.Context, id store.ID) error
+	DeleteFunc func(ctx context.Context, id bookmark.ID) error
 
 	// GetFunc mocks the Get method.
-	GetFunc func(ctx context.Context, id store.ID) (store.Bookmark, error)
+	GetFunc func(ctx context.Context, id bookmark.ID) (bookmark.Link, error)
 
 	// ListFunc mocks the List method.
-	ListFunc func(ctx context.Context) ([]store.Bookmark, error)
+	ListFunc func(ctx context.Context) ([]bookmark.Link, error)
 
 	// calls tracks calls to the methods.
 	calls struct {
@@ -53,21 +53,21 @@ type BookmarkStoreMock struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
 			// B is the b argument value.
-			B store.Bookmark
+			B bookmark.Link
 		}
 		// Delete holds details about calls to the Delete method.
 		Delete []struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
 			// ID is the id argument value.
-			ID store.ID
+			ID bookmark.ID
 		}
 		// Get holds details about calls to the Get method.
 		Get []struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
 			// ID is the id argument value.
-			ID store.ID
+			ID bookmark.ID
 		}
 		// List holds details about calls to the List method.
 		List []struct {
@@ -82,13 +82,13 @@ type BookmarkStoreMock struct {
 }
 
 // Add calls AddFunc.
-func (mock *BookmarkStoreMock) Add(ctx context.Context, b store.Bookmark) (store.Bookmark, error) {
+func (mock *BookmarkStoreMock) Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error) {
 	if mock.AddFunc == nil {
 		panic("BookmarkStoreMock.AddFunc: method is nil but bookmarkStore.Add was just called")
 	}
 	callInfo := struct {
 		Ctx context.Context
-		B   store.Bookmark
+		B   bookmark.Link
 	}{
 		Ctx: ctx,
 		B:   b,
@@ -105,11 +105,11 @@ func (mock *BookmarkStoreMock) Add(ctx context.Context, b store.Bookmark) (store
 //	len(mockedbookmarkStore.AddCalls())
 func (mock *BookmarkStoreMock) AddCalls() []struct {
 	Ctx context.Context
-	B   store.Bookmark
+	B   bookmark.Link
 } {
 	var calls []struct {
 		Ctx context.Context
-		B   store.Bookmark
+		B   bookmark.Link
 	}
 	mock.lockAdd.RLock()
 	calls = mock.calls.Add
@@ -118,13 +118,13 @@ func (mock *BookmarkStoreMock) AddCalls() []struct {
 }
 
 // Delete calls DeleteFunc.
-func (mock *BookmarkStoreMock) Delete(ctx context.Context, id store.ID) error {
+func (mock *BookmarkStoreMock) Delete(ctx context.Context, id bookmark.ID) error {
 	if mock.DeleteFunc == nil {
 		panic("BookmarkStoreMock.DeleteFunc: method is nil but bookmarkStore.Delete was just called")
 	}
 	callInfo := struct {
 		Ctx context.Context
-		ID  store.ID
+		ID  bookmark.ID
 	}{
 		Ctx: ctx,
 		ID:  id,
@@ -141,11 +141,11 @@ func (mock *BookmarkStoreMock) Delete(ctx context.Context, id store.ID) error {
 //	len(mockedbookmarkStore.DeleteCalls())
 func (mock *BookmarkStoreMock) DeleteCalls() []struct {
 	Ctx context.Context
-	ID  store.ID
+	ID  bookmark.ID
 } {
 	var calls []struct {
 		Ctx context.Context
-		ID  store.ID
+		ID  bookmark.ID
 	}
 	mock.lockDelete.RLock()
 	calls = mock.calls.Delete
@@ -154,13 +154,13 @@ func (mock *BookmarkStoreMock) DeleteCalls() []struct {
 }
 
 // Get calls GetFunc.
-func (mock *BookmarkStoreMock) Get(ctx context.Context, id store.ID) (store.Bookmark, error) {
+func (mock *BookmarkStoreMock) Get(ctx context.Context, id bookmark.ID) (bookmark.Link, error) {
 	if mock.GetFunc == nil {
 		panic("BookmarkStoreMock.GetFunc: method is nil but bookmarkStore.Get was just called")
 	}
 	callInfo := struct {
 		Ctx context.Context
-		ID  store.ID
+		ID  bookmark.ID
 	}{
 		Ctx: ctx,
 		ID:  id,
@@ -177,11 +177,11 @@ func (mock *BookmarkStoreMock) Get(ctx context.Context, id store.ID) (store.Book
 //	len(mockedbookmarkStore.GetCalls())
 func (mock *BookmarkStoreMock) GetCalls() []struct {
 	Ctx context.Context
-	ID  store.ID
+	ID  bookmark.ID
 } {
 	var calls []struct {
 		Ctx context.Context
-		ID  store.ID
+		ID  bookmark.ID
 	}
 	mock.lockGet.RLock()
 	calls = mock.calls.Get
@@ -190,7 +190,7 @@ func (mock *BookmarkStoreMock) GetCalls() []struct {
 }
 
 // List calls ListFunc.
-func (mock *BookmarkStoreMock) List(ctx context.Context) ([]store.Bookmark, error) {
+func (mock *BookmarkStoreMock) List(ctx context.Context) ([]bookmark.Link, error) {
 	if mock.ListFunc == nil {
 		panic("BookmarkStoreMock.ListFunc: method is nil but bookmarkStore.List was just called")
 	}

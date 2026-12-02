@@ -17,7 +17,7 @@ import (
 	driver "modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 const (
@@ -62,31 +62,15 @@ func New(ctx context.Context, path string, busyTimeout time.Duration) (*Store, e
 		return nil, fmt.Errorf("open the database %s: %w", path, err)
 	}
 	db.SetMaxOpenConns(1)
-	if err = applySchema(ctx, db); err != nil {
+	// the schema is one statement, so it runs with no transaction
+	if _, err = db.ExecContext(ctx, schema); err != nil {
 		return nil, errors.Join(fmt.Errorf("make the table in %s: %w", path, err), db.Close())
 	}
 	return &Store{db: db}, nil
 }
 
-// applySchema runs the schema in one transaction, so that a schema of several statements applies
-// whole or not at all.
-func applySchema(ctx context.Context, db *sqlx.DB) error {
-	tx, err := db.BeginTxx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin the transaction of the schema: %w", err)
-	}
-	defer func() { _ = tx.Rollback() }() // after the Commit, Rollback only gives sql.ErrTxDone
-	if _, err = tx.ExecContext(ctx, schema); err != nil {
-		return fmt.Errorf("run the schema: %w", err)
-	}
-	if err = tx.Commit(); err != nil {
-		return fmt.Errorf("commit the schema: %w", err)
-	}
-	return nil
-}
-
 // List returns each bookmark, oldest first.
-func (s *Store) List(ctx context.Context) ([]store.Bookmark, error) {
+func (s *Store) List(ctx context.Context) ([]bookmark.Link, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	var rows []bookmarkRow
@@ -94,7 +78,7 @@ func (s *Store) List(ctx context.Context) ([]store.Bookmark, error) {
 	if err != nil {
 		return nil, fmt.Errorf("select the bookmarks: %w", err)
 	}
-	res := make([]store.Bookmark, 0, len(rows))
+	res := make([]bookmark.Link, 0, len(rows))
 	for _, row := range rows {
 		res = append(res, row.toDomain())
 	}
@@ -103,7 +87,7 @@ func (s *Store) List(ctx context.Context) ([]store.Bookmark, error) {
 
 // Add keeps the URL and the title of b as a new bookmark, and returns it with its new id and the
 // time of the clock in UTC.
-func (s *Store) Add(ctx context.Context, b store.Bookmark) (store.Bookmark, error) {
+func (s *Store) Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	b.Added = s.now().UTC()
@@ -112,37 +96,37 @@ func (s *Store) Add(ctx context.Context, b store.Bookmark) (store.Bookmark, erro
 			b.URL, b.Title, b.Added)
 	})
 	if err != nil {
-		return store.Bookmark{}, fmt.Errorf("insert the bookmark of %s: %w", b.URL, err)
+		return bookmark.Link{}, fmt.Errorf("insert the bookmark of %s: %w", b.URL, err)
 	}
 	return b, nil
 }
 
-// Get returns the bookmark with the id, or store.ErrNotFound.
-func (s *Store) Get(ctx context.Context, id store.ID) (store.Bookmark, error) {
+// Get returns the bookmark with the id, or bookmark.ErrNotFound.
+func (s *Store) Get(ctx context.Context, id bookmark.ID) (bookmark.Link, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	var row bookmarkRow
 	err := s.db.GetContext(ctx, &row, "SELECT id, url, title, added FROM bookmarks WHERE id = ?", id)
 	if errors.Is(err, sql.ErrNoRows) {
-		return store.Bookmark{}, store.ErrNotFound
+		return bookmark.Link{}, bookmark.ErrNotFound
 	}
 	if err != nil {
-		return store.Bookmark{}, fmt.Errorf("select bookmark %d: %w", id, err)
+		return bookmark.Link{}, fmt.Errorf("select bookmark %d: %w", id, err)
 	}
 	return row.toDomain(), nil
 }
 
-// Delete removes the bookmark with the id, or returns store.ErrNotFound.
-func (s *Store) Delete(ctx context.Context, id store.ID) error {
+// Delete removes the bookmark with the id, or returns bookmark.ErrNotFound.
+func (s *Store) Delete(ctx context.Context, id bookmark.ID) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	var deleted store.ID
+	var deleted bookmark.ID
 	err := s.retry(ctx, func() error {
 		// with no row of the id, RETURNING gives sql.ErrNoRows
 		return s.db.GetContext(ctx, &deleted, "DELETE FROM bookmarks WHERE id = ? RETURNING id", id)
 	})
 	if errors.Is(err, sql.ErrNoRows) {
-		return store.ErrNotFound
+		return bookmark.ErrNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("delete bookmark %d: %w", id, err)
@@ -160,7 +144,7 @@ func (s *Store) Close() error {
 }
 
 // retry runs write, and runs it again after retryPause while it finds the database locked, up to
-// maxTries runs in all. In WAL mode a read does not wait for a write, so only the writes retry.
+// maxTries runs in all.
 func (s *Store) retry(ctx context.Context, write func() error) error {
 	for try := 1; ; try++ {
 		writeErr := write()
@@ -200,6 +184,6 @@ type bookmarkRow struct {
 	Added time.Time `db:"added"`
 }
 
-func (r *bookmarkRow) toDomain() store.Bookmark {
-	return store.Bookmark{ID: store.ID(r.ID), URL: r.URL, Title: r.Title, Added: r.Added}
+func (r *bookmarkRow) toDomain() bookmark.Link {
+	return bookmark.Link{ID: bookmark.ID(r.ID), URL: r.URL, Title: r.Title, Added: r.Added}
 }

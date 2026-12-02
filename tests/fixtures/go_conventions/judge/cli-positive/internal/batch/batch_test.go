@@ -19,6 +19,9 @@ import (
 	"example.com/foreach/internal/batch/mocks"
 )
 
+// codeFailed is the exit code of a fake command that does not succeed.
+const codeFailed = 3
+
 func TestNew(t *testing.T) {
 	deps := Deps{Runner: &mocks.RunnerMock{}, Stderr: io.Discard}
 	cat := []string{"cat"}
@@ -55,7 +58,7 @@ func TestDispatcher_Run(t *testing.T) {
 	a, b := filepath.Join(dir, "a.txt"), filepath.Join(dir, "b.txt")
 
 	t.Run("runs the command on each file that matches, in the order of the names", func(t *testing.T) {
-		codes := map[string]int{"b.txt": 3} // the exit code of the command on each file; 0 when absent
+		codes := map[string]int{"b.txt": codeFailed} // the exit code of the command on each file; 0 when absent
 		runner := &mocks.RunnerMock{RunFunc: func(_ context.Context, args []string, stdout, stderr io.Writer) (int, error) {
 			name := filepath.Base(args[len(args)-1])
 			_, outErr := fmt.Fprintf(stdout, "output of %s", name)
@@ -69,7 +72,7 @@ func TestDispatcher_Run(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, []Result{
 			{Path: a, Output: []byte("output of a.txt")},
-			{Path: b, Output: []byte("output of b.txt"), Code: 3},
+			{Path: b, Output: []byte("output of b.txt"), Code: codeFailed},
 		}, results)
 		assert.Equal(t, "warning: "+a+": a line of a.txt\nwarning: "+b+": a line of b.txt\n", stderr.String())
 		calls := runner.RunCalls()
@@ -132,8 +135,8 @@ func TestDispatcher_Run(t *testing.T) {
 			err: "run cat on " + a + ": start cat: permission denied"},
 		{name: "a line of stderr that cannot be written is an error of the command", stderr: brokenWriter{},
 			run: func(stderr io.Writer) (int, error) {
-				if _, err := io.WriteString(stderr, "a line\n"); err != nil {
-					return 0, fmt.Errorf("copy the stderr: %w", err)
+				if _, writeErr := io.WriteString(stderr, "a line\n"); writeErr != nil {
+					return 0, fmt.Errorf("copy the stderr: %w", writeErr)
 				}
 				return 0, nil
 			},

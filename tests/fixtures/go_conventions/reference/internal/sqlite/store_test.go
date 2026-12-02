@@ -10,12 +10,11 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"example.com/bookmarks/internal/bookmark"
 	"example.com/bookmarks/internal/sqlite/mocks"
-	"example.com/bookmarks/internal/store"
 )
 
 func TestNew(t *testing.T) {
@@ -43,13 +42,13 @@ func TestNew(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "bookmarks.db")
 		st, err := New(t.Context(), path, time.Second)
 		require.NoError(t, err)
-		b, err := st.Add(t.Context(), store.Bookmark{URL: "https://example.com"})
+		b, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com"})
 		require.NoError(t, err)
 		require.NoError(t, st.Close())
 
 		got, err := newTestStore(t, path).List(t.Context())
 		require.NoError(t, err)
-		assert.Equal(t, []store.Bookmark{b}, got)
+		assert.Equal(t, []bookmark.Link{b}, got)
 	})
 }
 
@@ -57,15 +56,15 @@ func TestStore_List(t *testing.T) {
 	st := newTestStore(t, filepath.Join(t.TempDir(), "bookmarks.db"))
 	got, err := st.List(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []store.Bookmark{}, got, "no bookmarks is an empty list, not nil")
+	assert.Equal(t, []bookmark.Link{}, got, "no bookmarks is an empty list, not nil")
 
-	first, err := st.Add(t.Context(), store.Bookmark{URL: "https://example.com/1"})
+	first, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com/1"})
 	require.NoError(t, err)
-	second, err := st.Add(t.Context(), store.Bookmark{URL: "https://example.com/2"})
+	second, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com/2"})
 	require.NoError(t, err)
 	got, err = st.List(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []store.Bookmark{first, second}, got, "the oldest bookmark comes first")
+	assert.Equal(t, []bookmark.Link{first, second}, got, "the oldest bookmark comes first")
 
 	_, err = closedStore(t).List(t.Context())
 	require.ErrorContains(t, err, "select the bookmarks")
@@ -76,24 +75,24 @@ func TestStore_Add(t *testing.T) {
 	added := time.Date(2026, 12, 1, 10, 30, 0, 123456789, time.FixedZone("UTC+3", 3*60*60))
 	st.clock = &mocks.ClockMock{NowFunc: func() time.Time { return added }}
 
-	b, err := st.Add(t.Context(), store.Bookmark{URL: "https://example.com", Title: "Example"})
+	b, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com", Title: "Example"})
 	require.NoError(t, err)
-	assert.Equal(t, store.Bookmark{ID: 1, URL: "https://example.com", Title: "Example", Added: added.UTC()}, b)
+	assert.Equal(t, bookmark.Link{ID: 1, URL: "https://example.com", Title: "Example", Added: added.UTC()}, b)
 	got, err := st.Get(t.Context(), b.ID)
 	require.NoError(t, err)
 	assert.Equal(t, b, got, "the time reads back in UTC, to the nanosecond")
 
-	_, err = st.Add(t.Context(), store.Bookmark{URL: "ftp://example.com"})
+	_, err = st.Add(t.Context(), bookmark.Link{URL: "ftp://example.com"})
 	require.ErrorContains(t, err, "CHECK constraint failed", "the table takes only http and https urls")
 
-	_, err = closedStore(t).Add(t.Context(), store.Bookmark{URL: "https://example.com"})
+	_, err = closedStore(t).Add(t.Context(), bookmark.Link{URL: "https://example.com"})
 	require.ErrorContains(t, err, "insert the bookmark of https://example.com")
 }
 
 func TestStore_Get(t *testing.T) {
 	st := newTestStore(t, filepath.Join(t.TempDir(), "bookmarks.db"))
 	_, err := st.Get(t.Context(), 1)
-	require.ErrorIs(t, err, store.ErrNotFound)
+	require.ErrorIs(t, err, bookmark.ErrNotFound)
 
 	_, err = closedStore(t).Get(t.Context(), 1)
 	require.ErrorContains(t, err, "select bookmark 1")
@@ -101,13 +100,13 @@ func TestStore_Get(t *testing.T) {
 
 func TestStore_Delete(t *testing.T) {
 	st := newTestStore(t, filepath.Join(t.TempDir(), "bookmarks.db"))
-	b, err := st.Add(t.Context(), store.Bookmark{URL: "https://example.com"})
+	b, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com"})
 	require.NoError(t, err)
 
 	require.NoError(t, st.Delete(t.Context(), b.ID))
 	_, err = st.Get(t.Context(), b.ID)
-	require.ErrorIs(t, err, store.ErrNotFound, "the bookmark is gone")
-	require.ErrorIs(t, st.Delete(t.Context(), b.ID), store.ErrNotFound, "a second delete finds nothing")
+	require.ErrorIs(t, err, bookmark.ErrNotFound, "the bookmark is gone")
+	require.ErrorIs(t, st.Delete(t.Context(), b.ID), bookmark.ErrNotFound, "a second delete finds nothing")
 
 	require.ErrorContains(t, closedStore(t).Delete(t.Context(), b.ID), "delete bookmark 1")
 }
@@ -185,10 +184,11 @@ func lockedError(t *testing.T) error {
 	st, err := New(t.Context(), path, time.Millisecond)
 	require.NoError(t, err)
 	defer func() { assert.NoError(t, st.Close()) }()
-	other, err := sqlx.Open("sqlite", path)
+	// a second store on the file, as another process opens it
+	other, err := New(t.Context(), path, time.Millisecond)
 	require.NoError(t, err)
 	defer func() { assert.NoError(t, other.Close()) }()
-	tx, err := other.BeginTxx(t.Context(), nil)
+	tx, err := other.db.BeginTxx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { assert.NoError(t, tx.Rollback()) }()
 	_, err = tx.ExecContext(t.Context(), "DELETE FROM bookmarks") // a write holds the lock to the end of tx

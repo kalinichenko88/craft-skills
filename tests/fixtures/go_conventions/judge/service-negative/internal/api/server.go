@@ -19,7 +19,7 @@ import (
 	"github.com/go-pkgz/rest/realip"
 	"github.com/go-pkgz/routegroup"
 
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 const (
@@ -37,14 +37,13 @@ const (
 
 // bookmarkStore keeps the bookmarks for the handlers, with one method for each route.
 type bookmarkStore interface {
-	List(ctx context.Context) ([]store.Bookmark, error)
-	Add(ctx context.Context, b store.Bookmark) (store.Bookmark, error)
-	Get(ctx context.Context, id store.ID) (store.Bookmark, error)
-	Delete(ctx context.Context, id store.ID) error
+	List(ctx context.Context) ([]bookmark.Link, error)
+	Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error)
+	Get(ctx context.Context, id bookmark.ID) (bookmark.Link, error)
+	Delete(ctx context.Context, id bookmark.ID) error
 }
 
-// Config holds the settings of a Server. A zero time limit takes its default. A HeaderTimeout below
-// the ShutdownTimeout ends a connection with no request before the shutdown gives up on it.
+// Config holds the settings of a Server. A zero time limit takes its default.
 type Config struct {
 	Token           string        // the password of basic auth to add and delete bookmarks
 	Version         string        // the version in the header App-Version of each reply
@@ -53,7 +52,7 @@ type Config struct {
 	ReadTimeout     time.Duration // to read a whole request; 10 s by default
 	WriteTimeout    time.Duration // to write a reply; 10 s by default
 	IdleTimeout     time.Duration // for a keep-alive connection to send its next request; 1 min by default
-	ShutdownTimeout time.Duration // for the requests in progress to end at a stop; 5 s by default
+	ShutdownTimeout time.Duration // the time limit of the shutdown; 5 s by default
 }
 
 func (c *Config) withDefaults() {
@@ -88,8 +87,8 @@ func New(st bookmarkStore, cfg Config) (*Server, error) {
 	return &Server{bookmarks: st, cfg: cfg, proxies: proxies}, nil
 }
 
-// Run serves the API on ln until ctx ends. Then it takes no new request, and gives the requests in
-// progress the shutdown timeout to end; past it, it closes their connections and fails.
+// Run serves the API on ln until ctx ends. Then it shuts the server down; when the shutdown fails,
+// it closes the connections and fails.
 func (s *Server) Run(ctx context.Context, ln net.Listener) error {
 	srv := &http.Server{
 		Handler:           s.handler(),
@@ -107,7 +106,6 @@ func (s *Server) Run(ctx context.Context, ln net.Listener) error {
 		return fmt.Errorf("serve on %s: %w", ln.Addr(), serveErr)
 	case <-ctx.Done(): // a stop, which the shutdown below handles
 	}
-	// the shutdown has a time limit of its own
 	shutdownCtx, cancel := context.WithTimeout(ctx, s.cfg.ShutdownTimeout)
 	defer cancel()
 	var err error
@@ -121,13 +119,14 @@ func (s *Server) Run(ctx context.Context, ln net.Listener) error {
 	return err
 }
 
-// handler returns the routes of the API behind the global middleware, and the security headers on
-// each reply, the replies of the middleware too.
+// handler returns the routes of the API behind the global middleware. The security headers come
+// right after the recover, so that each reply of the middleware after them carries them too.
 func (s *Server) handler() http.Handler {
 	limit := tollbooth.NewLimiter(rateLimit, &limiter.ExpirableOptions{DefaultExpirationTTL: rateMemory})
 	router := routegroup.New(http.NewServeMux())
 	router.Use(
 		rest.Recoverer(lgr.Func(s.logError)),
+		rest.Secure(rest.SecContentSecurityPolicy(contentPolicy)),
 		rest.RealIPWithTrustedProxies(s.proxies),
 		tollbooth.HTTPMiddleware(limit.SetIgnoreURL(true)),
 		rest.Throttle(inFlightLimit),
@@ -136,13 +135,13 @@ func (s *Server) handler() http.Handler {
 		rest.Ping,
 		http.NewCrossOriginProtection().Handler,
 	)
-	router.Mount("/api/v1").Route(s.Register)
-	return rest.Secure(rest.SecContentSecurityPolicy(contentPolicy))(router)
+	router.Mount("/api/v1").Route(s.register)
+	return router
 }
 
-// Register adds the routes of the bookmarks to routes: the reads for each client, and the changes
+// register adds the routes of the bookmarks to routes: the reads for each client, and the changes
 // for the holders of the token.
-func (s *Server) Register(routes *routegroup.Bundle) {
+func (s *Server) register(routes *routegroup.Bundle) {
 	routes.Use(logger.New(logger.Log(lgr.Default()), logger.Prefix("[DEBUG]")).Handler, rest.NoCache)
 	routes.HandleFunc("GET /bookmarks", s.handleList)
 	routes.HandleFunc("GET /bookmarks/{id}", s.handleGet)

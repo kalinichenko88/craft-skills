@@ -27,7 +27,7 @@ func Test_newGroup(t *testing.T) {
 }
 
 func Test_signalGroup(t *testing.T) {
-	t.Run("the end of the context stops each process of the group", func(t *testing.T) {
+	t.Run("the end of the context with a grandchild that ignores SIGTERM", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
 		r := helperRunner(t, 0) // SIGKILL right after SIGTERM
@@ -42,10 +42,10 @@ func Test_signalGroup(t *testing.T) {
 		wg.Wait()
 		require.NoError(t, runErr)
 		assert.Eventually(t, func() bool { return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) },
-			5*time.Second, 10*time.Millisecond, "SIGKILL reaches the grandchild, which ignores SIGTERM")
+			5*time.Second, 10*time.Millisecond)
 	})
 
-	t.Run("a group that has ended is an error", func(t *testing.T) {
+	t.Run("a leader that has ended is an error", func(t *testing.T) {
 		cmd := helperRunner(t, time.Second).newCmd(t.Context(), "echo", nil)
 		newGroup(cmd)
 		require.NoError(t, cmd.Run())

@@ -61,7 +61,7 @@ func (r *Runner) Run(ctx context.Context, args []string, stdout, stderr io.Write
 	if err != nil {
 		return 0, errors.Join(fmt.Errorf("wait for %s: %w", args[0], err), drainErr)
 	}
-	return 0, drainErr
+	return cmd.ProcessState.ExitCode(), drainErr
 }
 
 func (r *Runner) newCmd(ctx context.Context, name string, args []string) *exec.Cmd {

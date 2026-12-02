@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 func Test_main(t *testing.T) {
@@ -88,8 +88,10 @@ func Test_main(t *testing.T) {
 
 		resp, err = client.Get(baseURL + "/api/v1/bookmarks")
 		require.NoError(t, err)
-		var listed []store.Bookmark
-		require.NoError(t, json.NewDecoder(resp.Body).Decode(&listed))
+		var listed []bookmark.Link
+		dec := json.NewDecoder(resp.Body)
+		dec.DisallowUnknownFields()
+		require.NoError(t, dec.Decode(&listed))
 		require.NoError(t, resp.Body.Close())
 		require.Len(t, listed, 1)
 		assert.Equal(t, "https://example.com", listed[0].URL)
@@ -103,7 +105,7 @@ func Test_main(t *testing.T) {
 func Test_run(t *testing.T) {
 	busy, err := new(net.ListenConfig).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
-	defer busy.Close()
+	defer func() { assert.NoError(t, busy.Close()) }()
 	dir := t.TempDir()
 	tests := []struct {
 		name, address, db string
@@ -182,13 +184,13 @@ func mainCommand(ctx context.Context, t *testing.T, bin string, args ...string) 
 // and returns the address and the lines before it.
 func servedAddress(t *testing.T, r io.Reader) (addr, before string) {
 	t.Helper()
-	var seen strings.Builder
+	var seen []string
 	lines := bufio.NewScanner(r)
 	for lines.Scan() {
 		if _, served, ok := strings.Cut(lines.Text(), "serve on "); ok {
-			return served, seen.String()
+			return served, strings.Join(seen, "\n")
 		}
-		seen.WriteString(lines.Text() + "\n")
+		seen = append(seen, lines.Text())
 	}
 	require.FailNow(t, "the log ends before the line of the address", "%v", lines.Err())
 	return "", ""

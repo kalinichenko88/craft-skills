@@ -38,7 +38,7 @@ type options struct {
 		Read     time.Duration `long:"read" env:"READ" default:"10s" description:"time to read a whole request"`
 		Write    time.Duration `long:"write" env:"WRITE" default:"10s" description:"time to write a reply"`
 		Idle     time.Duration `long:"idle" env:"IDLE" default:"1m" description:"time a keep-alive connection waits for its next request"`
-		Shutdown time.Duration `long:"shutdown" env:"SHUTDOWN" default:"5s" description:"time the requests in progress get to end at a stop"`
+		Shutdown time.Duration `long:"shutdown" env:"SHUTDOWN" default:"5s" description:"time limit of the shutdown"`
 		DB       time.Duration `long:"db" env:"DB" default:"5s" description:"time a write waits for the lock of the database file"`
 	} `group:"time limits" namespace:"timeout" env-namespace:"TIMEOUT"`
 	Debug bool `long:"debug" env:"DEBUG" description:"write the debug lines to the log too"`
@@ -61,7 +61,7 @@ func main() {
 	setupLog(opts.Debug, opts.Token)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	// the shutdown has a limit of its own, so twice that limit means that it hangs
+	// twice the time limit of the shutdown means that it hangs
 	stopWatch := watchShutdown(ctx, 2*opts.Timeouts.Shutdown, func() {
 		log.Printf("[ERROR] the shutdown takes more than %v: exit", 2*opts.Timeouts.Shutdown)
 		os.Exit(exitError)
@@ -108,8 +108,8 @@ func (o *options) validate() error {
 		}
 	}
 	if o.Timeouts.Header >= o.Timeouts.Shutdown {
-		errs = append(errs, fmt.Errorf("--timeout.header (%v) is not below --timeout.shutdown (%v): set it lower, "+
-			"as a connection with no request holds the shutdown that long", o.Timeouts.Header, o.Timeouts.Shutdown))
+		errs = append(errs, fmt.Errorf("--timeout.header (%v) is not below --timeout.shutdown (%v): set it lower",
+			o.Timeouts.Header, o.Timeouts.Shutdown))
 	}
 	return errors.Join(errs...)
 }

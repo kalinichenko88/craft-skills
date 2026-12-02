@@ -56,7 +56,8 @@ func main() {
 	exit := func(code int, err error) {
 		if err != nil {
 			for line := range strings.Lines(err.Error()) { // a joined error has a line for each error
-				fmt.Fprintf(os.Stderr, "error: %s\n", strings.TrimSuffix(line, "\n"))
+				// stderr is the last place for the error, so a failed write of it is dropped
+				_, _ = fmt.Fprintf(os.Stderr, "error: %s\n", strings.TrimSuffix(line, "\n"))
 			}
 		}
 		os.Exit(code)

@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"example.com/bookmarks/internal/api/mocks"
-	"example.com/bookmarks/internal/store"
+	"example.com/bookmarks/internal/bookmark"
 )
 
 func TestNew(t *testing.T) {
@@ -64,7 +64,7 @@ func TestServer_Run(t *testing.T) {
 	t.Run("a request in progress at the end of the context ends before Run returns", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			release := make(chan struct{})
-			st := &mocks.BookmarkStoreMock{ListFunc: func(ctx context.Context) ([]store.Bookmark, error) {
+			st := &mocks.BookmarkStoreMock{ListFunc: func(ctx context.Context) ([]bookmark.Link, error) {
 				select {
 				case <-release:
 					return nil, nil
@@ -81,7 +81,7 @@ func TestServer_Run(t *testing.T) {
 
 	t.Run("a request past the shutdown time limit loses its connection, and Run fails", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			st := &mocks.BookmarkStoreMock{ListFunc: func(ctx context.Context) ([]store.Bookmark, error) {
+			st := &mocks.BookmarkStoreMock{ListFunc: func(ctx context.Context) ([]bookmark.Link, error) {
 				<-ctx.Done() // only the close of the connection ends the request
 				return nil, fmt.Errorf("list the bookmarks: %w", ctx.Err())
 			}}
@@ -102,7 +102,7 @@ func TestServer_Run(t *testing.T) {
 			wg.Go(func() { runErr = newTestServer(t, &mocks.BookmarkStoreMock{}).Run(ctx, ln) })
 			conn, err := ln.dial(t.Context(), "", "")
 			require.NoError(t, err)
-			defer conn.Close()
+			defer func() { assert.NoError(t, conn.Close()) }()
 
 			cancel()
 			wg.Wait()
@@ -113,9 +113,9 @@ func TestServer_Run(t *testing.T) {
 
 func TestServer_handler(t *testing.T) {
 	st := &mocks.BookmarkStoreMock{
-		ListFunc: func(context.Context) ([]store.Bookmark, error) { return nil, nil },
-		AddFunc:  func(_ context.Context, b store.Bookmark) (store.Bookmark, error) { return b, nil },
-		GetFunc:  func(context.Context, store.ID) (store.Bookmark, error) { panic("a bug") },
+		ListFunc: func(context.Context) ([]bookmark.Link, error) { return nil, nil },
+		AddFunc:  func(_ context.Context, b bookmark.Link) (bookmark.Link, error) { return b, nil },
+		GetFunc:  func(context.Context, bookmark.ID) (bookmark.Link, error) { panic("a bug") },
 	}
 	add := `{"url": "https://example.com"}`
 	tests := []struct {

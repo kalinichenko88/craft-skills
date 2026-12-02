@@ -19,7 +19,7 @@ func newGroup(cmd *exec.Cmd) {
 func signalGroup(p *os.Process, sig syscall.Signal) error {
 	err := syscall.Kill(p.Pid, sig)
 	if err != nil {
-		return fmt.Errorf("send %v to the process group %d: %w", sig, p.Pid, err)
+		return fmt.Errorf("send %v to the process %d: %w", sig, p.Pid, err)
 	}
 	return nil
 }
