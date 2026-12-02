@@ -15,7 +15,8 @@ trade.
 developer, gets code in the stack and the style that the model picks, with no
 linter and no check of the project's choices, and cannot judge that code in a
 review.
-**Touches:** `rules.md:98-104` the triggers of the conventions skills;
+**Touches:** `rules.md:98-104` the triggers of the conventions skills, read
+for its pinned sentence and its size, with no sentence added;
 `skills/review-loop/architecture-lens.md:19-22` the review lens reads the
 conventions skills by path; `skills/typescript-conventions/SKILL.md` the form
 of a conventions skill; `skills/github/SKILL.md:15-25` a table of moments with

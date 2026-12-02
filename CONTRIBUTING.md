@@ -196,8 +196,8 @@ It needs the history of the checkout down to #217. Run it after a change to
 `skills/github/citations.md` or to *Finishing* in `skills/github/merge.md`.
 `tests/go_conventions_eval.sh` asks Opus for a Go module in an empty folder,
 with the plugin of a ref: a `service`, an HTTP service with SQLite, or with
-`TASK=cli` a CLI tool that reads files. It runs two arms, the checkout and a
-base ref as `origin/main` for the control. Each run keeps its tree, and the
+`TASK=cli` a CLI tool that reads files. Run it with the checkout, and again
+with a base ref as `origin/main` for the control. Each run keeps its tree, and the
 eval holds it against each line of `tests/go_conventions_rules.txt`: the Go
 tools, `go` and `golangci-lint`, run on the module with the lint config of
 this checkout in both arms, and a judge on Opus reads the files for the lines
