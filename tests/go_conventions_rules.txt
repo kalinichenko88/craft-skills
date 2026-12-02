@@ -405,7 +405,7 @@ mock-in-package	open	tests.md	judge	service,client,cli		A mock of an interface w
 generated-mocks-fresh	open	tests.md	judge	service,client,cli		A generated mock is never edited by hand, and go generate runs after each change of its interface.
 mock-usage	open	tests.md	judge	service,client,cli		A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library		Tests start no real model, no paid API and no service that they do not own.
-real-cli-test	open	tests.md	judge	cli		A test of code that runs an easy-to-install tool runs the real tool in t.TempDir() and skips when exec.LookPath fails.
+real-cli-test	open	tests.md	judge	cli		A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
 helper-process	open	tests.md	judge	cli		A test of a supervised child runs the test binary itself in the role of the child.
 recorded-payloads	practice	tests.md	judge	client		A test of a tool or an API reads recorded payloads from testdata/, never invented ones.
 testdata-readme	open	tests.md	judge	none		testdata/README.md says how each capture was made.
