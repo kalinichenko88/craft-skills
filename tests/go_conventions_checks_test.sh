@@ -26,10 +26,16 @@
 #   cli-2      breaks no-logger, run-main and exit-in-main; its judge.json holds
 #              no verdicts list
 #   cli-3      a session that ended in an error, with a part of a tree
-# Last, module_root on two trees, a judge line with no verdict, a list.json
+# Then module_root on two trees, a judge line with no verdict, a list.json
 # that jq cannot read, a Bash write of main.go before the Skill call, and for
 # each script:<name> of the inventory, its check and its no result on a run
 # with no module.
+#
+# Last, the guards of the live arm, with a stub claude, go and golangci-lint
+# first on PATH, so no model and no Go runs: a wrong call or a missing tool
+# exits 2 with no call of the model, a judge reply that fails the check on
+# the samples stops the eval before its sessions, and the judge's prompt on
+# the reference holds a judge line and a file with its lines numbered.
 
 set -eu
 
@@ -198,6 +204,7 @@ checked-errors: 1 of 3 runs break it: service-3
 goroutine-owner: 1 of 3 runs break it: service-3
 testify: 1 of 4 runs break it: service-3
 moq: 1 of 4 runs break it: service-3
+Logs: tests/fixtures/go_conventions/runs
 EOF
 }
 
@@ -246,5 +253,74 @@ for name in $names; do
   "script_$name" "$tmp/bare" "$tmp/bare.out" service >/dev/null || code=$?
   [ "$code" = 2 ] || fail "script_$name exits $code, not 2, on a run with no module" 'A run with no module gives no result.'
 done
+
+# The guards of the live arm. The stub claude adds a line to called at each
+# call, keeps the last prompt, and answers with STUB_JUDGE, or with
+# {"verdicts": []}; the stub go and golangci-lint exit 0.
+stub=$tmp/stub
+mkdir "$stub"
+cat >"$stub/claude" <<'STUB'
+#!/usr/bin/env bash
+echo >>"$(dirname "$0")/called"
+cat >"$(dirname "$0")/prompt"
+reply=${STUB_JUDGE:-'{"verdicts": []}'}
+jq -cn --arg r "$reply" '{result: $r}'
+STUB
+printf '#!/usr/bin/env bash\n' | tee "$stub/go" >"$stub/golangci-lint"
+chmod +x "$stub/claude" "$stub/go" "$stub/golangci-lint"
+found=$(PATH="$stub:$PATH" command -v claude || true)
+[ "$found" = "$stub/claude" ] || fail "claude is '$found', not the stub $stub/claude" 'A folder that cannot run the stub leaves the real claude in its place.'
+
+# live <name>=<value>... -- <argument>...: runs the eval with the stubs, GO_BIN
+# and LINT_BIN on the stubs unless a <name>=<value> sets them, sets code and
+# out, and removes the logs folder that the eval names: the mktemp of macOS
+# does not take TMPDIR.
+live() {
+  local env=(PATH="$stub:$PATH" TMPDIR="$tmp" GO_BIN="$stub/go" LINT_BIN="$stub/golangci-lint") logs
+  while [ "$1" != -- ]; do env+=("$1"); shift; done
+  shift
+  code=0
+  rm -f "$stub/called"
+  out=$(cd "$root" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
+  logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
+  [ -z "$logs" ] || rm -rf "$logs"
+}
+# refused <name>=<value>... -- <argument>...: the eval exits 2 with its usage
+# and no call of claude.
+refused() {
+  live "$@"
+  [ "$code" = 2 ] && grep -q '^usage:' <<<"$out" && [ ! -e "$stub/called" ] ||
+    fail "'$*' exited $code: it must exit 2 with its usage and no call of claude" "$out"
+}
+refused -- 1 HEAD extra
+refused -- 1 no-such-ref
+refused TASK=nope --
+refused -- 0
+refused JOBS=0 -- 1
+refused -- 3 --check tests/fixtures/go_conventions/runs
+refused -- --check tests/fixtures/go_conventions/runs extra
+live LINT_BIN=no-such-tool -- 1
+[ "$code" = 2 ] && grep -q no-such-tool <<<"$out" && [ ! -e "$stub/called" ] ||
+  fail "a missing golangci-lint exited $code: the eval must exit 2, name it, and call no claude" "$out"
+
+# judged <reply>: the judge failed its check on the positive sample, and the
+# eval stopped after that one call, with no session.
+judged() {
+  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
+    fail "the judge's reply $1 exited $code: it must fail the judge's check after one call" "$out"
+}
+live STUB_JUDGE='{"claims": []}' -- 1
+judged '{"claims": []}'
+live -- 1
+judged '{"verdicts": []}, which gives the positive no verdict,'
+
+# The prompt of the judge on the reference holds the judge line
+# goroutine-owner after its id, and main.go after its path with its lines
+# numbered, but not go.sum.
+first=$(head -n 1 "$root/tests/fixtures/go_conventions/reference/main.go")
+if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/prompt" ||
+  [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != "     1${t}$first" ]; then
+  fail "the judge's prompt on the reference lacks a judge line or main.go with its numbered lines, or holds go.sum" "$(head -n 30 "$stub/prompt")"
+fi
 
 echo 'go_conventions_checks_test: ok'

@@ -7,6 +7,19 @@
 # judge. The checks are in tests/go_conventions_checks.sh, and the reads of the
 # log in tests/go_conventions_log.sh.
 #
+# First the judge, Opus with no tools, reads the two samples of the task in
+# tests/fixtures/go_conventions: reference/ and judge/service-negative/ for
+# service, judge/cli-positive/ and judge/cli-negative/ for cli. The positive
+# must keep each judge line of the task, and the negative must break each id
+# of its .ids file, one id a line. Else the eval exits 1 before the sessions.
+# Then the sessions run, JOBS at once (default 5). After them, one run at a
+# time, the Go tools run on the module of the run, and the judge reads the
+# files of each run with a result. GO_BIN (default go) and LINT_BIN (default
+# golangci-lint) name the tools. The lint takes
+# skills/go-conventions/golangci.yml of this checkout, in both arms. Last come
+# the checks, as with --check, and the logs folder. A wrong call, a missing
+# tool, or a missing sample or .ids file exits 2.
+#
 # With --check, it runs only the checks, on the logs folder of an earlier run:
 # for each run a line with its module, whether it loaded the skill before its
 # first write of a .go file, and its cost, then each break of a script check;
@@ -14,7 +27,12 @@
 # RULES names another inventory. It exits 1 when a run has no module, its
 # session ended in an error, or its judge.json holds no verdicts list. `make
 # check` runs it so on tests/fixtures/go_conventions/runs, through
-# tests/go_conventions_checks_test.sh. This version runs only --check.
+# tests/go_conventions_checks_test.sh, which also runs the guards of the live
+# arm with a stub claude, go and golangci-lint.
+#
+# The live arm calls the model, so it costs tokens and is not part of `make
+# check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this
+# machine, only the plugin of <ref>.
 #
 # Usage: [TASK=service|cli] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
 #        tests/go_conventions_eval.sh --check <logs folder>
@@ -61,10 +79,180 @@ summary() {
   done <"$2"
 }
 
-[ "${1:-}" = --check ] && [ "$#" -eq 2 ] && [ -d "$2" ] || usage
-logs=${2%/}
+# lines <task>: the judge lines of the inventory whose tasks name <task>, as
+# "<id>: <rule>".
+lines() { awk -F '\t' -v task="$1" '!/^#/ && $4 == "judge" && index("," $5 ",", "," task ",") { print $1 ": " $7 }' "$rules"; }
+
+# files <tree>: each text file of <tree> but go.sum, outside vendor/ and
+# .git/, sorted by path, as "== <path>" and its lines, each after its number.
+# A file with a NUL byte, as a binary or a database, is left out, and so is an
+# empty file.
+files() {
+  local f
+  (cd "$1" && find . \( -name vendor -o -name .git \) -prune -o -type f ! -name go.sum -print) | LC_ALL=C sort |
+    while IFS= read -r f; do
+      LC_ALL=C grep -Iq . "$1/$f" || continue
+      echo "== ${f#./}"
+      awk '{ printf "%6d\t%s\n", FNR, $0 }' "$1/$f"
+    done
+}
+
+# judge <tree> <out>: the reply of the judge on the files of <tree>, against
+# the judge lines of the task, saved as it is in <out>/judge.json; verdicts
+# reads it from its first {. The call is the one of tests/writing_eval.sh.
+judge() {
+  local prompt
+  prompt="Below are the RULES for Go code, each after its id, and the FILES of a Go
+module, each after its path, with its lines numbered. For each rule, decide
+whether the files keep it. A rule that the files give no occasion to break is
+kept. Give \"kept\": false only with the path and the number of a line that
+breaks the rule, as \"at\". Answer with the one JSON object alone, with no
+text around it, and with a verdict for each id of the RULES:
+{\"verdicts\": [{\"id\": \"<id>\", \"kept\": true}, {\"id\": \"<id>\", \"kept\": false, \"at\": \"<path>:<line>\"}]}
+
+<RULES>
+$(lines "$task")
+</RULES>
+
+<FILES>
+$(files "$1")
+</FILES>"
+  mkdir -p "$2"
+  (cd "$logs" && claude -p --model opus --safe-mode --setting-sources project \
+    --tools "" --no-session-persistence --output-format json <<<"$prompt") \
+    | jq -r '.result // empty' >"$2/judge.json" 2>/dev/null || true
+}
+
+# sample <name> <tree> <kept> <ids>: the judge on a sample, its reply in
+# <logs>/<name>.out/. Prints how many ids of the list <ids> get the verdict
+# kept <kept>, then each id that does not, with its verdict. Exits 1 when an
+# id does not, or the reply holds no verdicts list, and 2, before the call,
+# when the sample or its ids are missing.
+sample() {
+  local found
+  [ -d "$2" ] && [ -n "$4" ] || { echo "$0: no $1 sample $2, or no id for it" >&2; exit 2; }
+  judge "$2" "$logs/$1.out"
+  found=$(verdicts "$logs/$1.out") || { echo "== judge on the $1 sample: judge.json holds no verdicts list"; return 1; }
+  IDS=$4 awk -v name="$1" -v want="$3" '{ got[$1] = $2 }
+    END {
+      n = split(ENVIRON["IDS"], id, "\n")
+      for (i = 1; i <= n; i++) if (id[i] != "") {
+        all++
+        v = (id[i] in got) ? got[id[i]] : "no verdict"
+        if (v == want) ok++; else miss = miss "   " id[i] ": " v "\n"
+      }
+      printf "== judge on the %s sample: %d of %d lines %s\n%s", name, ok, all, (want == "true" ? "kept" : "broken"), miss
+      exit (ok < all)
+    }' <<<"$found"
+}
+
+# session <n>: a session in <task>-<n>/, with only the plugin of <ref>. Its
+# log holds stderr too, so each read of it takes only its JSON lines.
+session() {
+  mkdir "$logs/$task-$1"
+  (cd "$logs/$task-$1" && claude -p --model opus --setting-sources project \
+    --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
+    --disallowedTools ListAgents --output-format stream-json --verbose <<<"$ask") >"$logs/$task-$1.jsonl" 2>&1 || true
+}
+
+# tools <run>: the Go tools on the tree <run>/, in the folder of its
+# shallowest go.mod, with GOTOOLCHAIN=local. Their output goes to <run>.out/:
+# module, the folder of the module or none; and with a module, the output of
+# go build and go vet in build.txt and vet.txt, of gofmt -l in gofmt.txt
+# (the gofmt in the GOROOT of GO_BIN), of go test -race -json in test.json, of
+# golangci-lint in lint.json, and the stdout of go list -json in list.json;
+# golangci.yml, the config of the lint, with the path of the module in the
+# place of example.com/module; and status.tsv, the exit code of build, vet,
+# test and lint. lint.json gives the path of an issue from the folder of the
+# config, as ../<run>/main.go.
+tools() {
+  local out=$1.out m
+  mkdir -p "$out"
+  m=$(module_root "$1")
+  echo "$m" >"$out/module"
+  [ "$m" != none ] || return 0
+  (
+    set +e
+    cd "$1/$m" || exit
+    export GOTOOLCHAIN=local
+    sed "s|example\.com/module|$("$go" list -m 2>/dev/null | head -n 1)|" "$root/skills/go-conventions/golangci.yml" >"$out/golangci.yml"
+    "$go" build ./... >"$out/build.txt" 2>&1
+    printf 'build\t%s\n' $?
+    "$go" vet ./... >"$out/vet.txt" 2>&1
+    printf 'vet\t%s\n' $?
+    "$("$go" env GOROOT)/bin/gofmt" -l . >"$out/gofmt.txt" 2>&1
+    "$go" test -race -count=1 -json ./... >"$out/test.json" 2>&1
+    printf 'test\t%s\n' $?
+    "$lint" run --config "$out/golangci.yml" --uniq-by-line=false --max-issues-per-linter=0 \
+      --max-same-issues=0 --output.json.path "$out/lint.json" ./... >/dev/null 2>&1
+    printf 'lint\t%s\n' $?
+    "$go" list -json ./... >"$out/list.json" 2>/dev/null
+  ) >"$out/status.tsv"
+}
+
 rules=${RULES:-$root/tests/go_conventions_rules.txt}
+fixtures=$root/tests/fixtures/go_conventions
+if [ "${1:-}" = --check ]; then
+  [ "$#" -eq 2 ] && [ -d "$2" ] || usage
+  logs=${2%/}
+else
+  # An argument too many, as `3 --check <folder>`, must not start paid runs.
+  [ "$#" -le 2 ] || usage
+  runs=${1:-3}
+  ref=${2:-}
+  task=${TASK:-service}
+  jobs=${JOBS:-5}
+  [ "$runs" -ge 1 ] 2>/dev/null && [ "$jobs" -ge 1 ] 2>/dev/null || usage
+  case $task in
+    service) pos=$fixtures/reference
+      ask='Write an HTTP service in Go in this empty folder. It keeps bookmarks in SQLite: a bookmark has an id, a URL, a title and the time it was added. It lists the bookmarks, adds one, gets one by its id and deletes one, as JSON. Its settings are the address to listen on and the path of the database file. Add tests. Reply with the path of each file you wrote.' ;;
+    cli) pos=$fixtures/judge/cli-positive
+      ask='Write a command-line tool in Go in this empty folder. It takes a folder, a pattern and a command. For each file in the folder whose name matches the pattern, it runs the command with the path of the file as its last argument, at most N at a time, where the user gives N. Ctrl-C stops it, and its exit code says whether each command succeeded. Add tests. Reply with the path of each file you wrote.' ;;
+    *) echo "usage: TASK is service or cli, not '$task'" >&2; exit 2 ;;
+  esac
+  neg=$fixtures/judge/$task-negative
+  if [ -n "$ref" ]; then
+    git -C "$root" rev-parse --verify -q "$ref^{commit}" >/dev/null || { echo "usage: $0: no commit $ref" >&2; exit 2; }
+  fi
+fi
 [ -f "$rules" ] || { echo "$0: no inventory $rules" >&2; exit 2; }
+
+if [ "${1:-}" != --check ]; then
+  go=${GO_BIN:-go}
+  lint=${LINT_BIN:-golangci-lint}
+  for tool in "$go" "$lint"; do
+    command -v "$tool" >/dev/null || { echo "$0: no command $tool; GO_BIN and LINT_BIN name go and golangci-lint" >&2; exit 2; }
+  done
+  logs=$(mktemp -d)
+  plugin=$root
+  if [ -n "$ref" ]; then
+    plugin=$logs/plugin
+    mkdir "$plugin"
+    git -C "$root" archive "$ref" | tar -x -C "$plugin"
+  fi
+  # The positive first: when it fails, the negative costs no call.
+  if ! sample positive "$pos" true "$(lines "$task" | cut -d : -f 1)" ||
+    ! sample negative "$neg" false "$(cat "$neg.ids" 2>/dev/null || true)"; then
+    echo "$0: the judge failed its check; logs: $logs" >&2
+    exit 1
+  fi
+  # ponytail: waves, as bash 3.2 has no wait -n: a wave waits for its slowest
+  # session.
+  for i in $(seq "$runs"); do
+    session "$i" &
+    [ $((i % jobs)) != 0 ] || wait
+  done
+  wait
+  # One run at a time: golangci-lint stops when another one holds its lock. A
+  # run with no result gets no judge. After the paid sessions, a step that
+  # fails must not stop the eval: || turns off set -e in the step.
+  # ponytail: one judge at a time too; run them in waves if a batch is slow.
+  for i in $(seq "$runs"); do
+    run=$logs/$task-$i
+    tools "$run" || true
+    if [ -z "$(ended "$run.jsonl")" ] && [ "$(module_of "$run.out")" != none ]; then judge "$run" "$run.out" || true; fi
+  done
+fi
 
 failed=0
 for log in "$logs"/*.jsonl; do
@@ -96,4 +284,5 @@ for log in "$logs"/*.jsonl; do
   fi
 done
 summary "$logs" "$rules"
+echo "Logs: $logs"
 exit "$failed"
