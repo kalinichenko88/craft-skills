@@ -81,11 +81,12 @@ For a new module, or a module with no `.golangci.yml` or no `check` target:
    its docs say, not with `go install` or `go tool`.
 4. Run the check before the work is done: zero issues.
 
-From the docs of golangci-lint v2.15.0, its latest release on 2026-12-02:
+From the docs of golangci-lint, with the release that step 3 looks up in the
+place of `vX.Y.Z`:
 
 ```make
 # the release of golangci-lint that check needs; lint-install installs it
-GOLANGCI_LINT_VERSION := v2.15.0
+GOLANGCI_LINT_VERSION := vX.Y.Z
 # the name and the checksum of each Go file, to see what go generate changes
 GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
 
