@@ -16,7 +16,9 @@
 # its expected.txt. Its rules.txt holds the lines of the inventory for each
 # script check, one lint line and one judge line. service-1 and cli-1 are the
 # pilot runs of the eval, one session of each task on the base, trimmed as
-# service-2 below: their logs keep only the tool calls and the result lines,
+# service-2 below. The ask of service-1 did not yet end with "Do not ask
+# questions", and the lint of both ran again with the config in their
+# .out/golangci.yml. Their logs keep only the tool calls and the result lines,
 # with the fields that the checks read; judge.json, the verdicts of the judge
 # line; judge-call.json, only is_error, duration_ms, result, total_cost_usd
 # and usage; and /work stands for the logs folder, /tmp for the temp folder of
@@ -170,8 +172,7 @@ for dir in reference judge/service-negative judge/cli-positive judge/cli-negativ
     fail "$dir/.golangci.yml is not skills/go-conventions/golangci.yml with the module path '$module'" "$(diff <(echo "$want") <(echo "$got") || true)"
 done
 
-# It exits 1 for service-5, cli-3 and cli-2, each with its reason in
-# expected.txt.
+# It exits 1 for service-5, cli-3 and cli-2: expected.txt gives the reasons.
 runs=$fixtures/runs
 code=0
 out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs 2>&1) || code=$?
