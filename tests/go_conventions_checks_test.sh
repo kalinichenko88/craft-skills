@@ -12,15 +12,21 @@
 # task, and the .golangci.yml of each sample is the config of the skill.
 #
 # Then it runs the checks of tests/go_conventions_eval.sh, with no Go, on the
-# built cases of tests/fixtures/go_conventions/runs, and compares the output
-# with its expected.txt. Its rules.txt holds the lines of the inventory for
-# each script check, one lint line and one judge line. service-2 is a copy of
+# cases of tests/fixtures/go_conventions/runs, and compares the output with
+# its expected.txt. Its rules.txt holds the lines of the inventory for each
+# script check, one lint line and one judge line. service-1 and cli-1 are the
+# pilot runs of the eval, one session of each task on the base, trimmed as
+# service-2 below: their logs keep only the tool calls and the result lines,
+# with the fields that the checks read; judge.json, the verdicts of the judge
+# line; judge-call.json, only is_error, duration_ms, result, total_cost_usd
+# and usage; and /work stands for the logs folder. The session of cli-1
+# stopped at the product check and wrote no module. service-2 is a copy of
 # reference/ as it was when the cases were built, with no go.sum, and with the
 # output of the Go tools of a run on it, trimmed:
 # list.json with no Deps, Target, Stale and StaleReason, and test.json with no
 # output events. Its log and its judge.json are written by hand, and keep each
-# line. The other cases are changed copies of it, each change in the tree and
-# in the output of the tools on the changed tree:
+# line. The other built cases are changed copies of it, each change in the
+# tree and in the output of the tools on the changed tree:
 #   service-3  breaks each line that a service can break; go build passes and
 #              go vet fails; the Skill call comes after the first Write of a
 #              .go file; judge.json holds a line of text before its JSON, and
@@ -165,13 +171,13 @@ for dir in reference judge/service-negative judge/cli-positive judge/cli-negativ
     fail "$dir/.golangci.yml is not skills/go-conventions/golangci.yml with the module path '$module'" "$(diff <(echo "$want") <(echo "$got") || true)"
 done
 
-# It exits 1 for service-5, cli-3 and cli-2, each with its reason in
+# It exits 1 for service-5, cli-3, cli-2 and cli-1, each with its reason in
 # expected.txt.
 runs=$fixtures/runs
 code=0
 out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs 2>&1) || code=$?
-[ "$code" = 1 ] || fail "--check on the built cases exited $code, not 1" "$out"
-[ "$out" = "$(cat "$runs/expected.txt")" ] || fail '--check gives other verdicts on the built cases (- expected, + got)' "$(diff "$runs/expected.txt" - <<<"$out" || true)"
+[ "$code" = 1 ] || fail "--check on the cases of runs/ exited $code, not 1" "$out"
+[ "$out" = "$(cat "$runs/expected.txt")" ] || fail '--check gives other verdicts on the cases of runs/ (- expected, + got)' "$(diff "$runs/expected.txt" - <<<"$out" || true)"
 
 # shellcheck source=tests/go_conventions_checks.sh
 . "$root/tests/go_conventions_checks.sh"

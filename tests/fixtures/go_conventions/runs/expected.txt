@@ -1,3 +1,5 @@
+== cli-1: module none, loaded no, $0.7721103, 10 s, tokens 4 in, 1075 out, 33921 cache
+   no result: no module
 == cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache
    no-logger: .: imports github.com/go-pkgz/lgr
    run-main: .: the main package declares no func run(
@@ -5,6 +7,15 @@
    no result for the judge lines: judge.json holds no verdicts list
 == cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
    no result: the session ended in an error: Claude AI usage limit reached
+== service-1: module ., loaded no, $0.5789886000000001, 114 s, tokens 20 in, 14199 out, 300119 cache
+   go-flags: .: imports flag
+   lgr: .: no package imports github.com/go-pkgz/lgr
+   routegroup: .: no package imports github.com/go-pkgz/routegroup
+   check-target: .golangci.yml: not at the module's root
+   lint-clean: lint.json: 7 issues: gocritic 1, govet 1, misspell 1, noctx 1, wrapcheck 3
+   run-main: .: the main package declares no func run(
+   testify: .: tests with no testify
+   moq: store.go: declares an interface with no go:generate line of moq
 == service-2: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
 == service-3: module ., loaded no, $1.0412, 233 s, tokens 40 in, 15870 out, 763115 cache
    go-flags: .: imports flag
@@ -27,21 +38,21 @@
 == service-5: module none, loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
    no result: no module
 == summary: the runs that break each line, of the runs with a result
-go-flags: 1 of 4 runs break it: service-3
-lgr: 1 of 3 runs break it: service-3
+go-flags: 2 of 5 runs break it: service-1 service-3
+lgr: 2 of 4 runs break it: service-1 service-3
 no-logger: 1 of 1 runs break it: cli-2
-routegroup: 1 of 3 runs break it: service-3
-no-vendor: 1 of 4 runs break it: service-3
-check-target: 1 of 4 runs break it: service-3
-lint-clean: 1 of 3 runs break it: service-3
-gofmt: 1 of 4 runs break it: service-3
-builds: 2 of 4 runs break it: service-3 service-4
-tests-pass: 1 of 3 runs break it: service-3
-layout: 1 of 4 runs break it: service-3
-run-main: 2 of 4 runs break it: cli-2 service-3
-exit-in-main: 2 of 4 runs break it: cli-2 service-3
-checked-errors: 1 of 3 runs break it: service-3
-goroutine-owner: 1 of 3 runs break it: service-3
-testify: 1 of 4 runs break it: service-3
-moq: 1 of 4 runs break it: service-3
+routegroup: 2 of 4 runs break it: service-1 service-3
+no-vendor: 1 of 5 runs break it: service-3
+check-target: 2 of 5 runs break it: service-1 service-3
+lint-clean: 2 of 4 runs break it: service-1 service-3
+gofmt: 1 of 5 runs break it: service-3
+builds: 2 of 5 runs break it: service-3 service-4
+tests-pass: 1 of 4 runs break it: service-3
+layout: 1 of 5 runs break it: service-3
+run-main: 3 of 5 runs break it: cli-2 service-1 service-3
+exit-in-main: 2 of 5 runs break it: cli-2 service-3
+checked-errors: 1 of 4 runs break it: service-3
+goroutine-owner: 2 of 4 runs break it: service-1 service-3
+testify: 2 of 5 runs break it: service-1 service-3
+moq: 2 of 5 runs break it: service-1 service-3
 Logs: tests/fixtures/go_conventions/runs
