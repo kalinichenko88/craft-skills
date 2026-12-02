@@ -389,6 +389,8 @@ the build, in a few lines.
   `function-length` (#520).
 - A linter that the pinned version does not have, or one that gives false
   findings in the eval, leaves the config, with the reason in a comment.
+  After the pilot, bodyclose and gosec left the config, and the lines
+  `close-body`, `file-modes` and `server-timeouts` of the inventory are out.
 
 ### The side files
 

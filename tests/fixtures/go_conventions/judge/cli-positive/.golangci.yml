@@ -7,7 +7,8 @@ linters:
   enable:
     - asciicheck
     - bidichk
-    - bodyclose
+    # Not bodyclose: it does not see a Close in t.Cleanup, and in the pilot it
+    # reported each response of a test helper that closes the body there.
     - copyloopvar
     - dupl
     - durationcheck
@@ -20,7 +21,9 @@ linters:
     - gocritic
     - gocyclo
     - godoclint
-    - gosec
+    # Not gosec: in the pilot, its G104 reported each unchecked Close, which
+    # the errcheck exclusion below lets pass, and its G706 reported a log line
+    # of the program's own settings as a log injection.
     - govet
     - ineffassign
     - intrange

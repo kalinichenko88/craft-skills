@@ -265,7 +265,7 @@ operator-command-sh	open	concurrency.md	judge	none		An operator-configured comma
 os-root	practice	concurrency.md	judge	cli		A write to a path that comes from data or config goes through os.Root.
 atomic-write	practice	concurrency.md	judge	cli		A file is written to a temporary file in the same folder and then renamed over its path.
 one-write-helper	open	concurrency.md	judge	cli		Each file goes through one write helper.
-file-modes	practice	concurrency.md	lint:gosec	service,cli		A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
+file-modes	practice	concurrency.md	lint:gosec	none	out gosec left golangci.yml: G104 and G706 gave false findings in the pilot	A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
 create-mode	practice	concurrency.md	judge	service,cli		A file that the code creates has mode 0o600, even when it comes from os.Create.
 octal-form	choice	SKILL.md	lint:gocritic	service,cli		A file mode is written in the 0o form.
 claim-excl	practice	concurrency.md	judge	none		A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
@@ -302,7 +302,7 @@ login-lockout	practice	http.md	judge	none		Repeated failed logins lock out their
 security-headers	practice	http.md	judge	service		Replies carry Content-Security-Policy and X-Content-Type-Options: nosniff, and user content gets Content-Security-Policy: sandbox.
 debug-closed	practice	http.md	judge	service		Debug endpoints, as pprof and metrics, are closed by default.
 no-secret-url	practice	http.md	judge	service,client		A secret never goes into a URL.
-server-timeouts	practice	http.md	lint:gosec	service		Each http.Server sets ReadHeaderTimeout or ReadTimeout, and no server starts through http.ListenAndServe.
+server-timeouts	practice	http.md	lint:gosec	none	out gosec left golangci.yml: G104 and G706 gave false findings in the pilot	Each http.Server sets ReadHeaderTimeout or ReadTimeout, and no server starts through http.ListenAndServe.
 server-write-idle-timeouts	practice	http.md	judge	service		Each http.Server sets a WriteTimeout and an IdleTimeout.
 sse	open	http.md	judge	none		Server-sent events go through github.com/tmaxmax/go-sse.
 sse-deadline	practice	http.md	judge	none		Each server-sent event gets a write deadline through http.ResponseController.
@@ -428,7 +428,7 @@ dupl	choice	SKILL.md	lint:dupl	service,client,cli,library		No block of code outs
 line-length	choice	SKILL.md	lint:lll	service,client,cli,library		A line of code has at most 140 characters.
 error-names	choice	SKILL.md	lint:errname	service,client,cli,library		A sentinel error is named ErrX, and an error type XError.
 nilerr	practice	SKILL.md	lint:nilerr	service,client,cli,library		A function does not return a nil error after it checked an error that is not nil.
-close-body	practice	http.md	lint:bodyclose	service,client		Code closes the body of each HTTP response.
+close-body	practice	http.md	lint:bodyclose	none	out bodyclose left golangci.yml: it gave false findings in the pilot	Code closes the body of each HTTP response.
 request-context	practice	concurrency.md	lint:noctx	client,cli		Code outside tests sends an HTTP request and starts a command through a call that takes a context.
 close-rows	practice	storage.md	lint:sqlclosecheck	service		Code closes each sql.Rows and sql.Stmt.
 no-loop-context	practice	concurrency.md	lint:fatcontext	service,client,cli		A loop does not wrap its context again on each pass.

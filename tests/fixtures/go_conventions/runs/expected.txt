@@ -12,7 +12,7 @@
    routegroup: .: no package imports github.com/go-pkgz/routegroup
    no-vendor: vendor: a vendor folder
    check-target: Makefile: not at the module's root
-   lint-clean: lint.json: 5 issues: errcheck 1, gofmt 1, goimports 1, gosec 1, govet 1
+   lint-clean: lint.json: 4 issues: errcheck 1, gofmt 1, goimports 1, govet 1
    gofmt: main.go: not formatted
    builds: main.go:81:31: log.Printf format %d has arg opts.Address of wrong type string
    tests-pass: example.com/bookmarks: its tests do not build
