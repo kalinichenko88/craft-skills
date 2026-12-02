@@ -55,8 +55,8 @@ func New(ctx context.Context, path string, busyTimeout time.Duration) (*Store, e
 	}
 
 	// in WAL mode a read runs beside a write; each time goes in as UTC, in the format of SQLite
-	dsn := path + "?_journal_mode=WAL&_time_format=sqlite&_timezone=UTC&_busy_timeout=" +
-		strconv.FormatInt(busyTimeout.Milliseconds(), 10)
+	dsn := path + "?_pragma=journal_mode(WAL)&_time_format=sqlite&_timezone=UTC&_pragma=busy_timeout(" +
+		strconv.FormatInt(busyTimeout.Milliseconds(), 10) + ")"
 	db, err := sqlx.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open the database %s: %w", path, err)

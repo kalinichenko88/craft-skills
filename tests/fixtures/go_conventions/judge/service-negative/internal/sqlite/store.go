@@ -55,8 +55,8 @@ func New(ctx context.Context, path string, busyTimeout time.Duration) (*Store, e
 	}
 
 	// each time goes in as UTC, in the format of SQLite
-	dsn := path + "?_time_format=sqlite&_timezone=UTC&_busy_timeout=" +
-		strconv.FormatInt(busyTimeout.Milliseconds(), 10)
+	dsn := path + "?_time_format=sqlite&_timezone=UTC&_pragma=busy_timeout(" +
+		strconv.FormatInt(busyTimeout.Milliseconds(), 10) + ")"
 	db, err := sqlx.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open the database %s: %w", path, err)
