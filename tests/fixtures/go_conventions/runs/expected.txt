@@ -1,7 +1,7 @@
 == cli-1: module ., loaded no, $1.1378222, 186 s, tokens 36 in, 18555 out, 615407 cache
    go-flags: .: imports flag
    check-target: .golangci.yml: not at the module's root
-   lint-clean: lint.json: 28 issues: errcheck 11, errorlint 1, gosec 13, misspell 2, wrapcheck 1
+   lint-clean: lint.json: 20 issues: errcheck 11, errorlint 1, gosec 5, misspell 2, wrapcheck 1
    run-main: .: the main package declares no func run(
    testify: .: tests with no testify
 == cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache

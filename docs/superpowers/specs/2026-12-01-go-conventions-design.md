@@ -399,11 +399,14 @@ the build, in a few lines.
   reason in a comment. A false finding in the eval goes out through its
   narrowest exclusion, a rule of the linter or a path, with the reason in a
   comment. The linter leaves only when no exclusion stops it. So gosec and
-  bodyclose stay: gosec runs without G104, which repeats the check of
+  bodyclose stay. gosec runs without G104, which repeats the check of
   errcheck and does not know the exclusions of errcheck, and without G706,
-  which reports the program's own settings as tainted input; bodyclose does
-  not run on `_test.go` files, as it does not see a `Close` in `t.Cleanup` or
-  in a test helper.
+  which reports the program's own settings as tainted input. In `_test.go`
+  files, gosec also runs without G204 and G702, as a test starts its own
+  binary, without G304 and G703, as it reads and writes the files of its temp
+  folder, and without G115, as a small count in a test does not overflow. It
+  still checks the modes of files there. bodyclose does not run on `_test.go`
+  files, as it does not see a `Close` in `t.Cleanup` or in a test helper.
 
 ### The side files
 

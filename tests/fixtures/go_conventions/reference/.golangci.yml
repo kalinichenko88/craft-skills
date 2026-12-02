@@ -118,6 +118,12 @@ linters:
       # bodyclose does not see a Close in t.Cleanup or in a test helper.
       - linters: [bodyclose]
         path: _test\.go$
+      # A test starts its own binary (G204, G702) and reads and writes the files
+      # of its temp folder (G304, G703), and a small count in a test does not
+      # overflow (G115). gosec still checks the modes of files in tests.
+      - linters: [gosec]
+        path: _test\.go$
+        text: "^G(115|204|304|702|703):"
       # Each unchecked Close. The error of a write can show only at Close, so
       # the code still checks the Close of a file that it wrote.
       - linters: [errcheck]
