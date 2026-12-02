@@ -40,8 +40,9 @@
 # call of the model, a judge reply that fails the check on the samples stops
 # the eval before its sessions, and the judge's prompt on the reference holds
 # a judge line and a file with its lines numbered. Then the whole arm, on a
-# copy of the eval and its samples: the sessions, the tools and the judge of
-# each run, their TMPDIRs, and the Logs: line at the end.
+# copy of the eval and its samples: the sessions and their isolation flags,
+# the tools and the judge of each run, their TMPDIRs, and the Logs: line at
+# the end.
 
 set -eu
 
@@ -296,7 +297,8 @@ rm -rf "$logs"
 # and the judge of each run with a result: only run 1, as run 2 has no module
 # and run 3 ended in an error. go list -json, the last tool of a run, fails,
 # and the eval still ends with Logs:. Each session and each tool runs with
-# <run>.tmp as TMPDIR, and the eval removes it.
+# <run>.tmp as TMPDIR, and the eval removes it. Each session gets no MCP
+# server and no setting of this machine or its account.
 echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE"
 live JOBS=2 -- 3
 [ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
@@ -310,6 +312,8 @@ build vet test lint"
 [ "$got" = "$want" ] || fail 'the .out folders of the live arm hold other files, or status.tsv has another order' "$got"
 log=$(cat "$stub/tools.log")
 [ "$(grep -c '^claude ' <<<"$log")" = 3 ] || fail 'the live arm ran another number of sessions than 3' "$log"
+[ -z "$(awk '/^claude / && !(/ --strict-mcp-config( |$)/ && / --setting-sources project( |$)/)' <<<"$log")" ] ||
+  fail 'a session ran without --strict-mcp-config and --setting-sources project' "$log"
 [ -z "$(awk -v l="$logs" '$3 != l "/" $2 ".tmp"' <<<"$log")" ] || fail 'a session or a tool ran with a TMPDIR other than <run>.tmp' "$log"
 grep -qxF "go service-1 $logs/service-1.tmp build -o /dev/null ./..." <<<"$log" || fail 'run 1 has no go build -o /dev/null ./...' "$log"
 [ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"

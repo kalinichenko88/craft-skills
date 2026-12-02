@@ -511,11 +511,12 @@ is the positive sample of `service`.
 ### A run
 
 A run is a session in a folder of its own, with only the plugin of `<ref>`,
-as `tests/writing_eval.sh` runs one:
+as `tests/writing_eval.sh` runs one, and with no MCP server: with no
+`--mcp-config`, `--strict-mcp-config` keeps out each connector of the account.
 
 ```bash
-claude -p --model opus --setting-sources project --plugin-dir "$plugin" \
-  --dangerously-skip-permissions --no-session-persistence \
+claude -p --model opus --setting-sources project --strict-mcp-config \
+  --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
   --disallowedTools ListAgents --output-format stream-json --verbose
 ```
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # The stub claude of tests/go_conventions_checks_test.sh, which copies it into
 # its stub folder. It adds a line to called at each call. On a session, in the
-# folder <task>-<n>, it logs its run and its TMPDIR to tools.log, writes a
-# module at the root of each run but run 2, and ends run 3 in an error. On a
-# judge prompt, it keeps the prompt, and answers STUB_JUDGE, or keeps each
-# line of the prompt, but breaks each one when a file of the prompt is
-# NEGATIVE, in a result with a cost.
+# folder <task>-<n>, it logs its run, its TMPDIR and its arguments to
+# tools.log, writes a module at the root of each run but run 2, and ends run 3
+# in an error. On a judge prompt, it keeps the prompt, and answers STUB_JUDGE,
+# or keeps each line of the prompt, but breaks each one when a file of the
+# prompt is NEGATIVE, in a result with a cost.
 # shellcheck disable=SC2016 # the $ of jq programs
 d=$(dirname "$0") n=${PWD##*-}
 echo >>"$d/called"
 if [[ $* == *stream-json* ]]; then
-  echo "claude ${PWD##*/} $TMPDIR" >>"$d/tools.log"
+  echo "claude ${PWD##*/} $TMPDIR $*" >>"$d/tools.log"
   [ "$n" = 2 ] || echo 'module example.com/stub' >go.mod
   exec jq -cn --argjson e "$([ "$n" = 3 ] && echo true || echo false)" '{type: "result", is_error: $e, result: "a stub reply", total_cost_usd: 1}'
 fi

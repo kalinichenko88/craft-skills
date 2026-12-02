@@ -36,7 +36,7 @@
 #
 # The live arm calls the model, so it costs tokens and is not part of `make
 # check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this
-# machine, only the plugin of <ref>.
+# machine and no MCP server of its account, only the plugin of <ref>.
 #
 # Usage: [TASK=service|cli] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
 #        tests/go_conventions_eval.sh --check <logs folder>
@@ -154,12 +154,13 @@ sample() {
 
 # session <n>: a session in <task>-<n>/, with only the plugin of <ref> and
 # <task>-<n>.tmp/ as its TMPDIR: a golangci-lint that it runs takes no lock of
-# another session. Its log holds stderr too, so each read of it takes only its
-# JSON lines.
+# another session. --strict-mcp-config with no --mcp-config gives it no MCP
+# server, as a connector of the account. Its log holds stderr too, so each
+# read of it takes only its JSON lines.
 session() {
   mkdir "$logs/$task-$1" "$logs/$task-$1.tmp"
   (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" claude -p --model opus --setting-sources project \
-    --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
+    --strict-mcp-config --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
     --disallowedTools ListAgents --output-format stream-json --verbose <<<"$ask") >"$logs/$task-$1.jsonl" 2>&1 || true
 }
 
