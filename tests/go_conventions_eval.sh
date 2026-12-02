@@ -28,6 +28,39 @@ usage() { echo "usage: [TASK=service|cli] [JOBS=<n>] $0 [runs, at least 1] [ref]
 # shellcheck source=tests/go_conventions_log.sh
 . "$root/tests/go_conventions_log.sh"
 
+# summary <logs> <rules>: for each line of <rules> whose tasks name the task
+# of a run of <logs>, the runs that break it, of the runs with a result. A run
+# whose session gives no result, or that has no module, has none.
+# ponytail: one result_of for each line and run, each with its own jq or
+# script check; read the verdicts and the issues of a run once if the whole
+# inventory gets slow.
+summary() {
+  local log name tasks="" runs="" id check lines t named n b list tab
+  tab=$(printf '\t')
+  for log in "$1"/*.jsonl; do
+    [ -f "$log" ] || continue
+    name=${log##*/} && name=${name%.jsonl}
+    tasks="$tasks ${name%-*}"
+    [ -n "$(ended "$log")" ] || [ "$(module_of "$1/$name.out")" = none ] || runs="$runs $name"
+  done
+  echo "== summary: the runs that break each line, of the runs with a result"
+  while IFS=$tab read -r id _ _ check lines _; do
+    case $id in '#'* | '') continue ;; esac
+    named=0
+    for t in $tasks; do case ,$lines, in *,"$t",*) named=1 ;; esac; done
+    [ "$named" = 1 ] || continue
+    n=0 b=0 list=""
+    for name in $runs; do
+      case ,$lines, in *,"${name%-*}",*) ;; *) continue ;; esac
+      case $(result_of "$check" "$id" "$1/$name" "$1/$name.out" "${name%-*}" </dev/null) in
+        kept) n=$((n + 1)) ;;
+        broken) n=$((n + 1)) b=$((b + 1)) list="$list $name" ;;
+      esac
+    done
+    echo "$id: $b of $n runs break it${list:+:$list}"
+  done <"$2"
+}
+
 [ "${1:-}" = --check ] && [ "$#" -eq 2 ] && [ -d "$2" ] || usage
 logs=${2%/}
 rules=${RULES:-$root/tests/go_conventions_rules.txt}

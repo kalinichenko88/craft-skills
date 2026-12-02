@@ -2,8 +2,8 @@
 # Sourced by tests/go_conventions_eval.sh: the checks of its runs. A run
 # <task>-<n> leaves in the logs folder its log <task>-<n>.jsonl, its tree
 # <task>-<n>/ and the output of the Go tools in <task>-<n>.out/. The checks
-# read only these, so they need no Go. $root is the checkout, as the eval sets
-# it, and summary takes ended from tests/go_conventions_log.sh.
+# read only these, so they need no Go. $root is the checkout, as the eval
+# sets it.
 # shellcheck disable=SC2016,SC2154 # the $ of jq and awk programs; root comes from the eval
 
 # The packages of list.json, a stream of objects, as one array, each with its
@@ -73,7 +73,7 @@ imported() {
 # Each script check, script_<name> <tree> <out> <task>, exits 0 when the run
 # keeps its line, 1 when it breaks it, with one line <path>: <what>, and 2
 # when it gives no result: always when the run has no module, and when an
-# output that it reads is missing.
+# output that it reads is missing, or jq cannot read list.json or lint.json.
 
 # builds: kept when go build and go vet exit 0. A break gives the first line
 # of their output that points at a .go file. It sees only their exit codes.
@@ -158,13 +158,15 @@ script_no-vendor() {
 # break names the first package that breaks it. A folder of such a name with
 # no .go file of its own, as models in internal/models/user, passes unseen.
 script_layout() {
+  local bad
   moddir "$1" "$2" && [ -s "$2/list.json" ] || return 2
-  broke "$(jq -rs "$pkgs"' | .[] | (.folder | split("/")) as $p
+  bad=$(jq -rs "$pkgs"' | first(.[] | (.folder | split("/")) as $p
     | if .Name == "main" and .folder != "." and ($p[0] != "cmd" or ($p | length) != 2) then "\(.folder): a main package outside the root and cmd/<name>"
       elif $p[0] == "pkg" then "\(.folder): a package in pkg/"
       elif $p[0] == "internal" and ($p | length) > 4 then "\(.folder): a package more than three folders down in internal/"
       elif $p[-1] | IN("models", "services", "utils", "helpers", "common", "types") then "\(.folder): a package folder named \($p[-1])"
-      else empty end' "$2/list.json" | head -n 1)"
+      else empty end)' "$2/list.json") || return 2
+  broke "$bad"
 }
 
 # go-flags: a main package imports github.com/jessevdk/go-flags, and no
@@ -201,9 +203,9 @@ script_testify() {
   local bad
   moddir "$1" "$2" && [ -s "$2/list.json" ] || return 2
   bad=$(jq -rs "$pkgs"' | map(select((.TestGoFiles // []) + (.XTestGoFiles // []) | length > 0))
-    | if length == 0 then "none" else .[]
+    | if length == 0 then "none" else first(.[]
       | select((.TestImports // []) + (.XTestImports // []) | any(IN("github.com/stretchr/testify/require", "github.com/stretchr/testify/assert")) | not)
-      | "\(.folder): tests with no testify" end' "$2/list.json" | head -n 1)
+      | "\(.folder): tests with no testify") end' "$2/list.json") || return 2
   [ "$bad" != none ] || return 2
   broke "$bad"
 }
@@ -293,37 +295,4 @@ result_of() {
     *) code=2 ;;
   esac
   case $code in 0) echo kept ;; 1) echo broken ;; *) echo none ;; esac
-}
-
-# summary <logs> <rules>: for each line of <rules> whose tasks name the task
-# of a run of <logs>, the runs that break it, of the runs with a result. A run
-# whose session gives no result, or that has no module, has none.
-# ponytail: one result_of for each line and run, each with its own jq or
-# script check; read the verdicts and the issues of a run once if the whole
-# inventory gets slow.
-summary() {
-  local log name tasks="" runs="" id check lines t named n b list tab
-  tab=$(printf '\t')
-  for log in "$1"/*.jsonl; do
-    [ -f "$log" ] || continue
-    name=${log##*/} && name=${name%.jsonl}
-    tasks="$tasks ${name%-*}"
-    [ -n "$(ended "$log")" ] || [ "$(module_of "$1/$name.out")" = none ] || runs="$runs $name"
-  done
-  echo "== summary: the runs that break each line, of the runs with a result"
-  while IFS=$tab read -r id _ _ check lines _; do
-    case $id in '#'* | '') continue ;; esac
-    named=0
-    for t in $tasks; do case ,$lines, in *,"$t",*) named=1 ;; esac; done
-    [ "$named" = 1 ] || continue
-    n=0 b=0 list=""
-    for name in $runs; do
-      case ,$lines, in *,"${name%-*}",*) ;; *) continue ;; esac
-      case $(result_of "$check" "$id" "$1/$name" "$1/$name.out" "${name%-*}" </dev/null) in
-        kept) n=$((n + 1)) ;;
-        broken) n=$((n + 1)) b=$((b + 1)) list="$list $name" ;;
-      esac
-    done
-    echo "$id: $b of $n runs break it${list:+:$list}"
-  done <"$2"
 }

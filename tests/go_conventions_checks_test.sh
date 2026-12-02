@@ -26,8 +26,10 @@
 #   cli-2      breaks no-logger, run-main and exit-in-main; its judge.json holds
 #              no verdicts list
 #   cli-3      a session that ended in an error, with a part of a tree
-# Last, module_root on two trees, a judge line with no verdict, and a check of
-# the eval for each script:<name> of the inventory.
+# Last, module_root on two trees, a judge line with no verdict, a list.json
+# that jq cannot read, a Bash write of main.go before the Skill call, and for
+# each script:<name> of the inventory, its check and its no result on a run
+# with no module.
 
 set -eu
 
@@ -207,6 +209,8 @@ out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_
 
 # shellcheck source=tests/go_conventions_checks.sh
 . "$root/tests/go_conventions_checks.sh"
+# shellcheck source=tests/go_conventions_log.sh
+. "$root/tests/go_conventions_log.sh"
 mkdir -p "$tmp/one/app" "$tmp/deep/a/b"
 touch "$tmp/one/app/go.mod" "$tmp/deep/a/b/go.mod"
 [ "$(module_root "$tmp/one")" = app ] || fail 'module_root of a tree with app/go.mod is not app' "$(module_root "$tmp/one")"
@@ -217,6 +221,22 @@ echo . >"$tmp/run.out/module"
 echo '{"verdicts": []}' >"$tmp/run.out/judge.json"
 got=$(result_of judge goroutine-owner "$tmp/run" "$tmp/run.out" service)
 [ "$got" = none ] || fail "a judge line with no verdict gives $got, not none" "judge.json: {\"verdicts\": []}"
+
+# The checks that read list.json give no result when jq cannot read it, as
+# with the stderr of go list before its JSON.
+runs=$root/tests/fixtures/go_conventions/runs
+mkdir "$tmp/noisy.out"
+echo . >"$tmp/noisy.out/module"
+{ echo 'go: warning: "./..." matched no packages'; cat "$runs/service-2.out/list.json"; } >"$tmp/noisy.out/list.json"
+for name in layout testify run-main go-flags lgr no-logger routegroup; do
+  code=0
+  "script_$name" "$runs/service-2" "$tmp/noisy.out" service >/dev/null 2>&1 || code=$?
+  [ "$code" = 2 ] || fail "script_$name exits $code, not 2, on a list.json that jq cannot read" "$(head -n 1 "$tmp/noisy.out/list.json")"
+done
+
+# A Bash cat > main.go before the Skill call is the first write: loaded is no.
+{ grep '"name":"Bash"' "$runs/service-2.jsonl"; grep '"name":"Skill"' "$runs/service-2.jsonl"; } >"$tmp/write-first.jsonl"
+[ "$(loaded "$tmp/write-first.jsonl")" = no ] || fail 'loaded gives yes when a Bash cat > main.go comes before the Skill call' "$(cat "$tmp/write-first.jsonl")"
 
 mkdir "$tmp/bare" "$tmp/bare.out"
 names=$(awk -F '\t' '!/^#/ && $4 ~ /^script:/ { print substr($4, 8) }' "$rules")
