@@ -4,14 +4,19 @@ BIN ?= $(shell go env GOPATH)/bin
 # the name and the checksum of each Go file, to see what go generate changes
 GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
 
-.PHONY: check lint-install
+.PHONY: check test lint-install
 
 check:
+	@[ "$$(golangci-lint version --short)" = "$(GOLANGCI_LINT_VERSION:v%=%)" ] || \
+	  { echo "golangci-lint is not $(GOLANGCI_LINT_VERSION): run make lint-install"; exit 1; }
 	golangci-lint fmt --diff
-	golangci-lint run
-	go test -race -count=1 ./...
+	golangci-lint run --max-issues-per-linter=0 --max-same-issues=0
+	$(MAKE) test
 	@before=$$($(GO_SUMS)); go generate ./... || exit 1; \
 	  [ "$$($(GO_SUMS))" = "$$before" ] || { echo "go generate changed files: commit what it writes"; exit 1; }
+
+test:
+	go test -race -count=1 -timeout=5m ./...
 
 # the released binary, as the install docs of golangci-lint give it
 lint-install:

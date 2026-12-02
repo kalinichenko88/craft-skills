@@ -1,0 +1,17 @@
+9: has 6 fields, not 7
+10: the id Bad_Id is not lowercase words joined by hyphens
+11: the id first is the id of line 1 too
+12: the kind maybe is not choice, practice or open
+13: the file README.md is not a file of the skill
+14: the check lint:funlen names no linter or formatter that golangci.yml enables
+15: the check grep is not judge, script:<name> or lint:<name>
+16: the check script: is not judge, script:<name> or lint:<name>
+17: the tasks service,web are not a list of service, client, cli, library and release
+18: the tasks cli,service,cli name cli twice
+19: the tasks are empty
+20: the result kept 11/10 service 2026-12-01 is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
+21: the result asked 2026-12 is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
+22: the result out is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
+23: an out line has the tasks service, not none
+24: the rule is empty
+25: has 0 fields, not 7

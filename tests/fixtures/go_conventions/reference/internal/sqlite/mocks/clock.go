@@ -8,18 +8,18 @@ import (
 	"time"
 )
 
-// ClockMock is a mock implementation of store.clock.
+// ClockMock is a mock implementation of sqlite.clock.
 //
 //	func TestSomethingThatUsesclock(t *testing.T) {
 //
-//		// make and configure a mocked store.clock
+//		// make and configure a mocked sqlite.clock
 //		mockedclock := &ClockMock{
 //			NowFunc: func() time.Time {
 //				panic("mock out the Now method")
 //			},
 //		}
 //
-//		// use mockedclock in code that requires store.clock
+//		// use mockedclock in code that requires sqlite.clock
 //		// and then make assertions.
 //
 //	}

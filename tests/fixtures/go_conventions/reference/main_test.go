@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -10,113 +13,183 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"example.com/bookmarks/internal/store"
 )
 
-func TestRun(t *testing.T) {
-	t.Run("serves the bookmarks until the context ends", func(t *testing.T) {
-		opts := options{Address: freeAddress(t), DB: filepath.Join(t.TempDir(), "bookmarks.db"), Token: "test-token"}
-		require.NoError(t, opts.validate())
-		ctx, cancel := context.WithCancel(t.Context())
-		done := make(chan error, 1)
-		go func() { done <- run(ctx, opts) }()
+func Test_main(t *testing.T) {
+	bin := buildMain(t)
 
-		api := "http://" + opts.Address
-		client := &http.Client{Timeout: 5 * time.Second}
-		require.Eventually(t, func() bool {
-			resp, err := client.Get(api + "/ping")
-			if err != nil {
-				return false
-			}
-			_ = resp.Body.Close()
-			return resp.StatusCode == http.StatusOK
-		}, 5*time.Second, 10*time.Millisecond, "the service answers /ping")
-
-		req, err := http.NewRequest(http.MethodPost, api+"/api/v1/bookmarks", strings.NewReader(`{"url": "https://example.com"}`))
-		require.NoError(t, err)
-		req.Header.Set("Authorization", "Bearer test-token")
-		resp, err := client.Do(req)
-		require.NoError(t, err)
-		_ = resp.Body.Close()
-		require.Equal(t, http.StatusCreated, resp.StatusCode)
-
-		resp, err = client.Get(api + "/api/v1/bookmarks")
-		require.NoError(t, err)
-		var listed []struct {
-			URL string `json:"url"`
-		}
-		require.NoError(t, json.NewDecoder(resp.Body).Decode(&listed))
-		_ = resp.Body.Close()
-		require.Len(t, listed, 1)
-		assert.Equal(t, "https://example.com", listed[0].URL)
-
-		// the client can have a connection open with no request on it, and the shutdown waits
-		// 5 s for the first request of such a connection; closing it keeps the test fast
-		client.CloseIdleConnections()
-		cancel()
-		select {
-		case err := <-done:
-			require.NoError(t, err)
-		case <-time.After(15 * time.Second):
-			t.Fatal("run did not return after the end of its context")
-		}
+	t.Run("--help exits with 0", func(t *testing.T) {
+		out, err := mainCommand(t.Context(), t, bin, "--help").CombinedOutput()
+		require.NoError(t, err, "the output: %s", out)
+		assert.Contains(t, string(out), "--timeout.shutdown")
 	})
-
-	t.Run("a database that cannot open is an error", func(t *testing.T) {
-		opts := options{Address: "127.0.0.1:0", DB: filepath.Join(t.TempDir(), "missing", "bookmarks.db"), Token: "test-token"}
-		require.ErrorContains(t, run(t.Context(), opts), "open the store")
-	})
-}
-
-// TestBadOptions runs main in a child process, the test binary itself, because main ends with os.Exit.
-func TestBadOptions(t *testing.T) {
-	if os.Getenv("BOOKMARKS_TEST_MAIN") == "1" {
-		os.Args = os.Args[:1] // the options come from the environment that the case sets
-		main()
-		return
-	}
-	exe, err := os.Executable()
-	require.NoError(t, err)
 
 	tests := []struct {
 		name   string
-		env    string // the bad value; the other options get good values
+		arg    string // the bad option, after good ones
 		option string // the option that the error names
 	}{
-		{name: "an empty address", env: "ADDRESS=", option: "--address"},
-		{name: "an address with no port", env: "ADDRESS=127.0.0.1", option: "--address"},
-		{name: "an address with an empty port", env: "ADDRESS=127.0.0.1:", option: "--address"},
-		{name: "an empty token", env: "TOKEN=", option: "--token"},
-		{name: "an empty database path", env: "DB=", option: "--db"},
+		{name: "an empty token", arg: "--token=", option: "--token"},
+		{name: "an empty database path", arg: "--db=", option: "--db"},
+		{name: "an address with no port", arg: "--address=127.0.0.1", option: "--address"},
+		{name: "a proxy that is no address", arg: "--trusted-proxy=proxy", option: "--trusted-proxy"},
+		{name: "a time limit of zero", arg: "--timeout.shutdown=0s", option: "--timeout.shutdown"},
+		{name: "a time limit that is no time", arg: "--timeout.db=soon", option: "--timeout.db"},
+		{name: "a header time limit not below the shutdown", arg: "--timeout.header=5s", option: "--timeout.header"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name+" exits with 2 and names the option", func(t *testing.T) {
+			cmd := mainCommand(t.Context(), t, bin, tt.arg)
+			out, err := cmd.CombinedOutput()
+			exitErr, ok := errors.AsType[*exec.ExitError](err)
+			require.True(t, ok, "the program must fail; its output: %s", out)
+			assert.Equal(t, exitUsage, exitErr.ExitCode(), "the output: %s", out)
+			assert.Contains(t, string(out), tt.option)
+			assert.NoFileExists(t, filepath.Join(cmd.Dir, "bookmarks.db"), "the program stops before it opens the database")
+		})
+	}
+
+	t.Run("serves on a free port until a cancel sends SIGINT, and exits with 0", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		cmd := mainCommand(ctx, t, bin, "--debug")
+		cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
+		stdout, err := cmd.StdoutPipe()
+		require.NoError(t, err)
+		require.NoError(t, cmd.Start())
+		addr, before := servedAddress(t, stdout)
+		assert.Contains(t, before, "Token:", "the debug log shows the options")
+		assert.NotContains(t, before, "secret", "the log hides the token")
+		baseURL := "http://" + addr
+
+		client := &http.Client{Timeout: 5 * time.Second}
+		require.Eventually(t, func() bool {
+			resp, getErr := client.Get(baseURL + "/ping")
+			if getErr != nil {
+				return false
+			}
+			return resp.Body.Close() == nil && resp.StatusCode == http.StatusOK
+		}, 5*time.Second, 10*time.Millisecond, "the service answers /ping")
+
+		body := strings.NewReader(`{"url": "https://example.com"}`)
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/api/v1/bookmarks", body)
+		require.NoError(t, err)
+		req.SetBasicAuth("me", "secret")
+		resp, err := client.Do(req)
+		require.NoError(t, err)
+		require.NoError(t, resp.Body.Close())
+		require.Equal(t, http.StatusCreated, resp.StatusCode)
+
+		resp, err = client.Get(baseURL + "/api/v1/bookmarks")
+		require.NoError(t, err)
+		var listed []store.Bookmark
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&listed))
+		require.NoError(t, resp.Body.Close())
+		require.Len(t, listed, 1)
+		assert.Equal(t, "https://example.com", listed[0].URL)
+
+		cancel()
+		require.ErrorIs(t, cmd.Wait(), context.Canceled, "Wait gives the end of the context, also after an exit with 0")
+		assert.Equal(t, 0, cmd.ProcessState.ExitCode(), "SIGINT stops the service with exit code 0")
+	})
+}
+
+func Test_run(t *testing.T) {
+	busy, err := new(net.ListenConfig).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer busy.Close()
+	dir := t.TempDir()
+	tests := []struct {
+		name, address, db string
+		err               string // the step that fails
+	}{
+		{name: "a database that cannot open is an error", address: "127.0.0.1:0",
+			db: filepath.Join(dir, "missing", "bookmarks.db"), err: "open the database"},
+		{name: "a busy address is an error", address: busy.Addr().String(), db: filepath.Join(dir, "bookmarks.db"), err: "listen on"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second) // kills a program that serves
-			defer cancel()
-			cmd := exec.CommandContext(ctx, exe, "-test.run=^TestBadOptions$")
-			cmd.Dir = t.TempDir() // the database path is relative, so its file would appear here
-			cmd.Env = append(os.Environ(), "ADDRESS=127.0.0.1:0", "DB=bookmarks.db", "TOKEN=test-token", tt.env, "BOOKMARKS_TEST_MAIN=1")
-			out, err := cmd.CombinedOutput()
-
-			var exitErr *exec.ExitError
-			require.ErrorAs(t, err, &exitErr, "the program must fail; its output: %s", out)
-			assert.Equal(t, exitUsage, exitErr.ExitCode(), "its output: %s", out)
-			assert.Contains(t, string(out), tt.option)
-			files, err := os.ReadDir(cmd.Dir)
-			require.NoError(t, err)
-			assert.Empty(t, files, "the program stops before it makes the database")
+			require.ErrorContains(t, run(t.Context(), options{Address: tt.address, DB: tt.db, Token: "secret"}), tt.err)
 		})
 	}
 }
 
-// freeAddress returns a local address that nothing listens on now.
-func freeAddress(t *testing.T) string {
+func Test_watchShutdown(t *testing.T) {
+	tests := []struct {
+		name  string
+		end   bool          // the context ends: the shutdown starts
+		after time.Duration // the time from the start to the stop
+		exits int
+	}{
+		{name: "a shutdown that hangs past the limit calls exit", end: true, after: time.Second + time.Nanosecond, exits: 1},
+		{name: "a shutdown that ends in time does not", end: true, after: time.Second - time.Nanosecond},
+		{name: "a stop with no shutdown does not", after: time.Hour},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				exits := 0
+				stop := watchShutdown(ctx, time.Second, func() { exits++ })
+				if tt.end {
+					cancel()
+				}
+				time.Sleep(tt.after)
+				stop()
+				assert.Equal(t, tt.exits, exits, "the calls of exit")
+			})
+		})
+	}
+}
+
+func Test_logPanic(t *testing.T) {
+	assert.PanicsWithValue(t, "a bug", func() {
+		defer logPanic()
+		panic("a bug")
+	}, "the panic goes on after the log")
+}
+
+// buildMain installs the program into a new temporary folder, and returns its path.
+func buildMain(t *testing.T) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-	defer ln.Close()
-	return ln.Addr().String()
+	dir := t.TempDir()
+	install := exec.CommandContext(t.Context(), "go", "install", ".")
+	install.Env = append(install.Environ(), "GOBIN="+dir)
+	out, err := install.CombinedOutput()
+	require.NoError(t, err, "go install: %s", out)
+	return filepath.Join(dir, "bookmarks")
+}
+
+// mainCommand returns the command that runs the program bin in a new temporary folder, with good
+// options, args after them, and an empty environment.
+func mainCommand(ctx context.Context, t *testing.T, bin string, args ...string) *exec.Cmd {
+	t.Helper()
+	cmd := exec.CommandContext(ctx, bin, "--address=127.0.0.1:0", "--db=bookmarks.db", "--token=secret")
+	cmd.Args = append(cmd.Args, args...)
+	cmd.Dir = t.TempDir()
+	cmd.Env = []string{} // the options of a test come from args alone
+	return cmd
+}
+
+// servedAddress reads the log of the service up to the line that names the address it serves on,
+// and returns the address and the lines before it.
+func servedAddress(t *testing.T, r io.Reader) (addr, before string) {
+	t.Helper()
+	var seen strings.Builder
+	lines := bufio.NewScanner(r)
+	for lines.Scan() {
+		if _, served, ok := strings.Cut(lines.Text(), "serve on "); ok {
+			return served, seen.String()
+		}
+		seen.WriteString(lines.Text() + "\n")
+	}
+	require.FailNow(t, "the log ends before the line of the address", "%v", lines.Err())
+	return "", ""
 }

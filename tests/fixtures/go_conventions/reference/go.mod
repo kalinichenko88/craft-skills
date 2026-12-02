@@ -3,16 +3,19 @@ module example.com/bookmarks
 go 1.27.4
 
 require (
+	github.com/didip/tollbooth/v8 v8.2.0
 	github.com/go-pkgz/lgr v0.14.0
 	github.com/go-pkgz/rest v1.26.0
 	github.com/go-pkgz/routegroup v1.6.3
 	github.com/jessevdk/go-flags v1.6.1
+	github.com/jmoiron/sqlx v1.4.0
 	github.com/stretchr/testify v1.12.1
 	modernc.org/sqlite v1.64.0
 )
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
+	github.com/go-pkgz/expirable-cache/v3 v3.0.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/matryer/moq v0.8.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

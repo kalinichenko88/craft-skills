@@ -7,13 +7,16 @@
 # its result; and its rule. A line whose result is out <reason> has the tasks
 # none, and its lint:<name> can name a linter that the config no longer enables.
 # First checks the shape check on a file with one fault in each bad line, then
-# the inventory.
+# the inventory, then the samples of the judge in
+# tests/fixtures/go_conventions: each id of a .ids file is a judge line of its
+# task, and the .golangci.yml of each sample is the config of the skill.
 #
 # Then it runs the checks of tests/go_conventions_eval.sh, with no Go, on the
 # built cases of tests/fixtures/go_conventions/runs, and compares the output
 # with its expected.txt. Its rules.txt holds the lines of the inventory for
-# each script check, one lint line and one judge line. service-2 is the
-# reference service with the output of the Go tools of a run on it, trimmed:
+# each script check, one lint line and one judge line. service-2 is a copy of
+# reference/ as it was when the cases were built, with no go.sum, and with the
+# output of the Go tools of a run on it, trimmed:
 # list.json with no Deps, Target, Stale and StaleReason, and test.json with no
 # output events. Its log and its judge.json are written by hand, and keep each
 # line. The other cases are changed copies of it, each change in the tree and
@@ -37,12 +40,13 @@
 # call of the model, a judge reply that fails the check on the samples stops
 # the eval before its sessions, and the judge's prompt on the reference holds
 # a judge line and a file with its lines numbered. Then the whole arm, on a
-# copy of the eval with a stub negative sample: the sessions, the tools and
-# the judge of each run, their TMPDIRs, and the Logs: line at the end.
+# copy of the eval and its samples: the sessions, the tools and the judge of
+# each run, their TMPDIRs, and the Logs: line at the end.
 
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+fixtures=$root/tests/fixtures/go_conventions
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -101,9 +105,10 @@ shape() {
   ' "$root/skills/go-conventions/golangci.yml" "$1"
 }
 
-# The known positive: lines 1 to 8 are right, and each later line has one
-# fault. A linter and a formatter of golangci.yml are both right checks, and
-# an out line can name a linter that the config no longer enables.
+# The known positive: lines 1 to 8 are right, and each later line has the one
+# fault that shape-faults.txt gives. A linter and a formatter of golangci.yml
+# are both right checks, and an out line can name a linter that the config no
+# longer enables.
 t=$'\t'
 printf '%s\n' \
   "first${t}choice${t}SKILL.md${t}judge${t}service,cli${t}${t}A rule." \
@@ -131,23 +136,7 @@ printf '%s\n' \
   "judged${t}open${t}SKILL.md${t}judge${t}service${t}out a reason${t}A rule." \
   "empty${t}open${t}SKILL.md${t}judge${t}none${t}${t}" \
   '' >"$tmp/rules.txt"
-want='9: has 6 fields, not 7
-10: the id Bad_Id is not lowercase words joined by hyphens
-11: the id first is the id of line 1 too
-12: the kind maybe is not choice, practice or open
-13: the file README.md is not a file of the skill
-14: the check lint:funlen names no linter or formatter that golangci.yml enables
-15: the check grep is not judge, script:<name> or lint:<name>
-16: the check script: is not judge, script:<name> or lint:<name>
-17: the tasks service,web are not a list of service, client, cli, library and release
-18: the tasks cli,service,cli name cli twice
-19: the tasks are empty
-20: the result kept 11/10 service 2026-12-01 is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
-21: the result asked 2026-12 is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
-22: the result out is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
-23: an out line has the tasks service, not none
-24: the rule is empty
-25: has 0 fields, not 7'
+want=$(cat "$fixtures/shape-faults.txt")
 code=0
 got=$(shape "$tmp/rules.txt") || code=$?
 [ "$code" = 1 ] && [ "$got" = "$want" ] || fail "the shape check exited $code, and does not give one fault for each bad line" "want: $want
@@ -157,9 +146,27 @@ rules=$root/tests/go_conventions_rules.txt
 [ -f "$rules" ] || fail 'tests/go_conventions_rules.txt does not exist' 'It holds the candidate rules of the conventions document, one rule a line.'
 faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a wrong shape' "$faults"
 
+# An id of a .ids file that is no judge line of the task costs two judge calls
+# before the eval fails on it. The config of a sample is the config of the
+# skill, with the module path of the sample in the place of example.com/module.
+for task in service cli; do
+  ids=$fixtures/judge/$task-negative.ids
+  [ -s "$ids" ] || fail "judge/$task-negative.ids is missing or empty" 'It names the judge lines that the negative sample breaks.'
+  bad=$(awk -F '\t' -v task="$task" 'FNR == NR { if (!/^#/ && $4 == "judge" && index("," $5 ",", "," task ",")) ok[$1] = 1; next }
+    !($0 in ok) { print FNR ": " $0 }' "$rules" "$ids")
+  [ -z "$bad" ] || fail "judge/$task-negative.ids names a line that is no judge line of $task" "$bad"
+done
+for dir in reference judge/service-negative judge/cli-positive judge/cli-negative; do
+  module=$(sed -n 's/^module //p' "$fixtures/$dir/go.mod" 2>/dev/null || true)
+  want=$(sed "s#example.com/module#$module#" "$root/skills/go-conventions/golangci.yml")
+  got=$(cat "$fixtures/$dir/.golangci.yml" 2>/dev/null || true)
+  [ -n "$module" ] && [ "$got" = "$want" ] ||
+    fail "$dir/.golangci.yml is not skills/go-conventions/golangci.yml with the module path '$module'" "$(diff <(echo "$want") <(echo "$got") || true)"
+done
+
 # It exits 1 for service-5, cli-3 and cli-2, each with its reason in
 # expected.txt.
-runs=$root/tests/fixtures/go_conventions/runs
+runs=$fixtures/runs
 code=0
 out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs 2>&1) || code=$?
 [ "$code" = 1 ] || fail "--check on the built cases exited $code, not 1" "$out"
@@ -265,22 +272,21 @@ judged '{"verdicts": []}, which gives the positive no verdict,'
 # The prompt of the judge on the reference holds the judge line
 # goroutine-owner after its id, and main.go after its path with its lines
 # numbered, but not go.sum.
-first=$(head -n 1 "$root/tests/fixtures/go_conventions/reference/main.go")
+first=$(head -n 1 "$fixtures/reference/main.go")
 if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/prompt" ||
   [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != "     1${t}$first" ]; then
   fail "the judge's prompt on the reference lacks a judge line or main.go with its numbered lines, or holds go.sum" "$(head -n 30 "$stub/prompt")"
 fi
 
-# The whole live arm, on a copy of the eval with a stub negative sample until
-# 5b brings the samples. With no file NEGATIVE, the judge keeps each line of
-# the negative sample too, and the eval stops after the two sample calls.
+# The whole live arm, on a copy of the eval and its samples. The stub judge
+# keeps each line of the negative sample too, which holds no file NEGATIVE,
+# and the eval stops after the two sample calls.
 checkout=$tmp/copy
 neg=$checkout/tests/fixtures/go_conventions/judge/service-negative
-mkdir -p "$checkout/skills/go-conventions" "$neg"
+mkdir -p "$checkout/skills/go-conventions" "$checkout/tests/fixtures/go_conventions"
 cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,rules.txt} "$checkout/tests/"
-cp -R "$root/tests/fixtures/go_conventions/reference" "$checkout/tests/fixtures/go_conventions/"
+cp -R "$fixtures/reference" "$fixtures/judge" "$checkout/tests/fixtures/go_conventions/"
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
-echo goroutine-owner >"$neg.ids"
 live -- 3
 [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 2 ] ||
   fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after two calls" "$out"
