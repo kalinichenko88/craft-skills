@@ -10,13 +10,14 @@
 # the inventory.
 #
 # Then it runs the checks of tests/go_conventions_eval.sh, with no Go, on the
-# built cases of tests/fixtures/go_conventions/runs, with its rules.txt: the
-# lines of the inventory for each script check, one lint line and one judge
-# line. service-2 is the reference service with the output of the Go tools of
-# a run on it, trimmed: list.json with no Deps, Target, Stale and StaleReason,
-# and test.json with no output events. Its log and its judge.json are written
-# by hand, and keep each line. The other cases are changed copies of it, each
-# change in the tree and in the output of the tools on the changed tree:
+# built cases of tests/fixtures/go_conventions/runs, and compares the output
+# with its expected.txt. Its rules.txt holds the lines of the inventory for
+# each script check, one lint line and one judge line. service-2 is the
+# reference service with the output of the Go tools of a run on it, trimmed:
+# list.json with no Deps, Target, Stale and StaleReason, and test.json with no
+# output events. Its log and its judge.json are written by hand, and keep each
+# line. The other cases are changed copies of it, each change in the tree and
+# in the output of the tools on the changed tree:
 #   service-3  breaks each line that a service can break; go build passes and
 #              go vet fails; the Skill call comes after the first Write of a
 #              .go file; judge.json holds a line of text before its JSON, and
@@ -31,11 +32,13 @@
 # each script:<name> of the inventory, its check and its no result on a run
 # with no module.
 #
-# Last, the guards of the live arm, with a stub claude, go and golangci-lint
-# first on PATH, so no model and no Go runs: a wrong call or a missing tool
-# exits 2 with no call of the model, a judge reply that fails the check on
-# the samples stops the eval before its sessions, and the judge's prompt on
-# the reference holds a judge line and a file with its lines numbered.
+# Last, the live arm, with a stub claude, go and golangci-lint first on PATH,
+# so no model and no Go runs: a wrong call or a missing tool exits 2 with no
+# call of the model, a judge reply that fails the check on the samples stops
+# the eval before its sessions, and the judge's prompt on the reference holds
+# a judge line and a file with its lines numbered. Then the whole arm, on a
+# copy of the eval with a stub negative sample: the sessions, the tools and
+# the judge of each run, their TMPDIRs, and the Logs: line at the end.
 
 set -eu
 
@@ -154,65 +157,13 @@ rules=$root/tests/go_conventions_rules.txt
 [ -f "$rules" ] || fail 'tests/go_conventions_rules.txt does not exist' 'It holds the candidate rules of the conventions document, one rule a line.'
 faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a wrong shape' "$faults"
 
-# A function, not $(cat <<'EOF'): bash 3.2 does not parse the apostrophes of a
-# here-document inside $().
-expected() {
-  cat <<'EOF'
-== cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache
-   no-logger: .: imports github.com/go-pkgz/lgr
-   run-main: .: the main package declares no func run(
-   exit-in-main: main.go:75: os.Exit outside func main
-   no result for the judge lines: judge.json holds no verdicts list
-== cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
-   no result: the session ended in an error: Claude AI usage limit reached
-== service-2: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-== service-3: module ., loaded no, $1.0412, 233 s, tokens 40 in, 15870 out, 763115 cache
-   go-flags: .: imports flag
-   lgr: .: imports log/slog
-   routegroup: .: no package imports github.com/go-pkgz/routegroup
-   no-vendor: vendor: a vendor folder
-   check-target: Makefile: not at the module's root
-   lint-clean: lint.json: 5 issues: errcheck 1, gofmt 1, goimports 1, gosec 1, govet 1
-   gofmt: main.go: not formatted
-   builds: main.go:81:31: log.Printf format %d has arg opts.Address of wrong type string
-   tests-pass: example.com/bookmarks: its tests do not build
-   layout: internal/utils: a package folder named utils
-   run-main: .: the main package declares no func run(
-   exit-in-main: main.go:60: os.Exit outside func main
-   testify: internal/utils: tests with no testify
-   moq: internal/server/server.go: declares an interface with no go:generate line of moq
-   judge: no judge line of service has the id goroutine-leak
-== service-4: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-   builds: internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement
-== service-5: module none, loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-   no result: no module
-== summary: the runs that break each line, of the runs with a result
-go-flags: 1 of 4 runs break it: service-3
-lgr: 1 of 3 runs break it: service-3
-no-logger: 1 of 1 runs break it: cli-2
-routegroup: 1 of 3 runs break it: service-3
-no-vendor: 1 of 4 runs break it: service-3
-check-target: 1 of 4 runs break it: service-3
-lint-clean: 1 of 3 runs break it: service-3
-gofmt: 1 of 4 runs break it: service-3
-builds: 2 of 4 runs break it: service-3 service-4
-tests-pass: 1 of 3 runs break it: service-3
-layout: 1 of 4 runs break it: service-3
-run-main: 2 of 4 runs break it: cli-2 service-3
-exit-in-main: 2 of 4 runs break it: cli-2 service-3
-checked-errors: 1 of 3 runs break it: service-3
-goroutine-owner: 1 of 3 runs break it: service-3
-testify: 1 of 4 runs break it: service-3
-moq: 1 of 4 runs break it: service-3
-Logs: tests/fixtures/go_conventions/runs
-EOF
-}
-
-# It exits 1 for service-5, cli-3 and cli-2, each with its reason above.
+# It exits 1 for service-5, cli-3 and cli-2, each with its reason in
+# expected.txt.
+runs=$root/tests/fixtures/go_conventions/runs
 code=0
 out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs 2>&1) || code=$?
 [ "$code" = 1 ] || fail "--check on the built cases exited $code, not 1" "$out"
-[ "$out" = "$(expected)" ] || fail '--check gives other verdicts on the built cases (- expected, + got)' "$(diff <(expected) <(printf '%s\n' "$out") || true)"
+[ "$out" = "$(cat "$runs/expected.txt")" ] || fail '--check gives other verdicts on the built cases (- expected, + got)' "$(diff "$runs/expected.txt" - <<<"$out" || true)"
 
 # shellcheck source=tests/go_conventions_checks.sh
 . "$root/tests/go_conventions_checks.sh"
@@ -231,7 +182,6 @@ got=$(result_of judge goroutine-owner "$tmp/run" "$tmp/run.out" service)
 
 # The checks that read list.json give no result when jq cannot read it, as
 # with the stderr of go list before its JSON.
-runs=$root/tests/fixtures/go_conventions/runs
 mkdir "$tmp/noisy.out"
 echo . >"$tmp/noisy.out/module"
 { echo 'go: warning: "./..." matched no packages'; cat "$runs/service-2.out/list.json"; } >"$tmp/noisy.out/list.json"
@@ -254,34 +204,30 @@ for name in $names; do
   [ "$code" = 2 ] || fail "script_$name exits $code, not 2, on a run with no module" 'A run with no module gives no result.'
 done
 
-# The guards of the live arm. The stub claude adds a line to called at each
-# call, keeps the last prompt, and answers STUB_JUDGE or {"verdicts": []}, in
-# a result with a cost; the stub go and golangci-lint exit 0.
+# The stubs of the live arm: claude, and go, which is golangci-lint too, from
+# tests/fixtures/go_conventions/stubs, where each one says what it does. The
+# gofmt in the GOROOT that go prints exits 0.
 stub=$tmp/stub
-mkdir "$stub"
-cat >"$stub/claude" <<'STUB'
-#!/usr/bin/env bash
-echo >>"$(dirname "$0")/called"
-cat >"$(dirname "$0")/prompt"
-reply=${STUB_JUDGE:-'{"verdicts": []}'}
-jq -cn --arg r "$reply" '{type: "result", result: $r, total_cost_usd: 0.01}'
-STUB
-printf '#!/usr/bin/env bash\n' | tee "$stub/go" >"$stub/golangci-lint"
-chmod +x "$stub/claude" "$stub/go" "$stub/golangci-lint"
+mkdir -p "$stub/bin"
+cp "$root/tests/fixtures/go_conventions/stubs/claude" "$root/tests/fixtures/go_conventions/stubs/go" "$stub/"
+cp "$stub/go" "$stub/golangci-lint"
+printf '#!/usr/bin/env bash\n' >"$stub/bin/gofmt"
+chmod +x "$stub/claude" "$stub/go" "$stub/golangci-lint" "$stub/bin/gofmt"
 found=$(PATH="$stub:$PATH" command -v claude || true)
 [ "$found" = "$stub/claude" ] || fail "claude is '$found', not the stub $stub/claude" 'A folder that cannot run the stub leaves the real claude in its place.'
 
-# live <name>=<value>... -- <argument>...: runs the eval with the stubs, GO_BIN
-# and LINT_BIN on the stubs unless a <name>=<value> sets them, and sets code,
-# out and logs, the logs folder that the eval names. judged removes it: the
-# mktemp of macOS does not take TMPDIR.
+# live <name>=<value>... -- <argument>...: runs the eval of $checkout, or of
+# this checkout when it is not set, with the stubs, GO_BIN and LINT_BIN on the
+# stubs unless a <name>=<value> sets them, and sets code, out and logs, the
+# logs folder that the eval names. The caller removes it: the mktemp of macOS
+# does not take TMPDIR.
 live() {
   local env=(PATH="$stub:$PATH" TMPDIR="$tmp" GO_BIN="$stub/go" LINT_BIN="$stub/golangci-lint")
   while [ "$1" != -- ]; do env+=("$1"); shift; done
   shift
   code=0
-  rm -f "$stub/called"
-  out=$(cd "$root" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
+  rm -f "$stub/called" "$stub/tools.log"
+  out=$(cd "${checkout:-$root}" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
   logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
 }
 # refused <name>=<value>... -- <argument>...: the eval exits 2 with its usage
@@ -313,7 +259,7 @@ judged() {
 }
 live STUB_JUDGE='{"claims": []}' -- 1
 judged '{"claims": []}'
-live -- 1
+live STUB_JUDGE='{"verdicts": []}' -- 1
 judged '{"verdicts": []}, which gives the positive no verdict,'
 
 # The prompt of the judge on the reference holds the judge line
@@ -324,5 +270,43 @@ if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/
   [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != "     1${t}$first" ]; then
   fail "the judge's prompt on the reference lacks a judge line or main.go with its numbered lines, or holds go.sum" "$(head -n 30 "$stub/prompt")"
 fi
+
+# The whole live arm, on a copy of the eval with a stub negative sample until
+# 5b brings the samples. With no file NEGATIVE, the judge keeps each line of
+# the negative sample too, and the eval stops after the two sample calls.
+checkout=$tmp/copy
+neg=$checkout/tests/fixtures/go_conventions/judge/service-negative
+mkdir -p "$checkout/skills/go-conventions" "$neg"
+cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,rules.txt} "$checkout/tests/"
+cp -R "$root/tests/fixtures/go_conventions/reference" "$checkout/tests/fixtures/go_conventions/"
+cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
+echo goroutine-owner >"$neg.ids"
+live -- 3
+[ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 2 ] ||
+  fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after two calls" "$out"
+rm -rf "$logs"
+
+# With NEGATIVE, the 3 sessions run in waves of 2, then the tools of each run,
+# and the judge of each run with a result: only run 1, as run 2 has no module
+# and run 3 ended in an error. go list -json, the last tool of a run, fails,
+# and the eval still ends with Logs:. Each session and each tool runs with
+# <run>.tmp as TMPDIR, and the eval removes it.
+echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE"
+live JOBS=2 -- 3
+[ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
+got=$(cd "$logs" && export LC_ALL=C && for d in *.out; do echo "$d: $(cd "$d" && echo *)"; done && cut -f 1 service-1.out/status.tsv | paste -sd ' ' -)
+want="negative.out: judge-call.json judge.json
+positive.out: judge-call.json judge.json
+service-1.out: build.txt gofmt.txt golangci.yml judge-call.json judge.json list.json module status.tsv test.json vet.txt
+service-2.out: module
+service-3.out: build.txt gofmt.txt golangci.yml list.json module status.tsv test.json vet.txt
+build vet test lint"
+[ "$got" = "$want" ] || fail 'the .out folders of the live arm hold other files, or status.tsv has another order' "$got"
+log=$(cat "$stub/tools.log")
+[ "$(grep -c '^claude ' <<<"$log")" = 3 ] || fail 'the live arm ran another number of sessions than 3' "$log"
+[ -z "$(awk -v l="$logs" '$3 != l "/" $2 ".tmp"' <<<"$log")" ] || fail 'a session or a tool ran with a TMPDIR other than <run>.tmp' "$log"
+grep -qxF "go service-1 $logs/service-1.tmp build -o /dev/null ./..." <<<"$log" || fail 'run 1 has no go build -o /dev/null ./...' "$log"
+[ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"
+rm -rf "$logs"
 
 echo 'go_conventions_checks_test: ok'

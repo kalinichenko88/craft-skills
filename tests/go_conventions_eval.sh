@@ -31,8 +31,8 @@
 # RULES names another inventory. It exits 1 when a run has no module, its
 # session ended in an error, or its judge.json holds no verdicts list. `make
 # check` runs it so on tests/fixtures/go_conventions/runs, through
-# tests/go_conventions_checks_test.sh, which also runs the guards of the live
-# arm with a stub claude, go and golangci-lint.
+# tests/go_conventions_checks_test.sh, which also runs the live arm, its
+# guards and a whole run, with a stub claude, go and golangci-lint.
 #
 # The live arm calls the model, so it costs tokens and is not part of `make
 # check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this

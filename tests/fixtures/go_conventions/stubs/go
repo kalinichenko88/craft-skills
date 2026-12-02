@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The stub go, and golangci-lint, of tests/go_conventions_checks_test.sh, which
+# copies it into its stub folder. It logs its name, its folder, its TMPDIR and
+# its arguments to tools.log. go list -m prints a module path, go env GOROOT
+# the stub folder, and go list -json exits 1; each other call exits 0.
+echo "${0##*/} ${PWD##*/} $TMPDIR $*" >>"$(dirname "$0")/tools.log"
+case $* in
+  'list -m') echo example.com/stub ;;
+  'env GOROOT') dirname "$0" ;;
+  'list -json ./...') exit 1 ;;
+esac
