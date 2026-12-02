@@ -34,11 +34,11 @@
 6860 skills/product/store.md
 12737 skills/react-conventions/SKILL.md
 3293 skills/review-loop/architecture-and-tests.md
-7419 skills/review-loop/architecture-lens.md
+7578 skills/review-loop/architecture-lens.md
 2073 skills/review-loop/codex.md
 4742 skills/review-loop/docs-lens.md
 3355 skills/review-loop/documents.md
-17756 skills/review-loop/SKILL.md
+17760 skills/review-loop/SKILL.md
 2329 skills/review-loop/spec-and-plan.md
 5350 skills/review-loop/summary.md
 2801 skills/review-loop/tests-lens.md

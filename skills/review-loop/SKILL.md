@@ -23,8 +23,8 @@ whole branch once too. At `high` and `xhigh`, and for a change to tests
 only, one review reads the tests of the whole branch once. In a project with
 an architecture file or ADRs, one review reads the branch against them once,
 beside round 1, at `high` and `xhigh` and for a change to that file or an
-ADR. It reads a TypeScript or React change against the conventions skills
-too. A security review comes last.
+ADR. It reads a TypeScript, React or Go change against the conventions
+skills too. A security review comes last.
 A change to documents only gets one round and no security review. In Claude
 Code, Codex reads it once when it changes the text of a skill, a prompt or a
 spec. The agent fixes and decides by itself, except for a change to business

@@ -10,6 +10,8 @@ so.
   subagent too. `rules.md` holds no line for it: in the load eval on
   2026-12-02, Haiku subagents invoked it before their first write in 10 of 10
   runs of two Go tasks without one.
+- The review of the architecture in `craft:review-loop`, when it runs, reads
+  its rules for a branch that changes a `.go` file.
 - You write or review Go code, create a module, or work in a module with no
   `.golangci.yml` or no `check` target.
 
