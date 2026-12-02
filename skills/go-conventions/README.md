@@ -38,6 +38,47 @@ Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the
 eval checks it, and its result.
 
+## The counts
+
+On 2026-12-02, `tests/go_conventions_eval.sh` gave Opus 5.5 two tasks, 10
+times with no skill and 10 times with it: `service`, an HTTP service that
+keeps bookmarks in SQLite, and `cli`, a tool that runs a command on each
+file of a folder, at most N at a time. The skill loaded in each run with it.
+The runs that break each house choice, of 10:
+
+| Line of the inventory | `service`, no skill | `service`, skill | `cli`, no skill | `cli`, skill |
+| --- | --- | --- | --- | --- |
+| `go-flags` | 10 | 0 | 10 | 0 |
+| `lgr` | 10 | 0 | | |
+| `routegroup` | 10 | 0 | | |
+| `rest` | 1 (10) | 0 | | |
+| `testify` | 10 | 0 | 10 | 0 |
+| `moq` | 8 of 8 (0) | 7 (0) | 0 of 0 | 0 of 2 |
+| `boundary-interface` | 10 | 1 (10) | 0 (10) | 0 (8) |
+| `consumer-interface` | 10 | 0 (10) | 0 (10) | 0 (8) |
+| `check-target` | 10 | 0 | 10 | 0 |
+| `lint-clean` | 10 | 0 | 10 | 1 |
+
+An empty cell is a house choice that the task does not exercise. No run
+broke the other 11 house choices of the two tasks, as no `vendor/`, no
+logger in a CLI tool, gofmt and the layout. A number in brackets is the
+count after a read of the code, where the eval counts otherwise:
+
+- `rest`: no run with no skill has middleware or an access log, but the
+  judge broke only 1 of the 10.
+- `moq`: each break is a private interface over `*sql.Row`, which no test
+  mocks. The check counts only the runs that declare an interface.
+- `boundary-interface` and `consumer-interface`: the judge kept a clock as a
+  `now func() time.Time` field, and commands that the code starts with
+  `exec.CommandContext`, with no interface.
+
+`lint-clean` uses the config of the skill. Its one break with the skill is a
+G204 of gosec that the run excluded in its own config.
+
+Of the practices of `SKILL.md`, `structure.md` and `program.md`, 20 broke in
+fewer than 3 of 10 runs of each task with the skill. Their lines in the
+inventory have the result `kept`, with the count.
+
 ## What it does not do
 
 - **Commits and the process.** `craft:github` and craft's own process set

@@ -14,30 +14,30 @@
 # Where a decision of #522 differs from the document, the decision wins, and
 # the rule of the document is out.
 # The house choices and the check of a module
-go-flags	choice	SKILL.md	script:go-flags	service,cli		A program with settings reads them with github.com/jessevdk/go-flags.
-lgr	choice	SKILL.md	script:lgr	service		A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
-no-logger	choice	SKILL.md	script:no-logger	cli		A CLI tool imports no logger and writes its lines to stderr.
-routegroup	choice	SKILL.md	script:routegroup	service		A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
-rest	choice	SKILL.md	judge	service		A service takes its middleware, the access log too, from github.com/go-pkgz/rest.
-no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release		The module has no vendor/ folder.
-ci-mod-cache	choice	SKILL.md	judge	release		CI caches the modules through actions/setup-go.
-docker-mod-layer	choice	SKILL.md	judge	release		A Dockerfile downloads the modules in a layer of their own.
-check-target	choice	SKILL.md	script:check-target	service,cli,library,release		A module has .golangci.yml at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
-lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release		golangci-lint with the config of the skill reports zero issues.
-lint-binary	choice	SKILL.md	judge	service,cli,library,release		The Makefile installs golangci-lint as its released binary, never with go install or go tool.
-lint-pinned-ci	choice	SKILL.md	judge	release		CI pins the version of golangci-lint, never latest.
-gofmt	choice	SKILL.md	script:gofmt	service,client,cli,library,release		The code is formatted with gofmt -s and goimports.
-builds	practice	SKILL.md	script:builds	service,client,cli,library,release		The module builds and passes go vet.
-tests-pass	practice	SKILL.md	script:tests-pass	service,client,cli,library,release		The tests pass with -race.
+go-flags	choice	SKILL.md	script:go-flags	service,cli	text	A program with settings reads them with github.com/jessevdk/go-flags.
+lgr	choice	SKILL.md	script:lgr	service	text	A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
+no-logger	choice	SKILL.md	script:no-logger	cli	text	A CLI tool imports no logger and writes its lines to stderr.
+routegroup	choice	SKILL.md	script:routegroup	service	text	A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
+rest	choice	SKILL.md	judge	service	text	A service takes its middleware, the access log too, from github.com/go-pkgz/rest.
+no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release	text	The module has no vendor/ folder.
+ci-mod-cache	choice	SKILL.md	judge	release	text	CI caches the modules through actions/setup-go.
+docker-mod-layer	choice	SKILL.md	judge	release	text	A Dockerfile downloads the modules in a layer of their own.
+check-target	choice	SKILL.md	script:check-target	service,cli,library,release	text	A module has .golangci.yml at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
+lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release	text	golangci-lint with the config of the skill reports zero issues.
+lint-binary	choice	SKILL.md	judge	service,cli,library,release	text	The Makefile installs golangci-lint as its released binary, never with go install or go tool.
+lint-pinned-ci	choice	SKILL.md	judge	release	text	CI pins the version of golangci-lint, never latest.
+gofmt	choice	SKILL.md	script:gofmt	service,client,cli,library,release	text	The code is formatted with gofmt -s and goimports.
+builds	practice	SKILL.md	script:builds	service,client,cli,library,release	kept 10/10 service 2026-12-02	The module builds and passes go vet.
+tests-pass	practice	SKILL.md	script:tests-pass	service,client,cli,library,release	kept 10/10 service 2026-12-02	The tests pass with -race.
 stdlib-first	open	SKILL.md	judge	service,client,cli,library		Code takes a new module only where the standard library, at the release that go.mod names, falls short.
 std-errors	open	SKILL.md	judge	service,client,cli,library		Errors use the errors package and fmt.Errorf, never github.com/pkg/errors or go-multierror.
 no-speculative-code	open	SKILL.md	judge	service,client,cli,library		Nothing is built for later: no interface that nothing needs and no options struct for two values.
 # Layout of a module
-layout	choice	SKILL.md	script:layout	service,client,cli,library		main.go sits at the root or in cmd/<name>/, and the other packages sit in internal/ or, when public, in a root folder of their own, never in pkg/.
-package-depth	choice	SKILL.md	judge	service,client,cli,library		A package sits one level under internal/, two when a subsystem has areas of its own, and never more than three.
-package-by-area	choice	SKILL.md	judge	service,client,cli,library		A package owns one area of the problem, never a technical layer such as models, services, handlers or utils.
-new-package-reason	choice	SKILL.md	judge	service,client,cli,library		A new package comes only for its own state or dependency, an OS boundary, a second consumer, an import cycle or outside importers.
-testdata-place	choice	SKILL.md	judge	service,client,cli,library		Each testdata/ folder belongs to the package whose tests read it.
+layout	choice	SKILL.md	script:layout	service,client,cli,library	text	main.go sits at the root or in cmd/<name>/, and the other packages sit in internal/ or, when public, in a root folder of their own, never in pkg/.
+package-depth	choice	SKILL.md	judge	service,client,cli,library	text	A package sits one level under internal/, two when a subsystem has areas of its own, and never more than three.
+package-by-area	choice	SKILL.md	judge	service,client,cli,library	text	A package owns one area of the problem, never a technical layer such as models, services, handlers or utils.
+new-package-reason	choice	SKILL.md	judge	service,client,cli,library	text	A new package comes only for its own state or dependency, an OS boundary, a second consumer, an import cycle or outside importers.
+testdata-place	choice	SKILL.md	judge	service,client,cli,library	text	Each testdata/ folder belongs to the package whose tests read it.
 app-folder	open	structure.md	judge	none	out Q4: main.go sits at the root or in cmd/<name>/, and the packages in internal/	The main package lives in app/<binary>/ and the rest of the code in app/<concern>/ folders.
 no-cmd	open	structure.md	judge	none	out Q4: a module with several programs takes cmd/<name>/	New code has no cmd/ folder.
 lib-folder	open	structure.md	judge	none	out Q4: a public package sits in a folder of its own at the root	A public API, as the Go client of a service, sits under lib/.
@@ -60,20 +60,20 @@ file-concern	open	SKILL.md	judge	service,client,cli,library		Each file is about 
 file-test-pair	open	SKILL.md	judge	service,client,cli,library		Each source file has one test file of the same name, and no second test file.
 file-split	open	SKILL.md	judge	service,client,cli,library		A file splits by concern, not by length, and a new concern starts a new file.
 file-name	open	SKILL.md	judge	service,client,cli,library		A file name is lowercase and one word when it can be, and two words take the form that the repository uses.
-platform-files	practice	SKILL.md	judge	cli		Code for one platform sits in a file with a build constraint, as foo_unix.go and foo_windows.go, with a stub where a platform lacks the feature.
-newer-stdlib-file	practice	library.md	lint:govet	library		A library keeps code that needs a standard library newer than its go line in files with a //go:build go1.N constraint.
-import-groups	choice	SKILL.md	lint:goimports	service,client,cli,library		No block of imports mixes the standard library, other modules and this module in one group.
+platform-files	practice	SKILL.md	judge	cli	kept 9/10 cli 2026-12-02	Code for one platform sits in a file with a build constraint, as foo_unix.go and foo_windows.go, with a stub where a platform lacks the feature.
+newer-stdlib-file	practice	library.md	lint:govet	library	lint	A library keeps code that needs a standard library newer than its go line in files with a //go:build go1.N constraint.
+import-groups	choice	SKILL.md	lint:goimports	service,client,cli,library	lint	No block of imports mixes the standard library, other modules and this module in one group.
 import-group-order	open	SKILL.md	judge	service,client,cli,library		The groups of imports keep their order: the standard library, then other modules, then this module.
 file-order	open	SKILL.md	judge	service,client,cli,library		A file goes from constants and variables to consumed interfaces, the main type and its constructor, its methods in call order, and helpers last.
 file-size	open	SKILL.md	judge	none	out Q7: no default size of a file	A typical file has 130 to 170 lines, and a file past 600 lines gets a look for a second concern.
 # Functions, methods and types
 function-length	open	SKILL.md	judge	none	out Q7: no gate on the length of a function	A typical function has 11 to 15 lines, and a long function is only a flat list of steps.
-nesting	choice	SKILL.md	lint:nestif	service,client,cli,library		A function has no deep nesting of if statements.
-complexity	choice	SKILL.md	lint:gocyclo	service,client,cli,library		The cyclomatic complexity of a function is at most 20.
+nesting	choice	SKILL.md	lint:nestif	service,client,cli,library	lint	A function has no deep nesting of if statements.
+complexity	choice	SKILL.md	lint:gocyclo	service,client,cli,library	lint	The cyclomatic complexity of a function is at most 20.
 split-into-methods	open	SKILL.md	judge	service,client,cli,library		A long function splits into methods of its type, and a flow with many steps and shared state becomes a small struct with one method for each step.
-param-limit	choice	SKILL.md	lint:revive	service,client,cli,library		A function has at most four parameters, ctx among them, and more go into a struct.
+param-limit	choice	SKILL.md	lint:revive	service,client,cli,library	lint	A function has at most four parameters, ctx among them, and more go into a struct.
 param-limit-no-ctx	open	SKILL.md	judge	service,client,cli,library		A function with no ctx parameter has at most three parameters.
-result-limit	choice	SKILL.md	lint:revive	service,client,cli,library		A function has at most three results, and more go into a struct.
+result-limit	choice	SKILL.md	lint:revive	service,client,cli,library	lint	A function has at most three results, and more go into a struct.
 swap-hazard	open	SKILL.md	judge	service,client,cli,library		When two adjacent parameters share a type, they move into a struct or follow a single order across the package.
 method-not-helper	open	SKILL.md	judge	service,client,cli,library		A helper whose only callers are methods of one type becomes a method of that type.
 unnamed-receiver	open	SKILL.md	judge	service,client,cli,library		A method that uses no state of its receiver leaves the receiver unnamed.
@@ -81,7 +81,7 @@ unexported-default	open	SKILL.md	judge	service,client,cli,library		A name is exp
 component-fields	open	SKILL.md	judge	service,client,cli,library		A component keeps its fields unexported, and a config or value type exports its fields.
 pointer-receiver	open	SKILL.md	judge	service,client,cli,library		Methods use pointer receivers, and a value receiver only for a small value that never changes.
 receiver-name	open	SKILL.md	judge	service,client,cli,library		A receiver has a name of one or two letters of its type, the same in each method of the type.
-receiver-not-self	choice	SKILL.md	lint:staticcheck	service,client,cli,library		A receiver is never named this or self.
+receiver-not-self	choice	SKILL.md	lint:staticcheck	service,client,cli,library	lint	A receiver is never named this or self.
 constructor-name	open	SKILL.md	judge	service,client,cli,library		A package's primary type is built by New, its other types by NewX, and its unexported types by newX.
 return-concrete	open	SKILL.md	judge	service,client,cli,library		A constructor returns the concrete type, and an error only when it does I/O, parses or validates.
 constructor-inputs	open	SKILL.md	judge	service,client,cli		A constructor with many inputs takes a Deps struct for the interfaces and a Config struct for the plain values.
@@ -99,28 +99,28 @@ enum-generate	open	SKILL.md	judge	none		An enum that needs string names, a parse
 initialisms	open	SKILL.md	judge	service,client,cli,library		An initialism in a name is all upper or all lower case, as orderID and apiURL.
 name-by-role	open	SKILL.md	judge	service,client,cli,library		Names describe the job of the thing.
 short-names	open	SKILL.md	judge	service,client,cli,library		A variable in a short scope has a short name, as req, resp, msg or cfg.
-no-shadow	choice	SKILL.md	lint:govet	service,client,cli,library		A variable in a nested scope does not shadow an outer variable of the same type that the code uses after it.
+no-shadow	choice	SKILL.md	lint:govet	service,client,cli,library	lint	A variable in a nested scope does not shadow an outer variable of the same type that the code uses after it.
 nested-error-name	open	SKILL.md	judge	service,client,cli,library		An error variable declared in an inner scope takes a name of its own, as mkErr, not err.
 check-names	open	SKILL.md	judge	service,client,cli,library		A check has the name validate or CheckX, and a method that sets defaults withDefaults.
-early-return	choice	SKILL.md	lint:revive	service,client,cli,library		An if block that ends in a return has no plain else after it.
+early-return	choice	SKILL.md	lint:revive	service,client,cli,library	lint	An if block that ends in a return has no plain else after it.
 flat-main-path	open	SKILL.md	judge	service,client,cli,library		The main path is never nested inside an if that tests for success, and an if block that returns has no else if.
-switch-chain	choice	SKILL.md	lint:gocritic	service,client,cli,library		An if chain with two or more else branches becomes a switch.
+switch-chain	choice	SKILL.md	lint:gocritic	service,client,cli,library	lint	An if chain with two or more else branches becomes a switch.
 switch-short-chain	open	SKILL.md	judge	service,client,cli,library		An if followed by a single else if becomes a switch.
 named-results	open	SKILL.md	judge	service,client,cli,library		Named results appear only to tell apart two results of the same type, or for a deferred function that sets the error.
-naked-return	choice	SKILL.md	lint:nakedret	service,client,cli,library		A function longer than 30 lines has no naked return.
+naked-return	choice	SKILL.md	lint:nakedret	service,client,cli,library	lint	A function longer than 30 lines has no naked return.
 naked-return-short	open	SKILL.md	judge	service,client,cli,library		A function of 30 lines or fewer has no naked return.
 empty-says-why	open	SKILL.md	judge	service,client,cli,library		Each empty branch, do-nothing default case and ignored error carries a comment with the reason.
 immutable-globals	open	SKILL.md	judge	service,client,cli,library		A package-level variable is set once and never changes, as a compiled regexp, a lookup table, an embedded file or a sentinel error.
-no-init	choice	SKILL.md	lint:gochecknoinits	service,client,cli,library		A package has no init function.
+no-init	choice	SKILL.md	lint:gochecknoinits	service,client,cli,library	lint	A package has no init function.
 seam-field	open	SKILL.md	judge	service,client,cli,library		A test seam is a struct field, and a package-level variable only as a last resort.
 seam-restore	practice	tests.md	judge	service,client,cli,library		A test that changes a package-level variable restores it with t.Cleanup.
 # Architecture and layers
 edge-through-ports	open	structure.md	judge	service,client		A handler reaches the outside world only through the interfaces that it declares.
 orchestration-bounds	open	structure.md	judge	service,client,cli		The orchestration imports no adapter, reads no flag and never writes to os.Stdout.
 no-forwarding-layer	open	structure.md	judge	service,client		The handlers of a CRUD service call the store interface, and an orchestration layer comes only with real rules, never to pass calls on.
-consumer-interface	choice	SKILL.md	judge	service,client,cli,library		Each consumer defines its own interface for a dependency, limited to the methods it needs.
-boundary-interface	choice	SKILL.md	judge	service,client,cli		Each dependency across a boundary, as a store, an external API, processes or a clock, gets an interface, and pure functions and values get none.
-real-dependency-test	choice	SKILL.md	judge	service,client,cli		The dependency itself is tested for real, as SQLite in a temporary folder or a server of httptest.
+consumer-interface	choice	SKILL.md	judge	service,client,cli,library	text	Each consumer defines its own interface for a dependency, limited to the methods it needs.
+boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, processes or a clock, gets an interface, and pure functions and values get none.
+real-dependency-test	choice	SKILL.md	judge	service,client,cli	text	The dependency itself is tested for real, as SQLite in a temporary folder or a server of httptest.
 small-port	open	structure.md	judge	service,client,cli		An interface has few methods, one to three as a rule.
 port-name	open	structure.md	judge	service,client,cli		An interface has the name of its role, as Store, Runner or Clock.
 provider-interface	open	structure.md	judge	service,client,cli,library		An interface lives with its implementations only when one package provides several of them.
@@ -131,12 +131,12 @@ function-seam	open	structure.md	judge	none	out Q3: each dependency across a boun
 no-dto-layer	open	structure.md	judge	service,client		Domain structs cross the lines of packages, with no layer of transfer types.
 wire-types	open	structure.md	judge	service		Types apart from the domain types appear only at a wire or file boundary and are converted to domain types as soon as they load.
 strict-decode	practice	structure.md	judge	service		A decoder rejects unknown fields, with DisallowUnknownFields for JSON and KnownFields for YAML.
-reject-invalid	practice	structure.md	judge	service,client,cli		The code rejects an invalid value, and never replaces it with a default in silence.
+reject-invalid	practice	structure.md	judge	service,client,cli	kept 9/10 cli 2026-12-02	The code rejects an invalid value, and never replaces it with a default in silence.
 input-at-edge	open	structure.md	judge	service,cli		The handler or the option checks of main check the input, at the edge.
 rules-place	open	structure.md	judge	service,client,cli		The orchestration holds the business rules, and main holds none.
 db-rules	practice	storage.md	judge	service		The database keeps the data rules that it can, as unique keys, optimistic locks and range limits.
 manual-wiring	open	structure.md	judge	service,client,cli		main wires each component by hand, dependencies first, with no container or registry.
-wired-parts	practice	structure.md	judge	service,cli		Each flag, route and config value that the code declares is wired to the code that uses it.
+wired-parts	practice	structure.md	judge	service,cli	kept 10/10 service 2026-12-02	Each flag, route and config value that the code declares is wired to the code that uses it.
 choose-implementation	open	structure.md	judge	none		main chooses an implementation in plain code: a list in priority order, a switch on a flag, or a factory.
 optional-dep-nil	open	structure.md	judge	none		A disabled optional dependency is nil, its field comment says so, and each use checks for nil first.
 typed-nil-interface	practice	structure.md	judge	none		An interface field never receives a typed nil pointer.
@@ -144,22 +144,22 @@ setter-atomic	practice	structure.md	judge	none		A setter that can fail changes n
 decorator	open	structure.md	judge	client		A decorator, as a cache over a store or a retry wrapper, keeps the interface of what it wraps.
 # The life of a program
 run-main	open	program.md	script:run-main	service,cli		main calls a run function that holds the work and its cleanup, and exits with what run returns.
-exit-in-main	practice	program.md	script:exit-in-main	service,client,cli,library		Only func main calls os.Exit.
-no-defer-in-main	practice	program.md	lint:gocritic	service,cli		main calls neither os.Exit nor log.Fatal after a defer.
+exit-in-main	practice	program.md	script:exit-in-main	service,client,cli,library	kept 10/10 service 2026-12-02	Only func main calls os.Exit.
+no-defer-in-main	practice	program.md	lint:gocritic	service,cli	lint	main calls neither os.Exit nor log.Fatal after a defer.
 os-streams-in-main	open	program.md	judge	service,cli		Only main touches os.Args, os.Stdout and os.Stderr, and the rest gets them as parameters.
 run-surroundings	open	program.md	judge	cli		run takes its writers, its clock and its factories in one struct.
 run-test	open	program.md	judge	cli		Tests call run to exercise the full program, with buffers for its streams and fakes for the outside world.
 recover-repanic	open	program.md	judge	service		The run function of a service logs a panic through a deferred recover and then panics again.
-exit-nonzero	practice	program.md	judge	service,cli		Any failure, a rejected config at start too, exits with a code that is not zero, and --help exits with 0.
+exit-nonzero	practice	program.md	judge	service,cli	kept 10/10 service 2026-12-02	Any failure, a rejected config at start too, exits with a code that is not zero, and --help exits with 0.
 exit-code-names	open	program.md	judge	cli		Each exit code has a named constant.
 readme-exit-codes	open	release.md	judge	none		The README of a tool whose exit code carries a verdict explains each code.
 cli-error-line	open	program.md	judge	cli		A CLI tool reports its final error a single time, from the top, on stderr as error: <message>.
-signal-context	practice	program.md	judge	service,cli		SIGINT and SIGTERM cancel the root context through one handler, signal.NotifyContext.
+signal-context	practice	program.md	judge	service,cli	kept 9/10 cli 2026-12-02	SIGINT and SIGTERM cancel the root context through one handler, signal.NotifyContext.
 signal-nonblocking	practice	program.md	judge	none		A signal handler never blocks: a reload on SIGHUP is a send that does not wait, and signal.Stop ends the delivery.
 shutdown-watchdog	open	program.md	judge	service,cli		A watcher ends the process when the shutdown hangs past a few seconds.
 shutdown-limit	practice	program.md	judge	service,cli		Each wait during the shutdown has a time limit, about 5 seconds.
-server-shutdown	practice	program.md	judge	service		An HTTP server stops through Shutdown under a timeout of its own, and treats http.ErrServerClosed as a normal end.
-after-cancel-context	practice	program.md	judge	service,cli		Work that has to finish after the cancel, as a server shutdown or a last write, runs under context.WithoutCancel with its own timeout.
+server-shutdown	practice	program.md	judge	service	kept 10/10 service 2026-12-02	An HTTP server stops through Shutdown under a timeout of its own, and treats http.ErrServerClosed as a normal end.
+after-cancel-context	practice	program.md	judge	service,cli	kept 8/10 service 2026-12-02	Work that has to finish after the cancel, as a server shutdown or a last write, runs under context.WithoutCancel with its own timeout.
 bind-first	practice	program.md	judge	service		A server binds its listener first and serves second.
 revision-var	open	release.md	judge	release		main declares var revision, and the build stamps it with -ldflags -X.
 revision-format	open	release.md	judge	release		The version joins the tag or branch, the short hash and the commit time with hyphens.
@@ -170,7 +170,7 @@ config-one-way	open	program.md	judge	service,client,cli		main owns the single op
 option-tags	open	program.md	judge	service,cli		Each option has long and description tags, plus default when one exists, choice for a fixed set of values, and short only for a much-typed option.
 option-description	open	program.md	judge	service,cli		An option description is a short lowercase phrase with no period at the end.
 option-group-namespace	open	program.md	judge	service,cli		A group of options gets a namespace for its flags and for its environment variables.
-option-list-delim	practice	program.md	judge	service		An option that holds a list has env-delim for its environment variable.
+option-list-delim	practice	program.md	judge	service	kept 10/10 service 2026-12-02	An option that holds a list has env-delim for its environment variable.
 subcommand	open	program.md	judge	none		Each subcommand is a struct field tagged command, and its Execute method only records the choice for run.
 value-order	practice	program.md	judge	none		Precedence runs from flags to environment variables to the config file to defaults.
 service-env	open	program.md	judge	service		A service lets each option come from an environment variable named in UPPER_SNAKE case.
@@ -179,38 +179,38 @@ cli-ini	open	program.md	judge	none		The config file of a CLI tool is INI, read b
 setting-tag-only	open	program.md	judge	service,cli		Each setting is declared once, in its struct tag, and the INI loader, the README block and --help all derive from that tag.
 missing-config-ok	practice	program.md	judge	none		The program goes on when a config file is missing.
 option-checks	practice	program.md	judge	service,cli		Methods of the options struct check them right after the parse, and each error names the problem and the fix.
-validate-settings	practice	program.md	judge	service,cli		One Validate method holds the checks across settings, and each path that changes settings runs it.
+validate-settings	practice	program.md	judge	service,cli	kept 10/10 service 2026-12-02	One Validate method holds the checks across settings, and each path that changes settings runs it.
 option-isset	practice	program.md	judge	none		When zero means off and a missing flag means the config, the code asks the parser whether the option is set.
 new-flag-off	open	program.md	judge	none		Changed behavior ships behind a new flag whose default is off.
 readme-options	open	release.md	judge	release		The README holds the options block of the --help output, and a test checks that the two are the same.
 flag-equals	open	release.md	judge	release		The docs write a long flag as --flag=value.
 # Errors
-wrap-external	choice	SKILL.md	lint:wrapcheck	service,client,cli,library		An error from another package is wrapped before the code returns it.
+wrap-external	choice	SKILL.md	lint:wrapcheck	service,client,cli,library	lint	An error from another package is wrapped before the code returns it.
 wrap-text	open	SKILL.md	judge	service,client,cli,library		The text of a wrap names the step that failed and its object, in the form <verb> <object>: %w.
-error-text-form	choice	SKILL.md	lint:staticcheck	service,client,cli,library		The text of errors.New and fmt.Errorf is lowercase and has no punctuation at its end.
+error-text-form	choice	SKILL.md	lint:staticcheck	service,client,cli,library	lint	The text of errors.New and fmt.Errorf is lowercase and has no punctuation at its end.
 error-method-text	open	SKILL.md	judge	service,client,cli,library		The text that an Error method returns is lowercase and has no punctuation at its end.
 error-no-failed-to	open	SKILL.md	judge	service,client,cli,library		Error text names the step, never failed to, error, can't or unable to.
-errors-new	choice	SKILL.md	lint:perfsprint	service,client,cli,library		Error text with no values comes from errors.New, not fmt.Errorf.
-wrap-with-w	practice	SKILL.md	lint:errorlint	service,client,cli,library		An error goes into fmt.Errorf through %w, never %v, and two causes take two %w.
+errors-new	choice	SKILL.md	lint:perfsprint	service,client,cli,library	lint	Error text with no values comes from errors.New, not fmt.Errorf.
+wrap-with-w	practice	SKILL.md	lint:errorlint	service,client,cli,library	lint	An error goes into fmt.Errorf through %w, never %v, and two causes take two %w.
 operator-error	open	SKILL.md	judge	service,cli		An error meant for the operator gives the cause and the next step.
-cleanup-error	practice	SKILL.md	judge	service,client,cli,library		When a close or a cleanup fails after an earlier error, the earlier error wins.
+cleanup-error	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-02	When a close or a cleanup fails after an earlier error, the earlier error wins.
 close-written-file	practice	concurrency.md	judge	cli		The Close of a file that the code wrote has its error checked.
 sentinel-need	open	SKILL.md	judge	service,client,cli,library		A sentinel error exists only when a caller tests for that condition, and stays unexported when only its own package does.
 error-type	open	SKILL.md	judge	service,client,cli,library		An error type exists only when a caller needs its data, and it has a pointer receiver and unwraps to a sentinel.
-errors-is	practice	SKILL.md	lint:errorlint	service,client,cli,library		Code matches an error with errors.Is or errors.As, never with == or a type assertion.
-fs-errnotexist	practice	SKILL.md	judge	cli		Code tests for a missing file with errors.Is(err, fs.ErrNotExist), not os.IsNotExist.
-no-error-text-match	practice	SKILL.md	judge	service,client,cli,library		Code branches on an error by its type or sentinel, never by its text.
+errors-is	practice	SKILL.md	lint:errorlint	service,client,cli,library	lint	Code matches an error with errors.Is or errors.As, never with == or a type assertion.
+fs-errnotexist	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-02	Code tests for a missing file with errors.Is(err, fs.ErrNotExist), not os.IsNotExist.
+no-error-text-match	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-02	Code branches on an error by its type or sentinel, never by its text.
 typed-adapter-errors	open	SKILL.md	judge	service,client,cli		An adapter turns the raw failures of its tool or driver into typed errors, and callers above branch on those types.
 join-errors	open	SKILL.md	judge	service,client,cli,library		When steps do not depend on each other, a failed step does not stop the rest, and the errors are combined with errors.Join.
-checked-errors	practice	SKILL.md	lint:errcheck	service,client,cli,library		Code checks each error, or drops it on purpose with _ =.
-no-nil-nil	practice	SKILL.md	lint:nilnil	service,client,cli,library		A function does not return a literal nil value together with a nil error.
-no-nil-nil-var	practice	SKILL.md	judge	service,client,cli,library		A function does not return a nil pointer through a variable together with a nil error.
+checked-errors	practice	SKILL.md	lint:errcheck	service,client,cli,library	lint	Code checks each error, or drops it on purpose with _ =.
+no-nil-nil	practice	SKILL.md	lint:nilnil	service,client,cli,library	lint	A function does not return a literal nil value together with a nil error.
+no-nil-nil-var	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-02	A function does not return a nil pointer through a variable together with a nil error.
 log-or-return	open	SKILL.md	judge	service,client,cli,library		Code below the edge returns an error and does not log it, and the edge logs it once.
 best-effort-warn	open	SKILL.md	judge	service,client		A failure in an optional step, as a cache write or a notification, gives a warning in the log and does not stop the work.
-no-panic-input	practice	SKILL.md	judge	service,client,cli,library		A panic marks only a programmer error, never bad input or a failed I/O.
-no-log-fatal	practice	SKILL.md	judge	service,client,cli,library		Code never calls log.Fatal, and main prints the error that run returns and exits.
+no-panic-input	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-02	A panic marks only a programmer error, never bad input or a failed I/O.
+no-log-fatal	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-02	Code never calls log.Fatal, and main prints the error that run returns and exits.
 # Logging and output streams
-stdout-result-only	practice	SKILL.md	judge	cli		The stdout of a CLI tool carries only its result, and everything else goes to stderr.
+stdout-result-only	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-02	The stdout of a CLI tool carries only its result, and everything else goes to stderr.
 daemon-log-stdout	open	SKILL.md	judge	service		A service writes its log to stdout.
 log-before-parse	open	SKILL.md	judge	service		A service sets up its log before it parses the flags.
 no-fmt-print	open	SKILL.md	judge	service,cli		Diagnostics go through log.Printf or the stderr writer that main passes in, never fmt.Printf.
@@ -220,8 +220,8 @@ jsonl-record	open	SKILL.md	judge	none		A run that needs a durable record writes 
 log-lowercase	open	SKILL.md	judge	service		A log message is lowercase after its level tag.
 log-levels	open	SKILL.md	judge	service,client		Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
 lgr-setup	open	SKILL.md	judge	service		A service sets up lgr with milliseconds, level braces and a stack trace on errors, and adds the caller in debug mode.
-mask-secrets	practice	SKILL.md	judge	service		No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
-library-logf	choice	SKILL.md	judge	library		A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
+mask-secrets	practice	SKILL.md	judge	service	kept 10/10 service 2026-12-02	No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
+library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
 # Concurrency and context
 ctx-first	practice	concurrency.md	judge	service,client,cli,library		A function that blocks or does I/O takes ctx first, and a function that only computes takes no ctx.
 no-ctx-field	open	concurrency.md	judge	service,client,cli,library		A context is passed as an argument and never stored in a struct.
@@ -241,7 +241,7 @@ merge-trigger	open	concurrency.md	judge	none		Repeated requests merge into one t
 blocking-call-goroutine	practice	concurrency.md	judge	none		A call that blocks and takes no context goes into a goroutine that reports on a channel of capacity 1, and the caller also waits on the context.
 shared-state-lock	practice	concurrency.md	judge	service,client,cli		A mutex guards each piece of shared state, and a short method locks it with a deferred unlock.
 lock-order-comment	open	concurrency.md	judge	none		A type with two locks gives their order in a comment.
-typed-atomics	choice	SKILL.md	lint:modernize	service,client,cli		A flag or a counter that goroutines share through sync/atomic is a typed atomic, as atomic.Bool or atomic.Int64, not a plain field.
+typed-atomics	choice	SKILL.md	lint:modernize	service,client,cli	lint	A flag or a counter that goroutines share through sync/atomic is a typed atomic, as atomic.Bool or atomic.Int64, not a plain field.
 close-once	practice	concurrency.md	judge	service,client,cli		Shutdown steps that may run more than once, as a close or a kill, are wrapped in sync.Once or sync.OnceFunc.
 not-concurrent-doc	open	concurrency.md	judge	service,client,cli,library		The doc comment of a type that is unsafe for concurrent use warns of it.
 no-work-after-shutdown	practice	concurrency.md	judge	service,client		Each tracked run registers itself, and the shutdown stops taking new runs before it waits for them.
@@ -265,9 +265,9 @@ operator-command-sh	open	concurrency.md	judge	none		An operator-configured comma
 os-root	practice	concurrency.md	judge	cli		A write to a path that comes from data or config goes through os.Root.
 atomic-write	practice	concurrency.md	judge	cli		A file is written to a temporary file in the same folder and then renamed over its path.
 one-write-helper	open	concurrency.md	judge	cli		Each file goes through one write helper.
-file-modes	practice	concurrency.md	lint:gosec	service,cli		A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
+file-modes	practice	concurrency.md	lint:gosec	service,cli	lint	A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
 create-mode	practice	concurrency.md	judge	service,cli		A file that the code creates has mode 0o600, even when it comes from os.Create.
-octal-form	choice	SKILL.md	lint:gocritic	service,cli		A file mode is written in the 0o form.
+octal-form	choice	SKILL.md	lint:gocritic	service,cli	lint	A file mode is written in the 0o form.
 claim-excl	practice	concurrency.md	judge	none		A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
 refuse-symlink	practice	concurrency.md	judge	none		A symlink in the place of an expected file or folder is an error that names the symlink.
 embed-assets	open	concurrency.md	judge	service		Default files, templates, schemas and SQL are compiled into the binary through //go:embed.
@@ -302,7 +302,7 @@ login-lockout	practice	http.md	judge	none		Repeated failed logins lock out their
 security-headers	practice	http.md	judge	service		Replies carry Content-Security-Policy and X-Content-Type-Options: nosniff, and user content gets Content-Security-Policy: sandbox.
 debug-closed	practice	http.md	judge	service		Debug endpoints, as pprof and metrics, are closed by default.
 no-secret-url	practice	http.md	judge	service,client		A secret never goes into a URL.
-server-timeouts	practice	http.md	lint:gosec	service		Each http.Server sets ReadHeaderTimeout or ReadTimeout, and no server starts through http.ListenAndServe.
+server-timeouts	practice	http.md	lint:gosec	service	lint	Each http.Server sets ReadHeaderTimeout or ReadTimeout, and no server starts through http.ListenAndServe.
 server-write-idle-timeouts	practice	http.md	judge	service		Each http.Server sets a WriteTimeout and an IdleTimeout.
 sse	open	http.md	judge	none		Server-sent events go through github.com/tmaxmax/go-sse.
 sse-deadline	practice	http.md	judge	none		Each server-sent event gets a write deadline through http.ResponseController.
@@ -315,7 +315,7 @@ pgx-stdlib	open	storage.md	judge	none		PostgreSQL comes through the stdlib drive
 no-orm	open	storage.md	judge	service		The store builds no query through an ORM or a query-builder library.
 sql-args	practice	storage.md	judge	service		A dynamic query takes its values as arguments and never joins user text into the SQL.
 sql-rebind	open	storage.md	judge	none		A query is written with ? and db.Rebind turns it into the form of PostgreSQL, with a small map for text that differs between the engines.
-sql-context-methods	practice	storage.md	lint:noctx	service		Code outside tests calls the context form of a database/sql method, as QueryContext or ExecContext.
+sql-context-methods	practice	storage.md	lint:noctx	service	lint	Code outside tests calls the context form of a database/sql method, as QueryContext or ExecContext.
 sqlx-context-methods	practice	storage.md	judge	service		Store code calls the context forms of sqlx, as GetContext, SelectContext and NamedExecContext, not Get, Select or NamedExec.
 schema-on-open	open	storage.md	judge	service		On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
 idempotent-migrations	practice	storage.md	judge	service		The migration runs on each start and is safe to repeat.
@@ -352,44 +352,44 @@ tui-test	open	tests.md	judge	none		A test of a terminal UI drives Update with me
 comment-why	open	SKILL.md	judge	service,client,cli,library		A comment states a reason that the code cannot show, and never repeats what the code does.
 no-todo	open	SKILL.md	judge	service,client,cli,library		The code holds no TODO or FIXME, and the item goes to an issue.
 doc-exported	open	SKILL.md	judge	service,client,cli,library		An exported name gets a doc comment of one or more full sentences, with a period at the end.
-doc-starts-with-name	choice	SKILL.md	lint:godoclint	service,client,cli,library		The doc comment of an exported name starts with that name.
+doc-starts-with-name	choice	SKILL.md	lint:godoclint	service,client,cli,library	lint	The doc comment of an exported name starts with that name.
 doc-unexported	open	SKILL.md	judge	service,client,cli,library		A comment on an unexported name appears only when the name and the signature leave something unclear.
 doc-contract	open	SKILL.md	judge	service,client,cli,library		A doc comment states the present contract, what the item does, returns and fails on, with no history.
 inline-comment	open	SKILL.md	judge	service,client,cli,library		A comment in a function body is a short lowercase phrase.
-nolint-reason	choice	SKILL.md	lint:nolintlint	service,client,cli,library		Each //nolint carries the name of the linter and a reason.
+nolint-reason	choice	SKILL.md	lint:nolintlint	service,client,cli,library	lint	Each //nolint carries the name of the linter and a reason.
 comment-width	open	SKILL.md	judge	service,client,cli,library		A comment line is at most about 110 columns wide.
 # Modern Go
 go-directive-app	open	SKILL.md	judge	service,cli		An application sets the go line of go.mod to the newest stable release of Go.
 go-directive-library	open	library.md	judge	library		A library keeps its go line one release behind the newest and raises it only for a dependency.
-modern-any	choice	SKILL.md	lint:modernize	service,client,cli,library		Code writes any, never interface{}.
-modern-min-max	choice	SKILL.md	lint:modernize	service,client,cli,library		Code takes min and max, not an if that assigns the smaller or the larger value.
+modern-any	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	Code writes any, never interface{}.
+modern-min-max	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	Code takes min and max, not an if that assigns the smaller or the larger value.
 min-max-return	open	SKILL.md	judge	service,client,cli,library		A function returns min or max of two values, not an if that returns the smaller or the larger one.
-modern-range-int	choice	SKILL.md	lint:intrange	service,client,cli,library		A counted loop ranges over an integer.
-modern-slices	choice	SKILL.md	lint:modernize	service,client,cli,library		Code takes slices.Sort for a plain sort.Slice, and slices.Contains for a loop that tests membership.
+modern-range-int	choice	SKILL.md	lint:intrange	service,client,cli,library	lint	A counted loop ranges over an integer.
+modern-slices	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	Code takes slices.Sort for a plain sort.Slice, and slices.Contains for a loop that tests membership.
 slices-sort-func-index	open	SKILL.md	judge	service,client,cli,library		Code takes slices.SortFunc for a sort by key, slices.Sort for sort.Strings, and slices.Index for a loop that finds an index.
 modern-sorted-keys	open	SKILL.md	judge	service,client,cli,library		The sorted keys of a map come from slices.Sorted(maps.Keys(m)).
 modern-cmp-or	open	SKILL.md	judge	service,client,cli,library		A default for an empty value comes from cmp.Or.
 modern-cut	open	SKILL.md	judge	service,client,cli,library		Code splits a string in two with strings.Cut, not with an index into strings.Split.
-modern-cut-prefix	choice	SKILL.md	lint:modernize	service,client,cli,library		Code takes strings.CutPrefix, not HasPrefix and then TrimPrefix.
-modern-split-seq	choice	SKILL.md	lint:modernize	service,client,cli,library		A loop over the parts of a string ranges over strings.SplitSeq or strings.Lines.
+modern-cut-prefix	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	Code takes strings.CutPrefix, not HasPrefix and then TrimPrefix.
+modern-split-seq	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	A loop over the parts of a string ranges over strings.SplitSeq or strings.Lines.
 modern-as-type	open	SKILL.md	judge	service,client,cli,library		Code takes errors.AsType, not errors.As with a variable of its own.
 modern-once-func	open	SKILL.md	judge	service,client,cli,library		Code takes sync.OnceFunc or sync.OnceValue, not a struct with a sync.Once field.
-modern-wg-go	choice	SKILL.md	lint:modernize	service,client,cli		A goroutine of a WaitGroup starts through wg.Go, not wg.Add(1) and a deferred wg.Done.
+modern-wg-go	choice	SKILL.md	lint:modernize	service,client,cli	lint	A goroutine of a WaitGroup starts through wg.Go, not wg.Add(1) and a deferred wg.Done.
 wg-go-fan-out	open	SKILL.md	judge	service,client,cli		A fan-out starts each goroutine through wg.Go, not one wg.Add for the whole count and a Done in each goroutine.
 modern-response-controller	open	http.md	judge	none		A handler flushes through http.NewResponseController, not a type assertion to http.Flusher.
-modern-reflect	choice	SKILL.md	lint:modernize	service,client,cli,library		Code takes reflect.TypeFor, not reflect.TypeOf of a nil pointer.
-modern-new-value	choice	SKILL.md	lint:modernize	service,client,cli,library		A pointer to a value comes from new(value), not a helper of its own.
-modern-omitzero	choice	SKILL.md	lint:modernize	service,client,cli,library		A struct or time.Time field takes omitzero in its JSON tag, not omitempty.
+modern-reflect	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	Code takes reflect.TypeFor, not reflect.TypeOf of a nil pointer.
+modern-new-value	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	A pointer to a value comes from new(value), not a helper of its own.
+modern-omitzero	choice	SKILL.md	lint:modernize	service,client,cli,library	lint	A struct or time.Time field takes omitzero in its JSON tag, not omitempty.
 modern-rand-v2	open	SKILL.md	judge	service,client,cli,library		Code takes math/rand/v2, not math/rand.
-modern-no-ioutil	choice	SKILL.md	lint:staticcheck	service,client,cli,library		Code does not import io/ioutil.
+modern-no-ioutil	choice	SKILL.md	lint:staticcheck	service,client,cli,library	lint	Code does not import io/ioutil.
 no-app-generics	open	SKILL.md	judge	service,client,cli		Application code declares no type parameters, and a library only where they remove real copies of code.
 slice-not-iter	open	SKILL.md	judge	service,client,cli,library		Functions return slices, and an iterator only where the caller profits from streaming.
 no-reflect	open	SKILL.md	judge	service,client,cli,library		Code does not use reflect unless the task is about reflection.
-no-dot-import	choice	SKILL.md	lint:staticcheck	service,client,cli,library		Code has no dot import.
+no-dot-import	choice	SKILL.md	lint:staticcheck	service,client,cli,library	lint	Code has no dot import.
 no-goto	open	SKILL.md	judge	service,client,cli,library		Code has no goto.
 # Tests
-testify	choice	SKILL.md	script:testify	service,client,cli,library		Tests use github.com/stretchr/testify, with require where a failure must end the test, as an error or a precondition, and assert for values.
-testifylint-forms	choice	SKILL.md	lint:testifylint	service,client,cli,library		Assertions keep the forms that testifylint checks, as require for an error and the expected value first.
+testify	choice	SKILL.md	script:testify	service,client,cli,library	text	Tests use github.com/stretchr/testify, with require where a failure must end the test, as an error or a precondition, and assert for values.
+testifylint-forms	choice	SKILL.md	lint:testifylint	service,client,cli,library	lint	Assertions keep the forms that testifylint checks, as require for an error and the expected value first.
 internal-test-package	open	tests.md	judge	service,client,cli,library		Tests use the package under test as their package, and an _test package only to break a cycle.
 test-names	open	tests.md	judge	service,client,cli,library		Test names follow TestType_Method or TestType_Method_case, and a subtest is named by a lowercase sentence about the behavior.
 test-tables	open	tests.md	judge	service,client,cli,library		The cases of one behavior go into a table, one case on a line when it fits.
@@ -399,12 +399,12 @@ no-fixed-tmp	practice	tests.md	judge	service,client,cli,library		A test writes o
 no-sleep-test	practice	tests.md	judge	service,client,cli,library		A test does not wait for time to pass: it injects a clock or runs in synctest.Test, and require.Eventually only waits for a real outside process.
 no-default-parallel	open	tests.md	judge	service,client,cli,library		t.Parallel appears only in a slow table of independent cases.
 bug-fix-test	open	tests.md	judge	none		Each bug fix comes with a test that fails on the code before the fix.
-moq	choice	SKILL.md	script:moq	service,client,cli		Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
+moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
 mocks-folder	open	tests.md	judge	service,client,cli		Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
 mock-in-package	open	tests.md	judge	service,client,cli		A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
 generated-mocks-fresh	open	tests.md	judge	service,client,cli		A generated mock is never edited by hand, and go generate runs after each change of its interface.
 mock-usage	open	tests.md	judge	service,client,cli		A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
-test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library		Tests start no real model, no paid API and no service that they do not own.
+test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.
 real-cli-test	open	tests.md	judge	cli		A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
 helper-process	open	tests.md	judge	cli		A test of a supervised child runs the test binary itself in the role of the child.
 recorded-payloads	practice	tests.md	judge	client		A test of a tool or an API reads recorded payloads from testdata/, never invented ones.
@@ -424,22 +424,22 @@ lint-show-all	open	SKILL.md	judge	service,cli,library,release		The lint run pass
 fix-before-nolint	open	SKILL.md	judge	service,client,cli,library		A lint issue is fixed in the code, and a //nolint is the last resort.
 gosec-exclude-reason	open	SKILL.md	judge	none		A project-wide gosec exclusion in the lint config carries a comment that explains it.
 build-tags-config	open	SKILL.md	judge	none		Code behind a build tag has the tag in the lint config.
-dupl	choice	SKILL.md	lint:dupl	service,client,cli,library		No block of code outside tests repeats another of 100 tokens or more.
-line-length	choice	SKILL.md	lint:lll	service,client,cli,library		A line of code has at most 140 characters.
-error-names	choice	SKILL.md	lint:errname	service,client,cli,library		A sentinel error is named ErrX, and an error type XError.
-nilerr	practice	SKILL.md	lint:nilerr	service,client,cli,library		A function does not return a nil error after it checked an error that is not nil.
-close-body	practice	http.md	lint:bodyclose	service,client		Code closes the body of each HTTP response.
-request-context	practice	concurrency.md	lint:noctx	client,cli		Code outside tests sends an HTTP request and starts a command through a call that takes a context.
-close-rows	practice	storage.md	lint:sqlclosecheck	service		Code closes each sql.Rows and sql.Stmt.
-no-loop-context	practice	concurrency.md	lint:fatcontext	service,client,cli		A loop does not wrap its context again on each pass.
-no-loop-var-copy	choice	SKILL.md	lint:copyloopvar	service,client,cli,library		A loop does not copy its loop variable.
-stdlib-constants	choice	SKILL.md	lint:usestdlibvars	service,client		Code outside tests writes the method and status constants of net/http, as http.MethodGet and http.StatusOK, not their literals.
-fast-format	choice	SKILL.md	lint:perfsprint	service,client,cli,library		A simple conversion goes through strconv or concatenation, not fmt.Sprintf.
-no-bidi	practice	SKILL.md	lint:bidichk	service,client,cli,library		Source code has no bidirectional control characters.
-ascii-names	choice	SKILL.md	lint:asciicheck	service,client,cli,library		Identifiers use only ASCII characters.
-no-reassign	practice	SKILL.md	lint:reassign	service,client,cli,library		Code does not reassign an error variable of another package, as io.EOF.
-test-parallel-form	choice	SKILL.md	lint:tparallel	service,client,cli,library		A test and its subtests call t.Parallel together or not at all.
-us-spelling	choice	SKILL.md	lint:misspell	service,client,cli,library		Comments and strings use US spelling.
+dupl	choice	SKILL.md	lint:dupl	service,client,cli,library	lint	No block of code outside tests repeats another of 100 tokens or more.
+line-length	choice	SKILL.md	lint:lll	service,client,cli,library	lint	A line of code has at most 140 characters.
+error-names	choice	SKILL.md	lint:errname	service,client,cli,library	lint	A sentinel error is named ErrX, and an error type XError.
+nilerr	practice	SKILL.md	lint:nilerr	service,client,cli,library	lint	A function does not return a nil error after it checked an error that is not nil.
+close-body	practice	http.md	lint:bodyclose	service,client	lint	Code closes the body of each HTTP response.
+request-context	practice	concurrency.md	lint:noctx	client,cli	lint	Code outside tests sends an HTTP request and starts a command through a call that takes a context.
+close-rows	practice	storage.md	lint:sqlclosecheck	service	lint	Code closes each sql.Rows and sql.Stmt.
+no-loop-context	practice	concurrency.md	lint:fatcontext	service,client,cli	lint	A loop does not wrap its context again on each pass.
+no-loop-var-copy	choice	SKILL.md	lint:copyloopvar	service,client,cli,library	lint	A loop does not copy its loop variable.
+stdlib-constants	choice	SKILL.md	lint:usestdlibvars	service,client	lint	Code outside tests writes the method and status constants of net/http, as http.MethodGet and http.StatusOK, not their literals.
+fast-format	choice	SKILL.md	lint:perfsprint	service,client,cli,library	lint	A simple conversion goes through strconv or concatenation, not fmt.Sprintf.
+no-bidi	practice	SKILL.md	lint:bidichk	service,client,cli,library	lint	Source code has no bidirectional control characters.
+ascii-names	choice	SKILL.md	lint:asciicheck	service,client,cli,library	lint	Identifiers use only ASCII characters.
+no-reassign	practice	SKILL.md	lint:reassign	service,client,cli,library	lint	Code does not reassign an error variable of another package, as io.EOF.
+test-parallel-form	choice	SKILL.md	lint:tparallel	service,client,cli,library	lint	A test and its subtests call t.Parallel together or not at all.
+us-spelling	choice	SKILL.md	lint:misspell	service,client,cli,library	lint	Comments and strings use US spelling.
 # Build, CI and release
 make-targets	open	release.md	judge	release		The Makefile has the targets build, test, lint, fmt, race, generate, version and clean, and a service adds docker.
 revision-commit-time	open	release.md	judge	release		The revision takes the time of the commit from git, never the time of the build.
