@@ -153,10 +153,12 @@ sample() {
 }
 
 # session <n>: a session in <task>-<n>/, with only the plugin of <ref> and
-# <task>-<n>.tmp/ as its TMPDIR: a golangci-lint that it runs takes no lock of
-# another session. --strict-mcp-config with no --mcp-config gives it no MCP
-# server, as a connector of the account. Its log holds stderr too, so each
-# read of it takes only its JSON lines.
+# <task>-<n>.tmp/ as its TMPDIR. The commands of the session get that TMPDIR
+# too, so a golangci-lint that it runs takes no lock of another session. The
+# mktemp of macOS does not read TMPDIR: a folder that a session makes with it
+# goes to the temp folder of the machine. --strict-mcp-config with no
+# --mcp-config gives it no MCP server, as a connector of the account. Its log
+# holds stderr too, so each read of it takes only its JSON lines.
 session() {
   mkdir "$logs/$task-$1" "$logs/$task-$1.tmp"
   (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" claude -p --model opus --setting-sources project \
