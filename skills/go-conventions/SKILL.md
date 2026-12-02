@@ -10,7 +10,7 @@ A codebase that consistently does otherwise wins — match it and say so.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces and the layout | *The house choices* below |
-| `go mod init`, or a module with no `.golangci.yml` or no `check` target | The module gets the lint config and a `check` target, and the check gives zero issues | *The check of a module* below |
+| `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, and the check gives zero issues | *The check of a module* below |
 
 ## The house choices
 
@@ -68,17 +68,20 @@ the first option of its question. Each library comes in with
 
 ## The check of a module
 
-For a new module, or a module with no `.golangci.yml` or no `check` target:
+For a new module, or a module with no config of golangci-lint or no `check`
+target:
 
-1. Copy `golangci.yml` of this skill's base directory to `.golangci.yml` at
-   the root of the module, with the path of the module from `go.mod` in the
-   place of `example.com/module`.
-2. Add a `check` target to the Makefile: the format, `golangci-lint run`,
-   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
-   it changed no file.
-3. Pin the version of golangci-lint in the Makefile, and in CI too, never
-   `latest`: look up its latest release, and install the released binary as
-   its docs say, not with `go install` or `go tool`.
+1. With no config of golangci-lint at the root of the module
+   (`.golangci.yml`, `.golangci.yaml`, `.golangci.toml` or `.golangci.json`),
+   copy `golangci.yml` of this skill's base directory to `.golangci.yml`
+   there, with the path of the module from `go.mod` in the place of
+   `example.com/module`. An existing config stays.
+2. With no `check` target in the Makefile, add one: the format,
+   `golangci-lint run`, `go test -race -count=1 ./...`, and
+   `go generate ./...` with a check that it changed no file.
+3. With no version of golangci-lint pinned in the Makefile, pin one there,
+   and in CI too, never `latest`: look up its latest release, and install the
+   released binary as its docs say, not with `go install` or `go tool`.
 4. Run the check before the work is done: zero issues.
 
 From the docs of golangci-lint, with the release that step 3 looks up in the

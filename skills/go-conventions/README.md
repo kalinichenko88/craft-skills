@@ -13,7 +13,7 @@ so.
 - The review of the architecture in `craft:review-loop`, when it runs, reads
   its rules for a branch that changes a `.go` file.
 - You write or review Go code, create a module, or work in a module with no
-  `.golangci.yml` or no `check` target.
+  config of golangci-lint or no `check` target.
 
 ## What you get
 
@@ -27,8 +27,9 @@ so.
   the root or in `cmd/<name>/`, the other packages in `internal/`, one area
   to a package, and a new package only for one of five reasons.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 43
-  linters and the formatters gofmt and goimports. The agent copies it into a
-  module as `.golangci.yml`. Zero issues is the gate.
+  linters and the formatters gofmt and goimports. The agent copies it as
+  `.golangci.yml` into a module that has no config of golangci-lint. Zero
+  issues is the gate.
 - **The check.** A `check` target in the Makefile: the format, the linter at
   a pinned version, `go test -race`, and a check that `go generate` changes
   no file.
