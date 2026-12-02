@@ -255,8 +255,8 @@ for name in $names; do
 done
 
 # The guards of the live arm. The stub claude adds a line to called at each
-# call, keeps the last prompt, and answers with STUB_JUDGE, or with
-# {"verdicts": []}; the stub go and golangci-lint exit 0.
+# call, keeps the last prompt, and answers STUB_JUDGE or {"verdicts": []}, in
+# a result with a cost; the stub go and golangci-lint exit 0.
 stub=$tmp/stub
 mkdir "$stub"
 cat >"$stub/claude" <<'STUB'
@@ -264,7 +264,7 @@ cat >"$stub/claude" <<'STUB'
 echo >>"$(dirname "$0")/called"
 cat >"$(dirname "$0")/prompt"
 reply=${STUB_JUDGE:-'{"verdicts": []}'}
-jq -cn --arg r "$reply" '{result: $r}'
+jq -cn --arg r "$reply" '{type: "result", result: $r, total_cost_usd: 0.01}'
 STUB
 printf '#!/usr/bin/env bash\n' | tee "$stub/go" >"$stub/golangci-lint"
 chmod +x "$stub/claude" "$stub/go" "$stub/golangci-lint"
@@ -272,18 +272,17 @@ found=$(PATH="$stub:$PATH" command -v claude || true)
 [ "$found" = "$stub/claude" ] || fail "claude is '$found', not the stub $stub/claude" 'A folder that cannot run the stub leaves the real claude in its place.'
 
 # live <name>=<value>... -- <argument>...: runs the eval with the stubs, GO_BIN
-# and LINT_BIN on the stubs unless a <name>=<value> sets them, sets code and
-# out, and removes the logs folder that the eval names: the mktemp of macOS
-# does not take TMPDIR.
+# and LINT_BIN on the stubs unless a <name>=<value> sets them, and sets code,
+# out and logs, the logs folder that the eval names. judged removes it: the
+# mktemp of macOS does not take TMPDIR.
 live() {
-  local env=(PATH="$stub:$PATH" TMPDIR="$tmp" GO_BIN="$stub/go" LINT_BIN="$stub/golangci-lint") logs
+  local env=(PATH="$stub:$PATH" TMPDIR="$tmp" GO_BIN="$stub/go" LINT_BIN="$stub/golangci-lint")
   while [ "$1" != -- ]; do env+=("$1"); shift; done
   shift
   code=0
   rm -f "$stub/called"
   out=$(cd "$root" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
   logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
-  [ -z "$logs" ] || rm -rf "$logs"
 }
 # refused <name>=<value>... -- <argument>...: the eval exits 2 with its usage
 # and no call of claude.
@@ -303,11 +302,14 @@ live LINT_BIN=no-such-tool -- 1
 [ "$code" = 2 ] && grep -q no-such-tool <<<"$out" && [ ! -e "$stub/called" ] ||
   fail "a missing golangci-lint exited $code: the eval must exit 2, name it, and call no claude" "$out"
 
-# judged <reply>: the judge failed its check on the positive sample, and the
-# eval stopped after that one call, with no session.
+# judged <reply>: the judge failed its check on the positive sample after one
+# call, with no session, and positive.out/judge-call.json keeps the whole
+# output of the call, with its cost. It removes the logs folder.
 judged() {
-  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
-    fail "the judge's reply $1 exited $code: it must fail the judge's check after one call" "$out"
+  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" &&
+    jq -e .total_cost_usd "$logs/positive.out/judge-call.json" >/dev/null && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
+    fail "the judge's reply $1 exited $code: it must fail the judge's check after one call, and keep the call's cost" "$out"
+  rm -rf "$logs"
 }
 live STUB_JUDGE='{"claims": []}' -- 1
 judged '{"claims": []}'

@@ -14,11 +14,15 @@
 # of its .ids file, one id a line. Else the eval exits 1 before the sessions.
 # Then the sessions run, JOBS at once (default 5). After them, one run at a
 # time, the Go tools run on the module of the run, and the judge reads the
-# files of each run with a result. GO_BIN (default go) and LINT_BIN (default
-# golangci-lint) name the tools. The lint takes
-# skills/go-conventions/golangci.yml of this checkout, in both arms. Last come
-# the checks, as with --check, and the logs folder. A wrong call, a missing
-# tool, or a missing sample or .ids file exits 2.
+# files of each run with a result. A session and the tools of its run get
+# <task>-<n>.tmp/ as their TMPDIR, as golangci-lint takes a lock in TMPDIR;
+# the eval removes it after the tools. GO_BIN (default go) and LINT_BIN
+# (default golangci-lint) name the tools. The lint takes
+# skills/go-conventions/golangci.yml of this checkout, in both arms. Each
+# judge call keeps its whole output, with its cost and its tokens, in
+# judge-call.json beside judge.json. Last come the checks, as with --check,
+# and the logs folder. A wrong call, a missing tool, or a missing sample or
+# .ids file exits 2.
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run:
 # for each run a line with its module, whether it loaded the skill before its
@@ -99,7 +103,9 @@ files() {
 
 # judge <tree> <out>: the reply of the judge on the files of <tree>, against
 # the judge lines of the task, saved as it is in <out>/judge.json; verdicts
-# reads it from its first {. The call is the one of tests/writing_eval.sh.
+# reads it from its first {. The whole output of the call, with its cost and
+# its tokens, goes to <out>/judge-call.json; its stderr, to the terminal. The
+# call is the one of tests/writing_eval.sh.
 judge() {
   local prompt
   prompt="Below are the RULES for Go code, each after its id, and the FILES of a Go
@@ -119,8 +125,8 @@ $(files "$1")
 </FILES>"
   mkdir -p "$2"
   (cd "$logs" && claude -p --model opus --safe-mode --setting-sources project \
-    --tools "" --no-session-persistence --output-format json <<<"$prompt") \
-    | jq -r '.result // empty' >"$2/judge.json" 2>/dev/null || true
+    --tools "" --no-session-persistence --output-format json <<<"$prompt") >"$2/judge-call.json" || true
+  jq -r '.result // empty' "$2/judge-call.json" >"$2/judge.json" 2>/dev/null || true
 }
 
 # sample <name> <tree> <kept> <ids>: the judge on a sample, its reply in
@@ -146,37 +152,40 @@ sample() {
     }' <<<"$found"
 }
 
-# session <n>: a session in <task>-<n>/, with only the plugin of <ref>. Its
-# log holds stderr too, so each read of it takes only its JSON lines.
+# session <n>: a session in <task>-<n>/, with only the plugin of <ref> and
+# <task>-<n>.tmp/ as its TMPDIR: a golangci-lint that it runs takes no lock of
+# another session. Its log holds stderr too, so each read of it takes only its
+# JSON lines.
 session() {
-  mkdir "$logs/$task-$1"
-  (cd "$logs/$task-$1" && claude -p --model opus --setting-sources project \
+  mkdir "$logs/$task-$1" "$logs/$task-$1.tmp"
+  (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" claude -p --model opus --setting-sources project \
     --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
     --disallowedTools ListAgents --output-format stream-json --verbose <<<"$ask") >"$logs/$task-$1.jsonl" 2>&1 || true
 }
 
 # tools <run>: the Go tools on the tree <run>/, in the folder of its
-# shallowest go.mod, with GOTOOLCHAIN=local. Their output goes to <run>.out/:
-# module, the folder of the module or none; and with a module, the output of
-# go build and go vet in build.txt and vet.txt, of gofmt -l in gofmt.txt
-# (the gofmt in the GOROOT of GO_BIN), of go test -race -json in test.json, of
-# golangci-lint in lint.json, and the stdout of go list -json in list.json;
-# golangci.yml, the config of the lint, with the path of the module in the
-# place of example.com/module; and status.tsv, the exit code of build, vet,
-# test and lint. lint.json gives the path of an issue from the folder of the
-# config, as ../<run>/main.go.
+# shallowest go.mod, with GOTOOLCHAIN=local and <run>.tmp/ as TMPDIR. Their
+# output goes to <run>.out/: module, the folder of the module or none; and
+# with a module, the output of go build and go vet in build.txt and vet.txt,
+# of gofmt -l in gofmt.txt (the gofmt in the GOROOT of GO_BIN), of go test
+# -race -json in test.json, of golangci-lint in lint.json, and the stdout of
+# go list -json in list.json; golangci.yml, the config of the lint, with the
+# path of the module in the place of example.com/module; and status.tsv, the
+# exit code of build, vet, test and lint. go build writes no binary into the
+# tree (-o /dev/null). lint.json gives the path of an issue from the folder of
+# the config, as ../<run>/main.go.
 tools() {
   local out=$1.out m
-  mkdir -p "$out"
+  mkdir -p "$out" "$1.tmp"
   m=$(module_root "$1")
   echo "$m" >"$out/module"
   [ "$m" != none ] || return 0
   (
     set +e
     cd "$1/$m" || exit
-    export GOTOOLCHAIN=local
+    export GOTOOLCHAIN=local TMPDIR="$1.tmp"
     sed "s|example\.com/module|$("$go" list -m 2>/dev/null | head -n 1)|" "$root/skills/go-conventions/golangci.yml" >"$out/golangci.yml"
-    "$go" build ./... >"$out/build.txt" 2>&1
+    "$go" build -o /dev/null ./... >"$out/build.txt" 2>&1
     printf 'build\t%s\n' $?
     "$go" vet ./... >"$out/vet.txt" 2>&1
     printf 'vet\t%s\n' $?
@@ -243,13 +252,14 @@ if [ "${1:-}" != --check ]; then
     [ $((i % jobs)) != 0 ] || wait
   done
   wait
-  # One run at a time: golangci-lint stops when another one holds its lock. A
+  # One run at a time, as go test and golangci-lint each use all the cores. A
   # run with no result gets no judge. After the paid sessions, a step that
   # fails must not stop the eval: || turns off set -e in the step.
   # ponytail: one judge at a time too; run them in waves if a batch is slow.
   for i in $(seq "$runs"); do
     run=$logs/$task-$i
     tools "$run" || true
+    rm -rf "$run.tmp" || true
     if [ -z "$(ended "$run.jsonl")" ] && [ "$(module_of "$run.out")" != none ]; then judge "$run" "$run.out" || true; fi
   done
 fi
