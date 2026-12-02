@@ -110,7 +110,8 @@ module too: the text that the flows are checked against.
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/fixtures/product/` |
-| docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the two conventions |
+| docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
+| go-conventions | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_checks_test.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/` |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
@@ -129,9 +130,9 @@ and for a section also for its anchor, as `#the-ponytail-step`.
 the two conventions. architecture names debt, github, product, roadmap and
 react-conventions. debt names architecture, github, roadmap and
 review-loop. review-loop names architecture, debt, github, product and the
-two conventions. product names architecture, github, review-loop and
+three conventions. product names architecture, github, review-loop and
 roadmap. roadmap names github. react-conventions names
-typescript-conventions. architecture and debt name each other, and so do
+typescript-conventions. go-conventions names architecture. architecture and debt name each other, and so do
 architecture and product, github and review-loop, debt and review-loop,
 product and review-loop, and review-loop and each of the two conventions.
 github, review-loop and the two conventions name the global prompt back,

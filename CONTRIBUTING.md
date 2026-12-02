@@ -96,9 +96,11 @@ instead of its primary export, the runs that put the order, its line, the
 customer or the discount outside `models/` or two of them in one file, and the
 runs whose discount file opens with its variants instead of the union. It
 counts the runs that keep a 30-line table of decline messages out of
-`constants.ts`, or put their short fallback message in it. In every task, it
+`constants.ts`, or put their short fallback message in it. In the six TypeScript and React tasks, it
 counts the runs that name a module-level `const` with a literal value in
-camelCase, or any other `const` in CONSTANT_CASE. In a
+camelCase, or any other `const` in CONSTANT_CASE. In the two Go tasks, a
+service and a CLI tool, it counts the Haiku subagents that load
+`craft:go-conventions` before their first write of a `.go` file. In a
 React feature, it counts the runs that put a sub-component's own hook at the
 feature root or in `shared`, and the runs with a zod schema outside
 `schemas/`. In the three React tasks, it counts the runs with a component or a
@@ -192,6 +194,20 @@ checks that the scout gives a sentence of #117 and the title of #205 as false,
 no sentence of #179, and the moved citation of #179.
 It needs the history of the checkout down to #217. Run it after a change to
 `skills/github/citations.md` or to *Finishing* in `skills/github/merge.md`.
+`tests/go_conventions_eval.sh` asks Opus for a Go module in an empty folder,
+with the plugin of a ref: a `service`, an HTTP service with SQLite, or with
+`TASK=cli` a CLI tool that reads files. It runs two arms, the checkout and a
+base ref as `origin/main` for the control. Each run keeps its tree, and the
+eval holds it against each line of `tests/go_conventions_rules.txt`: the Go
+tools, `go` and `golangci-lint`, run on the module with the lint config of
+this checkout in both arms, and a judge on Opus reads the files for the lines
+that no tool checks. The judge runs first on the samples of
+`tests/fixtures/go_conventions`: a positive that keeps each line of its task,
+and a negative that breaks each id of its `.ids` file. The eval needs Go and
+golangci-lint, so it is not part of `make check`. With
+`--check <logs folder>` it runs only the checks, on the logs of an earlier
+run. `tests/go_conventions_checks_test.sh` runs them in `make check`, on
+recorded runs, with a stub claude, go and golangci-lint.
 `tests/writing_eval.sh` asks Opus for a blog post from the title and
 description of a public pull request, `tests/fixtures/writing/blog-pr-53.md`,
 or with `CASE=pr` for the

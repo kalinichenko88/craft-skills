@@ -165,7 +165,9 @@ help with practices that a model does not know, and cost about 20% more).
   Each part of `rules.md` stays under the hook's cap of 10,000 characters
   (ADR 0004).
 - **ADR 0011.** `rules.md` holds the triggers of skills and habits. The Go
-  trigger is a new sentence, so it needs a failing run first.
+  trigger would be a new sentence, so it needs a failing run first. The load
+  eval of 2026-12-02 shows none: the skill loads with no sentence, so none
+  goes in.
 - **The evals.** A script that calls the model is not part of `make check`.
   Its checks run in `make check` on recorded runs, with a stub `claude`
   (`CONTRIBUTING.md`). The runs count against the subscription of the person
@@ -250,6 +252,8 @@ help with practices that a model does not know, and cost about 20% more).
   places: the trigger in `rules.md`, the review lens, and the `check` target
   that craft runs. One rule for tests stays: no test starts a real model, a
   paid API or a service that the test does not own.
+  On 2026-12-02 the load eval loaded the skill in 10 of 10 Go runs with no
+  sentence in `rules.md`, so by ADR 0011 the sentence did not go in.
 - **Q10 How it is built** (2026-12-01). `SKILL.md` and side files that load at
   their moment, by the map in *The side files*; eval tasks that together
   exercise each section of the document; stages, each its own pull request.
@@ -351,16 +355,17 @@ the build, in a few lines.
 
 `golangci.yml`, written from the docs of golangci-lint v2:
 
-- `version: "2"`; `linters: default: none` and the 45 linters of the
-  document: asciicheck, bidichk, bodyclose, copyloopvar, dupl, durationcheck,
+- `version: "2"`; `linters: default: none` and the 43 linters of the file,
+  which are the 45 of the document less bodyclose and gosec (see the end of
+  this section): asciicheck, bidichk, copyloopvar, dupl, durationcheck,
   errcheck, errname, errorlint, exhaustive, fatcontext, gochecknoinits,
-  gocritic, gocyclo, godoclint, gosec, govet, ineffassign, intrange, lll,
+  gocritic, gocyclo, godoclint, govet, ineffassign, intrange, lll,
   makezero, misspell, modernize, nakedret, nestif, nilerr, nilnil, noctx,
   nolintlint, perfsprint, predeclared, prealloc, reassign, revive,
   sqlclosecheck, staticcheck, testifylint, tparallel, unconvert, unparam,
   unused, usestdlibvars, wastedassign, whitespace, wrapcheck.
 - The settings of the document; each other linter keeps its defaults, as
-  `nestif`, `wrapcheck` and `gosec`:
+  `nestif` and `wrapcheck`:
   - `dupl` 100, `gocyclo` 20, `lll` 140;
   - `exhaustive`: a `default` case makes a `switch` exhaustive;
   - `gocritic`: the tags performance, style and experimental, with
@@ -579,8 +584,8 @@ For each run, the log shows whether the session invoked
 files it read before which write. A line that fails in a run whose side file
 was not read is a case of the load, not of the text (ADR 0009, step 3).
 
-The trigger in `rules.md` is measured as the triggers of the other
-conventions are: two Go tasks in `tests/skill_load_eval.sh`, given to Haiku
+The load is measured as the triggers of the other conventions are, with no
+sentence for Go in `rules.md`: two Go tasks in `tests/skill_load_eval.sh`, given to Haiku
 subagents, a `count go-conventions` line, and a write check that sees a `.go`
 file. That file has 330 lines, so its checks move first to a file that it
 sources, in a commit of their own: a move with no change of behaviour, which
@@ -612,7 +617,7 @@ file that its task reads changed since.
 
 | Pull request | It adds | Runs |
 | --- | --- | --- |
-| 1 | the machine part and the house choices: `SKILL.md` with the table, the house choices and the check of a module; `golangci.yml`; the README; the trigger, the lens line and the Go tasks of the load eval; the eval, its checks, the inventory and the reference service; the new PDR and the line in PDR 0009 | the pilot; 10 `service` and 10 `cli` on the base; 10 `service` and 10 `cli` with the text: about 40 |
+| 1 | the machine part and the house choices: `SKILL.md` with the table, the house choices and the check of a module; `golangci.yml`; the README; the lens line and the Go tasks of the load eval; the eval, its checks, the inventory and the reference service; the new PDR and the line in PDR 0009 | the pilot; 10 `service` and 10 `cli` on the base; 10 `service` and 10 `cli` with the text: about 40 |
 | 2 | the practices of each edit in `SKILL.md`, and `structure.md` and `program.md`: each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
 | 3 | `tests.md`, `http.md`, `storage.md` | 10 `client` on the base; 10 `service` and 10 `client` |
 | 4 | `concurrency.md`, `library.md` | 10 `library` on the base; 10 `client`, 10 `cli` and 10 `library` |
@@ -639,10 +644,9 @@ The runs of pull request 1 have two jobs:
 
 Pull request 1:
 
-- **`rules.md:100-101`.** The Go trigger joins the sentence of TypeScript, as
-  "…invoke the `craft:typescript-conventions` skill; to a Go file,
-  `craft:go-conventions`." That is about 40 characters, 5,960 of 6,000. The
-  pinned sentence stays as it is. The load eval measures the words.
+- **`rules.md`** gets no Go sentence. On 2026-12-02 the load eval loaded the
+  skill before the first write in 10 of 10 runs of the two Go tasks, with no
+  sentence, so by ADR 0011 none goes in. The skill starts by its description.
 - **`skills/review-loop/architecture-lens.md:19-22`.** One sentence: when the
   range changes a `.go` file, read the rules of
   `<skills>/go-conventions/SKILL.md` too, and each side file whose row of its
@@ -668,8 +672,8 @@ Pull request 1:
 - **`docs/pdr/0009-next-task-from-the-goal.md`**, *Got in the way*: #522 goes
   ahead of M7 and M8, because the author's Go service needs it now.
 - **`docs/ARCHITECTURE.md:113`**: a row for the skill and its tests; `:128-139`
-  *Direction in text*: `rules.md` and review-loop name three conventions, and
-  the skill names the skills that its text names.
+  *Direction in text*: `rules.md` still names two conventions, review-loop names
+  three, and the skill names the skills that its text names.
 - **`README.md`**: the line of the skill. **`CONTRIBUTING.md`**: the eval and
   its checks. **`.claude-plugin/plugin.json`**, its marketplace entry and
   **`.codex-plugin/plugin.json`**: `go-conventions` in the description.
