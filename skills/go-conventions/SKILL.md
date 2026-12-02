@@ -1,0 +1,105 @@
+---
+name: go-conventions
+description: Use when writing or reviewing Go code — before each write or edit of a `.go` file, at `go mod init`, or in a module with no `.golangci.yml` or no `check` target.
+---
+
+# Go conventions
+
+A codebase that consistently does otherwise wins — match it and say so.
+
+| Moment | What must happen | Read first |
+| --- | --- | --- |
+| Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces and the layout | *The house choices* below |
+| `go mod init`, or a module with no `.golangci.yml` or no `check` target | The module gets the lint config and a `check` target, and the check gives zero issues | *The check of a module* below |
+
+## The house choices
+
+With *Who chooses the technologies* of `craft:architecture`: when the person
+answers no, a library below is your pick; when the person answers yes, it is
+the first option of its question. Each library comes in with
+`go get <module>@latest`.
+
+- **A program with settings** reads them with `github.com/jessevdk/go-flags`.
+- **A service or a daemon** logs with `github.com/go-pkgz/lgr`, v0.12.4 or
+  later: `main` sets it up with `lgr.SetupStdLogger`, and the code calls the
+  standard `log.Printf` with the level in the text, as `[INFO]` or `[WARN]`.
+- **A CLI tool** has no logger: it writes its lines to stderr.
+- **A library** takes its logger as an interface with the one method `Logf`,
+  and logs nothing when it gets none.
+- **A service with routes** registers them with
+  `github.com/go-pkgz/routegroup`, not on a bare `http.ServeMux`, and takes
+  its middleware, the access log too, from `github.com/go-pkgz/rest`.
+- **A retry** gets no library.
+- **A test** uses `github.com/stretchr/testify`: `require` where a failure
+  ends the test, as an error or a precondition, and `assert` for values. A
+  mock comes from `github.com/matryer/moq`, a tool of the module
+  (`go get -tool github.com/matryer/moq@latest`), through a
+  `//go:generate go tool moq ...` line above the interface. Only a trivial
+  collaborator gets a fake by hand.
+- **No test** starts a real model, a paid API or a service that the test
+  does not own.
+- **A dependency across a boundary**, as a store, an external API,
+  processes or a clock, gets an interface. The package that calls the
+  dependency declares it, with only the methods that it uses. Pure functions
+  and values get none. The dependency itself is tested for real: SQLite in a
+  temporary folder, a server of `httptest`.
+- **The layout** follows the Go team's page "Organizing a Go module":
+  `main.go` at the root, or `cmd/<name>/main.go` for several programs; the
+  other packages in `internal/<area>/`; a package that other modules import
+  in a folder of its own at the root; no `pkg/`. A package owns one area,
+  never a technical layer as `models`, `services` or `utils`. It sits one
+  level down in `internal/`, two for a subsystem with areas of its own,
+  three at most. A `testdata/` folder sits in the package that reads it.
+- **A new package** comes only for one of five reasons: its own state or
+  dependency, as a library, a database or a protocol; a boundary with the
+  OS, as processes, files, a terminal or the network; a piece that a second
+  consumer needs, out of a package about something else; an import cycle to
+  break; or other modules that import it. Else the code goes into a new file
+  of a package that exists.
+- **Lint and format** go through golangci-lint v2 and the config of this
+  skill, with gofmt -s and goimports as its formatters. Zero issues is the
+  gate, as *The check of a module* sets it up. A linter that gives false
+  findings leaves `.golangci.yml`, with the reason in a comment.
+- **Modules** stay out of the repository: no `vendor/`. CI caches them
+  through `actions/setup-go`, and a Dockerfile downloads them in a layer of
+  their own.
+- **Sizes** are the project's: this skill sets no limit on the length of a
+  function, a file or a package.
+
+## The check of a module
+
+For a new module, or a module with no `.golangci.yml` or no `check` target:
+
+1. Copy `golangci.yml` of this skill's base directory to `.golangci.yml` at
+   the root of the module, with the path of the module from `go.mod` in the
+   place of `example.com/module`.
+2. Add a `check` target to the Makefile: the format, `golangci-lint run`,
+   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
+   it changed no file.
+3. Pin the version of golangci-lint in the Makefile, and in CI too, never
+   `latest`: look up its latest release, and install the released binary as
+   its docs say, not with `go install` or `go tool`.
+4. Run the check before the work is done: zero issues.
+
+From the docs of golangci-lint v2.15.0, its latest release on 2026-12-02:
+
+```make
+# the release of golangci-lint that check needs; lint-install installs it
+GOLANGCI_LINT_VERSION := v2.15.0
+# the name and the checksum of each Go file, to see what go generate changes
+GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
+
+.PHONY: check lint-install
+
+check:
+	@[ "$$(golangci-lint version --short)" = "$(GOLANGCI_LINT_VERSION:v%=%)" ] || \
+	  { echo "golangci-lint is not $(GOLANGCI_LINT_VERSION): run make lint-install"; exit 1; }
+	golangci-lint fmt --diff
+	golangci-lint run --max-issues-per-linter=0 --max-same-issues=0
+	go test -race -count=1 ./...
+	@before=$$($(GO_SUMS)); go generate ./... || exit 1; \
+	  [ "$$($(GO_SUMS))" = "$$before" ] || { echo "go generate changed files"; exit 1; }
+
+lint-install:
+	curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_LINT_VERSION)
+```
