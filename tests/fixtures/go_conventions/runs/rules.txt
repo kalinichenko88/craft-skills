@@ -1,0 +1,20 @@
+# The lines of tests/go_conventions_rules.txt that the built cases of this
+# folder exercise, copied as they are: each script check, one lint line and
+# one judge line. tests/go_conventions_checks_test.sh runs --check with it.
+go-flags	choice	SKILL.md	script:go-flags	service,cli		A program with settings reads them with github.com/jessevdk/go-flags.
+lgr	choice	SKILL.md	script:lgr	service		A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
+no-logger	choice	SKILL.md	script:no-logger	cli		A CLI tool imports no logger and writes its lines to stderr.
+routegroup	choice	SKILL.md	script:routegroup	service		A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
+no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release		The module has no vendor/ folder.
+check-target	choice	SKILL.md	script:check-target	service,cli,library,release		A module has .golangci.yml at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
+lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release		golangci-lint with the config of the skill reports zero issues.
+gofmt	choice	SKILL.md	script:gofmt	service,client,cli,library,release		The code is formatted with gofmt -s and goimports.
+builds	practice	SKILL.md	script:builds	service,client,cli,library,release		The module builds and passes go vet.
+tests-pass	practice	SKILL.md	script:tests-pass	service,client,cli,library,release		The tests pass with -race.
+layout	choice	SKILL.md	script:layout	service,client,cli,library		main.go sits at the root or in cmd/<name>/, and the other packages sit in internal/ or, when public, in a root folder of their own, never in pkg/.
+run-main	open	program.md	script:run-main	service,cli		main calls a run function that holds the work and its cleanup, and exits with what run returns.
+exit-in-main	practice	program.md	script:exit-in-main	service,client,cli,library		Only func main calls os.Exit.
+checked-errors	practice	SKILL.md	lint:errcheck	service,client,cli,library		Code checks each error, or drops it on purpose with _ =.
+goroutine-owner	practice	concurrency.md	judge	service,client,cli		Each goroutine has an owner that stops it and waits for it before the program ends.
+testify	choice	SKILL.md	script:testify	service,client,cli,library		Tests use github.com/stretchr/testify, with require where a failure must end the test, as an error or a precondition, and assert for values.
+moq	choice	SKILL.md	script:moq	service,client,cli		Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.

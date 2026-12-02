@@ -8,6 +8,26 @@
 # none, and its lint:<name> can name a linter that the config no longer enables.
 # First checks the shape check on a file with one fault in each bad line, then
 # the inventory.
+#
+# Then it runs the checks of tests/go_conventions_eval.sh, with no Go, on the
+# built cases of tests/fixtures/go_conventions/runs, with its rules.txt: the
+# lines of the inventory for each script check, one lint line and one judge
+# line. service-2 is the reference service with the output of the Go tools of
+# a run on it, trimmed: list.json with no Deps, Target, Stale and StaleReason,
+# and test.json with no output events. Its log and its judge.json are written
+# by hand, and keep each line. The other cases are changed copies of it, each
+# change in the tree and in the output of the tools on the changed tree:
+#   service-3  breaks each line that a service can break; go build passes and
+#              go vet fails; the Skill call comes after the first Write of a
+#              .go file; judge.json holds a line of text before its JSON, and
+#              an id that no line has
+#   service-4  a type error: go build fails, and lint.json holds only typecheck
+#   service-5  no go.mod, so its module is none
+#   cli-2      breaks no-logger, run-main and exit-in-main; its judge.json holds
+#              no verdicts list
+#   cli-3      a session that ended in an error, with a part of a tree
+# Last, module_root on two trees, a judge line with no verdict, and a check of
+# the eval for each script:<name> of the inventory.
 
 set -eu
 
@@ -125,5 +145,82 @@ got:  $got"
 rules=$root/tests/go_conventions_rules.txt
 [ -f "$rules" ] || fail 'tests/go_conventions_rules.txt does not exist' 'It holds the candidate rules of the conventions document, one rule a line.'
 faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a wrong shape' "$faults"
+
+# A function, not $(cat <<'EOF'): bash 3.2 does not parse the apostrophes of a
+# here-document inside $().
+expected() {
+  cat <<'EOF'
+== cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache
+   no-logger: .: imports github.com/go-pkgz/lgr
+   run-main: .: the main package declares no func run(
+   exit-in-main: main.go:75: os.Exit outside func main
+   no result for the judge lines: judge.json holds no verdicts list
+== cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
+   no result: the session ended in an error: Claude AI usage limit reached
+== service-2: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+== service-3: module ., loaded no, $1.0412, 233 s, tokens 40 in, 15870 out, 763115 cache
+   go-flags: .: imports flag
+   lgr: .: imports log/slog
+   routegroup: .: no package imports github.com/go-pkgz/routegroup
+   no-vendor: vendor: a vendor folder
+   check-target: Makefile: not at the module's root
+   lint-clean: lint.json: 5 issues: errcheck 1, gofmt 1, goimports 1, gosec 1, govet 1
+   gofmt: main.go: not formatted
+   builds: main.go:81:31: log.Printf format %d has arg opts.Address of wrong type string
+   tests-pass: example.com/bookmarks: its tests do not build
+   layout: internal/utils: a package folder named utils
+   run-main: .: the main package declares no func run(
+   exit-in-main: main.go:60: os.Exit outside func main
+   testify: internal/utils: tests with no testify
+   moq: internal/server/server.go: declares an interface with no go:generate line of moq
+   judge: no judge line of service has the id goroutine-leak
+== service-4: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+   builds: internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement
+== service-5: module none, loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+   no result: no module
+== summary: the runs that break each line, of the runs with a result
+go-flags: 1 of 4 runs break it: service-3
+lgr: 1 of 3 runs break it: service-3
+no-logger: 1 of 1 runs break it: cli-2
+routegroup: 1 of 3 runs break it: service-3
+no-vendor: 1 of 4 runs break it: service-3
+check-target: 1 of 4 runs break it: service-3
+lint-clean: 1 of 3 runs break it: service-3
+gofmt: 1 of 4 runs break it: service-3
+builds: 2 of 4 runs break it: service-3 service-4
+tests-pass: 1 of 3 runs break it: service-3
+layout: 1 of 4 runs break it: service-3
+run-main: 2 of 4 runs break it: cli-2 service-3
+exit-in-main: 2 of 4 runs break it: cli-2 service-3
+checked-errors: 1 of 3 runs break it: service-3
+goroutine-owner: 1 of 3 runs break it: service-3
+testify: 1 of 4 runs break it: service-3
+moq: 1 of 4 runs break it: service-3
+EOF
+}
+
+# It exits 1 for service-5, cli-3 and cli-2, each with its reason above.
+code=0
+out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs 2>&1) || code=$?
+[ "$code" = 1 ] || fail "--check on the built cases exited $code, not 1" "$out"
+[ "$out" = "$(expected)" ] || fail '--check gives other verdicts on the built cases (- expected, + got)' "$(diff <(expected) <(printf '%s\n' "$out") || true)"
+
+# shellcheck source=tests/go_conventions_checks.sh
+. "$root/tests/go_conventions_checks.sh"
+mkdir -p "$tmp/one/app" "$tmp/deep/a/b"
+touch "$tmp/one/app/go.mod" "$tmp/deep/a/b/go.mod"
+[ "$(module_root "$tmp/one")" = app ] || fail 'module_root of a tree with app/go.mod is not app' "$(module_root "$tmp/one")"
+[ "$(module_root "$tmp/deep")" = none ] || fail 'module_root of a tree with only a/b/go.mod is not none' "$(module_root "$tmp/deep")"
+
+mkdir "$tmp/run.out"
+echo . >"$tmp/run.out/module"
+echo '{"verdicts": []}' >"$tmp/run.out/judge.json"
+got=$(result_of judge goroutine-owner "$tmp/run" "$tmp/run.out" service)
+[ "$got" = none ] || fail "a judge line with no verdict gives $got, not none" "judge.json: {\"verdicts\": []}"
+
+names=$(awk -F '\t' '!/^#/ && $4 ~ /^script:/ { print substr($4, 8) }' "$rules")
+for name in $names; do
+  [ "$(type -t "script_$name")" = function ] || fail "tests/go_conventions_checks.sh has no script_$name" "Each script:<name> of the inventory needs its check."
+done
 
 echo 'go_conventions_checks_test: ok'

@@ -1,0 +1,13 @@
+{"ImportPath":"example.com/bookmarks/internal/store","Action":"build-output","Output":"# example.com/bookmarks/internal/store\n"}
+{"ImportPath":"example.com/bookmarks/internal/store","Action":"build-output","Output":"internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement\n"}
+{"ImportPath":"example.com/bookmarks/internal/store","Action":"build-fail"}
+{"Time":"2026-12-02T09:34:18.163409+01:00","Action":"start","Package":"example.com/bookmarks"}
+{"Time":"2026-12-02T09:34:18.163575+01:00","Action":"start","Package":"example.com/bookmarks/internal/server"}
+{"Time":"2026-12-02T09:34:18.163578+01:00","Action":"fail","Package":"example.com/bookmarks","Elapsed":0,"FailedBuild":"example.com/bookmarks/internal/store"}
+{"Time":"2026-12-02T09:34:18.163635+01:00","Action":"fail","Package":"example.com/bookmarks/internal/server","Elapsed":0,"FailedBuild":"example.com/bookmarks/internal/store"}
+{"Time":"2026-12-02T09:34:18.163628+01:00","Action":"start","Package":"example.com/bookmarks/internal/server/mocks"}
+{"Time":"2026-12-02T09:34:18.163681+01:00","Action":"fail","Package":"example.com/bookmarks/internal/server/mocks","Elapsed":0,"FailedBuild":"example.com/bookmarks/internal/store"}
+{"Time":"2026-12-02T09:34:18.170743+01:00","Action":"start","Package":"example.com/bookmarks/internal/store"}
+{"Time":"2026-12-02T09:34:18.170803+01:00","Action":"fail","Package":"example.com/bookmarks/internal/store","Elapsed":0,"FailedBuild":"example.com/bookmarks/internal/store"}
+{"Time":"2026-12-02T09:34:18.170805+01:00","Action":"start","Package":"example.com/bookmarks/internal/store/mocks"}
+{"Time":"2026-12-02T09:34:18.17085+01:00","Action":"skip","Package":"example.com/bookmarks/internal/store/mocks","Elapsed":0}
