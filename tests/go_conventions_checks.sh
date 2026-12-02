@@ -24,9 +24,8 @@ module_root() {
 # module_of <out>: the module folder that the eval wrote to <out>/module, or none.
 module_of() { local m; m=$(cat "$1/module" 2>/dev/null) || m=; echo "${m:-none}"; }
 
-# moddir <tree> <out>: sets dir to the folder of the module of the run, and
-# fails when the run has none.
-moddir() { local m; m=$(module_of "$2"); dir=$1/$m; [ "$m" != none ]; }
+# moddir <tree> <out>: sets dir to the folder of the module, or exits 2 with none.
+moddir() { local m; m=$(module_of "$2"); dir=$1/$m; [ "$m" != none ] || return 2; }
 
 # status <out> <tool>: the exit code of build, vet, test or lint in status.tsv.
 status() { awk -F '\t' -v tool="$2" '$1 == tool { print $2 }' "$1/status.tsv" 2>/dev/null; }
@@ -92,7 +91,8 @@ script_builds() {
 # tests-pass: kept when go test exits 0 and test.json holds the pass of a
 # test. No result when the build fails. A break names the first test that
 # fails, or else the first package. It skips the lines of test.json that are
-# not JSON.
+# not JSON. It does not see what the tests cover: one test that passes keeps
+# the line.
 script_tests-pass() {
   local b t
   moddir "$1" "$2" || return 2
@@ -105,7 +105,8 @@ script_tests-pass() {
   return 1
 }
 
-# gofmt: kept when gofmt -l listed no file. A break names the first one.
+# gofmt: kept when gofmt -l listed no file. A break names the first one. It
+# does not see the order of the imports, which goimports of lint-clean sees.
 script_gofmt() {
   moddir "$1" "$2" && [ -f "$2/gofmt.txt" ] || return 2
   broke "$(sed -n '1s/$/: not formatted/p' "$2/gofmt.txt")"

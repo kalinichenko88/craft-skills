@@ -218,9 +218,13 @@ echo '{"verdicts": []}' >"$tmp/run.out/judge.json"
 got=$(result_of judge goroutine-owner "$tmp/run" "$tmp/run.out" service)
 [ "$got" = none ] || fail "a judge line with no verdict gives $got, not none" "judge.json: {\"verdicts\": []}"
 
+mkdir "$tmp/bare" "$tmp/bare.out"
 names=$(awk -F '\t' '!/^#/ && $4 ~ /^script:/ { print substr($4, 8) }' "$rules")
 for name in $names; do
   [ "$(type -t "script_$name")" = function ] || fail "tests/go_conventions_checks.sh has no script_$name" "Each script:<name> of the inventory needs its check."
+  code=0
+  "script_$name" "$tmp/bare" "$tmp/bare.out" service >/dev/null || code=$?
+  [ "$code" = 2 ] || fail "script_$name exits $code, not 2, on a run with no module" 'A run with no module gives no result.'
 done
 
 echo 'go_conventions_checks_test: ok'
