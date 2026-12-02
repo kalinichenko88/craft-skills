@@ -15,8 +15,8 @@ func newGroup(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 }
 
-// signalGroup sends sig to p, the leader of the group.
-func signalGroup(p *os.Process, sig syscall.Signal) error {
+// signalLeader sends sig to p, the leader of the group.
+func signalLeader(p *os.Process, sig syscall.Signal) error {
 	err := syscall.Kill(p.Pid, sig)
 	if err != nil {
 		return fmt.Errorf("send %v to the process %d: %w", sig, p.Pid, err)

@@ -13,8 +13,8 @@ import (
 // alone.
 func newGroup(*exec.Cmd) {}
 
-// signalGroup kills p, whatever sig is: this platform has neither process groups nor SIGTERM.
-func signalGroup(p *os.Process, _ syscall.Signal) error {
+// signalLeader kills p, whatever sig is: this platform has neither process groups nor SIGTERM.
+func signalLeader(p *os.Process, _ syscall.Signal) error {
 	err := p.Kill()
 	if err != nil {
 		return fmt.Errorf("kill the process %d: %w", p.Pid, err)

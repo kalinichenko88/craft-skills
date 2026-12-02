@@ -18,10 +18,10 @@ func Test_newGroup(t *testing.T) {
 	assert.Nil(t, cmd.SysProcAttr, "the platform has no process groups")
 }
 
-func Test_signalGroup(t *testing.T) {
+func Test_signalLeader(t *testing.T) {
 	cmd := helperRunner(t, time.Second).newCmd(t.Context(), "ignore-term", nil)
 	cmd.Stdout = io.Discard
 	require.NoError(t, cmd.Start())
-	require.NoError(t, signalGroup(cmd.Process, 0), "the stub kills the child")
+	require.NoError(t, signalLeader(cmd.Process, 0), "the stub kills the child")
 	require.Error(t, cmd.Wait(), "the child did not end by itself")
 }

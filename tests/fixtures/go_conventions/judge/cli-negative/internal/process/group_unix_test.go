@@ -26,7 +26,7 @@ func Test_newGroup(t *testing.T) {
 	assert.True(t, cmd.SysProcAttr.Setpgid, "the child leads a group of its own")
 }
 
-func Test_signalGroup(t *testing.T) {
+func Test_signalLeader(t *testing.T) {
 	t.Run("the end of the context with a grandchild that ignores SIGTERM", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
@@ -49,6 +49,6 @@ func Test_signalGroup(t *testing.T) {
 		cmd := helperRunner(t, time.Second).newCmd(t.Context(), "echo", nil)
 		newGroup(cmd)
 		require.NoError(t, cmd.Run())
-		require.ErrorIs(t, signalGroup(cmd.Process, syscall.SIGTERM), syscall.ESRCH)
+		require.ErrorIs(t, signalLeader(cmd.Process, syscall.SIGTERM), syscall.ESRCH)
 	})
 }

@@ -80,7 +80,7 @@ func (r *Runner) stopOnCancel(ctx context.Context, cmd *exec.Cmd, ended <-chan s
 		return
 	case <-ctx.Done(): // a stop, which the signals below make
 	}
-	if signalGroup(cmd.Process, syscall.SIGTERM) != nil {
+	if signalLeader(cmd.Process, syscall.SIGTERM) != nil {
 		return // the child has ended already
 	}
 	grace := time.NewTimer(r.grace)
@@ -88,7 +88,7 @@ func (r *Runner) stopOnCancel(ctx context.Context, cmd *exec.Cmd, ended <-chan s
 	select { // ctx has ended, so the timer alone bounds this wait
 	case <-ended: // the child ended within the grace period
 	case <-grace.C:
-		_ = signalGroup(cmd.Process, syscall.SIGKILL) // an error means that the child has just ended
+		_ = signalLeader(cmd.Process, syscall.SIGKILL) // an error means that the child has just ended
 	}
 }
 
