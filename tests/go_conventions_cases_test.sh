@@ -162,4 +162,10 @@ grep -v '"type":"result"' "$runs/service-2.jsonl" >"$tmp/no-result.jsonl"
 got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
+# The Makefile of each judge sample is a copy of reference/Makefile.
+for dir in judge/cli-positive judge/cli-negative judge/service-negative; do
+  cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
+    fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
+done
+
 echo 'go_conventions_cases_test: ok'
