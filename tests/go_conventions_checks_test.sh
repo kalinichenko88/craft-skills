@@ -60,10 +60,12 @@ trap 'rm -rf "$tmp"' EXIT
 
 fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
 
+# shellcheck source=tests/go_conventions_checks.sh
+. "$root/tests/go_conventions_checks.sh"
+
 # shape <rules>: prints each fault of the inventory <rules> as
 # "<line>: <fault>", and exits 1 when there is one. The names of the linters
-# and the formatters come from the items under linters.enable and
-# formatters.enable of golangci.yml.
+# and the formatters come from enabled() of tests/go_conventions_checks.sh.
 shape() {
   awk -F '\t' '
     function fault(text) { print FNR ": " text; bad = 1 }
@@ -79,14 +81,7 @@ shape() {
         seen[part[i]] = 1
       }
     }
-    FNR == NR {
-      if ($0 ~ /^[a-z]/) { top = $0; sub(/:.*/, "", top); key = "" }
-      else if ($0 ~ /^  [a-z]/) { key = $0; sub(/^ +/, "", key); sub(/:.*/, "", key) }
-      else if ($0 ~ /^    - / && key == "enable" && (top == "linters" || top == "formatters")) {
-        name = $0; sub(/^    - /, "", name); sub(/[ #].*/, "", name); enabled[name] = 1
-      }
-      next
-    }
+    FNR == NR { enabled[$0] = 1; next }
     /^#/ { next }
     NF != 7 { fault("has " NF " fields, not 7"); next }
     {
@@ -110,7 +105,7 @@ shape() {
       if ($7 == "") fault("the rule is empty")
     }
     END { exit bad }
-  ' "$root/skills/go-conventions/golangci.yml" "$1"
+  ' <(enabled) "$1"
 }
 
 # The known positive: lines 1 to 8 are right, and each later line has the one
@@ -179,8 +174,6 @@ out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_
 [ "$code" = 1 ] || fail "--check on the cases of runs/ exited $code, not 1" "$out"
 [ "$out" = "$(cat "$runs/expected.txt")" ] || fail '--check gives other verdicts on the cases of runs/ (- expected, + got)' "$(diff "$runs/expected.txt" - <<<"$out" || true)"
 
-# shellcheck source=tests/go_conventions_checks.sh
-. "$root/tests/go_conventions_checks.sh"
 # shellcheck source=tests/go_conventions_log.sh
 . "$root/tests/go_conventions_log.sh"
 mkdir -p "$tmp/one/app" "$tmp/deep/a/b"
