@@ -37,10 +37,10 @@ it and says so.
   release. A pin of v1 moves to the latest release, and a pin of v2 as
   `vX.Y` to the latest patch of that `vX.Y`. Each flag that only v1 has
   changes to its v2 form, in CI and in the Makefile. The agent converts a
-  config of v1 with `golangci-lint migrate` and the migration guide, copies
-  back its comments, and checks the result with
-  `golangci-lint config verify`. Each linter that the pinned release does
-  not have leaves the config, with its reason.
+  config of v1 with `golangci-lint migrate` and the migration guide, and
+  copies back its comments. Each linter that the pinned release has under no
+  name leaves the config, with its reason. Last, the agent checks the config
+  with `golangci-lint config verify`.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the

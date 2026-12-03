@@ -110,13 +110,15 @@ each reason that a step puts in a comment goes in the commit message.
      `migrate` leaves beside the config, with `.bck` before the extension of
      the config, as `.golangci.bck.yml`.
    - With no warning, `migrate` drops each linter that the pinned release
-     does not have, as `golint`. Each such linter that the backup enables
+     has under no name, as `golint`. Each such linter that the backup enables
      gets a comment in the new config with its reason.
    - Then delete the backup.
-   - Last, run `golangci-lint config verify`, which must give no error:
-     `golangci-lint run` passes over a key that v2 does not take, and
-     `config verify` and the CI action do not.
-5. Run the check before the work is done: zero issues.
+5. Run the check and `golangci-lint config verify` before the work is done:
+   zero issues, and no error. `golangci-lint run` passes over a key or a
+   value that the pinned release does not take, and `config verify` and
+   golangci-lint-action do not. Each key or value that `config verify` names
+   goes where the docs of golangci-lint put it for the pinned release, as
+   gci under `formatters.settings`.
 
 Use this fragment, written from the docs of golangci-lint and of Go. Put the
 release that step 3 gives in the place of `vX.Y.Z`:
