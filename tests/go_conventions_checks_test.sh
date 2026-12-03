@@ -6,8 +6,8 @@
 # formatter that skills/go-conventions/golangci.yml enables; its tasks or none;
 # its result; and its rule. A line whose result is out <reason> has the tasks
 # none, and its lint:<name> can name a linter that the config no longer enables.
-# First checks the shape check on a file with one fault in each bad line, then
-# the inventory, then the samples of the judge in
+# First checks the shape check on shape-rules.txt, with one fault in each bad
+# line, then the inventory, then the samples of the judge in
 # tests/fixtures/go_conventions: each id of a .ids file is a judge line of its
 # task, and the .golangci.yml of each sample is the config of the skill.
 #
@@ -30,8 +30,8 @@
 # each change in the tree and in the output of the tools on the changed tree:
 #   service-3  breaks each line that a service can break; go build passes and
 #              go vet fails; the Skill call comes after the first Write of a
-#              .go file; judge.json holds a line of text before its JSON, and
-#              an id that no line has
+#              .go file; judge.json holds a line of text before its JSON, a
+#              closing fence after it, and an id that no line has
 #   service-4  a type error: go build fails, and lint.json holds only typecheck
 #   service-5  no go.mod, so its module is none
 #   cli-2      breaks no-logger, run-main and exit-in-main; its judge.json holds
@@ -42,26 +42,20 @@
 # each script:<name> of the inventory, its check and its no result on a run
 # with no module.
 #
-# Last, the live arm, with a stub claude, go and golangci-lint first on PATH,
-# so no model and no Go runs: a wrong call or a missing tool exits 2 with no
-# call of the model, a judge reply that fails the check on the samples stops
-# the eval before its sessions, and the judge's prompt on the reference holds
-# a judge line and a file with its lines numbered. Then the whole arm, on a
-# copy of the eval and its samples: the sessions and their isolation flags,
-# the tools and the judge of each run, their TMPDIRs, and the Logs: line at
-# the end.
+# Last, the live arm, with the stub claude, go and golangci-lint of
+# tests/go_conventions_harness.sh first on PATH, so no model and no Go runs: a
+# wrong call or a missing tool exits 2 with no call of the model, a judge reply
+# that fails the check on the samples stops the eval before its sessions, and
+# the judge's prompt on the reference holds a judge line and a file with its
+# lines numbered, in a call with no tool and no session kept. Then the whole
+# arm, on a copy of the eval and its samples: the sessions, their isolation
+# flags and their waves, the tools and the judge of each run, their TMPDIRs,
+# and the Logs: line at the end.
 
 set -eu
 
-root=$(cd "$(dirname "$0")/.." && pwd)
-fixtures=$root/tests/fixtures/go_conventions
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-
-fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
-
-# shellcheck source=tests/go_conventions_checks.sh
-. "$root/tests/go_conventions_checks.sh"
+# shellcheck source=tests/go_conventions_harness.sh
+. "$(dirname "$0")/go_conventions_harness.sh"
 
 # shape <rules>: prints each fault of the inventory <rules> as
 # "<line>: <fault>", and exits 1 when there is one. The names of the linters
@@ -108,40 +102,13 @@ shape() {
   ' <(enabled) "$1"
 }
 
-# The known positive: lines 1 to 8 are right, and each later line has the one
-# fault that shape-faults.txt gives. A linter and a formatter of golangci.yml
-# are both right checks, and an out line can name a linter that the config no
-# longer enables.
-t=$'\t'
-printf '%s\n' \
-  "first${t}choice${t}SKILL.md${t}judge${t}service,cli${t}${t}A rule." \
-  "# a comment${t}with${t}tabs" \
-  "second${t}practice${t}tests.md${t}lint:errcheck${t}none${t}kept 3/10 service 2026-12-01${t}A rule." \
-  "third${t}open${t}release.md${t}script:layout${t}none${t}out the person said no${t}A rule." \
-  "fourth${t}open${t}http.md${t}lint:gofmt${t}client,library${t}asked 2026-12-01${t}A rule." \
-  "fifth${t}practice${t}storage.md${t}judge${t}release,service${t}lint${t}A rule." \
-  "sixth${t}choice${t}library.md${t}judge${t}library${t}text${t}A rule." \
-  "gone${t}open${t}SKILL.md${t}lint:funlen${t}none${t}out the config no longer enables funlen${t}A rule." \
-  "few${t}choice${t}SKILL.md${t}judge${t}service${t}A rule." \
-  "Bad_Id${t}choice${t}SKILL.md${t}judge${t}service${t}${t}A rule." \
-  "first${t}choice${t}SKILL.md${t}judge${t}service${t}${t}A rule." \
-  "kind${t}maybe${t}SKILL.md${t}judge${t}service${t}${t}A rule." \
-  "file${t}open${t}README.md${t}judge${t}service${t}${t}A rule." \
-  "linter${t}open${t}SKILL.md${t}lint:funlen${t}service${t}${t}A rule." \
-  "form${t}open${t}SKILL.md${t}grep${t}service${t}${t}A rule." \
-  "script${t}open${t}SKILL.md${t}script:${t}service${t}${t}A rule." \
-  "task${t}open${t}SKILL.md${t}judge${t}service,web${t}${t}A rule." \
-  "twice${t}open${t}SKILL.md${t}judge${t}cli,service,cli${t}${t}A rule." \
-  "notask${t}open${t}SKILL.md${t}judge${t}${t}${t}A rule." \
-  "count${t}open${t}SKILL.md${t}judge${t}service${t}kept 11/10 service 2026-12-01${t}A rule." \
-  "date${t}open${t}SKILL.md${t}judge${t}service${t}asked 2026-12${t}A rule." \
-  "reason${t}open${t}SKILL.md${t}judge${t}none${t}out${t}A rule." \
-  "judged${t}open${t}SKILL.md${t}judge${t}service${t}out a reason${t}A rule." \
-  "empty${t}open${t}SKILL.md${t}judge${t}none${t}${t}" \
-  '' >"$tmp/rules.txt"
+# The known positive, shape-rules.txt: lines 1 to 8 are right, and each later
+# line has the one fault that shape-faults.txt gives. A linter and a formatter
+# of golangci.yml are both right checks, and an out line can name a linter
+# that the config no longer enables.
 want=$(cat "$fixtures/shape-faults.txt")
 code=0
-got=$(shape "$tmp/rules.txt") || code=$?
+got=$(shape "$fixtures/shape-rules.txt") || code=$?
 [ "$code" = 1 ] && [ "$got" = "$want" ] || fail "the shape check exited $code, and does not give one fault for each bad line" "want: $want
 got:  $got"
 
@@ -174,8 +141,6 @@ out=$(cd "$root" && RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_
 [ "$code" = 1 ] || fail "--check on the cases of runs/ exited $code, not 1" "$out"
 [ "$out" = "$(cat "$runs/expected.txt")" ] || fail '--check gives other verdicts on the cases of runs/ (- expected, + got)' "$(diff "$runs/expected.txt" - <<<"$out" || true)"
 
-# shellcheck source=tests/go_conventions_log.sh
-. "$root/tests/go_conventions_log.sh"
 mkdir -p "$tmp/one/app" "$tmp/deep/a/b"
 touch "$tmp/one/app/go.mod" "$tmp/deep/a/b/go.mod"
 [ "$(module_root "$tmp/one")" = app ] || fail 'module_root of a tree with app/go.mod is not app' "$(module_root "$tmp/one")"
@@ -211,23 +176,22 @@ for name in $names; do
   [ "$code" = 2 ] || fail "script_$name exits $code, not 2, on a run with no module" 'A run with no module gives no result.'
 done
 
-# The stubs of the live arm: claude, and go, which is golangci-lint too, from
-# tests/fixtures/go_conventions/stubs, where each one says what it does. The
-# gofmt in the GOROOT that go prints exits 0.
+# The stubs of the live arm: stubs of the harness writes them, and each one
+# says what it does.
 stub=$tmp/stub
-mkdir -p "$stub/bin"
-cp "$root/tests/fixtures/go_conventions/stubs/claude" "$root/tests/fixtures/go_conventions/stubs/go" "$stub/"
-cp "$stub/go" "$stub/golangci-lint"
-printf '#!/usr/bin/env bash\n' >"$stub/bin/gofmt"
-chmod +x "$stub/claude" "$stub/go" "$stub/golangci-lint" "$stub/bin/gofmt"
+stubs "$stub"
 found=$(PATH="$stub:$PATH" command -v claude || true)
 [ "$found" = "$stub/claude" ] || fail "claude is '$found', not the stub $stub/claude" 'A folder that cannot run the stub leaves the real claude in its place.'
 
 # live <name>=<value>... -- <argument>...: runs the eval of $checkout, or of
 # this checkout when it is not set, with the stubs, GO_BIN and LINT_BIN on the
 # stubs unless a <name>=<value> sets them, and sets code, out and logs, the
-# logs folder that the eval names. The caller removes it: the mktemp of macOS
-# does not take TMPDIR.
+# logs folder that the eval names. The caller removes it, and the trap too
+# when a check fails before: the mktemp of macOS does not take TMPDIR. The
+# trap removes only a folder that mktemp named, tmp.*: a --check case that
+# runs by mistake names the runs of this checkout in its Logs: line.
+logs=
+trap 'rm -rf "$tmp"; case ${logs##*/} in tmp.*) rm -rf "$logs" ;; esac' EXIT
 live() {
   local env=(PATH="$stub:$PATH" TMPDIR="$tmp" GO_BIN="$stub/go" LINT_BIN="$stub/golangci-lint")
   while [ "$1" != -- ]; do env+=("$1"); shift; done
@@ -271,11 +235,15 @@ judged '{"verdicts": []}, which gives the positive no verdict,'
 
 # The prompt of the judge on the reference holds the judge line
 # goroutine-owner after its id, and main.go after its path with its lines
-# numbered, but not go.sum.
+# numbered, but not go.sum. The call gives the judge no tool, and keeps no
+# session.
 first=$(head -n 1 "$fixtures/reference/main.go")
 if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/prompt" ||
-  [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != "     1${t}$first" ]; then
+  [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != $'     1\t'"$first" ]; then
   fail "the judge's prompt on the reference lacks a judge line or main.go with its numbered lines, or holds go.sum" "$(head -n 30 "$stub/prompt")"
+fi
+if ! grep -qF -- " --tools '' " "$stub/args" || ! grep -qF -- ' --no-session-persistence ' "$stub/args"; then
+  fail "the judge's call lacks --tools \"\" or --no-session-persistence" "$(cat "$stub/args")"
 fi
 
 # The whole live arm, on a copy of the eval and its samples. The stub judge
@@ -292,13 +260,14 @@ live -- 3
   fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after two calls" "$out"
 rm -rf "$logs"
 
-# With NEGATIVE, the 3 sessions run in waves of 2, then the tools of each run,
-# and the judge of each run with a result: only run 1, as run 2 has no module
-# and run 3 ended in an error. go list -json, the last tool of a run, fails,
-# and the eval still ends with Logs:. Each session and each tool runs with
-# <run>.tmp as TMPDIR, and the eval removes it. A session gets no MCP server
-# or setting of this machine, and its ask ends with "Do not ask questions".
-# Run 1 holds a config of golangci-lint, which a second lint takes.
+# With NEGATIVE, the 3 sessions run in waves of 2, so session 3 starts last,
+# then the tools of each run, and the judge of each run with a result: only
+# run 1, as run 2 has no module and run 3 ended in an error. go list -json,
+# the last tool of a run, fails, and the eval still ends with Logs:. Each
+# session and each tool runs with <run>.tmp as TMPDIR, and the eval removes
+# it. A session gets no MCP server or setting of this machine, and its ask
+# ends with "Do not ask questions". Run 1 holds a config of golangci-lint,
+# which a second lint takes.
 echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE"
 live JOBS=2 -- 3
 [ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
@@ -312,6 +281,8 @@ build vet test lint lint-own"
 [ "$got" = "$want" ] || fail 'the .out folders of the live arm hold other files, or status.tsv has another order' "$got"
 log=$(cat "$stub/tools.log")
 [ "$(grep -c '^claude ' <<<"$log")" = 3 ] || fail 'the live arm ran another number of sessions than 3' "$log"
+[ "$(awk '/^claude / { last = $2 } END { print last }' <<<"$log")" = service-3 ] ||
+  fail 'with JOBS=2, session 3 started before the end of the wave of sessions 1 and 2' "$log"
 [ -z "$(awk '/^claude / && !(/ --strict-mcp-config( |$)/ && / --setting-sources project( |$)/)' <<<"$log")" ] ||
   fail 'a session ran without --strict-mcp-config and --setting-sources project' "$log"
 [ -z "$(cd "$stub" && grep -L 'Do not ask questions: nobody answers them in this run\.$' ask-service-{1,2,3} 2>&1)" ] ||

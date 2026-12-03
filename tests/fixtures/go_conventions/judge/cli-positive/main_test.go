@@ -116,7 +116,7 @@ func Test_run(t *testing.T) {
 			code: exitUsage, err: "--jobs is 0: give 1 or more commands to run at once\n--grace is 0s: give a time above zero, as 5s\n" +
 				`pattern "[" is malformed: give one as *.txt or data-[0-9].csv`},
 		{name: "a command that is not on PATH gives 2", args: []string{"-j", "1", dir, "*", "--", "nosuch"}, code: exitUsage,
-			err: `find the command nosuch, a name on PATH or a path: exec: "nosuch": executable file not found in $PATH`},
+			err: `find the command, a name on PATH or a path: exec: "nosuch": executable file not found in $PATH`},
 		{name: "a help that cannot be written is an error", args: []string{"--help"}, broken: "stdout", code: exitFailure,
 			err: "write the help: write: broken pipe"},
 		{name: "an output that cannot be written is an error", args: txt, broken: "stdout", code: exitFailure,
@@ -186,11 +186,13 @@ func Test_run(t *testing.T) {
 		assert.Empty(t, stderr.String())
 	})
 
-	t.Run("the real lookup of a command that is not on PATH gives 2", func(t *testing.T) {
+	t.Run("the real lookup of a command that is not on PATH gives 2, and names the command once", func(t *testing.T) {
 		sur, _, _ := fakeSurroundings(t, nil)
 		sur.launcher = execLauncher{}
 		code, err := run(t.Context(), []string{"-j", "1", dir, "*", "--", "no-such-command-here"}, sur)
 		require.ErrorIs(t, err, exec.ErrNotFound)
+		require.EqualError(t, err, `find the command, a name on PATH or a path: look up the file: `+
+			`exec: "no-such-command-here": executable file not found in $PATH`)
 		assert.Equal(t, exitUsage, code, "the exit code")
 	})
 }

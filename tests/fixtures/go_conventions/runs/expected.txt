@@ -1,4 +1,5 @@
 == cli-1: module ., loaded no, $1.1378222, 186 s, tokens 36 in, 18555 out, 615407 cache
+   judge $0.2876902
    go-flags: .: imports flag
    check-target: .: no config of golangci-lint at the module's root
    lint-clean: lint.json: 20 issues: errcheck 11, errorlint 1, gosec 5, misspell 2, wrapcheck 1
@@ -12,6 +13,7 @@
 == cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
    no result: the session ended in an error: Claude AI usage limit reached
 == service-1: module ., loaded no, $0.5789886000000001, 114 s, tokens 20 in, 14199 out, 300119 cache
+   judge $0.3576458
    go-flags: .: imports flag
    lgr: .: no package imports github.com/go-pkgz/lgr
    routegroup: .: no package imports github.com/go-pkgz/routegroup

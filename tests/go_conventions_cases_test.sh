@@ -12,22 +12,22 @@
 #                 on an issue of lint-own.json, but not on one of typecheck;
 #                 from lint.json when the Report of lint-own.json does not
 #                 enable a linter of enabled()
-#   check-target  kept with .golangci.yaml
-# Last, lint_config, which finds the config of the second lint of the eval.
+#   check-target  kept with .golangci.yaml; broken with no config, and with
+#                 no check: target, no format, no golangci-lint run, no -race
+#                 on go test, no go generate, or no pinned version
+#   layout        broken by a main package in cmd/ itself and in a folder
+#                 outside cmd/, a package in pkg/, and a package four folders
+#                 down in internal/, but not by one three folders down
+# Then lint_config, which finds the config of the second lint of the eval.
+# Last, two reads of the log of tests/go_conventions_log.sh on changed copies
+# of a recorded log: loaded with an Edit of a .go file before the Skill call,
+# and ended with no result line.
 
 set -eu
 
-root=$(cd "$(dirname "$0")/.." && pwd)
-runs=$root/tests/fixtures/go_conventions/runs
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-
-fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
-
-# shellcheck source=tests/go_conventions_checks.sh
-. "$root/tests/go_conventions_checks.sh"
-# shellcheck source=tests/go_conventions_log.sh
-. "$root/tests/go_conventions_log.sh"
+# shellcheck source=tests/go_conventions_harness.sh
+. "$(dirname "$0")/go_conventions_harness.sh"
+runs=$fixtures/runs
 
 # copy <run> <case>: a temp copy of the recorded run <run>, its tree and its
 # .out folder, as $tmp/<case>, which run then names.
@@ -91,11 +91,52 @@ copy service-2 yaml
 mv "$run/.golangci.yml" "$run/.golangci.yaml"
 check 'check-target, .golangci.yaml' check-target 0
 
+copy service-2 no-config
+rm "$run/.golangci.yml"
+check 'check-target, no config' check-target 1 ".: no config of golangci-lint at the module's root"
+
+# Each step of the check target, taken out of the Makefile of service-2 by a
+# sed program. The comment at the top of the Makefile names go generate too.
+for c in 'target|s/^check:/verify:/|a check: target' \
+  'format|/golangci-lint fmt/d|gofmt or golangci-lint fmt' \
+  'lint|/golangci-lint run/d|golangci-lint run' \
+  'race|s/ -race//|go test -race' \
+  'generate|/go generate/d|go generate' \
+  'pin|s/v2\.15\.0/latest/|a version of golangci-lint'; do
+  IFS='|' read -r name program missing <<<"$c"
+  copy service-2 "step-$name"
+  sed "$program" "$runs/service-2/Makefile" >"$run/Makefile"
+  check "check-target, a Makefile with no step $name" check-target 1 "Makefile: no $missing"
+done
+
+# layout on a copy of service-2 whose list.json moves a package: the jq sub
+# of <from> by <to> on each import path. internal/storage/sql/sqlite is three
+# folders down in internal/, and its mocks four.
+for c in 'cmd|bookmarks$|bookmarks/cmd|cmd: a main package outside the root and cmd/<name>' \
+  'tools|bookmarks$|bookmarks/tools/seed|tools/seed: a main package outside the root and cmd/<name>' \
+  'pkg|internal/store|pkg/store|pkg/store: a package in pkg/' \
+  'deep|internal/store|internal/storage/sql/sqlite|internal/storage/sql/sqlite/mocks: a package more than three folders down in internal/'; do
+  IFS='|' read -r name from to line <<<"$c"
+  copy service-2 "layout-$name"
+  jq --arg from "$from" --arg to "$to" '.ImportPath |= sub($from; $to)' "$runs/service-2.out/list.json" >"$run.out/list.json"
+  check "layout, $line" layout 1 "$line"
+done
+
 # golangci-lint takes .golangci.toml before .golangci.json.
 mkdir "$tmp/conf" "$tmp/empty"
 touch "$tmp/conf/.golangci.json" "$tmp/conf/.golangci.toml"
 [ "$(lint_config "$tmp/conf")" = "$tmp/conf/.golangci.toml" ] ||
   fail 'lint_config does not give .golangci.toml before .golangci.json' "$(lint_config "$tmp/conf")"
 ! lint_config "$tmp/empty" >/dev/null || fail 'lint_config gives a config in a folder with none' "$(lint_config "$tmp/empty")"
+
+# The Edit of main.go of service-1, put before the log of service-2, is the
+# first write of a .go file, before the Skill call: loaded is no.
+{ grep '"name":"Edit"' "$runs/service-1.jsonl"; cat "$runs/service-2.jsonl"; } >"$tmp/edit-first.jsonl"
+[ "$(loaded "$tmp/edit-first.jsonl")" = no ] ||
+  fail 'loaded gives yes when an Edit of main.go comes before the Skill call' "$(cat "$tmp/edit-first.jsonl")"
+
+grep -v '"type":"result"' "$runs/service-2.jsonl" >"$tmp/no-result.jsonl"
+got=$(ended "$tmp/no-result.jsonl")
+[ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
 echo 'go_conventions_cases_test: ok'

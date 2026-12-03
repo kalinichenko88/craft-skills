@@ -102,7 +102,8 @@ func run(ctx context.Context, args []string, sur surroundings) (int, error) {
 	}
 	name := opts.Args.Command[0]
 	if _, err = sur.launcher.lookPath(name); err != nil {
-		return exitUsage, fmt.Errorf("find the command %s, a name on PATH or a path: %w", name, err)
+		// err names the command
+		return exitUsage, fmt.Errorf("find the command, a name on PATH or a path: %w", err)
 	}
 
 	d, err := batch.New(batch.Deps{Runner: sur.launcher.newRunner(opts.Grace), Stderr: sur.stderr}, batch.Config{
@@ -207,7 +208,7 @@ type execLauncher struct{}
 func (execLauncher) lookPath(file string) (string, error) {
 	path, err := exec.LookPath(file)
 	if err != nil {
-		return "", fmt.Errorf("look up %s: %w", file, err)
+		return "", fmt.Errorf("look up the file: %w", err) // the error of exec.LookPath names the file
 	}
 	return path, nil
 }

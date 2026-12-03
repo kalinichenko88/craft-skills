@@ -27,8 +27,9 @@
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run:
 # for each run a line with its module, whether it loaded the skill before its
-# first write of a .go file, and its cost, then each break of a script check;
-# last, for each line, the runs that break it, of the runs with a result.
+# first write of a .go file, and its cost, then the cost of its judge call
+# when it has one, and each break of a script check; last, for each line, the
+# runs that break it, of the runs with a result.
 # RULES names another inventory. It exits 1 when a run has no module, its
 # session ended in an error, or its judge.json holds no verdicts list. `make
 # check` runs it so on tests/fixtures/go_conventions/runs, through
@@ -290,6 +291,7 @@ for log in "$logs"/*.jsonl; do
   name=${run##*/}
   task=${name%-*}
   echo "== $name: module $(module_of "$run.out"), loaded $(loaded "$log"), $(cost "$log")"
+  jq -r '"   judge $\(.total_cost_usd)"' "$run.out/judge-call.json" 2>/dev/null || true
   why=$(ended "$log")
   [ -n "$why" ] || [ "$(module_of "$run.out")" != none ] || why="no module"
   if [ -n "$why" ]; then
