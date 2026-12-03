@@ -10,7 +10,7 @@ A codebase that consistently does otherwise wins — match it and say so.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces and the layout | *The house choices* below |
-| `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, and the check gives zero issues | *The check of a module* below |
+| `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices
 
@@ -114,11 +114,12 @@ each reason that a step puts in a comment goes in the commit message.
      gets a comment in the new config with its reason.
    - Then delete the backup.
 5. Run the check and `golangci-lint config verify` before the work is done:
-   zero issues, and no error. `golangci-lint run` passes over a key or a
-   value that the pinned release does not take, and `config verify` and
-   golangci-lint-action do not. Each key or value that `config verify` names
-   goes where the docs of golangci-lint put it for the pinned release, as
-   gci under `formatters.settings`.
+   zero issues, and no error. `golangci-lint run` passes over a key, or a
+   value of a setting, that the pinned release does not take, but
+   `config verify` names it. golangci-lint-action runs `config verify` by
+   default. Each key or value that `config verify` names goes where the docs
+   of golangci-lint put it for the pinned release, as gci under
+   `formatters.settings`.
 
 Use this fragment, written from the docs of golangci-lint and of Go. Put the
 release that step 3 gives in the place of `vX.Y.Z`:

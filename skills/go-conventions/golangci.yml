@@ -69,9 +69,6 @@ linters:
         # G104 repeats the check of errcheck, and does not know the
         # exclusions of errcheck below, as the one of each Close.
         - G104
-        # G706 reports the program's own settings, as its flags, as tainted
-        # input in a log line.
-        - G706
     govet:
       enable: [shadow]
     lll:
@@ -108,6 +105,11 @@ linters:
       # bodyclose does not see a Close in t.Cleanup or in a test helper.
       - linters: [bodyclose]
         path: _test\.go$
+      # G706 reports the program's own settings, as its flags, as tainted input
+      # in a log line. It goes out by its text: config verify of a release
+      # before v2.10 refuses G706 in the excludes of gosec.
+      - linters: [gosec]
+        text: "^G706:"
       # A test starts its own binary (G204, G702) and reads and writes the files
       # of its temp folder (G304, G703), and a small count in a test does not
       # overflow (G115). gosec still checks the modes of files in tests.

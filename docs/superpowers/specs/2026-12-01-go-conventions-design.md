@@ -120,7 +120,7 @@ help with practices that a model does not know, and cost about 20% more).
 2. Each module that the agent creates, or edits with no lint config, gets the
    lint config of the skill and a `check` target: the format, the linter, the
    tests with `-race`, and a check that the generated code is current. The
-   gate is zero issues.
+   gate is zero issues, and no error of `golangci-lint config verify`.
 3. Each practice of the document whose breach is a defect gets a count on the
    eval tasks. It goes into the text of its moment when it fails in at least
    3 of 10 runs on the text before it.
@@ -378,11 +378,12 @@ reason that a step puts in a comment goes in the commit message. The steps:
      gets a comment in the new config with its reason.
    - Then delete the backup.
 5. Run the check and `golangci-lint config verify` before the work is done:
-   zero issues, and no error. `golangci-lint run` passes over a key or a
-   value that the pinned release does not take, and `config verify` and
-   golangci-lint-action do not. Each key or value that `config verify` names
-   goes where the docs of golangci-lint put it for the pinned release, as
-   gci under `formatters.settings`.
+   zero issues, and no error. `golangci-lint run` passes over a key, or a
+   value of a setting, that the pinned release does not take, but
+   `config verify` names it. golangci-lint-action runs `config verify` by
+   default. Each key or value that `config verify` names goes where the docs
+   of golangci-lint put it for the pinned release, as gci under
+   `formatters.settings`.
 
 The fragment is written from the docs of golangci-lint and Go at the time of
 the build, in a few lines.
@@ -434,13 +435,15 @@ the build, in a few lines.
   narrowest exclusion, a rule of the linter or a path, with the reason in a
   comment. The linter leaves only when no exclusion stops it. So gosec and
   bodyclose stay. gosec runs without G104, which repeats the check of
-  errcheck and does not know the exclusions of errcheck, and without G706,
-  which reports the program's own settings as tainted input. In `_test.go`
-  files, gosec also runs without G204 and G702, as a test starts its own
-  binary, without G304 and G703, as it reads and writes the files of its temp
-  folder, and without G115, as a small count in a test does not overflow. It
-  still checks the modes of files there. bodyclose does not run on `_test.go`
-  files, as it does not see a `Close` in `t.Cleanup` or in a test helper.
+  errcheck and does not know the exclusions of errcheck. Its issues of G706,
+  which reports the program's own settings as tainted input, go out by their
+  text: `config verify` of a release before v2.10 refuses G706 in the
+  excludes of gosec. In `_test.go` files, gosec also runs without G204 and
+  G702, as a test starts its own binary, without G304 and G703, as it reads
+  and writes the files of its temp folder, and without G115, as a small count
+  in a test does not overflow. It still checks the modes of files there.
+  bodyclose does not run on `_test.go` files, as it does not see a `Close` in
+  `t.Cleanup` or in a test helper.
 
 ### The side files
 
