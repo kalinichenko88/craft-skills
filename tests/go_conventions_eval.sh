@@ -18,8 +18,9 @@
 # <task>-<n>.tmp/ as their TMPDIR, as golangci-lint takes a lock in TMPDIR;
 # the eval removes it after the tools. GO_BIN (default go) and LINT_BIN
 # (default golangci-lint) name the tools. The lint takes
-# skills/go-conventions/golangci.yml of this checkout, in both arms, and a run
-# with a config of golangci-lint of its own gets a second lint with it. Each
+# skills/go-conventions/golangci.yml of this checkout in both runs: with the
+# plugin of this checkout, and with the plugin of a base ref. A run with a
+# config of golangci-lint of its own gets a second lint with it. Each
 # judge call keeps its whole output, with its cost and its tokens, in
 # judge-call.json beside judge.json. Last come the checks, as with --check,
 # and the logs folder. A wrong call, a missing tool, or a missing sample or

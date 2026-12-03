@@ -264,7 +264,7 @@ A `lint:<linter>` line is broken when `lint.json` holds an issue of that linter,
 
 Also two trees for `module_root`, built in `mktemp -d` by the test: one with its `go.mod` in `app/`, which must print `app`, and one with none, which must print `none`.
 
-In the test, an `expected()` function, as in `tests/skill_load_checks_test.sh`, with the output that `RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs` must give: each line of the table broken in `service-3` (and `cli-2` for its three), none in `service-2`, no result in `service-4` for `tests-pass`, `lint-clean` and `lint:errcheck`, no result for each line in `service-5` and `cli-3`, `loaded yes` for `service-2` and `no` for `service-3`, and the unknown id named. Exit code 1 (`service-5`, `cli-3`).
+In `tests/fixtures/go_conventions/runs/expected.txt`, which the test reads, the output that `RULES=tests/fixtures/go_conventions/runs/rules.txt tests/go_conventions_eval.sh --check tests/fixtures/go_conventions/runs` must give: each line of the table broken in `service-3` (and `cli-2` for its three), none in `service-2`, no result in `service-4` for `tests-pass`, `lint-clean` and `lint:errcheck`, no result for each line in `service-5` and `cli-3`, `loaded yes` for `service-2` and `no` for `service-3`, and the unknown id named. Exit code 1 (`service-5`, `cli-3`).
 
 Also in the test: each `script:<name>` of `tests/go_conventions_rules.txt` has its `script_<name>()` in `tests/go_conventions_checks.sh`.
 
@@ -311,12 +311,12 @@ git commit -m "test(go-conventions): add the checks of the eval and run them on 
 
 - [ ] **Step 1: Write the guards with stubs**
 
-In the test, a stub folder first on `PATH` with `claude` (it touches a file `called`; it answers a judge prompt with `STUB_JUDGE`, else `{"verdicts": []}`), and `go` and `golangci-lint` that exit 0. Cases, each with `GO_BIN` and `LINT_BIN` set to the stubs unless the case says otherwise:
+In the test, a stub folder first on `PATH` with `claude` (it touches a file `called`; it answers a judge prompt with `STUB_JUDGE`, else keeps each line of the prompt), and `go` and `golangci-lint` that exit 0. Cases, each with `GO_BIN` and `LINT_BIN` set to the stubs unless the case says otherwise:
 
 - `1 HEAD extra`, `1 no-such-ref`, `TASK=nope`, `0`, `3 --check <folder>`: exit 2, no `called`;
 - `LINT_BIN=no-such-tool`: exit 2, a line that names it, no `called`;
 - `STUB_JUDGE='{"claims": []}'`: exit 1, "the judge failed its check";
-- the default reply, `{"verdicts": []}`, which gives the positive no verdicts: exit 1, "the judge failed its check".
+- `STUB_JUDGE='{"verdicts": []}'`, which gives the positive no verdicts: exit 1, "the judge failed its check".
 
 - [ ] **Step 2: Run it**
 
@@ -380,7 +380,7 @@ The cost of each run and the cost of the batches of Task 9: 20 runs on the base 
 
 - [ ] **Step 3: Record the two runs**
 
-Copy each run into `tests/fixtures/go_conventions/runs/`: its `.out/`, the `.go` files, `go.mod`, `Makefile` and `.golangci.yml` of its tree, and the lines of its log that the checks read (the tool calls and the `result` line). Replace the path of the run's folder with `/work/<run>` in each file. Add their lines to `expected()`.
+Copy each run into `tests/fixtures/go_conventions/runs/`: its `.out/`, the `.go` files, `go.mod`, `Makefile` and `.golangci.yml` of its tree, and the lines of its log that the checks read (the tool calls and the `result` line). Replace the path of the run's folder with `/work/<run>` in each file. Add their lines to `expected.txt`.
 
 - [ ] **Step 4: Run the test**
 

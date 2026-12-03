@@ -461,7 +461,9 @@ is data for I-8, as `tests/text_size.txt` is:
   breach is a defect; or `open`, a preference that the person has not
   decided.
 - `file`: the file of the map where the rule goes when it passes.
-- `check`: `lint:<linter>`, `script:<name>` for a check of the eval, or
+- `check`: `lint:<linter>`; `lint:<linter>:<regex>` when the linter reports
+  more kinds of issue than the rule, and then only an issue whose text the
+  regex matches breaks the line; `script:<name>` for a check of the eval; or
   `judge`.
 - `tasks`: the eval tasks that exercise it, or `none`.
 - `result`: empty until a stage counts it; then `text`, `lint`,
@@ -556,10 +558,11 @@ After the session, in the run's folder, the eval runs the tools of the module
 and saves each output beside the log:
 
 - `go build ./...` and `go vet ./...`;
-- `gofmt -l .`;
+- `gofmt -s -l` on the `.go` files outside `vendor/` and `testdata/`;
 - `go test -race -count=1 -json ./...`;
 - `golangci-lint run` with the config of the skill in this checkout, in both
-  arms, and its JSON output;
+  arms, and its JSON output; and when the run holds a config of
+  golangci-lint of its own, a second lint with that config;
 - `go list -json ./...`: the packages, their names, folders and imports.
 
 The machine of the eval needs Go and golangci-lint. The eval stops with a
@@ -571,12 +574,17 @@ message when one of them is missing.
 the log, so it needs no Go. For each run, it takes each line of the inventory
 whose tasks name the task of the run:
 
-- `lint:<linter>`: the run has an issue of that linter.
+- `lint:<linter>`: the lint with the config of the skill has an issue of
+  that linter; with `:<regex>`, an issue of that linter whose text the regex
+  matches.
 - `script:<name>`: a check with `jq`, `awk` or `grep` on the saved outputs and
-  the files, as the layout from `go list`, the imports, a `//go:generate moq`
-  line next to an interface, a `run` function in `main`, `os.Exit` outside
-  `main`, or tests that pass. Each check has a comment on what it sees and
-  what it does not see, as the checks of `tests/skill_load_eval.sh` have.
+  the files, as the layout from `go list`, the imports, the mocks and the
+  `//go:generate` lines of moq that name their interfaces, a `run` function
+  in `main`, `os.Exit` outside `main`, or tests that pass.
+  `lint-clean` reads the second lint when the run's own config enables each
+  linter and formatter of the skill's config, and else the first. Each check
+  has a comment on what it sees and what it does not see, as the checks of
+  `tests/skill_load_eval.sh` have.
 - `judge`: the answer of the judge.
 
 A run that does not build fails the line "the module builds and passes
@@ -605,11 +613,12 @@ files it read before which write. A line that fails in a run whose side file
 was not read is a case of the load, not of the text (ADR 0009, step 3).
 
 The load is measured as the triggers of the other conventions are, with no
-sentence for Go in `rules.md`: two Go tasks in `tests/skill_load_eval.sh`, given to Haiku
-subagents, a `count go-conventions` line, and a write check that sees a `.go`
-file. That file has 330 lines, so its checks move first to a file that it
-sources, in a commit of their own: a move with no change of behaviour, which
-`tests/skill_load_checks_test.sh` proves unchanged (my call).
+sentence for Go in `rules.md`: two Go tasks in `tests/skill_load_eval.sh`,
+given to Haiku subagents, a `count go-conventions` line, and a write check
+that sees a `.go` file. That file has 330 lines, so its checks move first to
+a file that it sources, in a commit of their own: a move with no change of
+behaviour, which `tests/skill_load_checks_test.sh` proves unchanged (my
+call).
 
 ### The pilot
 
@@ -619,6 +628,10 @@ line of the log. The person sees the price before the batches of 10.
 
 ### In `make check`
 
+Two tests run in `make check`, and both source
+`tests/go_conventions_harness.sh`: the setup, `fail`, and the stub `claude`,
+`go` and `golangci-lint`.
+
 `tests/go_conventions_checks_test.sh`:
 
 - runs `--check` on recorded runs in `tests/fixtures/go_conventions/`: a run
@@ -626,8 +639,12 @@ line of the log. The person sees the price before the batches of 10.
 - runs the eval with a stub `claude` for its guards: the usage, a missing
   tool, a judge that fails its samples;
 - checks the shape of the inventory: each line has a kind, a file of the map,
-  a check that exists (a linter of `golangci.yml`, a check of the eval, or
-  `judge`), and its tasks or `none`.
+  a check that exists (a linter of `golangci.yml`, and a regex that `jq` can
+  compile when the check has one; a check of the eval; or `judge`), and its
+  tasks or `none`.
+
+`tests/go_conventions_cases_test.sh` runs the checks on changed copies of
+the recorded runs, for the cases of a check that no recorded run gives.
 
 ## The stages
 

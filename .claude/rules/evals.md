@@ -5,6 +5,10 @@ paths:
   - "tests/scenarios_take_in.sh"
   - "tests/scenarios_take_in/**"
   - "tests/fake_gh.sh"
+  - "tests/go_conventions_checks.sh"
+  - "tests/go_conventions_log.sh"
+  - "tests/go_conventions_harness.sh"
+  - "tests/skill_load_ts_checks.sh"
 ---
 
 # Evals

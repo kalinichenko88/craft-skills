@@ -9,7 +9,10 @@
 # - check: lint:<linter>; lint:<linter>:<regex> when the linter reports more
 #   kinds of issue than the rule, and then only an issue whose Text matches
 #   the regex breaks the line (a regex of jq, with no tab); script:<name> for
-#   a check of the eval; or judge.
+#   a check of the eval; or judge. The regexes match the texts of the linters
+#   that golangci-lint v2.15.0 builds in: a new version needs a run of each
+#   regex against its texts, because a regex that matches no text gives zero
+#   with no error.
 # - tasks: the eval tasks that exercise the rule, or none.
 # - result: empty until a stage counts the rule; then text, lint,
 #   kept <n>/10 <task> <date>, asked <date>, or out <reason>.
