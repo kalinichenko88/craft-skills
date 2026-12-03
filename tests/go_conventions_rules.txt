@@ -22,8 +22,8 @@ rest	choice	SKILL.md	judge	service	text	A service takes its middleware, the acce
 no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release	text	The module has no vendor/ folder.
 ci-mod-cache	choice	SKILL.md	judge	release	text	CI caches the modules through actions/setup-go.
 docker-mod-layer	choice	SKILL.md	judge	release	text	A Dockerfile downloads the modules in a layer of their own.
-check-target	choice	SKILL.md	script:check-target	service,cli,library,release	text	A module has .golangci.yml at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
-lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release	text	golangci-lint with the config of the skill reports zero issues.
+check-target	choice	SKILL.md	script:check-target	service,cli,library,release	text	A module has a config of golangci-lint at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
+lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release	text	golangci-lint reports zero issues with the module's config of golangci-lint, when that config enables each linter and formatter of the skill's config; else with the skill's config.
 lint-binary	choice	SKILL.md	judge	service,cli,library,release	text	The Makefile installs golangci-lint as its released binary, never with go install or go tool.
 lint-pinned-ci	choice	SKILL.md	judge	release	text	CI pins the version of golangci-lint, never latest.
 gofmt	choice	SKILL.md	script:gofmt	service,client,cli,library,release	text	The code is formatted with gofmt -s and goimports.
@@ -445,7 +445,7 @@ make-targets	open	release.md	judge	release		The Makefile has the targets build, 
 revision-commit-time	open	release.md	judge	release		The revision takes the time of the commit from git, never the time of the build.
 build-rename	practice	release.md	judge	release		make build writes the binary to a temporary file and renames it over the old one.
 ci-one-job	open	release.md	judge	release		CI has one workflow, build, whose one job tests with -race, checks the version stamp, lints and sends the coverage.
-ci-permissions	practice	release.md	judge	release		A workflow sets permissions: contents: read at the top, and its checkout sets persist-credentials: false.
+ci-permissions	practice	release.md	judge	release		A CI workflow sets permissions: contents: read at the top, and its checkout sets persist-credentials: false.
 ci-go-version-file	open	release.md	judge	release		CI takes the Go version from go.mod.
 ci-action-major	open	release.md	judge	release		Each action in a workflow is pinned to its newest major version.
 ci-test-tz	open	release.md	judge	release		CI runs the tests in a time zone other than UTC.

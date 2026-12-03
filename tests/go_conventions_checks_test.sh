@@ -298,6 +298,7 @@ rm -rf "$logs"
 # and the eval still ends with Logs:. Each session and each tool runs with
 # <run>.tmp as TMPDIR, and the eval removes it. A session gets no MCP server
 # or setting of this machine, and its ask ends with "Do not ask questions".
+# Run 1 holds a config of golangci-lint, which a second lint takes.
 echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE"
 live JOBS=2 -- 3
 [ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
@@ -307,7 +308,7 @@ positive.out: judge-call.json judge.json
 service-1.out: build.txt gofmt.txt golangci.yml judge-call.json judge.json list.json module status.tsv test.json vet.txt
 service-2.out: module
 service-3.out: build.txt gofmt.txt golangci.yml list.json module status.tsv test.json vet.txt
-build vet test lint"
+build vet test lint lint-own"
 [ "$got" = "$want" ] || fail 'the .out folders of the live arm hold other files, or status.tsv has another order' "$got"
 log=$(cat "$stub/tools.log")
 [ "$(grep -c '^claude ' <<<"$log")" = 3 ] || fail 'the live arm ran another number of sessions than 3' "$log"
@@ -317,6 +318,9 @@ log=$(cat "$stub/tools.log")
   fail 'the ask of a session does not end with: Do not ask questions: nobody answers them in this run.' "$(cat "$stub"/ask-*)"
 [ -z "$(awk -v l="$logs" '$3 != l "/" $2 ".tmp"' <<<"$log")" ] || fail 'a session or a tool ran with a TMPDIR other than <run>.tmp' "$log"
 grep -qxF "go service-1 $logs/service-1.tmp build -o /dev/null ./..." <<<"$log" || fail 'run 1 has no go build -o /dev/null ./...' "$log"
+grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/service-1/./.golangci.yml --uniq-by-line=false \
+--max-issues-per-linter=0 --max-same-issues=0 --output.json.path $logs/service-1.out/lint-own.json ./..." <<<"$log" ||
+  fail 'run 1 has no second lint, with the same flags, of the config at its root' "$log"
 [ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"
 rm -rf "$logs"
 

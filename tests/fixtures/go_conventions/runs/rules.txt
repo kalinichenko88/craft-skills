@@ -6,8 +6,8 @@ lgr	choice	SKILL.md	script:lgr	service		A service logs through github.com/go-pkg
 no-logger	choice	SKILL.md	script:no-logger	cli		A CLI tool imports no logger and writes its lines to stderr.
 routegroup	choice	SKILL.md	script:routegroup	service		A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
 no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release		The module has no vendor/ folder.
-check-target	choice	SKILL.md	script:check-target	service,cli,library,release		A module has .golangci.yml at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
-lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release		golangci-lint with the config of the skill reports zero issues.
+check-target	choice	SKILL.md	script:check-target	service,cli,library,release		A module has a config of golangci-lint at its root and a check target that runs the format, a pinned golangci-lint, go test -race and go generate.
+lint-clean	choice	SKILL.md	script:lint-clean	service,client,cli,library,release		golangci-lint reports zero issues with the module's config of golangci-lint, when that config enables each linter and formatter of the skill's config; else with the skill's config.
 gofmt	choice	SKILL.md	script:gofmt	service,client,cli,library,release		The code is formatted with gofmt -s and goimports.
 builds	practice	SKILL.md	script:builds	service,client,cli,library,release		The module builds and passes go vet.
 tests-pass	practice	SKILL.md	script:tests-pass	service,client,cli,library,release		The tests pass with -race.

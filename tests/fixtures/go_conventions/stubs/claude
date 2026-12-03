@@ -3,7 +3,8 @@
 # its stub folder. It adds a line to called at each call. On a session, in the
 # folder <task>-<n>, it logs its run, its TMPDIR and its arguments to
 # tools.log, keeps its stdin in ask-<task>-<n>, writes a module at the root of
-# each run but run 2, and ends run 3 in an error. On a judge prompt, it keeps
+# each run but run 2, and an empty config of golangci-lint at the root of run
+# 1, and ends run 3 in an error. On a judge prompt, it keeps
 # the prompt, and answers STUB_JUDGE, or keeps each line of the prompt, but
 # breaks each one when a file of the prompt is NEGATIVE, in a result with a
 # cost.
@@ -14,6 +15,7 @@ if [[ $* == *stream-json* ]]; then
   echo "claude ${PWD##*/} $TMPDIR $*" >>"$d/tools.log"
   cat >"$d/ask-${PWD##*/}"
   [ "$n" = 2 ] || echo 'module example.com/stub' >go.mod
+  [ "$n" != 1 ] || touch .golangci.yml
   exec jq -cn --argjson e "$([ "$n" = 3 ] && echo true || echo false)" '{type: "result", is_error: $e, result: "a stub reply", total_cost_usd: 1}'
 fi
 cat >"$d/prompt"

@@ -18,7 +18,8 @@
 # <task>-<n>.tmp/ as their TMPDIR, as golangci-lint takes a lock in TMPDIR;
 # the eval removes it after the tools. GO_BIN (default go) and LINT_BIN
 # (default golangci-lint) name the tools. The lint takes
-# skills/go-conventions/golangci.yml of this checkout, in both arms. Each
+# skills/go-conventions/golangci.yml of this checkout, in both arms, and a run
+# with a config of golangci-lint of its own gets a second lint with it. Each
 # judge call keeps its whole output, with its cost and its tokens, in
 # judge-call.json beside judge.json. Last come the checks, as with --check,
 # and the logs folder. A wrong call, a missing tool, or a missing sample or
@@ -33,6 +34,8 @@
 # check` runs it so on tests/fixtures/go_conventions/runs, through
 # tests/go_conventions_checks_test.sh, which also runs the live arm, its
 # guards and a whole run, with a stub claude, go and golangci-lint.
+# tests/go_conventions_cases_test.sh runs the checks on changed copies of
+# those runs.
 #
 # The live arm calls the model, so it costs tokens and is not part of `make
 # check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this
@@ -170,13 +173,18 @@ session() {
 # shallowest go.mod, with GOTOOLCHAIN=local and <run>.tmp/ as TMPDIR. Their
 # output goes to <run>.out/: module, the folder of the module or none; and
 # with a module, the output of go build and go vet in build.txt and vet.txt,
-# of gofmt -l in gofmt.txt (the gofmt in the GOROOT of GO_BIN), of go test
-# -race -json in test.json, of golangci-lint in lint.json, and the stdout of
-# go list -json in list.json; golangci.yml, the config of the lint, with the
-# path of the module in the place of example.com/module; and status.tsv, the
-# exit code of build, vet, test and lint. go build writes no binary into the
-# tree (-o /dev/null). lint.json gives the path of an issue from the folder of
-# the config, as ../<run>/main.go.
+# of gofmt -s -l on the .go files outside vendor/ and testdata/ in gofmt.txt
+# (the gofmt in the GOROOT of GO_BIN), of go test -race -json in test.json, of
+# golangci-lint in lint.json, and the stdout of go list -json in list.json;
+# golangci.yml, the config of the lint, with the path of the module in the
+# place of example.com/module; and status.tsv, the exit code of build, vet,
+# test and lint. go build writes no binary into the tree (-o /dev/null).
+# lint.json gives the path of an issue from the folder of the config, as
+# ../<run>/main.go. When the run holds a config of golangci-lint of its own,
+# in the folder of the module, else at the root of the run (module_root goes
+# one folder down at most), a second lint with the same flags takes that
+# config: its output goes to lint-own.json, and its exit code to status.tsv
+# as lint-own.
 tools() {
   local out=$1.out m
   mkdir -p "$out" "$1.tmp"
@@ -192,12 +200,17 @@ tools() {
     printf 'build\t%s\n' $?
     "$go" vet ./... >"$out/vet.txt" 2>&1
     printf 'vet\t%s\n' $?
-    "$("$go" env GOROOT)/bin/gofmt" -l . >"$out/gofmt.txt" 2>&1
+    find . \( -name vendor -o -name testdata \) -prune -o -type f -name '*.go' \
+      -exec "$("$go" env GOROOT)/bin/gofmt" -s -l {} + 2>&1 | sed 's|^\./||' >"$out/gofmt.txt"
     "$go" test -race -count=1 -json ./... >"$out/test.json" 2>&1
     printf 'test\t%s\n' $?
-    "$lint" run --config "$out/golangci.yml" --uniq-by-line=false --max-issues-per-linter=0 \
-      --max-same-issues=0 --output.json.path "$out/lint.json" ./... >/dev/null 2>&1
+    flags=(--uniq-by-line=false --max-issues-per-linter=0 --max-same-issues=0)
+    "$lint" run --config "$out/golangci.yml" "${flags[@]}" --output.json.path "$out/lint.json" ./... >/dev/null 2>&1
     printf 'lint\t%s\n' $?
+    if own=$(lint_config "$1/$m" || lint_config "$1"); then
+      "$lint" run --config "$own" "${flags[@]}" --output.json.path "$out/lint-own.json" ./... >/dev/null 2>&1
+      printf 'lint-own\t%s\n' $?
+    fi
     "$go" list -json ./... >"$out/list.json" 2>/dev/null
   ) >"$out/status.tsv"
 }

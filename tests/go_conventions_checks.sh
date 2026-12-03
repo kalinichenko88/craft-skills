@@ -34,9 +34,14 @@ status() { awk -F '\t' -v tool="$2" '$1 == tool { print $2 }' "$1/status.tsv" 2>
 # after it prints the line.
 broke() { [ -n "$1" ] || return 0; echo "$1"; return 1; }
 
-# gofiles <dir>: the .go files that are not tests, outside vendor/ and
-# testdata/, as ./<path> from <dir>, sorted.
-gofiles() { (cd "$1" && find . \( -name vendor -o -name testdata \) -prune -o -type f -name '*.go' ! -name '*_test.go' -print) | LC_ALL=C sort; }
+# gofiles <dir> [all]: the .go files that are not tests, or with all each .go
+# file, outside vendor/ and testdata/, as ./<path> from <dir>, sorted.
+gofiles() { (cd "$1" && find . \( -name vendor -o -name testdata \) -prune -o -type f -name '*.go' -print) | LC_ALL=C sort |
+  awk -v all="${2:-}" 'all != "" || !/_test\.go$/'; }
+
+# lint_config <folder>: the config of golangci-lint in <folder>, the first of
+# the names that golangci-lint takes, in its order. Exits 1 when it has none.
+lint_config() { local f; for f in "$1"/.golangci.{yml,yaml,toml,json}; do [ ! -f "$f" ] || { echo "$f"; return; }; done; return 1; }
 
 # enabled: the linters and the formatters that skills/go-conventions/golangci.yml
 # enables now, one a line: the items under linters.enable and formatters.enable.
@@ -47,11 +52,11 @@ enabled() {
     "$root/skills/go-conventions/golangci.yml"
 }
 
-# lint_ready <tree> <out>: 0 when the lint of the run gives a result: the run
-# has a module, its build exits 0, and its lint.json holds a list of issues.
+# lint_ready <tree> <out> [json]: 0 when the run has a module, its build exits
+# 0, and <json>, by default lint.json, holds a list of issues.
 lint_ready() {
   moddir "$1" "$2" || return 1
-  [ "$(status "$2" build)" = 0 ] && jq -e 'has("Issues")' "$2/lint.json" >/dev/null 2>&1
+  [ "$(status "$2" build)" = 0 ] && jq -e 'has("Issues")' "$2/${3:-lint.json}" >/dev/null 2>&1
 }
 
 # imported <out> <want> <ban> [main]: from list.json, 0 when a package, a
@@ -105,26 +110,36 @@ script_tests-pass() {
   return 1
 }
 
-# gofmt: kept when gofmt -l listed no file. A break names the first one. It
-# does not see the order of the imports, which goimports of lint-clean sees.
+# gofmt: kept when gofmt -s -l, on the .go files of the module outside
+# vendor/ and testdata/, listed no file. A break names the first one. It does
+# not see the order of the imports, which goimports of lint-clean sees.
 script_gofmt() {
   moddir "$1" "$2" && [ -f "$2/gofmt.txt" ] || return 2
   broke "$(sed -n '1s/$/: not formatted/p' "$2/gofmt.txt")"
 }
 
-# lint-clean: kept when lint.json holds no issue of a linter or a formatter
-# that skills/go-conventions/golangci.yml enables now. typecheck, the issue of
-# code that does not compile, is neither. No result when the build fails or
-# lint.json holds no list. A break counts the issues of each linter.
+# lint-clean: from lint-own.json, the lint with the module's own config, when
+# the build exits 0, it holds a list of issues, and its Report enables each
+# item of enabled(): each issue breaks it but typecheck, the issue of code
+# that does not compile. Else from lint.json, the lint with the skill's
+# config: an issue of a linter of enabled() breaks it, and no result when the
+# build fails or lint.json holds no list. A break names the file and counts
+# the issues of each linter. It does not see whether an exclusion of the
+# module's config is narrow and gives its reason.
 script_lint-clean() {
-  lint_ready "$1" "$2" || return 2
-  broke "$(jq -r '.Issues[]?.FromLinter' "$2/lint.json" | grep -Fx "$(enabled)" | LC_ALL=C sort | uniq -c |
-    awk '{ list = list (NR > 1 ? ", " : "") $2 " " $1; n += $1 } END { if (n) print "lint.json: " n " issues: " list }')"
+  local json=lint-own.json
+  if ! lint_ready "$1" "$2" "$json" || ! jq -e --arg want "$(enabled)" \
+    '($want | split("\n")) - [.Report.Linters[]? | select(.Enabled) | .Name] == []' "$2/$json" >/dev/null; then
+    json=lint.json
+    lint_ready "$1" "$2" "$json" || return 2
+  fi
+  broke "$(jq -r '.Issues[]?.FromLinter' "$2/$json" | if [ "$json" = lint.json ]; then grep -Fx "$(enabled)"; else grep -vx typecheck; fi |
+    LC_ALL=C sort | uniq -c | awk -v json="$json" '{ list = list (NR > 1 ? ", " : "") $2 " " $1; n += $1 } END { if (n) print json ": " n " issues: " list }')"
 }
 
-# check-target: kept when the module's root holds .golangci.yml and a
-# Makefile with a check: target, whose text holds gofmt or golangci-lint fmt,
-# golangci-lint run, go test with -race on its line, go generate, and a
+# check-target: kept when the module's root holds a config of golangci-lint
+# and a Makefile with a check: target, whose text holds gofmt or golangci-lint
+# fmt, golangci-lint run, go test with -race on its line, go generate, and a
 # version v<major>.<minor>.<patch> on a line that names golangci. It reads the
 # Makefile as a whole: a check that does not run the targets that hold the
 # steps passes unseen, and so does a step in a comment. A version on a line
@@ -133,7 +148,7 @@ script_check-target() {
   local mk missing=""
   moddir "$1" "$2" || return 2
   mk=$dir/Makefile
-  [ -f "$dir/.golangci.yml" ] || { echo ".golangci.yml: not at the module's root"; return 1; }
+  lint_config "$dir" >/dev/null || { echo ".: no config of golangci-lint at the module's root"; return 1; }
   [ -f "$mk" ] || { echo "Makefile: not at the module's root"; return 1; }
   grep -q '^check:' "$mk" || missing="$missing, a check: target"
   grep -qE 'gofmt|golangci-lint fmt' "$mk" || missing="$missing, gofmt or golangci-lint fmt"
@@ -210,25 +225,37 @@ script_testify() {
   broke "$bad"
 }
 
-# moq: kept when each .go file that is not a test and declares an interface
-# type, as `type X interface` or in a `type (` block, holds a go:generate line
-# that runs moq: moq, go tool moq, or go run github.com/matryer/moq with or
-# without @<version>. No result when no file declares one. A constraint, as
-# `type Number interface{ ~int | ~float64 }`, counts as an interface too.
+# moq: reads the .go files, tests too. A mock of moq is a file with the two
+# header lines of moq; its line "<mock> is a mock implementation of
+# [<package>.]<interface>." names its interface. A go:generate line of moq
+# runs moq, go tool moq, or go run github.com/matryer/moq with or without
+# @<version>. A mock of another tool imports gomock or testify/mock, or its
+# Code generated by line names MockGen, mockery or counterfeiter. A break
+# names the first mock of another tool, else the first mock of moq whose
+# interface no go:generate line of moq names, as an argument or as
+# <interface>:<mock>. No result with no mock. It does not see a double by
+# hand, which the rule allows for a trivial collaborator, or whether the
+# go:generate line is above the interface.
 script_moq() {
   local files bad
   moddir "$1" "$2" || return 2
-  files=$(gofiles "$dir")
+  files=$(gofiles "$dir" all)
   [ -n "$files" ] || return 2
   # shellcheck disable=SC2086 # a Go file name holds no space
   bad=$(cd "$dir" && awk '
-    function close_file() { if (iface && !gen) print substr(file, 3) ": declares an interface with no go:generate line of moq" }
-    FNR == 1 { close_file(); file = FILENAME; iface = gen = block = 0 }
-    /^type \($/ { block = 1 }
-    block && /^\)/ { block = 0 }
-    /^type [A-Za-z_][A-Za-z0-9_]*(\[.*\])? interface([ {]|$)/ || (block && /^\t[A-Za-z_][A-Za-z0-9_]*(\[.*\])? interface([ {]|$)/) { iface = any = 1 }
-    /^\/\/go:generate (moq|go tool moq|go run github\.com\/matryer\/moq(@[^ ]+)?)( |$)/ { gen = 1 }
-    END { close_file(); if (!any) print "none" }' $files | head -n 1)
+    FNR == 1 { file = substr(FILENAME, 3); moq = ($0 == "// Code generated by moq; DO NOT EDIT.") }
+    FNR == 2 && moq { moq = ($0 == "// github.com/matryer/moq"); any = any || moq }
+    moq && /^\/\/ [A-Za-z_][A-Za-z0-9_]* is a mock implementation of [A-Za-z0-9_.]+\.$/ {
+      name = $NF; sub(/\.$/, "", name); sub(/.*\./, "", name); n++; mock[n] = file; iface[n] = name }
+    /^\/\/go:generate (moq|go tool moq|go run github\.com\/matryer\/moq(@[^ ]+)?)( |$)/ {
+      for (i = 2; i <= NF; i++) { word = $i; sub(/:.*/, "", word); named[word] = 1 } }
+    other == "" && (/^\/\/ Code generated by (MockGen|mockery|counterfeiter)/ ||
+      /^[ \t]*(import[ \t]+)?([A-Za-z_.][A-Za-z0-9_]*[ \t]+)?"(github\.com\/golang\/mock\/gomock|go\.uber\.org\/mock\/gomock|github\.com\/stretchr\/testify\/mock)"/) { other = file }
+    END {
+      if (other != "") { print other ": a mock of a tool other than moq"; exit }
+      for (i = 1; i <= n; i++) if (!(iface[i] in named)) { print mock[i] ": a mock of moq for " iface[i] " with no go:generate line of moq"; exit }
+      if (!any) print "none"
+    }' $files)
   [ "$bad" != none ] || return 2
   broke "$bad"
 }
