@@ -18,6 +18,10 @@
 #   layout        broken by a main package in cmd/ itself and in a folder
 #                 outside cmd/, a package in pkg/, and a package four folders
 #                 down in internal/, but not by one three folders down
+#   a lint line   file-modes, lint:gosec with a regex, broken by the issues
+#                 that its regex matches, and kept when the only issue of
+#                 gosec is a G204, which lint:gosec breaks; no result with a
+#                 regex that jq cannot compile
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, two reads of the log of tests/go_conventions_log.sh on changed copies
 # of a recorded log: loaded with an Edit of a .go file before the Skill call,
@@ -121,6 +125,25 @@ for c in 'cmd|bookmarks$|bookmarks/cmd|cmd: a main package outside the root and 
   jq --arg from "$from" --arg to "$to" '.ImportPath |= sub($from; $to)' "$runs/service-2.out/list.json" >"$run.out/list.json"
   check "layout, $line" layout 1 "$line"
 done
+
+# result <case> <check> <want>: result_of on the run, for the line file-modes
+# with the check <check>, gives <want>.
+result() {
+  local got
+  got=$(result_of "$2" file-modes "$run" "$run.out" cli 2>/dev/null)
+  [ "$got" = "$3" ] || fail "$1: result_of $2 gives $got, not $3" "$(jq -r '.Issues[] | select(.FromLinter == "gosec") | .Text' "$run.out/lint.json")"
+}
+
+# The lint.json of cli-1 holds the gosec issues G306, G302, G204, G306 and
+# G301. The copy keeps only the G204 of them.
+modes=$(awk -F '\t' '$1 == "file-modes" { print $4 }' "$root/tests/go_conventions_rules.txt")
+copy cli-1 lint-regex
+result 'a lint line, a regex that matches an issue' "$modes" broken
+jq '.Issues |= map(select(.FromLinter != "gosec" or (.Text | startswith("G204:"))))' "$runs/cli-1.out/lint.json" >"$run.out/lint.json"
+result 'a lint line, a regex that matches no issue' "$modes" kept
+result 'a lint line, no regex' lint:gosec broken
+# cli-1 has no issue of nilerr, so jq has no Text to test the regex on.
+result 'a lint line, a regex that jq cannot compile' 'lint:nilerr:G30(' none
 
 # golangci-lint takes .golangci.toml before .golangci.json.
 mkdir "$tmp/conf" "$tmp/empty"

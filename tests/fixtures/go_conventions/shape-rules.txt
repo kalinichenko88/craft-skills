@@ -3,7 +3,7 @@ first	choice	SKILL.md	judge	service,cli		A rule.
 second	practice	tests.md	lint:errcheck	none	kept 3/10 service 2026-12-01	A rule.
 third	open	release.md	script:layout	none	out the person said no	A rule.
 fourth	open	http.md	lint:gofmt	client,library	asked 2026-12-01	A rule.
-fifth	practice	storage.md	judge	release,service	lint	A rule.
+fifth	practice	storage.md	lint:gosec:^G30[126]:	release,service	lint	A rule.
 sixth	choice	library.md	judge	library	text	A rule.
 gone	open	SKILL.md	lint:funlen	none	out the config no longer enables funlen	A rule.
 few	choice	SKILL.md	judge	service	A rule.
@@ -22,4 +22,6 @@ date	open	SKILL.md	judge	service	asked 2026-12	A rule.
 reason	open	SKILL.md	judge	none	out	A rule.
 judged	open	SKILL.md	judge	service	out a reason	A rule.
 empty	open	SKILL.md	judge	none		
+bad-regex	open	SKILL.md	lint:gosec:G30(	service		A rule.
+regex-linter	open	SKILL.md	lint:funlen:^G30	service		A rule.
 

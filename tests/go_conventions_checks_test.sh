@@ -2,10 +2,11 @@
 # Checks tests/go_conventions_rules.txt, the inventory of the candidate rules
 # of the Go conventions document. Each line that is not a comment has 7 fields
 # split by a tab: a unique id; a kind, choice, practice or open; a file of the
-# skill; a check, judge, script:<name>, or lint:<name> with a linter or a
-# formatter that skills/go-conventions/golangci.yml enables; its tasks or none;
-# its result; and its rule. A line whose result is out <reason> has the tasks
-# none, and its lint:<name> can name a linter that the config no longer enables.
+# skill; a check, judge, script:<name>, or lint:<name> or lint:<name>:<regex>
+# with a linter or a formatter that skills/go-conventions/golangci.yml enables
+# and a regex that jq can compile; its tasks or none; its result; and its rule.
+# A line whose result is out <reason> has the tasks none, and its lint:<name>
+# can name a linter that the config no longer enables.
 # First checks the shape check on shape-rules.txt, with one fault in each bad
 # line, then the inventory, then the samples of the judge in
 # tests/fixtures/go_conventions: each id of a .ids file is a judge line of its
@@ -59,9 +60,12 @@ set -eu
 
 # shape <rules>: prints each fault of the inventory <rules> as
 # "<line>: <fault>", and exits 1 when there is one. The names of the linters
-# and the formatters come from enabled() of tests/go_conventions_checks.sh.
+# and the formatters come from enabled() of tests/go_conventions_checks.sh,
+# and BAD holds each check lint:<name>:<regex> whose regex jq cannot compile.
 shape() {
-  awk -F '\t' '
+  BAD=$(jq -Rr 'split("\t")[3] // empty | . as $check | capture("^lint:[^:]*:(?<re>.*)").re as $re
+    | select(try ("" | test($re) | false) catch true) | $check' "$1") awk -F '\t' '
+    BEGIN { n = split(ENVIRON["BAD"], check, "\n"); for (i = 1; i <= n; i++) badre[check[i]] = 1 }
     function fault(text) { print FNR ": " text; bad = 1 }
     function tasks(list,   n, i, part, seen) {
       n = split(list, part, ",")
@@ -88,7 +92,10 @@ shape() {
       out = ($6 ~ /^out /)
       if (out && $5 != "none") fault("an out line has the tasks " $5 ", not none")
       if ($4 ~ /^lint:/) {
-        if (!out && !(substr($4, 6) in enabled)) fault("the check " $4 " names no linter or formatter that golangci.yml enables")
+        name = substr($4, 6)
+        sub(/:.*/, "", name)
+        if (!out && !(name in enabled)) fault("the check " $4 " names no linter or formatter that golangci.yml enables")
+        if ($4 in badre) fault("the check " $4 " has a regex that jq cannot compile")
       } else if ($4 != "judge" && $4 !~ /^script:[a-z0-9]+(-[a-z0-9]+)*$/)
         fault("the check " $4 " is not judge, script:<name> or lint:<name>")
       if ($5 != "none") tasks($5)
@@ -104,8 +111,8 @@ shape() {
 
 # The known positive, shape-rules.txt: lines 1 to 8 are right, and each later
 # line has the one fault that shape-faults.txt gives. A linter and a formatter
-# of golangci.yml are both right checks, and an out line can name a linter
-# that the config no longer enables.
+# of golangci.yml are both right checks, a linter with a regex too, and an out
+# line can name a linter that the config no longer enables.
 want=$(cat "$fixtures/shape-faults.txt")
 code=0
 got=$(shape "$fixtures/shape-rules.txt") || code=$?

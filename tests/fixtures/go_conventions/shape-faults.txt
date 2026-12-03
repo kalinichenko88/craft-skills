@@ -14,4 +14,6 @@
 22: the result out is not empty, text, lint, kept <n>/10 <task> <date>, asked <date> or out <reason>
 23: an out line has the tasks service, not none
 24: the rule is empty
-25: has 0 fields, not 7
+25: the check lint:gosec:G30( has a regex that jq cannot compile
+26: the check lint:funlen:^G30 names no linter or formatter that golangci.yml enables
+27: has 0 fields, not 7

@@ -303,18 +303,22 @@ verdicts() {
 }
 
 # result_of <check> <id> <tree> <out> <task>: kept, broken or none, for a
-# line of the inventory. A lint:<linter> line breaks on an issue of its
-# linter, and gives no result where lint-clean gives none, or when the config
-# no longer enables the linter. A judge line breaks on its verdict kept:
-# false, and gives no result with no verdict. A run with no module gives none.
+# line of the inventory. A lint:<linter> line breaks on an issue of its linter
+# in lint.json, a lint:<linter>:<regex> line only on one whose Text matches
+# <regex> in jq. A lint line gives no result when the build fails, lint.json
+# holds no list, the config no longer enables the linter, or jq cannot compile
+# the regex. A judge line breaks on its verdict kept: false, and gives no
+# result with no verdict. A run with no module gives none.
 result_of() {
-  local code=0
+  local code=0 linter=${1#lint:} re=
   [ "$(module_of "$4")" != none ] || { echo none; return; }
   case $1 in
     script:*) "script_${1#script:}" "$3" "$4" "$5" >/dev/null || code=$? ;;
     lint:*)
-      if ! lint_ready "$3" "$4" || ! enabled | grep -qx "${1#lint:}"; then code=2
-      elif jq -e --arg l "${1#lint:}" 'any(.Issues[]?; .FromLinter == $l)' "$4/lint.json" >/dev/null; then code=1; fi ;;
+      case $linter in *:*) re=${linter#*:} linter=${linter%%:*} ;; esac
+      if ! lint_ready "$3" "$4" || ! enabled | grep -qx "$linter"; then code=2
+      else code=$(jq --arg l "$linter" --arg re "$re" '("" | test($re)) as $compiles
+        | if any(.Issues[]?; .FromLinter == $l and (.Text | test($re))) then 1 else 0 end' "$4/lint.json") || code=2; fi ;;
     judge)
       case $(verdicts "$4" | awk -v id="$2" '$1 == id { print $2; exit }') in
         true) ;; false) code=1 ;; *) code=2 ;;
