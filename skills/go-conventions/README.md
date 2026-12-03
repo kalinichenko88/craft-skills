@@ -83,10 +83,11 @@ enables each linter and formatter of the skill's config, else the lint with
 the skill's config. Each run with the skill has such a config. In 4 runs of
 `cli` with the skill, the skill's config gives a G204 of gosec, which the
 run's own config excludes for that file alone. `lint-clean` does not see
-whether an exclusion is narrow: in 1 run of `cli` with the skill, the config
-sets `errcheck.exclude-functions` for the whole module, and so hides 8
-issues that the skill's config reports. The line `checked-errors` of that
-run still breaks, as a lint line reads the lint with the skill's config.
+whether an exclusion or a setting is narrow: in 1 run of `cli` with the
+skill, the config sets `errcheck.exclude-functions` for the whole module, and
+so hides 8 issues that the skill's config reports. The line `checked-errors`
+of that run still breaks, as a lint line reads the lint with the skill's
+config.
 
 Of the practices of the conventions document, 14 have the result `kept` in
 the inventory, with the count: each broke in fewer than 3 of 10 runs of each

@@ -182,11 +182,13 @@ session() {
 # place of example.com/module; and status.tsv, the exit code of build, vet,
 # test and lint. go build writes no binary into the tree (-o /dev/null).
 # lint.json gives the path of an issue from the folder of the config, as
-# ../<run>/main.go. When the run holds a config of golangci-lint of its own,
-# in the folder of the module, else at the root of the run (module_root goes
-# one folder down at most), a second lint with the same flags takes that
-# config: its output goes to lint-own.json, and its exit code to status.tsv
-# as lint-own.
+# ../<run>/main.go. A run with a config of golangci-lint of its own gets a
+# second lint with the same flags: it looks for that config in the module's
+# folder, else at the root of the run (module_root goes one folder down at
+# most). Its output goes to lint-own.json, and its exit code to status.tsv as
+# lint-own. Both lints run with --fix=false: with issues.fix: true, a config
+# of the run would rewrite the tree before list.json and the judge read it,
+# and report no issue for what it fixed.
 tools() {
   local out=$1.out m
   mkdir -p "$out" "$1.tmp"
@@ -206,7 +208,7 @@ tools() {
       -exec "$("$go" env GOROOT)/bin/gofmt" -s -l {} + 2>&1 | sed 's|^\./||' >"$out/gofmt.txt"
     "$go" test -race -count=1 -json ./... >"$out/test.json" 2>&1
     printf 'test\t%s\n' $?
-    flags=(--uniq-by-line=false --max-issues-per-linter=0 --max-same-issues=0)
+    flags=(--fix=false --uniq-by-line=false --max-issues-per-linter=0 --max-same-issues=0)
     "$lint" run --config "$out/golangci.yml" "${flags[@]}" --output.json.path "$out/lint.json" ./... >/dev/null 2>&1
     printf 'lint\t%s\n' $?
     if own=$(lint_config "$1/$m" || lint_config "$1"); then

@@ -20,8 +20,8 @@
 #                 down in internal/, but not by one three folders down
 #   a lint line   file-modes, lint:gosec with a regex, broken by the issues
 #                 that its regex matches, and kept when the only issue of
-#                 gosec is a G204, which lint:gosec breaks; no result with a
-#                 regex that jq cannot compile
+#                 gosec is a G204, which lint:gosec breaks; no result, and no
+#                 error on stderr, with a regex that jq cannot compile
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, two reads of the log of tests/go_conventions_log.sh on changed copies
 # of a recorded log: loaded with an Edit of a .go file before the Skill call,
@@ -127,10 +127,10 @@ for c in 'cmd|bookmarks$|bookmarks/cmd|cmd: a main package outside the root and 
 done
 
 # result <case> <check> <want>: result_of on the run, for the line file-modes
-# with the check <check>, gives <want>.
+# with the check <check>, gives <want>, and nothing on stderr.
 result() {
   local got
-  got=$(result_of "$2" file-modes "$run" "$run.out" cli 2>/dev/null)
+  got=$(result_of "$2" file-modes "$run" "$run.out" cli 2>&1)
   [ "$got" = "$3" ] || fail "$1: result_of $2 gives $got, not $3" "$(jq -r '.Issues[] | select(.FromLinter == "gosec") | .Text' "$run.out/lint.json")"
 }
 
