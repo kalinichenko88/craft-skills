@@ -29,13 +29,12 @@ it and says so.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
-  folder or in a folder above it. With no version of the linter pinned, it
-  converts a config of v1 with `golangci-lint migrate`. Zero issues is the
-  gate.
+  folder or in a folder above it. Zero issues is the gate.
 - **The check.** A `check` target in the Makefile, or the steps that an
   existing one lacks: the format, the linter at a pinned version,
   `go test -race`, and a check that `go generate` changes no file. CI, when
-  the module has it, pins the same version of the linter.
+  the module has it, pins the same version of the linter. When that version
+  is v2, the agent converts a config of v1 with `golangci-lint migrate`.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the

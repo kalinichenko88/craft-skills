@@ -344,8 +344,6 @@ no `check` target:
 1. With no config of golangci-lint in the module's folder or in a folder
    above it in the repository, copy `golangci.yml` of the skill to
    `.golangci.yml` at the root of the module. An existing config stays.
-   When no version of golangci-lint is pinned and the config is of v1, with
-   no `version: "2"`, convert it with `golangci-lint migrate` first.
 2. Give the Makefile at the root of the module a `check` target, or add to
    the one that exists the steps that it lacks: the format,
    `golangci-lint run`, `go test -race -count=1 ./...`, and
@@ -355,7 +353,9 @@ no `check` target:
 3. Pin one version of golangci-lint, the same in the Makefile and in CI when
    the module has CI, never `latest`. Where none is pinned, take its latest
    release. Install the released binary as its docs say, not with
-   `go install` or `go tool`.
+   `go install` or `go tool`. Then, when the pinned release is v2 and the
+   config is of v1, with no `version: "2"`, convert the config with
+   `golangci-lint migrate`.
 4. Run the check before the work is done: zero issues. A `//nolint` names the
    linter and the reason.
 

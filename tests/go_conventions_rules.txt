@@ -19,7 +19,7 @@
 # The house choices and the check of a module
 go-flags	choice	SKILL.md	script:go-flags	service,cli	text	A program with settings reads them with github.com/jessevdk/go-flags.
 lgr	choice	SKILL.md	script:lgr	service	text	A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
-no-logger	choice	SKILL.md	script:no-logger	cli	text	A CLI tool imports no logger and writes its lines to stderr.
+no-logger	choice	SKILL.md	script:no-logger	cli	text	A CLI tool imports no logger: its messages and errors go to stderr.
 routegroup	choice	SKILL.md	script:routegroup	service	text	A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
 rest	choice	SKILL.md	judge	service	text	A service takes its middleware, the access log too, from github.com/go-pkgz/rest.
 no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release	text	The module has no vendor/ folder.
