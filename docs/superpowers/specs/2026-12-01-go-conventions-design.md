@@ -339,7 +339,8 @@ it, by the first line of the skill.
 ### The check of a module
 
 A section of `SKILL.md`, for a new module, or a module with no lint config or
-no `check` target:
+no `check` target. For a `.golangci.json`, which holds no comment, each
+reason that a step puts in a comment goes in the commit message. The steps:
 
 1. With no config of golangci-lint in the module's folder or in a folder
    above it in the repository, copy `golangci.yml` of the skill to
@@ -351,17 +352,27 @@ no `check` target:
    module's folder, as `cd <dir> && ...`.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
-   pinned, or the pin is of v1, take its latest release. Install the
-   released binary as its docs say, not with `go install` or `go tool`.
-   Then, when the pinned release is v2 and the config is of v1, with no
-   `version: "2"`, convert the config with `golangci-lint migrate`. When it
-   stops on a key that v1 removed, change the key as the migration guide of
-   golangci-lint says, and run it again. It drops the comments: copy them
-   back from the backup that it leaves beside the config, as
-   `.golangci.bck.yml`, then delete that file. A linter of the config that
-   the pinned release does not have leaves the config, with the reason in a
-   comment.
-4. Run the check before the work is done: zero issues. A `//nolint` names the
+   pinned, or the pin is of v1, take its latest release. For a pin of v2 as
+   `vX.Y`, take the latest patch of that `vX.Y`, the release that its CI
+   runs now. Install the released binary as its docs say, not with
+   `go install` or `go tool`. In CI, only golangci-lint-action v7 or later
+   runs a release of v2, and v2 takes no flag that only v1 has, as
+   `--out-format`: change each such flag as the migration guide of
+   golangci-lint says. A linter of the config that the pinned release does
+   not have leaves the config, with the reason in a comment.
+4. With a pin of v2 and a config of v1, with no `version: "2"`, convert the
+   config with `golangci-lint migrate`:
+   - When migrate stops, its error names each key that it does not take.
+     Take each such key out of the config of v1, but not its comments, and
+     run migrate again. Then put into the new config the v2 form that the
+     migration guide gives for each key that you took out.
+   - migrate drops the comments: copy them back from the backup that it
+     leaves beside the config, `.golangci.bck.yml` for a `.golangci.yml`.
+   - migrate drops each linter that the pinned release does not have, as
+     `golint`, with no warning. Each such linter that the backup enables
+     gets a comment in the new config with its reason.
+   - Then delete the backup.
+5. Run the check before the work is done: zero issues. A `//nolint` names the
    linter and the reason.
 
 The fragment is written from the docs of golangci-lint and Go at the time of

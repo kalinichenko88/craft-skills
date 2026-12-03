@@ -34,8 +34,12 @@ it and says so.
   existing one lacks: the format, the linter at a pinned release,
   `go test -race`, and a check that `go generate` changes no file. The pin
   is one release, as `vX.Y.Z`, and CI, when the module has it, pins the same
-  release. A pin of v1 moves to the latest release, and the agent converts a
-  config of v1 with `golangci-lint migrate` and keeps its comments.
+  release. A pin of v1 moves to the latest release, and a pin of v2 as
+  `vX.Y` to the latest patch of that `vX.Y`. In CI, golangci-lint-action v7
+  or later runs v2, and each flag that only v1 has changes to its v2 form.
+  The agent converts a config of v1 with `golangci-lint migrate`. It keeps
+  each key in its v2 form and the comments, and gives each linter that v2
+  does not have a comment with the reason.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the
