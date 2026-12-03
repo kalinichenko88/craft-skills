@@ -60,7 +60,7 @@ file-concern	open	SKILL.md	judge	service,client,cli,library		Each file is about 
 file-test-pair	open	SKILL.md	judge	service,client,cli,library		Each source file has one test file of the same name, and no second test file.
 file-split	open	SKILL.md	judge	service,client,cli,library		A file splits by concern, not by length, and a new concern starts a new file.
 file-name	open	SKILL.md	judge	service,client,cli,library		A file name is lowercase and one word when it can be, and two words take the form that the repository uses.
-platform-files	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-03	Code for one platform sits in a file with a build constraint, as foo_unix.go and foo_windows.go, with a stub where a platform lacks the feature.
+platform-files	practice	SKILL.md	judge	cli		Code for one platform sits in a file with a build constraint, as foo_unix.go and foo_windows.go, with a stub where a platform lacks the feature.
 newer-stdlib-file	practice	library.md	lint:govet	library	lint	A library keeps code that needs a standard library newer than its go line in files with a //go:build go1.N constraint.
 import-groups	choice	SKILL.md	lint:goimports	service,client,cli,library	lint	No block of imports mixes the standard library, other modules and this module in one group.
 import-group-order	open	SKILL.md	judge	service,client,cli,library		The groups of imports keep their order: the standard library, then other modules, then this module.
@@ -170,7 +170,7 @@ config-one-way	open	program.md	judge	service,client,cli		main owns the single op
 option-tags	open	program.md	judge	service,cli		Each option has long and description tags, plus default when one exists, choice for a fixed set of values, and short only for a much-typed option.
 option-description	open	program.md	judge	service,cli		An option description is a short lowercase phrase with no period at the end.
 option-group-namespace	open	program.md	judge	service,cli		A group of options gets a namespace for its flags and for its environment variables.
-option-list-delim	practice	program.md	judge	service	kept 10/10 service 2026-12-03	An option that holds a list has env-delim for its environment variable.
+option-list-delim	practice	program.md	judge	service		An option that holds a list has env-delim for its environment variable.
 subcommand	open	program.md	judge	none		Each subcommand is a struct field tagged command, and its Execute method only records the choice for run.
 value-order	practice	program.md	judge	none		Precedence runs from flags to environment variables to the config file to defaults.
 service-env	open	program.md	judge	service		A service lets each option come from an environment variable named in UPPER_SNAKE case.
@@ -179,7 +179,7 @@ cli-ini	open	program.md	judge	none		The config file of a CLI tool is INI, read b
 setting-tag-only	open	program.md	judge	service,cli		Each setting is declared once, in its struct tag, and the INI loader, the README block and --help all derive from that tag.
 missing-config-ok	practice	program.md	judge	none		The program goes on when a config file is missing.
 option-checks	practice	program.md	judge	service,cli		Methods of the options struct check them right after the parse, and each error names the problem and the fix.
-validate-settings	practice	program.md	judge	service,cli	kept 10/10 service 2026-12-03	One Validate method holds the checks across settings, and each path that changes settings runs it.
+validate-settings	practice	program.md	judge	service,cli		One Validate method holds the checks across settings, and each path that changes settings runs it.
 option-isset	practice	program.md	judge	none		When zero means off and a missing flag means the config, the code asks the parser whether the option is set.
 new-flag-off	open	program.md	judge	none		Changed behavior ships behind a new flag whose default is off.
 readme-options	open	release.md	judge	release		The README holds the options block of the --help output, and a test checks that the two are the same.
@@ -198,7 +198,7 @@ close-written-file	practice	concurrency.md	judge	cli		The Close of a file that t
 sentinel-need	open	SKILL.md	judge	service,client,cli,library		A sentinel error exists only when a caller tests for that condition, and stays unexported when only its own package does.
 error-type	open	SKILL.md	judge	service,client,cli,library		An error type exists only when a caller needs its data, and it has a pointer receiver and unwraps to a sentinel.
 errors-is	practice	SKILL.md	lint:errorlint	service,client,cli,library	lint	Code matches an error with errors.Is or errors.As, never with == or a type assertion.
-fs-errnotexist	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-03	Code tests for a missing file with errors.Is(err, fs.ErrNotExist), not os.IsNotExist.
+fs-errnotexist	practice	SKILL.md	judge	cli		Code tests for a missing file with errors.Is(err, fs.ErrNotExist), not os.IsNotExist.
 no-error-text-match	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code branches on an error by its type or sentinel, never by its text.
 typed-adapter-errors	open	SKILL.md	judge	service,client,cli		An adapter turns the raw failures of its tool or driver into typed errors, and callers above branch on those types.
 join-errors	open	SKILL.md	judge	service,client,cli,library		When steps do not depend on each other, a failed step does not stop the rest, and the errors are combined with errors.Join.
@@ -220,7 +220,7 @@ jsonl-record	open	SKILL.md	judge	none		A run that needs a durable record writes 
 log-lowercase	open	SKILL.md	judge	service		A log message is lowercase after its level tag.
 log-levels	open	SKILL.md	judge	service,client		Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
 lgr-setup	open	SKILL.md	judge	service		A service sets up lgr with milliseconds, level braces and a stack trace on errors, and adds the caller in debug mode.
-mask-secrets	practice	SKILL.md	judge	service	kept 10/10 service 2026-12-03	No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
+mask-secrets	practice	SKILL.md	judge	service		No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
 library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
 # Concurrency and context
 ctx-first	practice	concurrency.md	judge	service,client,cli,library		A function that blocks or does I/O takes ctx first, and a function that only computes takes no ctx.

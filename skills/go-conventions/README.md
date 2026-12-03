@@ -76,9 +76,15 @@ count after a read of the code, where the eval counts otherwise:
 skill is an issue that the run excluded in its own config: a G204 of gosec
 in 4 runs, and unchecked writes of `fmt` in 1.
 
-Of the practices of `SKILL.md`, `structure.md` and `program.md`, 19 broke in
+Of the practices of `SKILL.md`, `structure.md` and `program.md`, 14 broke in
 fewer than 3 of 10 runs of each task with the skill. Their lines in the
-inventory have the result `kept`, with the count.
+inventory have the result `kept`, with the count. No run with the skill met
+the case of 5 others: no run had code for one system, an option that holds
+a list, a check across settings, a test for a missing file or a secret. So
+the runs do not measure `platform-files`, `option-list-delim`,
+`validate-settings`, `fs-errnotexist` and `mask-secrets`. Their result stays
+empty, and they go to the person: a task that meets them, or the result
+`out`.
 
 ## What it does not do
 
