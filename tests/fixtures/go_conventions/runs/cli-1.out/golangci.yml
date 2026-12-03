@@ -60,7 +60,8 @@ linters:
       default-signifies-exhaustive: true
     gocritic:
       enabled-tags: [performance, style, experimental]
-      disabled-checks: [wrapperFunc, hugeParam, rangeValCopy]
+      # whyNoLint is off, as nolintlint checks that each //nolint gives its reason
+      disabled-checks: [wrapperFunc, hugeParam, rangeValCopy, whyNoLint, unnamedResult, commentedOutCode]
     gocyclo:
       min-complexity: 20
     gosec:
@@ -97,22 +98,11 @@ linters:
   exclusions:
     generated: lax
     rules:
-      # A package needs no doc comment. revive runs only the rules above, and
-      # staticcheck leaves ST1000 off, so these two act only if one is turned on.
-      - linters: [revive]
-        text: should have a package comment
-      - linters: [staticcheck]
-        text: at least one file in a package should have a package comment
-      # nolintlint checks that each //nolint gives its reason
-      - linters: [gocritic]
-        text: "^whyNoLint: "
-      - linters: [gocritic]
-        text: "^(unnamedResult|commentedOutCode): "
       - linters: [govet]
         text: struct literal uses unkeyed fields
-      - linters: [revive, unparam, unused]
+      - linters: [unparam]
         path: _test\.go$
-        text: "unused-parameter: | - \\S+ is unused$"
+        text: " - \\S+ is unused$"
       - linters: [dupl, noctx, usestdlibvars]
         path: _test\.go$
       # bodyclose does not see a Close in t.Cleanup or in a test helper.

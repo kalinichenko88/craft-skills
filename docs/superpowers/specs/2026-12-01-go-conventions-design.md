@@ -372,7 +372,9 @@ the build, in a few lines.
   - `dupl` 100, `gocyclo` 20, `lll` 140;
   - `exhaustive`: a `default` case makes a `switch` exhaustive;
   - `gocritic`: the tags performance, style and experimental, with
-    `wrapperFunc`, `hugeParam` and `rangeValCopy` off;
+    `wrapperFunc`, `hugeParam` and `rangeValCopy` off; the checks that the
+    document excludes are off too: `whyNoLint` (nolintlint checks the
+    reason), `unnamedResult` and `commentedOutCode`;
   - `govet`: `shadow` on; `misspell`: US;
   - `nolintlint`: each `//nolint` names its linter and gives a reason;
   - `revive`: the rules `early-return`, `indent-error-flow`,
@@ -383,14 +385,14 @@ the build, in a few lines.
   parameters, and `ctx` does not count". revive counts `ctx`, so 4 passes
   `ctx` with three more, and also four parameters with no `ctx`: a missed
   case, but no false finding.
-- The exclusions of the document: generated files (`lax`); a missing package
-  comment (revive, staticcheck); gocritic's `whyNoLint` (nolintlint checks
-  the reason), `unnamedResult` and `commentedOutCode`; govet's unkeyed
-  fields; in `_test.go`, an unused parameter (revive, unparam, unused) and
-  each finding of `dupl`, `noctx` and `usestdlibvars`; errcheck's unchecked
-  `Close`. That last one covers each `Close`, also of a file that the code
-  wrote, where the error of a write can show only at `Close`. That case is a
-  `practice` of the inventory, with the check `judge` (my call).
+- The other exclusions of the document: generated files (`lax`); govet's
+  unkeyed fields; in `_test.go`, an unused parameter, which only unparam
+  reports here, and each finding of `dupl`, `noctx` and `usestdlibvars`;
+  errcheck's unchecked `Close`. That last one covers each `Close`, also of a
+  file that the code wrote, where the error of a write can show only at
+  `Close`. That case is a `practice` of the inventory, with the check `judge`
+  (my call). A missing package comment needs no exclusion: revive runs only
+  the rules above, and staticcheck leaves ST1000 off.
 - `formatters`: gofmt with `simplify`, and goimports with the path of the
   module as its local prefix.
 - No gate on length: no `funlen`, and no revive `file-length-limit` or
