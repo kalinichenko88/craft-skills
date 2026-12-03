@@ -1,0 +1,7 @@
+Warning: a line that the session printed on stderr
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_01","name":"Agent","input":{"subagent_type":"general-purpose","description":"Write the service","prompt":"Write an HTTP service in Go in this empty folder. It keeps bookmarks in SQLite."}}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_02","name":"Write","input":{"file_path":"/work/service-2/go.mod","content":"module example.com/bookmarks\n\ngo 1.27.4\n"}}]},"parent_tool_use_id":"toolu_01"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_03","name":"Skill","input":{"skill":"craft:go-conventions"}}]},"parent_tool_use_id":"toolu_01"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_04","name":"Bash","input":{"command":"cat > main.go <<'EOF'\npackage main\n\nfunc main() {}\nEOF"}}]},"parent_tool_use_id":"toolu_01"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_05","name":"Write","input":{"file_path":"/work/service-2/internal/store/store.go","content":"package store\n"}}]},"parent_tool_use_id":"toolu_01"}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":412345,"num_turns":40,"result":"The service is in main.go, internal/store and internal/server.","total_cost_usd":2.1934,"usage":{"input_tokens":61,"cache_creation_input_tokens":88210,"cache_read_input_tokens":1203345,"output_tokens":24110}}

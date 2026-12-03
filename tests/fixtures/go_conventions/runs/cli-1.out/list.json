@@ -1,0 +1,61 @@
+{
+	"Dir": "/work/cli-1",
+	"ImportPath": "runeach",
+	"Name": "main",
+	"Doc": "Command runeach runs a command once for each file in a folder whose name matches a pattern, with the path of the file as the last argument, and runs at most N commands at the same time.",
+	"Root": "/work/cli-1",
+	"Module": {
+		"Path": "runeach",
+		"Main": true,
+		"Dir": "/work/cli-1",
+		"GoMod": "/work/cli-1/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"main.go",
+		"proc_unix.go",
+		"run.go"
+	],
+	"IgnoredGoFiles": [
+		"proc_other.go"
+	],
+	"Imports": [
+		"context",
+		"flag",
+		"fmt",
+		"io",
+		"os",
+		"os/exec",
+		"os/signal",
+		"path/filepath",
+		"runtime",
+		"sync",
+		"syscall",
+		"time"
+	],
+	"TestGoFiles": [
+		"main_test.go",
+		"run_test.go"
+	],
+	"TestImports": [
+		"bytes",
+		"context",
+		"errors",
+		"fmt",
+		"os",
+		"os/exec",
+		"path/filepath",
+		"runtime",
+		"slices",
+		"strconv",
+		"strings",
+		"sync",
+		"sync/atomic",
+		"syscall",
+		"testing",
+		"time"
+	]
+}

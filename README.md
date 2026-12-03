@@ -76,6 +76,9 @@ starts and what you get.
   house TypeScript style.
 - [`craft:react-conventions`](skills/react-conventions/README.md) — layers and
   feature borders in a React app, request state, hooks and error boundaries.
+- [`craft:go-conventions`](skills/go-conventions/README.md) — a Go module in
+  one stack, with a lint config that checks each commit and a `check` target
+  for the project.
 
 ## Use cases
 
@@ -101,7 +104,7 @@ take next: you get one free task and the reason. Skill: roadmap.
 ## What it works with
 
 - **GitHub**: issues, pull requests, milestones, Projects and Actions.
-- **TypeScript and React**: the conventions skills.
+- **TypeScript, React and Go**: the conventions skills.
 - **Docker**: Dockerfiles, compose files and image pins.
 - **Any repository with git**: the debt and architecture skills read the
   code of any language.

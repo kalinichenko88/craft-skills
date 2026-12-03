@@ -1,0 +1,27 @@
+first	choice	SKILL.md	judge	service,cli		A rule.
+# a comment	with	tabs
+second	practice	tests.md	lint:errcheck	none	kept 3/10 service 2026-12-01	A rule.
+third	open	release.md	script:layout	none	out the person said no	A rule.
+fourth	open	http.md	lint:gofmt	client,library	asked 2026-12-01	A rule.
+fifth	practice	storage.md	lint:gosec:^G30[126]:	release,service	lint	A rule.
+sixth	choice	library.md	judge	library	text	A rule.
+gone	open	SKILL.md	lint:funlen	none	out the config no longer enables funlen	A rule.
+few	choice	SKILL.md	judge	service	A rule.
+Bad_Id	choice	SKILL.md	judge	service		A rule.
+first	choice	SKILL.md	judge	service		A rule.
+kind	maybe	SKILL.md	judge	service		A rule.
+file	open	README.md	judge	service		A rule.
+linter	open	SKILL.md	lint:funlen	service		A rule.
+form	open	SKILL.md	grep	service		A rule.
+script	open	SKILL.md	script:	service		A rule.
+task	open	SKILL.md	judge	service,web		A rule.
+twice	open	SKILL.md	judge	cli,service,cli		A rule.
+notask	open	SKILL.md	judge			A rule.
+count	open	SKILL.md	judge	service	kept 11/10 service 2026-12-01	A rule.
+date	open	SKILL.md	judge	service	asked 2026-12	A rule.
+reason	open	SKILL.md	judge	none	out	A rule.
+judged	open	SKILL.md	judge	service	out a reason	A rule.
+empty	open	SKILL.md	judge	none		
+bad-regex	open	SKILL.md	lint:gosec:G30(	service		A rule.
+regex-linter	open	SKILL.md	lint:funlen:^G30	service		A rule.
+

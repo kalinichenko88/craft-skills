@@ -1,0 +1,5 @@
+# example.com/bookmarks/internal/store
+internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement
+# example.com/bookmarks/internal/store
+# [example.com/bookmarks/internal/store]
+vet: internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement

@@ -65,3 +65,7 @@ the person declines the re-plan that a note offers twice.
 ## Links
 
 #278, PR #35, `skills/roadmap/SKILL.md`, `skills/roadmap/planning.md`
+
+## Got in the way
+
+- 2026-12-01 #522 went ahead of M7 and M8, because a Go service of about 8,500 lines needs the lint gate and the stack now; the person decided it.

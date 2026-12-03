@@ -1,0 +1,55 @@
+{
+	"Dir": "/work/service-1",
+	"ImportPath": "bookmarks",
+	"Name": "main",
+	"Doc": "Command bookmarks is an HTTP service that keeps bookmarks in SQLite.",
+	"Root": "/work/service-1",
+	"Module": {
+		"Path": "bookmarks",
+		"Main": true,
+		"Dir": "/work/service-1",
+		"GoMod": "/work/service-1/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"main.go",
+		"server.go",
+		"store.go"
+	],
+	"Imports": [
+		"context",
+		"database/sql",
+		"encoding/json",
+		"errors",
+		"flag",
+		"fmt",
+		"log",
+		"modernc.org/sqlite",
+		"net/http",
+		"net/url",
+		"os",
+		"os/signal",
+		"strconv",
+		"strings",
+		"syscall",
+		"time"
+	],
+	"TestGoFiles": [
+		"server_test.go",
+		"store_test.go"
+	],
+	"TestImports": [
+		"context",
+		"encoding/json",
+		"errors",
+		"net/http",
+		"net/http/httptest",
+		"path/filepath",
+		"strings",
+		"testing",
+		"time"
+	]
+}

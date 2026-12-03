@@ -1,0 +1,3 @@
+The verdicts of the judge lines:
+{"verdicts": [{"id": "goroutine-owner", "kept": false, "at": "main.go:93"}, {"id": "goroutine-leak", "kept": false, "at": "main.go:93"}]}
+```

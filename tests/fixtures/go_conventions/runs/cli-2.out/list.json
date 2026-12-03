@@ -1,0 +1,193 @@
+{
+	"Dir": "/work/cli-2",
+	"ImportPath": "example.com/bookmarks",
+	"Name": "main",
+	"Doc": "Command bookmarks keeps bookmarks in SQLite and serves them as a JSON API over HTTP.",
+	"Root": "/work/cli-2",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/cli-2",
+		"GoMod": "/work/cli-2/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"main.go"
+	],
+	"Imports": [
+		"context",
+		"errors",
+		"example.com/bookmarks/internal/server",
+		"example.com/bookmarks/internal/store",
+		"fmt",
+		"github.com/go-pkgz/lgr",
+		"github.com/jessevdk/go-flags",
+		"log",
+		"net",
+		"os",
+		"os/signal",
+		"syscall"
+	],
+	"TestGoFiles": [
+		"main_test.go"
+	],
+	"TestImports": [
+		"context",
+		"encoding/json",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"net",
+		"net/http",
+		"os",
+		"os/exec",
+		"path/filepath",
+		"strings",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/cli-2/internal/server",
+	"ImportPath": "example.com/bookmarks/internal/server",
+	"Name": "server",
+	"Doc": "Package server serves the bookmarks as a JSON API over HTTP.",
+	"Root": "/work/cli-2",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/cli-2",
+		"GoMod": "/work/cli-2/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"server.go"
+	],
+	"Imports": [
+		"context",
+		"crypto/subtle",
+		"encoding/json",
+		"errors",
+		"example.com/bookmarks/internal/store",
+		"fmt",
+		"github.com/go-pkgz/lgr",
+		"github.com/go-pkgz/rest",
+		"github.com/go-pkgz/rest/logger",
+		"github.com/go-pkgz/routegroup",
+		"log",
+		"net",
+		"net/http",
+		"net/url",
+		"strconv",
+		"strings",
+		"time"
+	],
+	"TestGoFiles": [
+		"server_test.go"
+	],
+	"TestImports": [
+		"context",
+		"errors",
+		"example.com/bookmarks/internal/server/mocks",
+		"example.com/bookmarks/internal/store",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"net",
+		"net/http",
+		"net/http/httptest",
+		"strings",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/cli-2/internal/server/mocks",
+	"ImportPath": "example.com/bookmarks/internal/server/mocks",
+	"Name": "mocks",
+	"Root": "/work/cli-2",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/cli-2",
+		"GoMod": "/work/cli-2/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"bookmark_store.go"
+	],
+	"Imports": [
+		"context",
+		"example.com/bookmarks/internal/store",
+		"sync"
+	]
+}
+{
+	"Dir": "/work/cli-2/internal/store",
+	"ImportPath": "example.com/bookmarks/internal/store",
+	"Name": "store",
+	"Doc": "Package store keeps the bookmarks in a SQLite database.",
+	"Root": "/work/cli-2",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/cli-2",
+		"GoMod": "/work/cli-2/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"store.go"
+	],
+	"Imports": [
+		"context",
+		"database/sql",
+		"errors",
+		"fmt",
+		"modernc.org/sqlite",
+		"time"
+	],
+	"TestGoFiles": [
+		"store_test.go"
+	],
+	"TestImports": [
+		"example.com/bookmarks/internal/store/mocks",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"path/filepath",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/cli-2/internal/store/mocks",
+	"ImportPath": "example.com/bookmarks/internal/store/mocks",
+	"Name": "mocks",
+	"Root": "/work/cli-2",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/cli-2",
+		"GoMod": "/work/cli-2/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"clock.go"
+	],
+	"Imports": [
+		"sync",
+		"time"
+	]
+}
