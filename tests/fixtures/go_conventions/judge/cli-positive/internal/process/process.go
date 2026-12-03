@@ -16,12 +16,19 @@ import (
 
 const maxLine = 1 << 20 // bytes in a line of stderr; past it, the rest of the stderr goes unread
 
+//go:generate go tool moq -out mocks/commander.go -pkg mocks -skip-ensure . commander:CommanderMock
+
+// commander makes the command that starts a child.
+type commander interface {
+	Command(name string, args ...string) *exec.Cmd
+}
+
 // Runner runs commands to their end. A command does not start once the context of its run has
 // ended. When the context ends later, the runner sends the process group of the child SIGTERM, and
 // SIGKILL when the group outlives the grace period.
 type Runner struct {
-	grace   time.Duration                               // from SIGTERM to SIGKILL
-	command func(name string, args ...string) *exec.Cmd // nil means exec.CommandContext; a test runs itself
+	grace     time.Duration // from SIGTERM to SIGKILL
+	commander commander     // nil means exec.CommandContext; a test runs itself
 }
 
 // New returns a Runner that gives a stopped child grace to end before SIGKILL.
@@ -65,8 +72,8 @@ func (r *Runner) Run(ctx context.Context, args []string, stdout, stderr io.Write
 }
 
 func (r *Runner) newCmd(ctx context.Context, name string, args []string) *exec.Cmd {
-	if r.command != nil {
-		return r.command(name, args...)
+	if r.commander != nil {
+		return r.commander.Command(name, args...)
 	}
 	cmd := exec.CommandContext(ctx, name)
 	cmd.Args = append(cmd.Args, args...)

@@ -19,6 +19,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"example.com/foreach/internal/process/mocks"
 )
 
 // childArg, as the first argument of the test binary, makes it play a child of the tests, in the
@@ -228,9 +230,9 @@ func helperRunner(t *testing.T, grace time.Duration) *Runner {
 	t.Helper()
 	exe, err := os.Executable()
 	require.NoError(t, err)
-	return &Runner{grace: grace, command: func(name string, args ...string) *exec.Cmd {
+	return &Runner{grace: grace, commander: &mocks.CommanderMock{CommandFunc: func(name string, args ...string) *exec.Cmd {
 		return childCmd(exe, name, args...)
-	}}
+	}}}
 }
 
 // childCmd returns the command that runs the test binary at exe as a child in role, with args.

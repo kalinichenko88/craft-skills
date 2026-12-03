@@ -119,7 +119,7 @@ edge-through-ports	open	structure.md	judge	service,client		A handler reaches the
 orchestration-bounds	open	structure.md	judge	service,client,cli		The orchestration imports no adapter, reads no flag and never writes to os.Stdout.
 no-forwarding-layer	open	structure.md	judge	service,client		The handlers of a CRUD service call the store interface, and an orchestration layer comes only with real rules, never to pass calls on.
 consumer-interface	choice	SKILL.md	judge	service,client,cli,library	text	Each consumer defines its own interface for a dependency, limited to the methods it needs.
-boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, processes or a clock, gets an interface, and pure functions and values get none.
+boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, the start of a process or the clock, gets an interface, not a function value, and pure functions and values get none.
 real-dependency-test	choice	SKILL.md	judge	service,client,cli	text	The dependency itself is tested for real, as SQLite in a temporary folder or a server of httptest.
 small-port	open	structure.md	judge	service,client,cli		An interface has few methods, one to three as a rule.
 port-name	open	structure.md	judge	service,client,cli		An interface has the name of its role, as Store, Runner or Clock.

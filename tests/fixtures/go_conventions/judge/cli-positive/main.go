@@ -33,6 +33,14 @@ const (
 // stopMargin is the time past the grace period after which a stop that hangs ends the program.
 const stopMargin = 5 * time.Second
 
+//go:generate go tool moq -out launcher_mock_test.go . launcher:launcherMock
+
+// launcher finds the command of a run, and makes the runner that starts it for each file.
+type launcher interface {
+	lookPath(file string) (string, error)
+	newRunner(grace time.Duration) batch.Runner
+}
+
 type options struct {
 	Jobs  int           `short:"j" long:"jobs" required:"true" description:"commands that run at once"`
 	Grace time.Duration `long:"grace" default:"5s" description:"time from SIGTERM to SIGKILL when a stop ends a command"`
@@ -45,10 +53,9 @@ type options struct {
 
 // surroundings holds what run takes from the outside world.
 type surroundings struct {
-	stdout, stderr io.Writer                              // the streams of the program
-	lookPath       func(file string) (string, error)      // finds a command, as exec.LookPath
-	newRunner      func(grace time.Duration) batch.Runner // makes the runner of the commands
-	exit           func(code int, err error)              // reports err, and ends the program at once
+	stdout, stderr io.Writer                 // the streams of the program
+	launcher       launcher                  // finds the command, and makes the runner of the commands
+	exit           func(code int, err error) // reports err, and ends the program at once
 }
 
 func main() {
@@ -63,11 +70,10 @@ func main() {
 		os.Exit(code)
 	}
 	code, err := run(ctx, os.Args[1:], surroundings{
-		stdout:    os.Stdout,
-		stderr:    os.Stderr,
-		lookPath:  exec.LookPath,
-		newRunner: func(grace time.Duration) batch.Runner { return process.New(grace) },
-		exit:      exit,
+		stdout:   os.Stdout,
+		stderr:   os.Stderr,
+		launcher: execLauncher{},
+		exit:     exit,
 	})
 	stop() // not deferred, as os.Exit skips a deferred call
 	exit(code, err)
@@ -95,11 +101,11 @@ func run(ctx context.Context, args []string, sur surroundings) (int, error) {
 		return exitUsage, err
 	}
 	name := opts.Args.Command[0]
-	if _, err = sur.lookPath(name); err != nil {
+	if _, err = sur.launcher.lookPath(name); err != nil {
 		return exitUsage, fmt.Errorf("find the command %s, a name on PATH or a path: %w", name, err)
 	}
 
-	d, err := batch.New(batch.Deps{Runner: sur.newRunner(opts.Grace), Stderr: sur.stderr}, batch.Config{
+	d, err := batch.New(batch.Deps{Runner: sur.launcher.newRunner(opts.Grace), Stderr: sur.stderr}, batch.Config{
 		Folder: opts.Args.Folder, Pattern: opts.Args.Pattern, Command: opts.Args.Command, Jobs: opts.Jobs,
 	})
 	if err != nil {
@@ -193,4 +199,19 @@ func report(results []batch.Result, stdout, stderr io.Writer) (int, error) {
 		}
 	}
 	return failed, nil
+}
+
+// execLauncher finds a command with exec.LookPath, and makes a process.Runner, which starts the commands.
+type execLauncher struct{}
+
+func (execLauncher) lookPath(file string) (string, error) {
+	path, err := exec.LookPath(file)
+	if err != nil {
+		return "", fmt.Errorf("look up %s: %w", file, err)
+	}
+	return path, nil
+}
+
+func (execLauncher) newRunner(grace time.Duration) batch.Runner {
+	return process.New(grace)
 }

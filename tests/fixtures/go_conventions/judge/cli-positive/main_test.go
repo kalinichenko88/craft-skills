@@ -20,7 +20,6 @@ import (
 
 	"example.com/foreach/internal/batch"
 	"example.com/foreach/internal/batch/mocks"
-	"example.com/foreach/internal/process"
 )
 
 // codeFailed is the exit code of a fake command that does not succeed.
@@ -179,13 +178,20 @@ func Test_run(t *testing.T) {
 			t.Skipf("no cat: %v", lookErr)
 		}
 		sur, stdout, stderr := fakeSurroundings(t, nil)
-		sur.lookPath = exec.LookPath
-		sur.newRunner = func(grace time.Duration) batch.Runner { return process.New(grace) }
+		sur.launcher = execLauncher{}
 		code, err := run(t.Context(), txt, sur)
 		require.NoError(t, err)
 		assert.Equal(t, exitSuccess, code, "the exit code")
 		assert.Equal(t, "a.txt\nb.txt\n", stdout.String(), "the text of each file, in the order of the names")
 		assert.Empty(t, stderr.String())
+	})
+
+	t.Run("the real lookup of a command that is not on PATH gives 2", func(t *testing.T) {
+		sur, _, _ := fakeSurroundings(t, nil)
+		sur.launcher = execLauncher{}
+		code, err := run(t.Context(), []string{"-j", "1", dir, "*", "--", "no-such-command-here"}, sur)
+		require.ErrorIs(t, err, exec.ErrNotFound)
+		assert.Equal(t, exitUsage, code, "the exit code")
 	})
 }
 
@@ -247,21 +253,23 @@ func exitCode(t *testing.T, err error) int {
 	return exitErr.ExitCode()
 }
 
-// fakeSurroundings returns surroundings whose streams are the buffers that it returns too, on whose
-// PATH each command but nosuch is found, and whose runner is runner. A call of exit fails the test.
+// fakeSurroundings returns surroundings whose streams are the buffers that it returns too, whose
+// launcher finds each command but nosuch and makes runner the runner, and whose exit fails the test.
 func fakeSurroundings(t *testing.T, runner batch.Runner) (sur surroundings, stdout, stderr *bytes.Buffer) {
 	stdout, stderr = &bytes.Buffer{}, &bytes.Buffer{}
 	sur = surroundings{
 		stdout: stdout,
 		stderr: stderr,
-		lookPath: func(file string) (string, error) {
-			if file == "nosuch" {
-				return "", &exec.Error{Name: file, Err: exec.ErrNotFound}
-			}
-			return file, nil
+		launcher: &launcherMock{
+			lookPathFunc: func(file string) (string, error) {
+				if file == "nosuch" {
+					return "", &exec.Error{Name: file, Err: exec.ErrNotFound}
+				}
+				return file, nil
+			},
+			newRunnerFunc: func(time.Duration) batch.Runner { return runner },
 		},
-		newRunner: func(time.Duration) batch.Runner { return runner },
-		exit:      func(code int, err error) { t.Errorf("exit %d: %v", code, err) },
+		exit: func(code int, err error) { t.Errorf("exit %d: %v", code, err) },
 	}
 	return sur, stdout, stderr
 }
