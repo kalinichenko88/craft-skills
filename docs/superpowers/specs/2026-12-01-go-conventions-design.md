@@ -343,19 +343,24 @@ no `check` target:
 
 1. With no config of golangci-lint in the module's folder or in a folder
    above it in the repository, copy `golangci.yml` of the skill to
-   `.golangci.yml` at the root of the module. An existing config stays.
-2. Give the Makefile at the root of the module a `check` target, or add to
-   the one that exists the steps that it lacks: the format,
-   `golangci-lint run`, `go test -race -count=1 ./...`, and
-   `go generate ./...` with a check that it changed no file. In a Makefile
-   above the module, each step runs in the module's folder, as
-   `cd <dir> && ...`.
-3. Pin one version of golangci-lint, the same in the Makefile and in CI when
-   the module has CI, never `latest`. Where none is pinned, take its latest
-   release. Install the released binary as its docs say, not with
-   `go install` or `go tool`. Then, when the pinned release is v2 and the
-   config is of v1, with no `version: "2"`, convert the config with
-   `golangci-lint migrate`.
+   `.golangci.yml` in the module's folder. An existing config stays.
+2. Give the Makefile in the module's folder a `check` target, or add to the
+   one that exists the steps that it lacks: the format, `golangci-lint run`,
+   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
+   it changed no file. In a Makefile above the module, each step runs in the
+   module's folder, as `cd <dir> && ...`.
+3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
+   and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
+   pinned, or the pin is of v1, take its latest release. Install the
+   released binary as its docs say, not with `go install` or `go tool`.
+   Then, when the pinned release is v2 and the config is of v1, with no
+   `version: "2"`, convert the config with `golangci-lint migrate`. When it
+   stops on a key that v1 removed, change the key as the migration guide of
+   golangci-lint says, and run it again. It drops the comments: copy them
+   back from the backup that it leaves beside the config, as
+   `.golangci.bck.yml`, then delete that file. A linter of the config that
+   the pinned release does not have leaves the config, with the reason in a
+   comment.
 4. Run the check before the work is done: zero issues. A `//nolint` names the
    linter and the reason.
 
