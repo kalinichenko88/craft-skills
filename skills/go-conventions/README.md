@@ -1,8 +1,8 @@
 # craft:go-conventions
 
-Go code in your stack and layout, behind a lint gate that a machine checks. A
-codebase that consistently does otherwise wins: the agent matches it and says
-so.
+Go code in the house stack and layout, behind a lint gate that a machine
+checks. A codebase that consistently does otherwise wins: the agent matches
+it and says so.
 
 ## When it starts
 
@@ -28,11 +28,14 @@ so.
   to a package, and a new package only for one of five reasons.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
-  `.golangci.yml` into a module that has no config of golangci-lint. Zero
-  issues is the gate.
-- **The check.** A `check` target in the Makefile: the format, the linter at
-  a pinned version, `go test -race`, and a check that `go generate` changes
-  no file.
+  `.golangci.yml` into a module that has no config of golangci-lint in its
+  folder or in a folder above it. With no version of the linter pinned, it
+  converts a config of v1 with `golangci-lint migrate`. Zero issues is the
+  gate.
+- **The check.** A `check` target in the Makefile, or the steps that an
+  existing one lacks: the format, the linter at a pinned version,
+  `go test -race`, and a check that `go generate` changes no file. CI, when
+  the module has it, pins the same version of the linter.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the
