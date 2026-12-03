@@ -40,11 +40,11 @@ eval checks it, and its result.
 
 ## The counts
 
-On 2026-12-02, `tests/go_conventions_eval.sh` gave Opus 5.5 two tasks, 10
-times with no skill and 10 times with it: `service`, an HTTP service that
-keeps bookmarks in SQLite, and `cli`, a tool that runs a command on each
-file of a folder, at most N at a time. The skill loaded in each run with it.
-The runs that break each house choice, of 10:
+`tests/go_conventions_eval.sh` gave Opus 5.5 two tasks, 10 times with no
+skill on 2026-12-02 and 10 times with it on 2026-12-03: `service`, an HTTP
+service that keeps bookmarks in SQLite, and `cli`, a tool that runs a
+command on each file of a folder, at most N at a time. The skill loaded in
+each run with it. The runs that break each house choice, of 10:
 
 | Line of the inventory | `service`, no skill | `service`, skill | `cli`, no skill | `cli`, skill |
 | --- | --- | --- | --- | --- |
@@ -53,11 +53,11 @@ The runs that break each house choice, of 10:
 | `routegroup` | 10 | 0 | | |
 | `rest` | 1 (10) | 0 | | |
 | `testify` | 10 | 0 | 10 | 0 |
-| `moq` | 8 of 8 (0) | 7 (0) | 0 of 0 | 0 of 2 |
-| `boundary-interface` | 10 | 1 (10) | 0 (10) | 0 (8) |
-| `consumer-interface` | 10 | 0 (10) | 0 (10) | 0 (8) |
+| `moq` | 8 of 8 (0) | 2 (0) | 0 of 0 | 0 of 9 |
+| `boundary-interface` | 10 | 0 (3) | 0 (10) | 0 (1) |
+| `consumer-interface` | 10 | 0 (3) | 0 (10) | 0 (1) |
 | `check-target` | 10 | 0 | 10 | 0 |
-| `lint-clean` | 10 | 0 | 10 | 1 |
+| `lint-clean` | 10 | 0 | 10 | 5 |
 
 An empty cell is a house choice that the task does not exercise. No run
 broke the other 11 house choices of the two tasks, as no `vendor/`, no
@@ -68,14 +68,15 @@ count after a read of the code, where the eval counts otherwise:
   judge broke only 1 of the 10.
 - `moq`: each break is a private interface over `*sql.Row`, which no test
   mocks. The check counts only the runs that declare an interface.
-- `boundary-interface` and `consumer-interface`: the judge kept a clock as a
-  `now func() time.Time` field, and commands that the code starts with
+- `boundary-interface` and `consumer-interface`: the judge kept a clock that
+  the code reads with `time.Now()`, and commands that the code starts with
   `exec.CommandContext`, with no interface.
 
-`lint-clean` uses the config of the skill. Its one break with the skill is a
-G204 of gosec that the run excluded in its own config.
+`lint-clean` uses the config of the skill. Each of its 5 breaks with the
+skill is an issue that the run excluded in its own config: a G204 of gosec
+in 4 runs, and unchecked writes of `fmt` in 1.
 
-Of the practices of `SKILL.md`, `structure.md` and `program.md`, 20 broke in
+Of the practices of `SKILL.md`, `structure.md` and `program.md`, 19 broke in
 fewer than 3 of 10 runs of each task with the skill. Their lines in the
 inventory have the result `kept`, with the count.
 
