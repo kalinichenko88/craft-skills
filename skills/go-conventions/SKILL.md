@@ -91,26 +91,31 @@ each reason that a step puts in a comment goes in the commit message.
    module's folder, as `cd <dir> && ...`.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
-   pinned, or the pin is of v1, take its latest release. For a pin of v2 as
-   `vX.Y`, take the latest patch of that `vX.Y`, the release that its CI
-   runs now. Install the released binary as its docs say, not with
-   `go install` or `go tool`. In CI, only golangci-lint-action v7 or later
-   runs a release of v2, and v2 takes no flag that only v1 has, as
-   `--out-format`: change each such flag as the migration guide of
-   golangci-lint says. A linter of the config that the pinned release does
-   not have leaves the config, with the reason in a comment.
+   pinned, or the pin is of v1, look up its latest release. For a pin of v2
+   as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
+   binary as its docs say, not with `go install` or `go tool`. A release of
+   v2 takes no flag that only v1 has, as `--out-format`: change each such
+   flag in CI and in the Makefile as the migration guide of golangci-lint
+   says. A linter of a config of v2 that the pinned release does not have
+   leaves the config, with the reason in a comment.
 4. With a pin of v2 and a config of v1, with no `version: "2"`, convert the
    config with `golangci-lint migrate`:
-   - When migrate stops, its error names each key that it does not take.
-     Take each such key out of the config of v1, but not its comments, and
-     run migrate again. Then put into the new config the v2 form that the
-     migration guide gives for each key that you took out.
-   - migrate drops the comments: copy them back from the backup that it
-     leaves beside the config, `.golangci.bck.yml` for a `.golangci.yml`.
-   - migrate drops each linter that the pinned release does not have, as
-     `golint`, with no warning. Each such linter that the backup enables
+   - When `migrate` stops, its error names each key or value that it does
+     not take. Take each such key or value out of the config of v1, but not
+     its comments, and run `migrate` again. Then put into the new config the
+     v2 form that the migration guide gives for each key or value that you
+     took out. A setting goes in under the v2 name of its linter, as `mnd`
+     for `gomnd`.
+   - The new config has no comments: copy them back from the backup that
+     `migrate` leaves beside the config, with `.bck` before the extension of
+     the config, as `.golangci.bck.yml`.
+   - With no warning, `migrate` drops each linter that the pinned release
+     does not have, as `golint`. Each such linter that the backup enables
      gets a comment in the new config with its reason.
    - Then delete the backup.
+   - Last, run `golangci-lint config verify`, which must give no error:
+     `golangci-lint run` passes over a key that v2 does not take, and
+     `config verify` and the CI action do not.
 5. Run the check before the work is done: zero issues.
 
 Use this fragment, written from the docs of golangci-lint and of Go. Put the
