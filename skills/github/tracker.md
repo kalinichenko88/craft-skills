@@ -56,13 +56,21 @@ Collector: bash <dir>/scripts/collect.sh
 For findings, the `Job:` line is `Job: filing.`, and under it one line per
 finding with its `path:line`.
 
-For citations, the prompt reads `<dir>/citations.md`, and the `Job:` line is
-`Job: citations #91.`, or `Job: citations.` for the open issues that have an
-entry in the file, and under it `Tree: <the worktree>`. After a merge, `Tree:`
-is the new checkout of the merged code of *Finishing* in `merge.md`, and its
-`Decision <n>:` lines come under it too. In Claude Code this job goes to a
-scout whatever the size of the file: the reading it saves is in the code, not
-in the file.
+For citations, the prompt is:
+
+```
+Read <dir>/citations.md and do what it says.
+Job: citations #91.
+File: <the path collect.sh printed>
+Collector: bash <dir>/scripts/collect.sh
+Tree: <the worktree>
+```
+
+For the open issues that have an entry in the file, the `Job:` line is
+`Job: citations.`. After a merge, `Tree:` is the new checkout of the merged
+code of *Finishing* in `merge.md`, and its `Decision <n>:` lines come under
+it. In Claude Code this job goes to a scout whatever the size of the file:
+the reading it saves is in the code, not in the file.
 
 For take-in and filing, read a smaller file yourself: it costs less than a
 subagent's start and its report. In Codex, do every job yourself. Follow
