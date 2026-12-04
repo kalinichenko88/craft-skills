@@ -122,3 +122,12 @@ host's command for its cost.
   a value of a contract with no sign, axis or origin. The session that ran
   the review judged both reports, and the 16 defects of the lens alone got
   no read by hand.
+- 2026-12-04 #499: a public case, `rules`, with two defects that break rules
+  that only the `CLAUDE.md` of the case gives: a new column of a CSV that an
+  importer reads by position, and a file of internal margins in a folder
+  that a job copies to the client. On Opus at `high`, the lens named 6 of 6
+  in three runs, and `/code-review high` 6 of 6; in Claude Code the host puts
+  `CLAUDE.md` into the context of each. Codex with the lens named 2 of 2 in
+  one run: it gets no `CLAUDE.md` from its host, and read the file in the
+  tree. In the trial above, none of the 12
+  defects of the host's command alone breaks a rule of an instruction file.

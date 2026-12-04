@@ -95,6 +95,9 @@ origin() {
 }
 
 commit() {
+  # A tree holds an instruction file of its case, as CLAUDE.md, under the
+  # name <name>.fixture, so that no host loads it in this repository.
+  find "$1" -name '*.fixture' | while IFS= read -r file; do mv "$file" "${file%.fixture}"; done
   git -C "$1" add -A
   git -C "$1" -c user.name=eval -c user.email=eval@example.com -c commit.gpgsign=false commit -qm "$2"
 }

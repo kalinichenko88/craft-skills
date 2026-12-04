@@ -189,6 +189,14 @@ each task stays as that skill sets it. In place of the final review of
   one more subagent checks the plan against the spec: a requirement with no
   task, a task that contradicts the spec, or a value that differs from it.
 
+## What it does not do
+
+- **No step of the code lens reads the instruction files of the project.**
+  In Claude Code the host puts the `CLAUDE.md` files into the context of the
+  reader. On a case whose two defects break rules that only its `CLAUDE.md`
+  gives, the lens named 6 of 6 in three runs, as `/code-review high` did, so
+  the lens has no step for them (ADR 0009, #499).
+
 ## The ponytail step
 
 ponytail is optional. Install it for the over-engineering review:
