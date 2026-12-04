@@ -262,7 +262,7 @@ more: see `documents.md`.
    documentation, wrong numbers in documents.
 3. **Decide every other one yourself:** a trade-off, a name, a structure, the
    look of a screen. Take the choice that fits the code around it, and write
-   down the reason for the summary.
+   down the options declined and the reason for the summary.
 4. **Ask only about a change to business logic:** what the product does for
    its users — a rule, a calculation, a state, a permission, the data it keeps
    or deletes. Give the options and a recommendation, and keep the rest of the

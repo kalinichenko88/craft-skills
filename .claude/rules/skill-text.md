@@ -40,10 +40,16 @@ order, and the first step that holds decides:
 A false fact, as a wrong path or a wrong number, is not a case: correct it
 at once.
 
-A candidate for a skill that these steps decline goes into *What it does not
-do* in the `README.md` of that skill, in the same pull request: what it
-would add, the reason, with the count of the runs, and the issue. A reader
-then sees why the skill has no rule for it, and does not propose it again.
+## A candidate that step 1 declines
+
+This rule is not in ADR 0009: it comes from #533. A candidate for one skill
+that step 1 declines gets a line under *What it does not do* in the
+`README.md` of that skill, or in a list of candidates that the README names,
+as `tests/go_conventions_rules.txt`: what it would add, the count of the
+runs, and the issue, when there is one. Add the line in a pull request when
+the issue closes. A candidate for `rules.md` or for more than one skill gets
+no line: its closed issue is the record. A reader then sees why the skill
+has no rule for it, and does not propose it again.
 
 ## Budgets
 
