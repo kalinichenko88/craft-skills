@@ -3,6 +3,10 @@
 - Status: accepted
 - Date: 2026-11-25
 
+## Updates
+
+- 2026-12-04 #499: Consequences, Bad. Was: "The code lens reads no instruction file of the project, as a `CLAUDE.md`, which the built-in command did (#499)".
+
 ## Context
 
 A round of `craft:review-loop` was `/code-review <level> <range>` in Claude
@@ -91,8 +95,12 @@ Bad:
 - On PR #426 the code lens names fewer known wrong results than the built-in
   command did: 2.8 of six a run against 4.1. PDR 0017 holds the table.
 - The sender writes each report out once more, to a file, for the check.
-- The code lens reads no instruction file of the project, as a `CLAUDE.md`,
-  which the built-in command did (#499).
+- The code lens names no instruction file of the project. In Claude Code the
+  host puts the `CLAUDE.md` files of the session into the context of the
+  reader: on the case `rules`, whose two defects break rules that only its
+  `CLAUDE.md` gives, the lens named 6 of 6, as `/code-review high` did
+  (#499). ZCode reads `AGENTS.md` and no `CLAUDE.md`, and whether its reader
+  gets that file is not measured (#542).
 - Precision is not measured: the share of the findings that are true. The
   lens asks for a candidate also when the reader is not sure, so a report
   has more findings to check: 6 to 9 a run at `high`.

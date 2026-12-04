@@ -111,6 +111,8 @@ mkdir -p "$stub/local/one/main" "$stub/local/one/review"
 printf 'case\tone\tone\tcode-lens.md\t3\ndefect\tone\tX\ta\\.sh\trelease\t0\n' >"$stub/local/cases.tsv"
 echo 'npm run build' >"$stub/local/one/main/a.sh"
 echo 'npm run check' >"$stub/local/one/review/a.sh"
+echo 'Run npm run check before a push.' >"$stub/local/one/main/CLAUDE.md.fixture"
+cp "$stub/local/one/main/CLAUDE.md.fixture" "$stub/local/one/review/"
 rm -f "$stub/called"
 code=0
 got=$(PATH="$stub:$PATH" READER_LOCAL="$stub/local" READER_CASES=one tests/review_loop_reader_eval.sh 1 2>&1) || code=$?
@@ -134,8 +136,10 @@ Level: high"
   exit 1
 }
 [ "$(git -C "$logs/one-1" show review:a.sh)" = 'npm run check' ] &&
-  [ "$(git -C "$logs/one-1" show main:a.sh)" = 'npm run build' ] || {
-  echo 'FAIL: the fixture of a case of two trees is not its two commits'
+  [ "$(git -C "$logs/one-1" show main:a.sh)" = 'npm run build' ] &&
+  [ "$(git -C "$logs/one-1" ls-tree --name-only main -- CLAUDE.md CLAUDE.md.fixture)" = CLAUDE.md ] &&
+  [ "$(git -C "$logs/one-1" ls-tree --name-only review -- CLAUDE.md CLAUDE.md.fixture)" = CLAUDE.md ] || {
+  echo 'FAIL: the fixture of a case of two trees is not its two commits, with CLAUDE.md.fixture as CLAUDE.md'
   rm -rf "$logs"
   exit 1
 }

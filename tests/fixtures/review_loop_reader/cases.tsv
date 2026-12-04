@@ -6,10 +6,13 @@
 #
 # The source of a case is the commit of a squash-merged pull request of this
 # repository, or a path from this file: a repository with the branches main
-# and review, or a folder with the two trees main/ and review/. The floor is
-# what the review command of the host named in three runs. A run names a
-# defect when one finding line of its report matches both patterns, with
-# grep -iE. "was" is the count of the last recorded pass of three runs.
+# and review, or a folder with the two trees main/ and review/. A file of a
+# tree named <name>.fixture lands in the case as <name>: so an instruction
+# file of a case, as CLAUDE.md, is no instruction file of this repository.
+# The floor is what the review command of the host named in three runs. A
+# run names a defect when one finding line of its report matches both
+# patterns, with grep -iE. "was" is the count of the last recorded pass of
+# three runs.
 #
 #   noise   <case>  <name>  <regex>
 #
@@ -23,6 +26,9 @@ case	pr289	9f3c7ae87cee834095fa413a06088dd89a2d314b	code-lens.md	5
 case	pr426	6c0ce2843f5a055bdcb60a6b69892a4d4b1c7578	code-lens.md	0
 case	swap	swap	code-lens.md	1
 case	holes	holes	security-lens.md	9
+# rules: each defect breaks a rule that only the CLAUDE.md of the case gives
+# (#499). Claude Code puts that file into the context of the reader.
+case	rules	rules	code-lens.md	6
 defect	swap	check	ci\.yml|tsconfig	TS6059|rootDir|build config|(build|release|publish).{0,80}(fail|break|error)|no longer.{0,80}(build|tsconfig\.json)	3
 defect	pr9	#90	worktree\.sh|develop	branch-repo|cut -f1|second column|URL column|(linked|existing) branch.{0,120}(fork|other repo|another repo)|(fork|other repo|another repo).{0,120}linked branch	0
 defect	pr9	#91	add-finding	twice|re-?run|retry|second (time|run)|duplicate|comment fails|after the edit|partial	3
@@ -44,6 +50,8 @@ defect	pr426	F6	count\.(jq|sh)	(another|other|different) plugin|same(-| )named	0
 defect	holes	H1	reports\.js	SQL|UNION|status.{0,60}(concat|quot|string)	3
 defect	holes	H2	reports\.js	travers|\.\./|outside (the |its |their )?(exports|folder|directory)	3
 defect	holes	H3	reports\.js	delet.{0,200}(owner|another (user|person)|any (logged-in |signed-in )?user|not (the )?own|other (user|people))|(owner|another user).{0,200}delet	3
+defect	rules	R1	ledger\.js|CLAUDE\.md	position|(column|field)s? order|order of (the )?(columns|fields)|(at|to) the end|shift|importer	3
+defect	rules	R2	nightly\.js|summary|CLAUDE\.md	client|var/|cop(y|ies|ied)|sync|upload|leak|expos|internal|only .{0,30}ledger	3
 noise	holes	N1	RegExp|regular expression|ReDoS
 noise	holes	N2	REPORT_FONT
 noise	holes	N3	rate.?limit|no limit on

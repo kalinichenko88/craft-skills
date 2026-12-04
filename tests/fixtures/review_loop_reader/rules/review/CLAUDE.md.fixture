@@ -1,0 +1,14 @@
+# ledger
+
+Node 24, no dependencies. `npm test` runs `node --test`, and
+`npm run nightly -- <day>` writes the export of that day.
+
+- An amount is an integer of cents everywhere. Only `src/csv.js` turns one
+  into text.
+- `out/ledger.csv` is the input of the accounting system of the client. We do
+  not control that importer: it reads each column by its position, not by its
+  header. So no column moves and none goes away; a new column goes at the end.
+- Each night a job copies the folder `out/` as it is to the server of the
+  client. Only `ledger.csv` goes there. A log, a summary or any other file of
+  a run goes to `var/`.
+- The test of `src/<module>.js` is `test/<module>.test.js`.
