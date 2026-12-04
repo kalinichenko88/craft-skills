@@ -6,6 +6,24 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.9.0 - 2026-12-04
+
+### Added
+
+- (review-loop) review with the plugin's own lens files in place of a host's review command (#512)
+
+### Changed
+
+- (review-loop) measure the code lens on a change that breaks a rule of the project's CLAUDE.md (#543)
+- (evals) start each eval session with no MCP server and no Codex login of the runner (#537)
+
+### Fixed
+
+- (review-loop) leave the config of the project's own check out of Missing in the tests lens, and run no code of the project (#541)
+- (rules) read plugin-defect.md at once when the person points out a skipped plugin step (#540)
+- (github) keep the person's own notes private in a public repository, with their consent too (#539)
+- (review-loop) list each choice of the task in the summary, with the options declined and the reason (#536)
+
 ## 2.8.0 - 2026-12-04
 
 ### Added
