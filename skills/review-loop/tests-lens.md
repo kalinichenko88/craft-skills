@@ -10,16 +10,19 @@ In the tree, read the files that the range changes. Then read all the tests
 of each piece of code that the range changes: the tests that the range
 changes and the tests that it does not touch. Read one test file next to them
 too, so that a convention you name is the project's own. Change no file, and
-run no test.
+run no code of the project, its tests too.
 
 Report:
 
 - **Missing.** A defect that no test catches: an edit to the code that the
   range changes, after which every test still passes but the code gives a
   wrong result. Name the edit and the input that shows it, and say where the
-  test goes. "This function has no test" is not a finding. A bug fix with no
-  test that fails without the fix is one. Report each defect once, not one
-  finding per function.
+  test goes. "This function has no test" is not a finding, and nor is a file
+  that only sets what the project's own check covers, as the `tsconfig` of
+  its type check, its lint config or a CI step that runs a check: an edit to
+  it changes what is checked, not a result of the code. A bug fix in the code
+  with no test that fails without the fix is one. Report each defect once,
+  not one finding per function.
 - **Hollow.** A test that still passes when the code it covers is deleted or
   inverted: it asserts a value it gave itself, or a stub it set up, or a
   condition skips its assertion. A disabled case or an ignored failure that
