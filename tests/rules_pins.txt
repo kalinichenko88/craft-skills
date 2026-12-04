@@ -345,3 +345,12 @@ skills/review-loop/code-lens.md|What does a second run do after the first one st
 skills/review-loop/SKILL.md|Read <dir>/code-lens.md and do what it says.
 skills/review-loop/SKILL.md|Read <dir>/security-lens.md and do what it says.
 skills/review-loop/SKILL.md|correct a wrong range or tree, and send its reader once more. When the second read fails too, stop the review there
+
+# #514: the person's own notes in a fixture of a public repository. With
+# "a log or a file that the person gives you" alone, 10 of 10 Opus runs
+# offered to publish the notes if the person agreed. The second pin keeps the
+# text that the person asks to publish unasked, as a post that
+# craft:writing makes from their notes, out of the private sources, but not a
+# detail in it from a source that is not theirs, as the name of a customer.
+skills/github/SKILL.md|A log, a file or notes that the person gives you for the work, with their consent too: do not offer to publish them.
+skills/github/SKILL.md|and a text that the person asks you to put there unasked, as a post or an issue that they dictate, except a detail in it from a source that is not their own.
