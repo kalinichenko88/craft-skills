@@ -145,7 +145,7 @@ On 2026-11-21 the same task ran in Claude Code and in ZCode: the public issue ai
 Two results differ:
 
 - **The review of the code** (#466). The first version of both branches replaced `tsc --noEmit` in CI with `tsc -p tsconfig.check.json`, whose `rootDir` is `"."`. CI then no longer checks the build config: a file in `src/` that imports from `tests/` passes CI and fails `npm run build` with TS6059. `/code-review high` found it in Claude Code, and the branch kept both checks. In ZCode, the reviewer that the agent wrote (row 13) named the same `rootDir` as a plus. On the merged `main` of the ZCode copy, such a file passes `tsc -p tsconfig.check.json` with exit 0, and `tsc --noEmit` gives TS6059.
-- **The review of the tests** (#467). The same text of `tests-lens.md` read the same new config. Opus gave no finding. GLM-5.3 gave one Missing finding, and the agent added a test that asserts the text of the config and of the workflow. On 2026-12-04 the same text read the trees of `swap`, the public case of `tests/review_loop_reader_eval.sh` written by hand in the shape of this change, on GLM-5.4 in the CLI 0.18.0 of desktop 4.0.0. The prompt of the review of the tests went to the main session of the CLI, not to a subagent, by a script outside the repository: the eval runs only Claude and Codex. The same finding came in 5 of 5 runs. With the text of #467, which says that a file that only sets what a check covers is no Missing finding, it came in 0 of 5.
+- **The review of the tests** (#467). The same text of `tests-lens.md` read the same new config. Opus gave no finding. GLM-5.3 gave one Missing finding, and the agent added a test that asserts the text of the config and of the workflow. On 2026-12-04 the same text read the trees of `swap`, the public case of `tests/review_loop_reader_eval.sh` written by hand in the shape of this change, on GLM-5.4 in the CLI 0.18.0 of desktop 4.0.0. The prompt of the review of the tests went to the main session of the CLI, not to a subagent, by a script outside the repository: the eval runs only Claude and Codex. The same finding came in 5 of 5 runs. With the text of #467, which says that a file that only sets what the project's own check covers is no Missing finding, it came in 0 of 5.
 
 One run in each host, with a different model in each, does not tell the host, the prompt and the model apart.
 
@@ -154,7 +154,7 @@ One smaller difference in ZCode: `model: "opus"` of the review of the architectu
 ## Not assessed
 
 - The behaviour of ZCode with craft past the rows that a run filled. The source documents of ZCode are design records, and the desktop release 3.19.0 differs from them in the three facts under *Measurements to make*.
-- How a GLM model follows `rules.md` and the skills past the one task of *One task in two hosts*.
+- How a GLM model follows `rules.md` and the skills past the one task of *One task in two hosts* and the runs of one lens file in rows 13 and 14 and in the review of the tests.
 - When ZCode adds `SubagentStart`.
 - How long the user's project keeps its rule of ZCode only, and which GLM plan, shell tools and data terms it approves. craft needs bash and a logged-in `gh`.
 
