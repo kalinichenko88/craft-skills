@@ -123,6 +123,7 @@ filing it.
 The plugin is both parts of these rules, the hooks and each `craft:` skill
 with its scripts; its tracker is `kalinichenko88/craft-skills`. Unlike the
 rule above, ask the person first: show the text that the github skill's
-`plugin-defect.md` writes.
+`plugin-defect.md` writes. When the person points out a step of the plugin
+that you skipped or read wrong, read that file at once, before any report.
 
 **Never add a `Co-Authored-By:` trailer** to a commit message.

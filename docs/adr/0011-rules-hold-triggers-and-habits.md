@@ -6,6 +6,7 @@
 ## Updates
 
 - 2026-11-15 #414: Context. Was: "and on SubagentStart (ADR 0004)".
+- 2026-12-04 #286: Consequences, Good. Was: "`rules.md` has 5,894 characters, under the 6,000 of ADR 0009".
 
 ## Context
 
@@ -119,8 +120,9 @@ new place:
 
 ## Consequences
 
-Good: `rules.md` has 5,894 characters, under the 6,000 of ADR 0009, about
-half of what each session and each subagent got before. The rules that stay
+Good: after the cut, `rules.md` had 5,894 characters, under the 6,000 of
+ADR 0009, about half of what each session and each subagent got before.
+`tests/text_size.txt` holds its size now. The rules that stay
 are the ones that a session needs before a skill loads.
 
 Bad: a habit has fewer words and no examples, so its behaviour can change in

@@ -68,3 +68,10 @@ plugin ship a tool whose description always loads.
 - 2026-11-09 #275: the product panel weighed a tool that reads the local
   sessions. The person chose counts by a script with no model; the
   corrections stay at *Finishing*.
+- 2026-12-04 #286: Claude Code 2.1.336 still gives `claude -p` no
+  `SendFeedback`, so interactive Opus sessions under `expect` were counted.
+  A person corrected a skipped step of the github skill: on the base text,
+  3 of 10 sessions drafted `SendFeedback`, each with no read of
+  `plugin-defect.md`. `rules.md` now has the agent read that file at once
+  when the person points out a step of the plugin that the agent skipped or
+  read wrong: 0 of 10 drafted it.
