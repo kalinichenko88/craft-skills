@@ -144,7 +144,8 @@ source is private:
 - A repository for which the command prints `PRIVATE` or `INTERNAL`, or
   fails. A local checkout of one.
 - A work tracker, a wiki or a chat.
-- A log or a file that the person gives you.
+- A log, a file or a text that the person gives you, as their own notes.
+  The person's consent does not make it public, so do not offer to publish it.
 - The data of a person or a customer.
 
 The content of the repository that gets the text is not a private source for
