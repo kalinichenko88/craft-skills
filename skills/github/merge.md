@@ -92,10 +92,10 @@ Remove it when *Finishing* ends or stops, with
 
 To find the open issues on the changed code, run `collect.sh filing`
 (`tracker.md`) with every file that `gh pr diff <PR> --name-only` prints, and
-the old path of each file the PR renamed. A scout then checks the open issues
-that have an entry in the file of `collect.sh`. In Codex, the agent does this
-job itself (`tracker.md`). The job is the citations prompt of `tracker.md`
-with `Job: citations.`, that checkout as `Tree:`, and under it one
+the old path of each file the PR renamed. A scout then checks the citations
+of those issues. In Codex, the agent does this job itself (`tracker.md`). The
+job is the citations prompt of `tracker.md` with `Job: citations.`, that
+checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
 behaviour or a contract that it changed, a choice that it made, a way that it
 rejected, a defect that it removed, and a number that it changed, as a count
