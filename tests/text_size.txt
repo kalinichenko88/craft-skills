@@ -27,7 +27,7 @@
 6945 skills/github/scout.md
 11693 skills/github/SKILL.md
 15846 skills/github/take-in.md
-6520 skills/github/tracker.md
+6468 skills/github/tracker.md
 8664 skills/go-conventions/SKILL.md
 4717 skills/product/reader.md
 12008 skills/product/SKILL.md
