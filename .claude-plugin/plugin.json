@@ -1,6 +1,6 @@
 {
   "name": "craft",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Engineering rules as an always-on base prompt, plus the github, roadmap, review-loop, debt, architecture, product, docker, writing, typescript-conventions, react-conventions and go-conventions skills.",
   "author": {
     "name": "Ivan Kalinichenko",
