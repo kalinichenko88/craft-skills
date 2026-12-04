@@ -6,6 +6,20 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.8.0 - 2026-12-04
+
+### Added
+
+- (go-conventions) add the skill with the house choices, the lint gate and its eval (#525)
+
+### Changed
+
+- (product) record in PDR 0005 that #521 waits on #520 and a failing run (#523)
+
+### Fixed
+
+- (roadmap) rank the issues of every current milestone first in each track of next.sh (#519)
+
 ## 2.7.0 - 2026-11-26
 
 ### Added
