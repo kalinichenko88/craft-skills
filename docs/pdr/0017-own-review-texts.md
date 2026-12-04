@@ -90,6 +90,35 @@ host's command for its cost.
 
 ## Links
 
-#466, #498, #499, #427, M7 · The skills work in ZCode, ADR 0013,
+#466, #498, #499, #427, #534, #535, M7 · The skills work in ZCode, ADR 0013,
 `docs/superpowers/specs/2026-11-24-own-review-texts-design.md`,
 `docs/research/2026-11-16-zcode-third-host.md`
+
+## Checked
+
+- 2026-12-04 #512: a trial before the merge, from 2026-11-27 to 2026-12-04,
+  in the daily work of the person on private repositories. Each review of a
+  range ran the lens and the review command of the host (`/code-review` or
+  `/security-review`) on the same range. The main session sorted each
+  finding: a defect, a nit, or declined. 88 ranges in 21 reviews.
+
+  | Findings | The lens | The host's command |
+  | --- | --- | --- |
+  | Defects that only this side named | 16 | 12 |
+  | Defects that both named | 25 | 25 |
+  | Nits | 104 | 225 |
+  | Declined | 92 of 236: 39 % | 144 of 402: 36 % |
+  | Tokens | 8.9 million | 9.5 million |
+
+  So the condition of *Revisit when* did not come. A read by hand of the 12
+  defects of the host's command alone: 2 were on `main` before the range. 6
+  are in a class that the code lens names: a step that runs before its view
+  exists, twice in one app; a branch with two results where the data has
+  more; a state that a sweep of the states left out; a pattern that refuses
+  a valid character; the first frame of a state at load, read by its claim
+  only. 4 are classes that no lens names: the CSS of a component library
+  that a changed `data-` attribute turns on, and a layout at a width of
+  320px (#534); a short git ref that a tag of the same name shadows (#535);
+  a value of a contract with no sign, axis or origin. The session that ran
+  the review judged both reports, and the 16 defects of the lens alone got
+  no read by hand.
