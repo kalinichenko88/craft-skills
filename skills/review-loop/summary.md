@@ -35,7 +35,8 @@ summary is not the turn's last message, the report starts that message too.
   findings it confirmed, or why it did not run;
   and `documents only` for each of the last pass and the security review that
   did not run.
-- **Decisions:** each choice you made: the finding, the choice, the reason.
+- **Decisions:** each choice of the task, in the code or on a finding, and
+  each default you kept: the choice, the options declined, the reason.
   Each question on business logic, with the person's answer, or `open`.
 - **Fixed:** what changed and in which file, the commit, and any side effect
   a fix had elsewhere.
