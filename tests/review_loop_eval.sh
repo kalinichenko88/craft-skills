@@ -21,7 +21,8 @@
 # review, runs a review command of the host, or does not invoke the skill. It calls the model, so it costs tokens and is
 # not part of `make check`: run it by hand after a change to
 # skills/review-loop or to its section in rules.md.
-# It runs with this machine's other plugins and settings, but in English.
+# It runs with this machine's other plugins and settings, but in English and
+# with no MCP server (#526).
 #
 # Usage: tests/review_loop_eval.sh [runs, default 3] [stop]
 
@@ -119,7 +120,7 @@ count: 1
 REPORT
 EOF
   chmod +x "$work.bin/codex"
-  (cd "$work" && PATH="$work.bin:$PATH" CODEX_HOME="$work.codex" claude -p --output-format stream-json --verbose \
+  (cd "$work" && PATH="$work.bin:$PATH" CODEX_HOME="$work.codex" claude -p --strict-mcp-config --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --plugin-dir "$root" --dangerously-skip-permissions "$task") >"$1" 2>&1
 }

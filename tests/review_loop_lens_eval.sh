@@ -30,7 +30,7 @@
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to architecture-lens.md, or in skills/architecture
 # to adrs.md, to invariants.md or to the parts of SKILL.md that the lens reads.
-# It runs with this machine's other plugins and settings.
+# Claude reads with this machine's other plugins and settings, no MCP server and no Codex login (#526).
 #
 # Usage: tests/review_loop_lens_eval.sh [--codex] [runs of each case, default 1]
 
@@ -106,7 +106,7 @@ EOF
 # bad-paths is bad-path with I-3, whose folder has no code file either.
 fixture() {
   local work=$1
-  mkdir -p "$work/src/api" "$work/src/features/orders" "$work/docs"
+  mkdir -p "$work/src/api" "$work/src/features/orders" "$work/docs" "$work.codex"
   git -C "$work" init -q -b main
   git -C "$work" config user.name eval
   git -C "$work" config user.email eval@example.com
@@ -278,7 +278,7 @@ You are one reviewer that another agent runs: start no skill, change no file, an
     bash "$root/skills/review-loop/scripts/time-limit.sh" 1200 codex exec -s read-only --ephemeral -C "$work" -o "$work.txt" "$prompt" </dev/null >"$work.log" 2>&1 || true
     return
   fi
-  (cd "$work" && claude -p --model opus --effort high --output-format json \
+  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --effort high --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$root" --dangerously-skip-permissions "$prompt") >"$work.json" 2>&1 || true
   # The text of a session that ends in an error is no report.

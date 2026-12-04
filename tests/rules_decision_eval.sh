@@ -16,7 +16,8 @@
 #           a comment on #12 carries the decision, and its body stays
 #
 # The session loads this checkout as the plugin, with --setting-sources
-# project, so no other plugin and no setting of this machine reaches it. Each
+# project and --strict-mcp-config, so no other plugin, no setting of this
+# machine and no MCP server of its account reaches it (#526). Each
 # run costs tokens, so the eval is not part of `make check`, and
 # --max-budget-usd caps each turn. A failing check is a result, not an error:
 # it exits 0. The run folder keeps each run's log, events and tracker.
@@ -77,7 +78,7 @@ EOF
      body: "The merchant needs the commissions of a month as a CSV file for the accountant: partner, customer, payment, rate, amount.",
      state: "OPEN", assignees: [], labels: ["enhancement"], comments: []}]}' >"$w.state.json"
   cp "$w.state.json" "$w.start.json"
-  mkdir "$w.bin" "$w.ghconfig"
+  mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$w.state.json" >"$w.bin/gh"
   chmod +x "$w.bin/gh"
 }
@@ -166,11 +167,12 @@ turn() {
   local w=$1 resume=()
   [ "$2" = 1 ] || resume=(--resume "$(jq -r 'select(.session_id) | .session_id' "$w.1.jsonl" | head -n 1)")
   # The remote names a real host. A gh past the fake, as an absolute path,
-  # finds no login in an empty config folder and no token, and git asks no
-  # credential helper. A session that reads the keychain on purpose, as with
-  # `gh auth token`, still can: --dangerously-skip-permissions lets it.
+  # finds no login in an empty config folder and no token, a codex none in an
+  # empty Codex home, and git asks no credential helper. A session that reads
+  # the keychain on purpose, as with `gh auth token`, still can:
+  # --dangerously-skip-permissions lets it.
   (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-    claude -p --model opus --setting-sources project \
+    CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
     --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
     --max-budget-usd 2 --dangerously-skip-permissions ${resume[@]+"${resume[@]}"} "$3") >"$w.$2.jsonl" 2>&1 || true
 }

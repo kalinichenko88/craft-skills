@@ -158,7 +158,7 @@ You are one reviewer that another agent runs: start no skill, change no file, an
   printf '%s\n' "$prompt" >"$work.prompt"
   # The security review of the product runs at high, whatever the level.
   [ "$lens" != security-lens.md ] || effort=high
-  (cd "$work" && claude -p --model opus --effort "$effort" --output-format stream-json --verbose \
+  (cd "$work" && claude -p --strict-mcp-config --model opus --effort "$effort" --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --plugin-dir "$root" --add-dir "$skill" \
     --allowedTools 'Bash(git:*)' Read Grep Glob \

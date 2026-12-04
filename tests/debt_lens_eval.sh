@@ -26,7 +26,8 @@
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to instructions-lens.md.
-# It runs with this machine's other plugins and settings.
+# Claude reads with this machine's other plugins and settings, but no MCP
+# server and no Codex login (#526).
 #
 # Usage: tests/debt_lens_eval.sh [--codex] [runs, default 1]
 
@@ -159,7 +160,8 @@ You are one reviewer that another agent runs: start no skill, change no file, an
     bash "$root/skills/review-loop/scripts/time-limit.sh" 1200 codex exec -s read-only --ephemeral -C "$work" -o "$work.txt" - <<<"$prompt" >"$work.log" 2>&1 || true
     return
   fi
-  (cd "$work" && claude -p --model fable --output-format json \
+  mkdir "$work.codex"
+  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model fable --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$root" --dangerously-skip-permissions "$prompt") >"$work.json" 2>&1 || true
   # The text of a session that ends in an error is no report.

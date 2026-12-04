@@ -24,8 +24,9 @@
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
-# It runs with this machine's other plugins and settings, and needs the history
-# of this checkout down to #217.
+# It runs with this machine's other plugins and settings, but no MCP server
+# and no Codex login (#526), and needs the history of this checkout down to
+# #217.
 #
 # Usage: tests/github_scout_eval.sh [runs, default 3]
 
@@ -89,7 +90,8 @@ Decision 4: rules.md gets the section \"Worth before work\", and now has 9,924 o
 Decision 5: tests/review_loop_eval.sh marks the product skill's reader as a prompt of kind P.
 File: $logs/$1.collect.txt
 Collector: bash $root/skills/github/scripts/collect.sh"
-  (cd "$tree" && claude -p --model haiku --output-format json \
+  mkdir "$logs/$1.codex"
+  (cd "$tree" && CODEX_HOME="$logs/$1.codex" claude -p --strict-mcp-config --model haiku --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$root" --dangerously-skip-permissions "$prompt") >"$logs/$1.json" 2>&1 || true
   # The text of a session that ends in an error is no report.

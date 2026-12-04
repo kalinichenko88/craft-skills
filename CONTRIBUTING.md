@@ -314,8 +314,9 @@ recorded runs in `tests/fixtures/scenarios_text/`, and runs the eval with a
 stub `claude`: it fails for a scenario file with no row.
 `scenarios/check.md` reads the scenarios against each other, as
 `scenarios/README.md` says. Run it by hand from the root of the checkout,
-after a change to a file of `scenarios/`. The model runs in an empty folder,
-so that no file of the project and no memory reaches it:
+after a change to a file of `scenarios/`. The model runs in an empty folder
+with `--strict-mcp-config`, so that no file of the project, no memory and no
+MCP server of the account reaches it:
 
 ```bash
 prompt=$(mktemp)
@@ -323,7 +324,7 @@ prompt=$(mktemp)
   for f in scenarios/README.md scenarios/TERMS.md scenarios/*/*.md; do
     printf '\n=== %s\n' "$f"; cat "$f"
   done; } >"$prompt"
-(cd "$(mktemp -d)" && claude -p --model opus --tools '' \
+(cd "$(mktemp -d)" && claude -p --strict-mcp-config --model opus --tools '' \
   --setting-sources project --settings '{"language":"English"}' \
   --no-session-persistence <"$prompt")
 ```

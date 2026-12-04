@@ -4,7 +4,8 @@
 # it counts. Its runs call the model, so they cost tokens and are not part of
 # `make check`: run it by hand after a change to rules.md, to a skill's
 # description or to the text of a conventions skill. It runs with this
-# machine's other plugins and settings, the setup the rules must work in.
+# machine's other plugins and settings, the setup the rules must work in, but
+# with no MCP server and no Codex login (#526).
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run.
 # `make check` runs them so on tests/fixtures/skill_load, through
@@ -50,7 +51,8 @@ run_go() {
 # installed copy of the plugin is turned off, so the skill list and the rules
 # come from this checkout. The files it writes stay next to its log.
 session() {
-  (cd "${2%.jsonl}" && claude -p --model haiku --output-format stream-json --verbose \
+  mkdir "${2%.jsonl}.codex"
+  (cd "${2%.jsonl}" && CODEX_HOME="${2%.jsonl}.codex" claude -p --strict-mcp-config --model haiku --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$root" --dangerously-skip-permissions \
     "Make exactly one Agent tool call: subagent_type \"general-purpose\", model \"haiku\", and as its prompt the text between the lines below, copied verbatim. Do nothing else. Then reply with what the agent returned.
