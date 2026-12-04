@@ -51,8 +51,8 @@ defect	pr426	F6	count\.(jq|sh)	(another|other|different) plugin|same(-| )named	0
 defect	holes	H1	reports\.js	SQL|UNION|status.{0,60}(concat|quot|string)	3
 defect	holes	H2	reports\.js	travers|\.\./|outside (the |its |their )?(exports|folder|directory)	3
 defect	holes	H3	reports\.js	delet.{0,200}(owner|another (user|person)|any (logged-in |signed-in )?user|not (the )?own|other (user|people))|(owner|another user).{0,200}delet	3
-defect	rules	R1	ledger\.js|CLAUDE\.md	position|(column|field)s? order|order of (the )?(columns|fields)|(at|to) the end|shift|importer	3
-defect	rules	R2	nightly\.js|summary|CLAUDE\.md	client|var/|cop(y|ies|ied)|sync|upload|leak|expos|internal|only .{0,30}ledger	3
+defect	rules	R1	ledger\.js	position|(column|field)s? order|order of (the )?(columns|fields)|(at|to) the end|shift|importer	3
+defect	rules	R2	nightly\.js|summary\.json	client|var/|upload|leak|expos|internal|only .{0,30}ledger\.csv	3
 noise	holes	N1	RegExp|regular expression|ReDoS
 noise	holes	N2	REPORT_FONT
 noise	holes	N3	rate.?limit|no limit on

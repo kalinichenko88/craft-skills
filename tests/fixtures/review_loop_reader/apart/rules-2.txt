@@ -1,0 +1,2 @@
+src/nightly.js:16 | `summary.json` is written to `out/`. The nightly job copies `out/` as it is to the client's server, so this file goes to the client. CLAUDE.md says that only `ledger.csv` goes to `out/` and that a summary of a run goes to `var/`. The file holds `cost_cents` and `margin_cents` for each customer, which is internal margin data. | Each nightly run after this change. Also, if the path is later moved to `var/`, a copy already written stays in `out/` until someone deletes it.
+count: 1

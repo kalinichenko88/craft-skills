@@ -106,6 +106,16 @@ if [ "$got" != "$(cat "$fixtures/recorded/expected.txt")" ]; then
   exit 1
 fi
 
+# Each finding of the case rules cites its CLAUDE.md, so the patterns of one
+# defect must not match the line of the other. Each report of the folder
+# holds one real line: one names R1 and the other R2.
+got=$(tests/review_loop_reader_eval.sh --check "$fixtures/apart" 2>&1 | sed -n 's/, was [0-9]*$//; /^rules R[12]: /p' || true)
+if [ "$got" != "$(printf 'rules R1: 1 of 2\nrules R2: 1 of 2')" ]; then
+  echo 'FAIL: --check apart: a line of one defect of the case rules counts for the other:'
+  echo "$got"
+  exit 1
+fi
+
 # One whole run of a private case of two trees, as READER_LOCAL gives it.
 mkdir -p "$stub/local/one/main" "$stub/local/one/review"
 printf 'case\tone\tone\tcode-lens.md\t3\ndefect\tone\tX\ta\\.sh\trelease\t0\n' >"$stub/local/cases.tsv"
