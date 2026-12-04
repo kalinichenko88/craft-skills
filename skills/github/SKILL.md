@@ -144,12 +144,14 @@ source is private:
 - A repository for which the command prints `PRIVATE` or `INTERNAL`, or
   fails. A local checkout of one.
 - A work tracker, a wiki or a chat.
-- A log, a file or a text that the person gives you, as their own notes.
-  The person's consent does not make it public, so do not offer to publish it.
+- A log, a file or notes that the person gives you for the work, with their
+  consent too: do not offer to publish them.
 - The data of a person or a customer.
 
-The content of the repository that gets the text is not a private source for
-that text: its own paths, numbers and code stay as they are.
+Two texts are not a private source for the text that a repository gets: the
+repository's own content, as its paths, numbers and code, and a text that the
+person asks you to put there as their own, as a post or an issue that they
+dictate.
 
 From a private source, leave out each detail that names the source or its
 content:
