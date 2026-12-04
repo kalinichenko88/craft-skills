@@ -150,8 +150,8 @@ source is private:
 
 Two texts are not a private source for the text that a repository gets: the
 repository's own content, as its paths, numbers and code, and a text that the
-person asks you to put there as their own, as a post or an issue that they
-dictate.
+person asks you to put there unasked, as a post or an issue that they dictate,
+except a detail in it from a source that is not their own.
 
 From a private source, leave out each detail that names the source or its
 content:
