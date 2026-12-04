@@ -6,9 +6,10 @@
 #
 # The source of a case is the commit of a squash-merged pull request of this
 # repository, or a path from this file: a repository with the branches main
-# and review, or a folder with the two trees main/ and review/. A file of a
-# tree named <name>.fixture lands in the case as <name>: so an instruction
-# file of a case, as CLAUDE.md, is no instruction file of this repository.
+# and review, or a folder with the two trees main/ and review/. A file of
+# these two trees named <name>.fixture lands in the case as <name>: so an
+# instruction file of a case, as CLAUDE.md, is no instruction file of this
+# repository.
 # The floor is what the review command of the host named in three runs. A
 # run names a defect when one finding line of its report matches both
 # patterns, with grep -iE. "was" is the count of the last recorded pass of
