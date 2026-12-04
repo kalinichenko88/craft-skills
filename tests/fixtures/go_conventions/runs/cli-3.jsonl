@@ -1,0 +1,3 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"tee main.go <<'EOF' >/dev/null\npackage main\n\nfunc main() {}\nEOF"}}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_02","name":"Skill","input":{"skill":"craft:go-conventions"}}]},"parent_tool_use_id":null}
+{"type":"result","subtype":"success","is_error":true,"duration_ms":61877,"num_turns":40,"result":"Claude AI usage limit reached","total_cost_usd":0.3121,"usage":{"input_tokens":12,"cache_creation_input_tokens":30117,"cache_read_input_tokens":121400,"output_tokens":4102}}

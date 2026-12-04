@@ -96,9 +96,11 @@ instead of its primary export, the runs that put the order, its line, the
 customer or the discount outside `models/` or two of them in one file, and the
 runs whose discount file opens with its variants instead of the union. It
 counts the runs that keep a 30-line table of decline messages out of
-`constants.ts`, or put their short fallback message in it. In every task, it
-counts the runs that name a module-level `const` with a literal value in
-camelCase, or any other `const` in CONSTANT_CASE. In a
+`constants.ts`, or put their short fallback message in it. In the six TypeScript
+and React tasks, it counts the runs that name a module-level `const` with a
+literal value in camelCase, or any other `const` in CONSTANT_CASE. In the two Go
+tasks, a service and a CLI tool, it counts the Haiku subagents that load
+`craft:go-conventions` before their first write of a `.go` file. In a
 React feature, it counts the runs that put a sub-component's own hook at the
 feature root or in `shared`, and the runs with a zod schema outside
 `schemas/`. In the three React tasks, it counts the runs with a component or a
@@ -106,7 +108,7 @@ hook that holds two requests or more: a comments section loads and sends
 comments, and the other two tasks have one request each. With
 `--check <logs folder>` it runs only these checks, on the logs that an earlier
 run printed. `tests/skill_load_checks_test.sh` runs them so in `make check`,
-on `tests/fixtures/skill_load`: four recorded runs and a case that fails each
+on `tests/fixtures/skill_load`: six recorded runs and a case that fails each
 check. A change to a check updates the output that the test expects.
 `tests/review_loop_eval.sh` counts the review rounds and what each one reads.
 It checks that no count of rounds goes past three, that the review of the
@@ -210,6 +212,36 @@ checks that the scout gives a sentence of #117 and the title of #205 as false,
 no sentence of #179, and the moved citation of #179.
 It needs the history of the checkout down to #217. Run it after a change to
 `skills/github/citations.md` or to *Finishing* in `skills/github/merge.md`.
+`tests/go_conventions_eval.sh` asks Opus for a Go module in an empty folder,
+with the plugin of a ref: a `service`, an HTTP service with SQLite, or with
+`TASK=cli` a CLI tool that reads files. Run it with the checkout, and again
+with the base of the change, as `origin/main`, for the control. `246f4c7`,
+the last commit with no skill, gives the runs with none. Each run keeps its
+tree, and the eval holds it against each line of
+`tests/go_conventions_rules.txt`: the Go tools, `go` and `golangci-lint`, run
+on the module with the lint config of this checkout in both runs of the
+eval, and a judge on Opus reads the files for the lines that no tool checks.
+A run with a config of golangci-lint of its own gets a second lint with that
+config. The judge runs first on the samples of
+`tests/fixtures/go_conventions`: a positive that keeps each line of its task,
+and a negative that breaks each id of its `.ids` file. The eval needs Go and
+golangci-lint, so it is not part of `make check`. With
+`--check <logs folder>` it runs only the checks, on the logs of an earlier
+run. `tests/go_conventions_checks_test.sh` runs them in `make check`, on
+recorded runs, with a stub claude, go and golangci-lint, and
+`tests/go_conventions_cases_test.sh` runs them on changed copies of those
+runs.
+`tests/writing_eval.sh` asks Opus for a blog post from the title and
+description of a public pull request, `tests/fixtures/writing/blog-pr-53.md`,
+or with `CASE=pr` for the
+description of PR #511 from its issue and diff, with the plugin of a ref. A
+judge on Opus counts the claims of each text that no line of the input
+holds; it runs first on a recorded post with such claims and on one with
+none. After a change to `skills/writing/`, run `tests/writing_eval.sh 10`
+and `CASE=pr tests/writing_eval.sh 10`, and each again with the base of the
+change, as `origin/main`, for the control. `049dba0`, the last commit with no
+skill, gives the runs with none. `tests/writing_checks_test.sh` runs its guards in `make check`, with
+a stub claude.
 `tests/scenarios_eval.sh` runs craft on each of the 37 scenarios of
 `scenarios/github/take-in.md`: those that the first message of the person
 starts, from a free task and a closed task to a task of another repository

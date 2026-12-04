@@ -1,0 +1,4 @@
+build	0
+vet	1
+test	1
+lint	1

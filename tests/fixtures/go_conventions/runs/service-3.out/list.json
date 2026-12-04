@@ -1,0 +1,222 @@
+{
+	"Dir": "/work/service-3",
+	"ImportPath": "example.com/bookmarks",
+	"Name": "main",
+	"Doc": "Command bookmarks keeps bookmarks in SQLite and serves them as a JSON API over HTTP.",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"main.go"
+	],
+	"Imports": [
+		"context",
+		"errors",
+		"example.com/bookmarks/internal/server",
+		"example.com/bookmarks/internal/store",
+		"flag",
+		"fmt",
+		"github.com/go-pkgz/lgr",
+		"log",
+		"log/slog",
+		"net",
+		"os",
+		"os/signal",
+		"syscall",
+		"time"
+	],
+	"TestGoFiles": [
+		"main_test.go"
+	],
+	"TestImports": [
+		"context",
+		"encoding/json",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"net",
+		"net/http",
+		"os",
+		"os/exec",
+		"path/filepath",
+		"strings",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/service-3/internal/server",
+	"ImportPath": "example.com/bookmarks/internal/server",
+	"Name": "server",
+	"Doc": "Package server serves the bookmarks as a JSON API over HTTP.",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"server.go"
+	],
+	"Imports": [
+		"context",
+		"crypto/subtle",
+		"encoding/json",
+		"errors",
+		"example.com/bookmarks/internal/store",
+		"fmt",
+		"github.com/go-pkgz/lgr",
+		"github.com/go-pkgz/rest",
+		"log",
+		"net",
+		"net/http",
+		"net/url",
+		"strconv",
+		"strings",
+		"time"
+	],
+	"TestGoFiles": [
+		"server_test.go"
+	],
+	"TestImports": [
+		"context",
+		"errors",
+		"example.com/bookmarks/internal/server/mocks",
+		"example.com/bookmarks/internal/store",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"net",
+		"net/http",
+		"net/http/httptest",
+		"strings",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/service-3/internal/server/mocks",
+	"ImportPath": "example.com/bookmarks/internal/server/mocks",
+	"Name": "mocks",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"bookmark_store.go"
+	],
+	"Imports": [
+		"context",
+		"example.com/bookmarks/internal/store",
+		"sync"
+	]
+}
+{
+	"Dir": "/work/service-3/internal/store",
+	"ImportPath": "example.com/bookmarks/internal/store",
+	"Name": "store",
+	"Doc": "Package store keeps the bookmarks in a SQLite database.",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"store.go"
+	],
+	"Imports": [
+		"context",
+		"database/sql",
+		"errors",
+		"fmt",
+		"modernc.org/sqlite",
+		"time"
+	],
+	"TestGoFiles": [
+		"store_test.go"
+	],
+	"TestImports": [
+		"example.com/bookmarks/internal/store/mocks",
+		"github.com/stretchr/testify/assert",
+		"github.com/stretchr/testify/require",
+		"path/filepath",
+		"testing",
+		"time"
+	]
+}
+{
+	"Dir": "/work/service-3/internal/store/mocks",
+	"ImportPath": "example.com/bookmarks/internal/store/mocks",
+	"Name": "mocks",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"clock.go"
+	],
+	"Imports": [
+		"sync",
+		"time"
+	]
+}
+{
+	"Dir": "/work/service-3/internal/utils",
+	"ImportPath": "example.com/bookmarks/internal/utils",
+	"Name": "utils",
+	"Doc": "Package utils holds small helpers of the server.",
+	"Root": "/work/service-3",
+	"Module": {
+		"Path": "example.com/bookmarks",
+		"Main": true,
+		"Dir": "/work/service-3",
+		"GoMod": "/work/service-3/go.mod",
+		"GoVersion": "1.27.4"
+	},
+	"Match": [
+		"./..."
+	],
+	"GoFiles": [
+		"utils.go"
+	],
+	"Imports": [
+		"strings"
+	],
+	"TestGoFiles": [
+		"utils_test.go"
+	],
+	"TestImports": [
+		"testing"
+	]
+}

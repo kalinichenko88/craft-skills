@@ -1,0 +1,18 @@
+GOLANGCI_LINT_VERSION := v2.15.0
+# the folder that lint-install puts golangci-lint in; it must be on PATH
+BIN ?= $(shell go env GOPATH)/bin
+# the name and the checksum of each Go file, to see what go generate changes
+GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
+
+.PHONY: check lint-install
+
+check:
+	golangci-lint fmt --diff
+	golangci-lint run
+	go test -race -count=1 ./...
+	@before=$$($(GO_SUMS)); go generate ./... || exit 1; \
+	  [ "$$($(GO_SUMS))" = "$$before" ] || { echo "go generate changed files: commit what it writes"; exit 1; }
+
+# the released binary, as the install docs of golangci-lint give it
+lint-install:
+	curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $(BIN) $(GOLANGCI_LINT_VERSION)

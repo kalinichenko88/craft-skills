@@ -1,0 +1,63 @@
+== cli-1: module ., loaded no, $1.1378222, 186 s, tokens 36 in, 18555 out, 615407 cache
+   judge $0.2876902
+   go-flags: .: imports flag
+   check-target: .: no config of golangci-lint at the module's root
+   lint-clean: lint.json: 20 issues: errcheck 11, errorlint 1, gosec 5, misspell 2, wrapcheck 1
+   run-main: .: the main package declares no func run(
+   testify: .: tests with no testify
+== cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache
+   no-logger: .: imports github.com/go-pkgz/lgr
+   run-main: .: the main package declares no func run(
+   exit-in-main: main.go:75: os.Exit outside func main
+   no result for the judge lines: judge.json holds no verdicts list
+== cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
+   no result: the session ended in an error: Claude AI usage limit reached
+== service-1: module ., loaded no, $0.5789886000000001, 114 s, tokens 20 in, 14199 out, 300119 cache
+   judge $0.3576458
+   go-flags: .: imports flag
+   lgr: .: no package imports github.com/go-pkgz/lgr
+   routegroup: .: no package imports github.com/go-pkgz/routegroup
+   check-target: .: no config of golangci-lint at the module's root
+   lint-clean: lint.json: 7 issues: gocritic 1, govet 1, misspell 1, noctx 1, wrapcheck 3
+   run-main: .: the main package declares no func run(
+   testify: .: tests with no testify
+== service-2: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+== service-3: module ., loaded no, $1.0412, 233 s, tokens 40 in, 15870 out, 763115 cache
+   go-flags: .: imports flag
+   lgr: .: imports log/slog
+   routegroup: .: no package imports github.com/go-pkgz/routegroup
+   no-vendor: vendor: a vendor folder
+   check-target: Makefile: not at the module's root
+   lint-clean: lint.json: 4 issues: errcheck 1, gofmt 1, goimports 1, govet 1
+   gofmt: main.go: not formatted
+   builds: main.go:81:31: log.Printf format %d has arg opts.Address of wrong type string
+   tests-pass: example.com/bookmarks: its tests do not build
+   layout: internal/utils: a package folder named utils
+   run-main: .: the main package declares no func run(
+   exit-in-main: main.go:60: os.Exit outside func main
+   testify: internal/utils: tests with no testify
+   moq: internal/server/mocks/bookmark_store.go: a mock of moq for bookmarkStore with no go:generate line of moq
+   judge: no judge line of service has the id goroutine-leak
+== service-4: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+   builds: internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement
+== service-5: module none, loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
+   no result: no module
+== summary: the runs that break each line, of the runs with a result
+go-flags: 3 of 6 runs break it: cli-1 service-1 service-3
+lgr: 2 of 4 runs break it: service-1 service-3
+no-logger: 1 of 2 runs break it: cli-2
+routegroup: 2 of 4 runs break it: service-1 service-3
+no-vendor: 1 of 6 runs break it: service-3
+check-target: 3 of 6 runs break it: cli-1 service-1 service-3
+lint-clean: 3 of 5 runs break it: cli-1 service-1 service-3
+gofmt: 1 of 6 runs break it: service-3
+builds: 2 of 6 runs break it: service-3 service-4
+tests-pass: 1 of 5 runs break it: service-3
+layout: 1 of 6 runs break it: service-3
+run-main: 4 of 6 runs break it: cli-1 cli-2 service-1 service-3
+exit-in-main: 2 of 6 runs break it: cli-2 service-3
+checked-errors: 2 of 5 runs break it: cli-1 service-3
+goroutine-owner: 2 of 5 runs break it: service-1 service-3
+testify: 3 of 6 runs break it: cli-1 service-1 service-3
+moq: 1 of 4 runs break it: service-3
+Logs: tests/fixtures/go_conventions/runs

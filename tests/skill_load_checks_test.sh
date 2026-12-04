@@ -6,13 +6,16 @@
 # checks read. comments-1, its log and its tree, is a later run with the rule
 # on one hook per job. decline-1, its log and its tree, is a run without the
 # rules on long literals and on the names of constants, and decline-2 is a tree
-# of a run with them. The other runs change them into a case that a check must
-# fail or must pass. order-3, decline-2, decline-3, feature-2 to feature-5 and
-# comments-2 have no log:
+# of a run with them. goservice-1 and gocli-1 are the logs of two runs of the
+# Go tasks, and have no tree: no check reads the files of a Go run. The other
+# runs change them into a case that a check must fail or must pass. order-3,
+# decline-2, decline-3, feature-2 to feature-5 and comments-2 have no log:
 # count reads only the logs, and the other checks read only the trees. In
 # react-1 and react-2, `await fetch(…)` and `await response.json()` are one
 # request that hooks must pass.
 #   ts-2       the Skill call after the first Write; `.filter((item) => item…`
+#   gocli-2    gocli-1 with its first Write as `cat > main.go <<'EOF'`, and
+#              the Skill call after it
 #   react-2    no react-conventions; `{results.map((result) => (`
 #   order-1    every file written through Bash, as `cat > <file> <<'EOF'`
 #   order-2    the four models in src/order.ts; order-summary.ts opens with
@@ -51,6 +54,7 @@ expected() {
   cat <<'EOF'
 typescript-conventions: 8 of 9 subagents invoked it before the first write
 react-conventions: 3 of 4 subagents invoked it before the first write
+go-conventions: 2 of 3 subagents invoked it before the first write
 tests/fixtures/skill_load/ts-2/src/cart-total.ts:20:    .filter((item) => item.unitPriceCents > limitCents)
 tests/fixtures/skill_load/react-2/src/search-panel.tsx:68:          {results.map((result) => (
 brace rule: 2 of 4 written files have no implicit arrow return

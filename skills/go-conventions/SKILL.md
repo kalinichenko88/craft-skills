@@ -1,0 +1,148 @@
+---
+name: go-conventions
+description: Use when writing or reviewing Go code — before each write or edit of a `.go` file, at `go mod init`, or in a module with no `.golangci.yml` or no `check` target.
+---
+
+# Go conventions
+
+A codebase that consistently does otherwise wins — match it and say so.
+
+| Moment | What must happen | Read first |
+| --- | --- | --- |
+| Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces and the layout | *The house choices* below |
+| `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
+
+## The house choices
+
+With *Who chooses the technologies* of `craft:architecture`: when the person
+answers no, a library below is your pick; when the person answers yes, it is
+the first option of its question. Each library comes in with
+`go get <module>@latest`.
+
+- **A program with settings** reads them with `github.com/jessevdk/go-flags`.
+- **A service or a daemon** logs with `github.com/go-pkgz/lgr`, v0.12.4 or
+  later: `main` sets it up with `lgr.SetupStdLogger`, and the code calls the
+  standard `log.Printf` with the level in the text, as `[INFO]` or `[WARN]`.
+- **A CLI tool** has no logger, not even the standard `log`: its
+  result goes to stdout, and its messages and errors go to stderr.
+- **A library** takes its logger as an interface with the one method `Logf`,
+  and logs nothing when it gets none.
+- **A service with routes** registers them with
+  `github.com/go-pkgz/routegroup`, not on a bare `http.ServeMux`, and takes
+  its middleware, the access log too, from `github.com/go-pkgz/rest`.
+- **A retry** gets no library.
+- **A test** uses `github.com/stretchr/testify`: `require` where a failure
+  ends the test, as an error or a precondition, and `assert` for values. A
+  mock comes from `github.com/matryer/moq`, a tool of the module
+  (`go get -tool github.com/matryer/moq@latest`), through a
+  `//go:generate go tool moq ...` line above the interface. Only a trivial
+  collaborator gets a fake by hand.
+- **No test** starts a real model, a paid API or a service that the test
+  does not own.
+- **A dependency across a boundary**, as a store, an external API, the
+  start of a process or the clock, gets an interface, not a function value
+  as `now func() time.Time`. The package that calls the dependency declares
+  the interface, with only the methods that it uses: the interface is the
+  seam that the tests of that package need. Pure functions and values,
+  which cross no boundary, get none. The dependency itself is tested for
+  real: SQLite in a temporary folder, a server of `httptest`.
+- **The layout** follows the Go team's page "Organizing a Go module":
+  `main.go` at the root, or `cmd/<name>/main.go` for several programs; the
+  other packages in `internal/<area>/`; a package that other modules import
+  in a folder of its own at the root; no `pkg/`. A package owns one area,
+  never a technical layer as `models`, `services` or `utils`. It sits one
+  level down in `internal/`, two for a subsystem with areas of its own,
+  three at most. A `testdata/` folder sits in the package that reads it.
+- **A new package** comes only for one of five reasons: its own state or
+  dependency, as a library, a database or a protocol; a boundary with the
+  OS, as processes, files, a terminal or the network; a piece that a second
+  consumer needs, out of a package about something else; an import cycle to
+  break; or other modules that import it. Else the code goes into a new file
+  of a package that exists.
+- **Lint and format** go through golangci-lint v2 and the config of this
+  skill, with gofmt -s and goimports as its formatters. Zero issues is the
+  gate, as *The check of a module* sets it up. A false finding goes out
+  through its narrowest exclusion in the module's config of golangci-lint, a
+  rule of the linter or a path, with the reason in a comment, or in the
+  commit message for a `.golangci.json`. The linter leaves only when no
+  exclusion stops it.
+- **Modules** stay out of the repository: no `vendor/`. CI caches them
+  through `actions/setup-go`, and a Dockerfile downloads them in a layer of
+  their own.
+- **Sizes** are the project's: this skill sets no limit on the length of a
+  function, a file or a package.
+
+## The check of a module
+
+For a new module, or a module with no config of golangci-lint or no `check`
+target, follow these steps. For a `.golangci.json`, which holds no comment,
+each reason that a step puts in a comment goes in the commit message.
+
+1. With no config of golangci-lint in the module's folder or in a folder
+   above it in the repository (`.golangci.yml`, `.golangci.yaml`,
+   `.golangci.toml` or `.golangci.json`), copy `golangci.yml` of this
+   skill's base directory to `.golangci.yml` in the module's folder, with
+   the path of the module from `go.mod` in the place of
+   `example.com/module`. An existing config stays.
+2. Give the Makefile in the module's folder a `check` target, or add to the
+   one that exists the steps that it lacks: the format, `golangci-lint run`,
+   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
+   it changed no file. In a Makefile above the module, each step runs in the
+   module's folder, as `cd <dir> && ...`.
+3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
+   and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
+   pinned, or the pin is of v1, look up its latest release. For a pin of v2
+   as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
+   binary as its docs say, not with `go install` or `go tool`. A release of
+   v2 takes no flag that only v1 has, as `--out-format`: change each such
+   flag in CI and in the Makefile as the migration guide of golangci-lint
+   says. A linter of a config of v2 that the pinned release does not have
+   leaves the config, with the reason in a comment.
+4. With a pin of v2 and a config of v1, with no `version: "2"`, convert the
+   config with `golangci-lint migrate`:
+   - When `migrate` stops, its error names each key or value that it does
+     not take. Take each such key or value out of the config of v1, but not
+     its comments, and run `migrate` again. Then put into the new config the
+     v2 form that the migration guide gives for each key or value that you
+     took out. A setting goes in under the v2 name of its linter, as `mnd`
+     for `gomnd`.
+   - The new config has no comments: copy them back from the backup that
+     `migrate` leaves beside the config, with `.bck` before the extension of
+     the config, as `.golangci.bck.yml`.
+   - With no warning, `migrate` drops each linter that the pinned release
+     has under no name, as `golint`. Each such linter that the backup enables
+     gets a comment in the new config with its reason.
+   - Then delete the backup.
+5. Run the check and `golangci-lint config verify` before the work is done:
+   zero issues, and no error. `golangci-lint run` passes over a key, or a
+   value of a setting, that the pinned release does not take, but
+   `config verify` names it. golangci-lint-action runs `config verify` by
+   default. Each key or value that `config verify` names goes where the docs
+   of golangci-lint put it for the pinned release, as gci under
+   `formatters.settings`.
+
+Use this fragment, written from the docs of golangci-lint and of Go. Put the
+release that step 3 gives in the place of `vX.Y.Z`:
+
+```make
+# the release of golangci-lint that check needs; lint-install installs it
+GOLANGCI_LINT_VERSION := vX.Y.Z
+# the folder that lint-install puts golangci-lint in; it must be first on PATH
+GOLANGCI_LINT_DIR ?= $(shell go env GOPATH)/bin
+# the name and the checksum of each Go file, to see what go generate changes
+GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
+
+.PHONY: check lint-install
+
+check:
+	@[ "$$(golangci-lint version --short)" = "$(GOLANGCI_LINT_VERSION:v%=%)" ] || \
+	  { echo "golangci-lint on PATH is not $(GOLANGCI_LINT_VERSION): run make lint-install, with $(GOLANGCI_LINT_DIR) first on PATH"; exit 1; }
+	golangci-lint fmt --diff
+	golangci-lint run --max-issues-per-linter=0 --max-same-issues=0
+	go test -race -count=1 ./...
+	@before=$$($(GO_SUMS)); go generate ./... || exit 1; \
+	  [ "$$($(GO_SUMS))" = "$$before" ] || { echo "go generate changed files: commit what it writes"; exit 1; }
+
+lint-install:
+	curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $(GOLANGCI_LINT_DIR) $(GOLANGCI_LINT_VERSION)
+```

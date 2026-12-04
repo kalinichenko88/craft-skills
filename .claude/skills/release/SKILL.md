@@ -72,7 +72,7 @@ commit hash) into every later command.
    | `hooks/` | `hooks` |
    | `.github/workflows/` | `ci` |
    | `.codex-plugin/`, `.agents/` | `codex` |
-   | `tests/<name>_eval.sh` | the areas of the skills whose use it counts: `tests/skill_load_eval.sh` gives `react` and `typescript` |
+   | `tests/<name>_eval.sh` | the areas of the skills whose use it counts: `tests/skill_load_eval.sh` gives `go`, `react` and `typescript` |
    | any other test, and a fixture of a test | the area of the code the test runs: `tests/rules_test.sh` runs `hooks/rules.sh`, so `hooks` |
 
    Any other file gives no area: the root `README.md`, `CHANGELOG.md`, the

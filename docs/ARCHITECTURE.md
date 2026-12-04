@@ -50,7 +50,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
   it. `hooks/session-title.sh` names a Claude Code session after an
   issue, and shows the person its number and title.
 - `skills/<name>/` — one skill: `SKILL.md`, `README.md`, its other `.md`
-  files, and `scripts/`.
+  files, `scripts/`, and the config that the skill copies into a project,
+  as `golangci.yml` of go-conventions.
 - `scenarios/` — what the flows do, as seen from outside, with no word of an
   agent host (ADR 0008): `scenarios/<skill>/<flow>.md`, the shape in its
   `README.md`, the terms in `TERMS.md`, and in `check.md` the prompt that
@@ -64,10 +65,20 @@ size is not its recorded size (ADR 0009, ADR 0010).
   tracker that the evals of rules, github and scenarios put first on
   `PATH`, so a change to it changes the three; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
+  `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
+  `tests/skill_load_ts_checks.sh` and `tests/scenarios_take_in.sh` — the
+  parts of an eval in files of their own: its checks, the reads of its log,
+  or what its cases share. `tests/go_conventions_eval.sh` sources the first
+  two, `tests/skill_load_eval.sh` sources the third, and
+  `tests/scenarios_eval.sh` runs the last with `bash`. The last sources each
+  case, `tests/scenarios_take_in/<case>.sh`. The tests of an eval reach the
+  same files, directly, through the eval or through a harness, so a change
+  to one of them changes the eval and its tests.
   `tests/<module>_harness.sh`, as `tests/architecture_harness.sh`,
-  `tests/roadmap_harness.sh` and `tests/github_harness.sh` — the setup
-  and the helpers that tests of that module source, so a change to it
-  changes each of them; the module's row in *Modules* names them.
+  `tests/roadmap_harness.sh`, `tests/github_harness.sh` and
+  `tests/go_conventions_harness.sh` — the setup and the helpers that tests
+  of that module source, so a change to it changes each of them; the
+  module's row in *Modules* names them.
   `tests/fixtures/<area>/` — recorded payloads and trees, for the tests
   that read them: `tests/<area>_<kind>_test.sh`, where `<kind>` is the
   last word before `_test.sh`, for example `scripts`, `checks` or
@@ -110,7 +121,9 @@ module too: the text that the flows are checked against.
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/fixtures/product/` |
-| docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the two conventions |
+| docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
+| go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
+| writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release, infographic | `.claude/skills/<name>/` | none |
@@ -124,17 +137,20 @@ that another module names. One skill uses another by its name,
 a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
-**Direction in text.** `rules.md` names github, product, roadmap, review-loop and
-the two conventions. architecture names debt, github, product, roadmap and
-react-conventions. debt names architecture, github, roadmap and
-review-loop. review-loop names architecture, debt, github, product and the
-two conventions. product names architecture, github, review-loop and
-roadmap. roadmap names github. react-conventions names
-typescript-conventions. architecture and debt name each other, and so do
-architecture and product, github and review-loop, debt and review-loop,
-product and review-loop, and review-loop and each of the two conventions.
-github, review-loop and the two conventions name the global prompt back. No
-cycle closes in code.
+**Direction in text.** `rules.md` names github, product, roadmap,
+review-loop, typescript-conventions and react-conventions. architecture
+names debt, github, product, roadmap and react-conventions. debt names
+architecture, github, roadmap and review-loop. review-loop names
+architecture, debt, github, product, typescript-conventions,
+react-conventions and go-conventions. product names architecture, github,
+review-loop and roadmap. roadmap names github. react-conventions names
+typescript-conventions. go-conventions names architecture, github and
+review-loop. architecture and debt name each other, and so do architecture
+and product, github and review-loop, debt and review-loop, product and
+review-loop, and review-loop and each of the three conventions skills.
+github, review-loop, typescript-conventions and react-conventions name the
+global prompt back, and writing and go-conventions name it. No cycle closes
+in code.
 
 **Where a module's files are.** A module's test and fixtures are outside its
 folder, in `tests/`: the Makefile finds a test by `tests/<name>_test.sh`. So
@@ -324,3 +340,5 @@ status of an ADR that is not accepted.
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
+- [0014 A house choice of the person enters the text of a conventions skill
+  with no threshold](adr/0014-house-choice-enters-with-no-threshold.md)
