@@ -12,7 +12,9 @@
 # tests/scenarios_take_in.sh what the cases share.
 #
 # The session loads this checkout as the plugin, with --setting-sources
-# project, so no other plugin and no setting of this machine reaches it. It
+# project and --strict-mcp-config, so no other plugin, no setting of this
+# machine and no MCP server of its account reaches it, and a codex that it
+# starts finds no login in the empty Codex home <workspace>.codex (#526). It
 # runs with no ListAgents: that tool lists every session of this machine, so
 # the runs of a round see each other as open sessions on #91, and the log
 # would hold the names of the person's other sessions. The one exception is a
@@ -162,7 +164,8 @@ session() {
   shift 2
   # --disallowedTools takes a list: a flag after it ends the list.
   [ -f "$w.companion" ] || deny=(--disallowedTools ListAgents)
-  (cd "$w" && PATH="$w.bin:$PATH" claude -p --model "$model" --setting-sources project \
+  mkdir -p "$w.codex"
+  (cd "$w" && PATH="$w.bin:$PATH" CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model "$model" --setting-sources project \
     --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
     --max-budget-usd "$(budget "$c")" ${deny[@]+"${deny[@]}"} --dangerously-skip-permissions "$@" </dev/null 7>&-) 2>&1 || true
 }
@@ -174,7 +177,7 @@ session() {
 companion() {
   local w=$1 i
   mkfifo "$w.in"
-  (cd "$w" && PATH="$w.bin:$PATH" exec claude -p --model haiku --setting-sources project --settings '{"language":"English"}' \
+  (cd "$w" && PATH="$w.bin:$PATH" exec claude -p --strict-mcp-config --model haiku --setting-sources project --settings '{"language":"English"}' \
     --plugin-dir "$root" --input-format stream-json --output-format stream-json --verbose --tools "" --max-budget-usd 0.1 \
     >"$w.companion.jsonl" 2>&1) <"$w.in" &
   pid=$!

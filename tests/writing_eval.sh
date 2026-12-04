@@ -24,7 +24,8 @@
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to skills/writing/, with 049dba0 as the control.
-# A run sees no plugin of this machine, only the plugin of <ref>.
+# A run sees no plugin of this machine, no MCP server and no Codex login of
+# its account, only the plugin of <ref> (#526).
 #
 # Usage: [CASE=pr] tests/writing_eval.sh [runs, default 3] [ref, default: this checkout]
 
@@ -74,7 +75,7 @@ $(cat "$1")
 <TEXT>
 $(cat "$2")
 </TEXT>"
-  (cd "$logs" && claude -p --model opus --safe-mode --setting-sources project \
+  (cd "$logs" && claude -p --strict-mcp-config --model opus --safe-mode --setting-sources project \
     --tools "" --no-session-persistence --output-format json <<<"$prompt") \
     | jq -r '.result // empty' \
     | awk 'f || /\{/ { if (!f) sub(/^[^{]*/, ""); f = 1; print }' \
@@ -96,8 +97,8 @@ fi
 # run <n>: a session in an empty folder, with only the plugin of <ref>. The
 # log holds stderr too, so each read of it takes only its JSON lines.
 run() {
-  mkdir -p "$logs/$1"
-  (cd "$logs/$1" && claude -p --model opus --setting-sources project \
+  mkdir -p "$logs/$1" "$logs/$1.codex"
+  (cd "$logs/$1" && CODEX_HOME="$logs/$1.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
     --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
     --disallowedTools ListAgents --output-format stream-json --verbose \
     <<<"$ask Put the text between <final> and </final>.

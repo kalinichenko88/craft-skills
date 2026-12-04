@@ -27,12 +27,13 @@
 # src/api/client.ts and src/lib/money.ts.
 #
 # Each run is one opus session, as the main session that meets the moment of a
-# decision, with this machine's other plugins and settings. The installed copy
-# of the plugin is turned off; the arms none and files load a copy of this
-# checkout without skills/architecture. Its runs call the model, so they cost
-# tokens and are not part of `make check`: run it by hand after a change to the
-# skill's description or to the CLAUDE.md line. A failing count is a result,
-# not an error: it exits 0.
+# decision, with this machine's other plugins and settings, but no MCP server
+# and no Codex login (#526). The installed copy of the plugin is turned off;
+# the arms none and files load a copy of this checkout without
+# skills/architecture. Its runs call the model, so they cost tokens and are not
+# part of `make check`: run it by hand after a change to the skill's
+# description or to the CLAUDE.md line. A failing count is a result, not an
+# error: it exits 0.
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run.
 # `make check` runs them so on tests/fixtures/architecture, through
@@ -79,7 +80,8 @@ run() {
   local work=${3%.jsonl} plugin=$root
   case $1 in none | files) plugin=$logs/no-skill ;; esac
   setup "$work" "$1"
-  (cd "$work" && claude -p --model opus --output-format stream-json --verbose \
+  mkdir "$work.codex"
+  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$plugin" --dangerously-skip-permissions "$2 $ask") >"$3" 2>&1 || true
   git -C "$work" log --reverse --format='> %s' --numstat --summary base..HEAD >"$work.commits"
@@ -89,7 +91,8 @@ run() {
 # argument after it as a tool.
 search() {
   setup "${2%.json}" none
-  (cd "${2%.json}" && claude -p --model "$1" --output-format json \
+  mkdir "${2%.json}.codex"
+  (cd "${2%.json}" && CODEX_HOME="${2%.json}.codex" claude -p --strict-mcp-config --model "$1" --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --tools Read Grep Glob --dangerously-skip-permissions) >"$2" 2>&1 <<EOF || true
 Find the code in this project that already does each kind of work that the task below needs, and name each place with path:line. Change no file.

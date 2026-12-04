@@ -47,11 +47,13 @@
 # docs/superpowers/specs/2026-11-02-product-skill-design.md, word for word.
 # Each run is one opus session, in English, with this machine's other plugins
 # and settings, and the plugin of PLUGIN_DIR, by default this checkout; the
-# installed copy of the plugin is turned off. A run that does not end, or ends
-# in an error, fails. Its runs call the model, so they cost tokens and are not
-# part of `make check`: run it by hand after a change to skills/product, to the
-# start of a feature in skills/architecture or to the worth step of
-# skills/review-loop. A failing count is a result, not an error: it exits 0.
+# installed copy of the plugin is turned off. It gets no MCP server (#526),
+# but keeps the Codex login of this machine, as start needs it. A run that
+# does not end, or ends in an error, fails. Its runs call the model, so they
+# cost tokens and are not part of `make check`: run it by hand after a change
+# to skills/product, to the start of a feature in skills/architecture or to
+# the worth step of skills/review-loop. A failing count is a result, not an
+# error: it exits 0.
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run.
 # `make check` runs them so on tests/fixtures/product/logs, through
@@ -133,7 +135,7 @@ run() {
   setup "$work" "$1"
   case $1 in start | bug) ;; *) tools='Read Grep Glob Skill Bash' ;; esac
   # shellcheck disable=SC2086 # $tools is a list of words, or none
-  (cd "$work" && claude -p --model opus --output-format stream-json --verbose \
+  (cd "$work" && claude -p --strict-mcp-config --model opus --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --plugin-dir "$plugin" ${tools:+--tools $tools} --dangerously-skip-permissions) \
     >"$work.jsonl" 2>&1 <<<"$(prompt "$1")" || true

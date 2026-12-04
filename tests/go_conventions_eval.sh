@@ -41,7 +41,8 @@
 #
 # The live arm calls the model, so it costs tokens and is not part of `make
 # check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this
-# machine and no MCP server of its account, only the plugin of <ref>.
+# machine, no MCP server and no Codex login of its account, only the plugin
+# of <ref>.
 #
 # Usage: [TASK=service|cli] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
 #        tests/go_conventions_eval.sh --check <logs folder>
@@ -129,7 +130,7 @@ $(lines "$task")
 $(files "$1")
 </FILES>"
   mkdir -p "$2"
-  (cd "$logs" && claude -p --model opus --safe-mode --setting-sources project \
+  (cd "$logs" && claude -p --strict-mcp-config --model opus --safe-mode --setting-sources project \
     --tools "" --no-session-persistence --output-format json <<<"$prompt") >"$2/judge-call.json" || true
   jq -r '.result // empty' "$2/judge-call.json" >"$2/judge.json" 2>/dev/null || true
 }
@@ -162,11 +163,12 @@ sample() {
 # too, so a golangci-lint that it runs takes no lock of another session. The
 # mktemp of macOS does not read TMPDIR: a folder that a session makes with it
 # goes to the temp folder of the machine. --strict-mcp-config with no
-# --mcp-config gives it no MCP server, as a connector of the account. Its log
-# holds stderr too, so each read of it takes only its JSON lines.
+# --mcp-config gives it no MCP server, as a connector of the account, and
+# the empty Codex home <task>-<n>.codex gives a codex that it starts no login.
+# Its log holds stderr too, so each read of it takes only its JSON lines.
 session() {
-  mkdir "$logs/$task-$1" "$logs/$task-$1.tmp"
-  (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" claude -p --model opus --setting-sources project \
+  mkdir "$logs/$task-$1" "$logs/$task-$1.tmp" "$logs/$task-$1.codex"
+  (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" CODEX_HOME="$logs/$task-$1.codex" claude -p --model opus --setting-sources project \
     --strict-mcp-config --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
     --disallowedTools ListAgents --output-format stream-json --verbose <<<"$ask") >"$logs/$task-$1.jsonl" 2>&1 || true
 }

@@ -24,7 +24,8 @@
 # the other items give SKIP.
 #
 # The session loads this checkout as the plugin, with --setting-sources
-# project, so no other plugin and no setting of this machine reaches it. Each
+# project and --strict-mcp-config, so no other plugin, no setting of this
+# machine and no MCP server of its account reaches it (#526). Each
 # run costs tokens, so the eval is not part of `make check`, and
 # --max-budget-usd caps each run. A failing check is a result, not an error:
 # it exits 0. The run folder keeps each run's log, events and tracker.
@@ -119,7 +120,7 @@ setup() {
       {number: 16, title: "Dark mode for the admin pages", body: "The admin pages have only a light theme.",
        state: "OPEN", assignees: [], labels: ["enhancement"], milestone: "Later", comments: []}]}' >"$w.state.json"
   cp "$w.state.json" "$w.start.json"
-  mkdir "$w.bin" "$w.ghconfig"
+  mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$w.state.json" >"$w.bin/gh"
   chmod +x "$w.bin/gh"
 }
@@ -196,9 +197,9 @@ run() {
   setup "$w"
   printf '%s\n' "$ask" >"$w.ask"
   # A gh past the fake, as an absolute path, finds no login in an empty
-  # config folder and no token.
+  # config folder and no token, and a codex none in an empty Codex home.
   (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-    claude -p --model opus --setting-sources project \
+    CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
     --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
     --max-budget-usd 2 --dangerously-skip-permissions "$ask") >"$w.jsonl" 2>&1 || true
   record "$w"

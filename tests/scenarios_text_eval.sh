@@ -242,7 +242,7 @@ EOF
 run() {
   local dir
   dir=$(mktemp -d)
-  (cd "$dir" && claude -p --model haiku --tools '' --setting-sources project \
+  (cd "$dir" && claude -p --strict-mcp-config --model haiku --tools '' --setting-sources project \
     --settings '{"language":"English"}' --no-session-persistence \
     --output-format json --max-budget-usd 1 <"$logs/$2.prompt") >"$1/$2$3.json" 2>&1 || true
   jq -r 'select(.is_error != true) | .result // empty' "$1/$2$3.json" >"$1/$2$3.txt" 2>/dev/null || true
