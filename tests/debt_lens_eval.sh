@@ -26,8 +26,8 @@
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to instructions-lens.md.
-# It runs with this machine's other plugins and settings, but no MCP server
-# and no Codex login (#526).
+# Claude reads with this machine's other plugins and settings, but no MCP
+# server and no Codex login (#526).
 #
 # Usage: tests/debt_lens_eval.sh [--codex] [runs, default 1]
 
