@@ -40,6 +40,11 @@ order, and the first step that holds decides:
 A false fact, as a wrong path or a wrong number, is not a case: correct it
 at once.
 
+A candidate for a skill that these steps decline goes into *What it does not
+do* in the `README.md` of that skill, in the same pull request: what it
+would add, the reason, with the count of the runs, and the issue. A reader
+then sees why the skill has no rule for it, and does not propose it again.
+
 ## Budgets
 
 In characters, as `jq -Rs length` counts them (ADR 0009):
