@@ -18,10 +18,11 @@ Report:
   range changes, after which every test still passes but the code gives a
   wrong result. Name the edit and the input that shows it, and say where the
   test goes. "This function has no test" is not a finding, and nor is a file
-  that only a tool reads, as a `tsconfig`, a lint config or a CI workflow: a
-  test of it checks its text, not a result of the code. A bug fix in the code
-  with no test that fails without the fix is one. Report each defect once,
-  not one finding per function.
+  that only sets what a check covers, as the `tsconfig` of a type check, a
+  lint config or a CI step that runs a check: an edit to it changes what is
+  checked, not a result of the code. A bug fix in the code with no test that
+  fails without the fix is one. Report each defect once, not one finding per
+  function.
 - **Hollow.** A test that still passes when the code it covers is deleted or
   inverted: it asserts a value it gave itself, or a stub it set up, or a
   condition skips its assertion. A disabled case or an ignored failure that
