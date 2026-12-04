@@ -40,6 +40,18 @@ order, and the first step that holds decides:
 A false fact, as a wrong path or a wrong number, is not a case: correct it
 at once.
 
+## A candidate that step 1 declines
+
+This rule is not in ADR 0009: it comes from #533. When step 1 declines a
+candidate for one skill, a pull request records it: what it would add, the
+count of the runs, and the issue, when there is one. The record is a line
+under *What it does not do* in the `README.md` of that skill, or the result
+of the candidate's line in a list that the README names, as
+`tests/go_conventions_rules.txt`. A candidate for `rules.md` or for more
+than one skill gets no record there: its closed issue is the record. A
+reader then sees why the skill has no rule for it, and does not propose it
+again.
+
 ## Budgets
 
 In characters, as `jq -Rs length` counts them (ADR 0009):

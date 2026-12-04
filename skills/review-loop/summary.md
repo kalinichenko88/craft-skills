@@ -11,10 +11,11 @@ With an architecture file on the branch, the check also runs
 with `<base>` of step 1 of *The rounds*: a failing hit marked `new` fails
 the check. The review of the architecture reads only the range of
 round 1, and a fix of a later round can break an invariant.
-Then report in this order. Each item is one line, except **Change:**, which
-is a list. With no person and a verdict of `craft:product` other than
-`do it`, its report comes first in the summary, before **Change:**. When the
-summary is not the turn's last message, the report starts that message too.
+Then report in this order. Each item is one line, except **Change:** and
+**Decisions:**, which are lists. With no person and a verdict of
+`craft:product` other than `do it`, its report comes first in the summary,
+before **Change:**. When the summary is not the turn's last message, the
+report starts that message too.
 
 - **Change:** what the branch changed as a whole, for a person who did not
   follow the session: one to five bullets. In English, they are the merge's
@@ -35,8 +36,10 @@ summary is not the turn's last message, the report starts that message too.
   findings it confirmed, or why it did not run;
   and `documents only` for each of the last pass and the security review that
   did not run.
-- **Decisions:** each choice you made: the finding, the choice, the reason.
-  Each question on business logic, with the person's answer, or `open`.
+- **Decisions:** each choice of the task, in its design, its code or the
+  review, and each default you kept: the choice, the options declined, the
+  reason. Each question on business logic, with the person's answer, or
+  `open`.
 - **Fixed:** what changed and in which file, the commit, and any side effect
   a fix had elsewhere.
 - **Declined:** each finding that did not survive, with the reason.

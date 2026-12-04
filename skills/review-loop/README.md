@@ -163,9 +163,10 @@ each task stays as that skill sets it. In place of the final review of
   `invariants.sh --new-since`: a fix of a later round can break an
   invariant that the review of the architecture, beside round 1, did not
   see, and a failing hit marked `new` fails the check. Then what the branch changed
-  as a whole, in one to five bullets. Then the rounds, the decisions with
-  their reasons, what was fixed, what was declined and why, the issues
-  filed, and the findings outside the task that the github skill calls a nit
+  as a whole, in one to five bullets. Then the rounds, each choice of the
+  task and each default it kept, with the options declined and the reasons,
+  what was fixed, what was declined and why, the issues filed, and the
+  findings outside the task that the github skill calls a nit
   or rules out. Last, the docs the branch changed, or why it changed none. The pull request description carries the summary
   under `## Review`. In a public repository, an example from a private source in
   that section or in a reply to a review comment keeps no names, numbers,
