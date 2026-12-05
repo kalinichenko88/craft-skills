@@ -17,7 +17,7 @@ rules.md|. In `superpowers:subagent-driven-development`, the review after each t
 # The checks of a spec and a plan are not a review of a change, so the
 # trigger above does not fire there. The steps live in review-loop, and only
 # this sentence starts it (#101).
-rules.md|In Claude Code, invoke it also in place of the builder check of `superpowers:brainstorming`, and after the self-review of `superpowers:writing-plans`.
+rules.md|In Claude Code, invoke it also when `superpowers:brainstorming` has written a design doc, short or full, and after the self-review of `superpowers:writing-plans`.
 
 # architecture and review-loop file a debt issue through filing.md. With no
 # `debt` label in the repository, "never invent a new label" left it `bug` or

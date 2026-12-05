@@ -1,13 +1,15 @@
 # A spec and a plan
 
-In Claude Code, the global prompt sends you here at two checks of
-superpowers. They are not a review of a change, and the rounds of `SKILL.md`
+In Claude Code, the global prompt sends you here at two moments of
+superpowers: a design doc of brainstorming, and the self-review of a plan.
+They are not a review of a change, and the rounds of `SKILL.md`
 do not run on them. In Codex this file does not apply, and the two checks run
 as superpowers sets them: Codex has no Fable, and it does not call itself.
 
-**The spec.** `superpowers:brainstorming` sends one subagent with its
-`builder-check-prompt.md` when the written design exists. Send two readers
-instead, in one message, with the same prompt: an `Agent` call with
+**The spec.** When `superpowers:brainstorming` has written its design doc,
+short or full, send two readers before the doc goes to the person, in place
+of its one builder check, which it sends only for a project. Send them in one
+message, with its `builder-check-prompt.md`: an `Agent` call with
 `model: "fable"`, and Codex in the background, from the root of the
 repository. For Codex, write the prompt, filled in, to a new file with the
 Write tool, in the session's scratchpad directory, or in a new folder from
