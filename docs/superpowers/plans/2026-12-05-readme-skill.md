@@ -182,7 +182,7 @@ Clone the branch into a new folder under the session's scratchpad; `git remote s
 
 - [ ] **Step 2: Run the skill to its plan**
 
-From the copy: `claude -p --setting-sources project --plugin-dir <copy> --disallowedTools ListAgents --output-format stream-json --verbose "/craft:readme Stop after the plan: write no file and run no gh write."` with the wrapper on `PATH`, and the log in the scratchpad.
+From the copy: `claude -p --setting-sources project --plugin-dir <copy> --strict-mcp-config --disallowedTools ListAgents --output-format stream-json --verbose "/craft:readme Stop after the plan: write no file and run no gh write."` with the wrapper on `PATH`, and the log in the scratchpad.
 Expected: the log shows the skill's plan for `README.md`, `CONTRIBUTING.md`, the description and the topics, and no `Write` or `Edit` call.
 
 - [ ] **Step 3: Give the plan to the person**

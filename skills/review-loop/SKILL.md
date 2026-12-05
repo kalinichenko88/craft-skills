@@ -131,7 +131,7 @@ and for a move that a script or a test proves unchanged.
    *Docs move with the change* in the global prompt says, so that round 1
    reads them. When the change edits the README or the CONTRIBUTING of the
    repository's front, now or before, check those edits through
-   `craft:readme`. The first round
+   `craft:readme` before that commit. The first round
    reads the whole branch, from `<base>` to the
    SHA of `HEAD`, where `<base>` is
    `git merge-base origin/<default branch> HEAD`, or

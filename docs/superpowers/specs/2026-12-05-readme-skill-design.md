@@ -161,7 +161,7 @@ failing run of the loads by the description first (ADR 0011), a run of
 `tests/rules_decision_eval.sh` and the CI rows that read `rules.md`; it waits
 until the loads in review-loop show a miss. `review-loop/SKILL.md` has 17,776
 characters, under the cap of 20,000 and over its target of 15,000; the
-sentence adds 118. A target fails no check (ADR 0009).
+sentence adds 165. A target fails no check (ADR 0009).
 
 A direct request about one part, as "fix the topics", runs the steps of a
 call by name for that part alone.
@@ -207,7 +207,9 @@ On a call by name, or at a new repository:
 
 1. Read the repository: its tree, its manifest, its check command, its
    README, CONTRIBUTING and LICENSE, and
-   `gh repo view --json description,repositoryTopics,visibility,licenseInfo`.
+   `gh repo view <owner/name> --json description,repositoryTopics,visibility,licenseInfo`,
+   where `<owner/name>` is the repository of the remote that the person
+   pushes to.
 2. Check each file and each field against its job: what is missing, what is
    false, what is out of its job and where it goes.
 3. Show the plan: each file to make, rewrite or cut, with the place of each
@@ -215,7 +217,7 @@ On a call by name, or at a new repository:
    yes.
 4. Write the files. Each claim comes from a line of the repository, by the
    rule of `craft:writing`, with its list of claims after the text.
-5. Set the description and the topics with `gh repo edit`, after the
+5. Set the description and the topics with `gh repo edit <owner/name>`, after the
    visibility read of *Public repositories* of `craft:github`. Topics are
    public in a private repository too ("Topic names are always public, even
    if you create the topic from within a private repository", GitHub Docs),

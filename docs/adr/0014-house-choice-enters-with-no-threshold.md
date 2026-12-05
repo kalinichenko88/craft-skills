@@ -92,8 +92,8 @@ None: no `Check:` line sees the text of a skill.
 ## Confirmation
 
 Review only: a review reads the list of choices in a skill's README against
-its text, and a sentence that is neither on the list nor a practice with its
-run is a finding. And the kind of each line of the inventory,
+its text, and a sentence that is neither on the list, nor a fact with its
+source, nor a practice with its run, is a finding. And the kind of each line of the inventory,
 `tests/go_conventions_rules.txt`, which keeps `choice` apart from
 `practice`: `tests/go_conventions_checks_test.sh` fails on a line whose kind
 is not `choice`, `practice` or `open`.

@@ -13,10 +13,10 @@ and a file is made only when the repository needs it now.
 
 The front is what GitHub shows on the repository's page: the README that it
 picks, from `.github/`, then the root, then `docs/`; the CONTRIBUTING that it
-links, from the same three places; the LICENSE at the root; the description;
-the topics. A README in a subfolder, as the README of one package or one
-module, is not the front: it has a job of its own, and this skill does not
-touch it.
+links, from the same three places, else from the owner's `.github`
+repository; the LICENSE at the root; the description; the topics. A README in
+another subfolder, as that of one package, is not the front: it has a job of
+its own, and this skill does not touch it.
 
 ## The job of each file
 
@@ -26,19 +26,17 @@ touch it.
 | CONTRIBUTING | a person who changes the code | how to set up, the check, how to send a pull request, the release | a description of each test or script: its header or the architecture file holds it |
 | LICENSE | a user of the code | the licence that the person chose | |
 | Description | a person in a search or a list | one sentence: what it is and for whom | |
-| Topics | GitHub search | the area, the language, the kind of tool | in a private repository, any of its content that is not public, as a client's name |
+| Topics | GitHub search | the area, the language, the kind of tool | in a private or internal repository, any of its content that is not public, as a client's name |
 
 In a private repository, the visitor of the README is a teammate.
 
 ## When a file is needed now
 
-Make a file only on one of these signs. The first sign that holds decides:
+Make a file only on one of these signs; the first that holds decides:
 
 1. The person asks for it.
-2. LICENSE: a public repository with no licence. The licence is a decision
-   about the whole project: run `craft:product` on it. Then take the text
-   from `gh repo license view <spdx-id>`, and fill in the year and the
-   holder. A private repository gets no licence unless the person asks.
+2. LICENSE: a public repository with no licence. A private repository gets
+   no licence unless the person asks.
 3. CONTRIBUTING: the repository has steps for a person who changes the code
    that a user does not run, as a check command, the tests or a release. On
    a call, the plan says whether they go to CONTRIBUTING or stay as a short
@@ -49,6 +47,10 @@ Make a file only on one of these signs. The first sign that holds decides:
 
 Any other file, as a code of conduct, a security policy or an issue
 template: only on sign 1.
+
+The licence is a decision about the whole project. When the person has not
+named one, run `craft:product` on it. Then take the text from
+`gh repo license view <spdx-id>`, and fill in the year and the holder.
 
 ## On a call
 
@@ -72,8 +74,8 @@ front:
    Topics are public in a private repository too ("Topic names are always
    public, even if you create the topic from within a private repository",
    GitHub Docs), so that rule holds for them as for a public repository,
-   and in a private repository its own content counts as a private source
-   for them. The description has the visibility of the repository.
+   and in a private or internal repository its own content counts as a
+   private source for them. The description has the visibility of the repository.
 6. Report what changed, and what the person still does by hand: in a public
    repository, the social preview image, in its settings page.
 
@@ -88,9 +90,10 @@ A change of other work edits the front's README or CONTRIBUTING:
   plan and no question. The list of claims goes into the final report.
 - A passage that the change touches and that is out of its file's job:
   correct it in place, and propose its move in the final report.
-- A new detail of the change goes into its own file, and the README links
-  it. When the repository has no file for that detail, make none: put the
-  detail into the README, and propose its own file in the final report.
+- A new detail that the change adds to the README goes into its own file,
+  and the README links it. When the repository has no file for that detail,
+  make none: put the detail into the README, and propose its own file in the
+  final report.
 - A new description or new topics go into the final report as a proposal:
   `gh repo edit` writes at once, before the merge.
 
