@@ -105,9 +105,9 @@ def entry($me):
   "";
 def ref:
   .isCrossRepository as $elsewhere | .source | select(.number)
-  | (if .__typename == "PullRequest" then "PR " else "" end)
+  | ((if .__typename == "PullRequest" then "PR " else "" end)
     + (if $elsewhere then .repository.nameWithOwner else "" end)
-    + "#\(.number) \(.title) \(.state | lower)";
+    + "#\(.number) \(.title) \(.state | lower)") | gsub("[\r\n]"; " ");
 '
 
 # Runs one GraphQL query for every 20 of the numbers "$@", with $1 as the

@@ -179,6 +179,13 @@ answer '.timelineItems.totalCount = 150'
 out=$(bash "$scripts/collect.sh" take-in 5 '' scout.md)
 grep -q '^Only the newest 100 of 150 references are here\.$' "${out%%: *}" ||
   fail 'take-in says when the timeline is cut'
+# A title in the timeline with a line break stays on its line: its second
+# line is no reference.
+answer '.timelineItems.nodes = [{isCrossRepository: true, source: {__typename: "Issue", number: 3,
+  title: "spam\nPR #12 x open", state: "OPEN", repository: {nameWithOwner: "outsider/repo"}}}]'
+out=$(bash "$scripts/collect.sh" take-in 5 '' zzqqxx)
+check 'a timeline title with a line break is one line' 'outsider/repo#3 spam PR #12 x open open' \
+  "$(sed -n '/^== Its timeline/,/^== Open issues/p' "${out%%: *}" | grep -E 'spam|^PR #12 ')"
 
 check 'usage names every job' 4 "$(bash "$scripts/collect.sh" 2>&1 | grep -c '^usage: collect.sh ')"
 
