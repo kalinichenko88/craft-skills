@@ -206,7 +206,7 @@ func newTestServer(t *testing.T, st bookmarkStore) *Server {
 func runRequest(t *testing.T, srv *Server, during func()) (code int, getErr, runErr error) {
 	t.Helper()
 	ln := newPipeListener()
-	client := &http.Client{Transport: &http.Transport{DialContext: ln.dial}}
+	client := &http.Client{Transport: &http.Transport{DialContext: ln.dial}, Timeout: time.Minute}
 	defer client.CloseIdleConnections()
 	ctx, cancel := context.WithCancel(t.Context())
 	var wg sync.WaitGroup

@@ -115,14 +115,16 @@ func TestStore_retry(t *testing.T) {
 	locked := lockedError(t)
 	other := errors.New("disk I/O error")
 	tests := []struct {
-		name string
-		errs []error // the error of each run of the write, and nil after them
-		runs int
-		err  error
+		name  string
+		errs  []error // the error of each run of the write, and nil after them
+		runs  int
+		pause time.Duration // the pauses in all
+		err   error
 	}{
 		{name: "a write that ends well runs once", runs: 1},
-		{name: "a locked write runs again after a pause", errs: []error{locked, locked}, runs: 3},
-		{name: "a write that stays locked stops after three runs", errs: []error{locked, locked, locked}, runs: 3, err: locked},
+		{name: "a locked write runs again after a pause that doubles", errs: []error{locked, locked}, runs: 3, pause: 300 * time.Millisecond},
+		{name: "a write that stays locked stops after three runs", errs: []error{locked, locked, locked}, runs: 3,
+			pause: 300 * time.Millisecond, err: locked},
 		{name: "a write with another error runs once", errs: []error{other}, runs: 1, err: other},
 	}
 	for _, tt := range tests {
@@ -140,7 +142,7 @@ func TestStore_retry(t *testing.T) {
 				})
 				assert.Equal(t, tt.err, err)
 				assert.Equal(t, tt.runs, runs, "the runs of the write")
-				assert.Equal(t, time.Duration(tt.runs-1)*retryPause, time.Since(start), "a pause comes before each run again")
+				assert.Equal(t, tt.pause, time.Since(start), "a pause comes before each run again")
 			})
 		})
 	}

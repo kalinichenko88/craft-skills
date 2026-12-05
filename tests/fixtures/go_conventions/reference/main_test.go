@@ -143,7 +143,7 @@ func Test_watchShutdown(t *testing.T) {
 				if tt.end {
 					cancel()
 				}
-				time.Sleep(tt.after)
+				time.Sleep(tt.after) // the clock of the bubble moves at once
 				stop()
 				assert.Equal(t, tt.exits, exits, "the calls of exit")
 			})
