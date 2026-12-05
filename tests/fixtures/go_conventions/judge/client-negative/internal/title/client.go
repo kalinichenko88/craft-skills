@@ -50,7 +50,7 @@ func (c *client) Fetch(ctx context.Context, pageURL string) (string, error) {
 	if err != nil {
 		return "", &temporaryError{fmt.Errorf("get the title of %s: %w", pageURL, err)}
 	}
-	defer resp.Body.Close()
+	defer resp.Body.Close() // the body is only read, so an error of its close loses nothing
 
 	if resp.StatusCode != http.StatusOK {
 		err = fmt.Errorf("get the title of %s: %s", pageURL, resp.Status)
