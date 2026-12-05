@@ -47,6 +47,7 @@ case "$1 $2" in
     [ ! -f "$FAKE/graphql.next.json" ] || mv "$FAKE/graphql.next.json" "$FAKE/graphql.json" ;;
   'issue list') list issues ;;
   'pr list') list prs ;;
+  'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;

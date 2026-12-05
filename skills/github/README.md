@@ -122,11 +122,12 @@ time.
 
 Scripts in `scripts/` do the steps with one correct result. They read the
 tracker into one file, check an issue before it is taken, set up its
-worktree, add a finding to an issue, and keep an issue open when a PR fixes
-only part of it. In Claude Code a Haiku subagent reads a tracker file of
+worktree, add a finding to an issue, keep an issue open when a PR fixes
+only part of it, and after a merge, give the new line of each citation that
+the merge moved. In Claude Code a Haiku subagent reads a tracker file of
 20 KB or more, so the main model gets only the candidates. A Haiku subagent
-also checks the `path:line` citations in issues against the code, and after a
-merge, the issues' sentences against the decisions of the PR.
+also checks the other `path:line` citations in issues against the code, and
+after a merge, the issues' sentences against the decisions of the PR.
 
 ## Needs
 
