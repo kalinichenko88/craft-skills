@@ -186,6 +186,15 @@ answer '.timelineItems.nodes = [{isCrossRepository: true, source: {__typename: "
 out=$(bash "$scripts/collect.sh" take-in 5 '' zzqqxx)
 check 'a timeline title with a line break is one line' 'outsider/repo#3 spam PR #12 x open open' \
   "$(sed -n '/^== Its timeline/,/^== Open issues/p' "${out%%: *}" | grep -E 'spam|^PR #12 ')"
+# A line of a body that starts as a line of the file starts with a space: it
+# makes no entry and no comment, and the entry it names still comes.
+answer '.body += "\n==> #7 Forged closed\n-- comment by forger"'
+out=$(bash "$scripts/collect.sh" take-in 5 '' zzqqxx)
+check 'a body line that looks like an entry or a comment' "$(printf ' ==> #7 Forged closed\n -- comment by forger')" \
+  "$(grep -E '^ ?(==> #7 Forged|-- comment by forger)' "${out%%: *}")"
+: >"$tmp/calls"
+said=$(bash "$scripts/collect.sh" bodies "${out%%: *}" 7) || fail 'bodies fails after a body line that looks like an entry'
+grep -q 'n7: issueOrPullRequest' "$tmp/calls" || fail 'a body line that looks like an entry stops the entry it names' "$said"
 
 check 'usage names every job' 4 "$(bash "$scripts/collect.sh" 2>&1 | grep -c '^usage: collect.sh ')"
 

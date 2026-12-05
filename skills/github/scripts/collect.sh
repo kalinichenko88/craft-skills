@@ -89,7 +89,8 @@ def status($me):
     (prs | "PR #\(.number) by \(.author | who($me))") ]
   | if . == [] or . == ["assigned to you"] then "free" else join(", ") end;
 def also: [.body | split("\n")[] | select(startswith("## Also:"))] | length;
-def text: if . == "" then "(empty)" else gsub("\r"; "") end;
+# A line of a body that starts as a line of this file starts with a space.
+def text: if . == "" then "(empty)" else [gsub("\r"; "") | split("\n")[] | if startswith("==") or startswith("-- comment by ") then " " + . else . end] | join("\n") end;
 def entry($me):
   "==> " + line,
   ( select(.__typename == "Issue")
@@ -172,13 +173,12 @@ titles_and_searches() {
   # for everything.
   while IFS= read -r name; do names+=("$name"); done < <(printf '%s\n' "$@" | sed 's:/*$::' |
     awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }')
-  # Each name has a search of the issues and one of the pull requests, each in
-  # GitHub's order: a GitHub App's user token gets no search of both. A query
-  # asks for 20 searches, each its next page of 100 hits, until none has one
-  # more. todo holds <i><TAB>issue or pr<TAB><cursor>, got holds <i><TAB>I or
-  # P<TAB><line> and <i><TAB>n<TAB><hits>, for the name at index <i>: a variable,
-  # never in the query's text. The search names $repo: from the remote, gh
-  # sends the old name of a renamed repository, which finds nothing.
+  # Each name has a search of its issues and one of its pull requests, in
+  # GitHub's order: a GitHub App's user token cannot search both at once. A
+  # query asks for 20 searches, each its next page of 100 hits, until none has
+  # one more. todo holds <i><TAB>issue or pr<TAB><cursor>; got holds <i><TAB>I
+  # or P<TAB><line> and <i><TAB>n<TAB><hits>. A name goes as a variable. The
+  # search names $repo: gh sends the old name of a renamed repository.
   hit='__typename ... on Issue { number title state stateReason labels(first: 20) { nodes { name } } } ... on PullRequest { number title state }'
   todo=$(for i in "${!names[@]}"; do printf '%s\tissue\t\n%s\tpr\t\n' "$i" "$i"; done)
   while [ -n "$todo" ]; do
