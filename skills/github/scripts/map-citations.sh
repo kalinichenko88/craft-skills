@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # After a squash merge, gives the new line of each path:line citation in the
-# open issues of a collect.sh file: it maps the line through the diff from the
-# merge's parent to the HEAD of <tree>, the checkout of the merged code. It
-# appends the section "== Lines after the merge" to the file, and prints it.
+# open issues of a collect.sh file: it maps the line through the diff of the
+# merge, from its parent to the merge commit. It appends the section
+# "== Lines after the merge" to the file, and prints it. Run it in a checkout
+# of the repository that holds the merge commit, as after git fetch origin.
 # It only reads: no command here changes GitHub, git or any file but <file>.
 #
-#   map-citations.sh <file> <pr> <tree>
+#   map-citations.sh <file> <pr>
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
 # :N after a path on its line or, in a list, on the line that opens the list.
@@ -25,13 +26,13 @@ usage() {
   exit 2
 }
 
-[ $# -eq 3 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
-file=$1 pr=${2#\#} tree=$3
+[ $# -eq 2 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
+file=$1 pr=${2#\#}
 
 merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
 [ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
-git -C "$tree" merge-base --is-ancestor "$merge" HEAD 2>/dev/null ||
-  { echo "the HEAD of $tree does not hold the merge $merge of PR #$pr: fetch origin and check out its default branch there" >&2; exit 1; }
+git cat-file -e "$merge^{commit}" 2>/dev/null ||
+  { echo "this checkout does not hold the merge commit $merge of PR #$pr: run git fetch origin first" >&2; exit 1; }
 
 tmp=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "${tmp%/}/map-citations.XXXXXX")
@@ -45,9 +46,9 @@ clean() {
 }
 finished=
 trap clean EXIT
-git -C "$tree" -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
-git -C "$tree" -c core.quotePath=false diff -U0 --no-renames --no-color --no-ext-diff \
-  --src-prefix=a/ --dst-prefix=b/ "$merge^" HEAD >"$tmp/diff"
+git -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
+git -c core.quotePath=false diff -U0 --no-renames --no-color --no-ext-diff \
+  --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge" >"$tmp/diff"
 
 # ponytail: a short :N takes the nearest path before it, so in a line that
 # pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. Such

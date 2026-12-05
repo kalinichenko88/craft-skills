@@ -36,26 +36,27 @@ awk '/^--- / { f = ($0 == "--- /dev/null") ? "" : substr($0, 7) }
   mv "$repo/$f.new" "$repo/$f"
 done
 commit Merge
-merged() { printf '{"mergeCommit":{"oid":"%s"}}' "$(git -C "$repo" rev-parse HEAD)" >"$tmp/pr.json"; }
-map() { cp "$fixtures/citations-537.md" "$tmp/collected"; bash "$scripts/map-citations.sh" "$tmp/collected" 537 "$repo" 2>&1; }
+merge=$(git -C "$repo" rev-parse HEAD)
+# A commit on top of the merge moves line 1 of a cited file: the script maps
+# through the merge alone, so the expected lines do not change.
+sed -i.bak '1d' "$repo/tests/rules_decision_eval.sh" && rm "$repo/tests/rules_decision_eval.sh.bak"
+commit 'After the merge'
+oid() { printf '{"mergeCommit":{"oid":"%s"}}' "$1" >"$tmp/pr.json"; }
+map() { cp "$fixtures/citations-537.md" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" 537 2>&1); }
 
-merged
+oid "$merge"
 out=$(map)
 check 'map-citations.sh gives each citation of a changed file its new line' "$(cat "$fixtures/citations-537.out")" "$out"
 check 'map-citations.sh appends what it prints to the file' \
   "$(cat "$fixtures/citations-537.md"; echo; echo "$out")" "$(cat "$tmp/collected")"
-stops map-citations.sh 1 "$tmp/collected" 537 "$repo"
+(cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
 
-# A PR with no merge commit, and a tree whose HEAD lacks the merge: the
-# script stops, and the file stays as it was.
-for case in 'no merge commit|PR #537 has no merge commit: it is not merged' \
-  'an old tree|the HEAD of '"$repo"' does not hold the merge'; do
-  IFS='|' read -r name want <<<"$case"
-  merged
-  case $name in
-    'no merge commit') echo '{"mergeCommit":null}' >"$tmp/pr.json" ;;
-    'an old tree') git -C "$repo" checkout -q --detach HEAD^ ;;
-  esac
+# A PR with no merge commit, and a merge commit that the checkout does not
+# hold: the script stops, and the file stays as it was.
+for case in 'no merge commit|null|PR #537 has no merge commit: it is not merged' \
+  'a merge commit not fetched|0123456789abcdef0123456789abcdef01234567|this checkout does not hold the merge commit'; do
+  IFS="|" read -r name given want <<<"$case"
+  if [ "$given" = null ]; then echo '{"mergeCommit":null}' >"$tmp/pr.json"; else oid "$given"; fi
   out=$(map) && fail "map-citations.sh exits 0 for $name" "$out"
   case $out in "$want"*) ;; *) fail "map-citations.sh says why it stops for $name" "$out" ;; esac
   cmp -s "$fixtures/citations-537.md" "$tmp/collected" || fail "map-citations.sh changes the file for $name"
