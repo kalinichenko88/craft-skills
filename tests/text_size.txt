@@ -14,7 +14,7 @@
 6042 rules.md
 3087 skills/architecture/adrs.md
 10675 skills/architecture/first-file.md
-4884 skills/architecture/invariants.md
+4934 skills/architecture/invariants.md
 16886 skills/architecture/SKILL.md
 3238 skills/debt/instructions-lens.md
 17757 skills/debt/SKILL.md
