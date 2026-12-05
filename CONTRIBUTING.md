@@ -210,8 +210,11 @@ left, and cites no line of it; the title of #205 says it too; #179 has a
 citation that moved, and no sentence that a decision made false. The eval
 checks that the scout gives a sentence of #117 and the title of #205 as false,
 no sentence of #179, and the moved citation of #179.
-It needs the history of the checkout down to #217. Run it after a change to
-`skills/github/citations.md` or to *Finishing* in `skills/github/merge.md`.
+It runs `skills/github/scripts/map-citations.sh` on the merge of #217 first,
+as *Finishing* does, so it needs `gh` logged in, and the history of the
+checkout down to #217. Run it after a change to
+`skills/github/citations.md`, to *Finishing* in `skills/github/merge.md`, or
+to `map-citations.sh`.
 `tests/go_conventions_eval.sh` asks Opus for a Go module in an empty folder,
 with the plugin of a ref: a `service`, an HTTP service with SQLite, or with
 `TASK=cli` a CLI tool that reads files. Run it with the checkout, and again

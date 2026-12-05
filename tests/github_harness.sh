@@ -60,6 +60,7 @@ case "$1 $2" in
     # graphql.next.json, when there, answers from the next call on.
     [ ! -f "$FAKE/graphql.next.json" ] || mv "$FAKE/graphql.next.json" "$FAKE/graphql.json" ;;
   'issue list') json open-issues.json | jq -r "$filter" ;; # the open issues: collect.sh lists them with no search
+  'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;

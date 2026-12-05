@@ -41,6 +41,13 @@ the agent corrects only the title and the body. Do not check a citation that
 names a commit, as `at 3f2a1c9` or a link with a commit's hash, or one in a
 code block or a log: it tells where the code was then. Give it as `skipped`.
 
+After a merge, the section `== Lines after the merge` of the file gives a
+result from the diff of the merge to the citations that it can map in the
+files that the merge changed. A citation that the rule above skips stays `skipped`. Give each
+other citation that the section gives as `holds` or `moved to` that result.
+Check by the steps below each one that it gives as `changed`, and each one
+that it does not list.
+
 1. Find the file in `Tree:`: the path as given, or, for a path without its
    directories, the files of that name: `git -C <tree> ls-files --
    '*/log.ts' 'log.ts'`. Of two files with that name, take the one whose

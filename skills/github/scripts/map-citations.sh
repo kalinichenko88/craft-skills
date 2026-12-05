@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# After a squash merge, gives the new line of each path:line citation in the
+# open issues of a collect.sh file: it maps the line through the diff of the
+# merge, from its parent to the merge commit. It appends the section
+# "== Lines after the merge" to the file, and prints it. Run it in a checkout
+# of the repository that holds the merge commit, as after git fetch origin.
+# It only reads: no command here changes GitHub, git or any file but <file>.
+#
+#   map-citations.sh <file> <pr>
+#
+# A citation is path:N or path:N-M in the body of an open issue, or a short
+# :N after a path of its paragraph or list item. A path:N whose path is no file
+# of the repository, as one of another repository, gives the short :N after
+# it no path.
+# A path is a file of the merge's parent, as written or by its last parts, as
+# read.ts for src/parser/read.ts. Each citation of a file that the merge
+# changed gets one line: holds, moved to its new lines, or changed, when a
+# hunk changes a cited line or adds a line inside a cited range. The section
+# gives no line to the other citations: of a file that the merge did not
+# change, in a comment or a code block, or on a line that names a commit, or
+# in a list item under a line that names one, as "At 3f2a1c9:".
+#
+# Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
+
+set -euo pipefail
+
+usage() {
+  sed -n "s/^#   ${0##*/}/usage: ${0##*/}/p" "$0" >&2
+  exit 2
+}
+
+[ $# -eq 2 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
+file=$1 pr=${2#\#}
+
+merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
+[ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
+git cat-file -e "$merge^{commit}" 2>/dev/null ||
+  { echo "this directory is not a checkout that holds the merge commit $merge of PR #$pr: run the script in one, after git fetch origin" >&2; exit 1; }
+
+tmp=${TMPDIR:-/tmp}
+tmp=$(mktemp -d "${tmp%/}/map-citations.XXXXXX")
+# bash 3.2 runs this trap with $? at 0 when set -u stops the script, so a run
+# passes only when it set finished at its end.
+clean() {
+  local code=$?
+  [ "$code" != 0 ] || [ -n "${finished:-}" ] || code=1
+  rm -rf "$tmp"
+  exit "$code"
+}
+finished=
+trap clean EXIT
+git -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
+git -c core.quotePath=false diff -U0 --no-renames --no-color --no-ext-diff \
+  --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge" >"$tmp/diff"
+
+# ponytail: a short :N takes the nearest path before it, so in a line that
+# pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. When
+# b.md changed, :4 gets a line all the same: a holds changes no text, and the
+# agent checks each line that moved before it corrects one.
+section=$(PR=$pr LC_ALL=C awk '
+  # The hunks of each old path: the first old line, the old count, the new count.
+  FILENAME == ARGV[1] {
+    if (/^diff --git /) { head = 1; path = ""; next }
+    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") changed[path] = 1; next }
+    if (/^@@ / && path != "") {
+      head = 0
+      split($2, o, ","); split($3, w, ",")
+      k = ++hunks[path]
+      ha[path, k] = substr(o[1], 2) + 0
+      hb[path, k] = (2 in o) ? o[2] + 0 : 1
+      hd[path, k] = (2 in w) ? w[2] + 0 : 1
+    }
+    next
+  }
+  # The files of the parent, and each tail of a path after a slash.
+  FILENAME == ARGV[2] {
+    is[$0] = 1
+    s = $0
+    while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0 }
+    next
+  }
+  # A file of the parent, "?" for a tail that several files share, or "".
+  function resolve(p) {
+    sub(/^\.\//, "", p)
+    if (p in is) return p
+    if (p in tail) return tail[p] == 1 ? tailof[p] : "?"
+    return ""
+  }
+  function commit(s,   n, w, i) {
+    n = split(s, w, /[^0-9A-Za-z]+/)
+    for (i = 1; i <= n; i++)
+      if (length(w[i]) >= 7 && length(w[i]) <= 40 && w[i] !~ /[^0-9a-f]/ && w[i] ~ /[0-9]/ && w[i] ~ /[a-f]/) return 1
+    return 0
+  }
+  function touched(p, s, e,   k, a, b) {
+    for (k = 1; k <= hunks[p]; k++) {
+      a = ha[p, k]; b = hb[p, k]
+      if (b > 0 && a <= e && a + b - 1 >= s) return 1
+      if (b == 0 && a >= s && a < e) return 1
+    }
+    return 0
+  }
+  function shift(p, x,   k, a, b, off) {
+    off = 0
+    for (k = 1; k <= hunks[p]; k++) {
+      a = ha[p, k]; b = hb[p, k]
+      if (b == 0 && x <= a) break
+      if (b > 0 && x < a) break
+      off += hd[p, k] - b
+    }
+    return off
+  }
+  function cite(path, lines, r,   i, s, e, ns, ne, res, line) {
+    s = e = lines
+    if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
+    s += 0; e += 0
+    if (touched(r, s, e)) res = "changed"
+    else {
+      ns = s + shift(r, s); ne = e + shift(r, e)
+      res = ns == s ? "holds" : "moved to " path ":" ns (e != s ? "-" ne : "")
+    }
+    line = "  " path ":" lines (path == "" ? " (" r ")" : "") " — " res
+    if ((num, line) in seen) return
+    seen[num, line] = 1
+    if (!shown) { out = out hdr "\n"; shown = 1 }
+    out = out line "\n"
+    count++
+  }
+  function scan(s,   tok, path, lines, r) {
+    while (match(s, /[A-Za-z0-9_.\/:-]+/)) {
+      tok = substr(s, RSTART, RLENGTH)
+      s = substr(s, RSTART + RLENGTH)
+      lines = ""
+      if (match(tok, /:[0-9]+(-[0-9]+)?/)) {
+        path = substr(tok, 1, RSTART - 1)
+        lines = substr(tok, RSTART + 1, RLENGTH - 1)
+      } else {
+        path = tok
+        sub(/[.:-]+$/, "", path)
+      }
+      if (path != "") {
+        r = resolve(path)
+        if (r == "") { if (lines != "") last = "?"; continue }
+        last = r
+      } else if (lines == "") continue
+      else r = last
+      if (lines != "" && !sha && r in changed) cite(path, lines, r)
+    }
+  }
+  # The bodies of the open issues: an entry ends at its first comment, or
+  # at the next line that starts with ==.
+  /^==> / { open = $0 ~ /^==> #[0-9]+ / && $0 ~ / open$/; num = $2; hdr = substr($0, 5); shown = 0; body = 0; next }
+  /^==/ { open = 0; next }
+  !open { next }
+  !body { if ($0 == "") { body = 1; fence = 0; last = ""; leadsha = 0 }; next }
+  /^-- comment by / { open = 0; next }
+  /^ *(```|~~~)/ { fence = !fence; next }
+  fence { next }
+  # A paragraph and a list item start with no path. A list item takes the
+  # commit of the line that opens its list.
+  /^[ \t]*$/ { last = ""; next }
+  {
+    item = /^ *([-*+]|[0-9]+[.)]) /
+    if (item) last = ""
+    sha = commit($0) || (item && leadsha)
+    scan($0)
+    if (!item && !/^  /) leadsha = sha
+  }
+  END {
+    printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
+    printf "== end: %d citations\n", count
+  }' "$tmp/diff" "$tmp/files" "$file")
+printf '\n%s\n' "$section" >>"$file"
+echo "$section"
+finished=1

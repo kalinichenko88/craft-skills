@@ -92,8 +92,11 @@ Remove it when *Finishing* ends or stops, with
 
 To find the open issues on the changed code, run `collect.sh filing`
 (`tracker.md`) with every file that `gh pr diff <PR> --name-only` prints, and
-the old path of each file the PR renamed. A scout then checks the citations
-of those issues. In Codex, the agent does this job itself (`tracker.md`). The
+the old path of each file the PR renamed. Then run
+`(cd <the mktemp path> && bash <dir>/scripts/map-citations.sh <the path collect.sh printed> <PR>)`:
+from the diff of the merge, it adds to that file a result for the citations
+that it can map in the files that the merge changed: `holds`, the new lines,
+or `changed`. A scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
 job is the citations prompt of `tracker.md` with `Job: citations.`, that
 checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a

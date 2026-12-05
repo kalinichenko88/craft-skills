@@ -1,0 +1,41 @@
+== Lines after the merge of PR #537
+
+#318 evals: architecture, rules_decision and github_filing read a message only from text blocks, and miss a narration [enhancement] open
+  tests/architecture_eval.sh:137 — moved to tests/architecture_eval.sh:140
+  tests/rules_decision_eval.sh:95 — moved to tests/rules_decision_eval.sh:96
+  tests/github_filing_eval.sh:134 — moved to tests/github_filing_eval.sh:135
+#376 scenarios: describe the fixture tracker in a strict JSON Schema, and check each tracker against it with check-jsonschema 0.39.0 [enhancement] open
+  tests/github_filing_eval.sh:113-120 — moved to tests/github_filing_eval.sh:114-121
+  tests/rules_decision_eval.sh:69-78 — moved to tests/rules_decision_eval.sh:70-79
+  docs/ARCHITECTURE.md:47-53 — holds
+  :56-59 (docs/ARCHITECTURE.md) — holds
+#377 evals: check an item of a scenario only in its conformance case, and keep the host evals for how the host works [documentation] open
+  tests/github_filing_eval.sh:134 — moved to tests/github_filing_eval.sh:135
+  tests/rules_decision_eval.sh:95 — moved to tests/rules_decision_eval.sh:96
+  tests/scenarios_eval.sh:89-91 — moved to tests/scenarios_eval.sh:91-93
+  tests/github_filing_eval.sh:168 — moved to tests/github_filing_eval.sh:169
+  :169 (tests/github_filing_eval.sh) — moved to :170
+  :171 (tests/github_filing_eval.sh) — moved to :172
+  tests/review_loop_eval.sh:187 — moved to tests/review_loop_eval.sh:188
+  :214 (tests/review_loop_eval.sh) — moved to :215
+  tests/review_loop_eval.sh:174-178 — moved to tests/review_loop_eval.sh:175-179
+  tests/review_loop_eval.sh:209-211 — moved to tests/review_loop_eval.sh:210-212
+  tests/product_eval.sh:206 — moved to tests/product_eval.sh:208
+  tests/rules_decision_eval.sh:122 — moved to tests/rules_decision_eval.sh:123
+  :129 (tests/rules_decision_eval.sh) — moved to :130
+  tests/github_filing_eval.sh:168-173 — moved to tests/github_filing_eval.sh:169-174
+#527 evals: each eval session leaves a folder in ~/.claude/projects, and the Codex reader of craft:product leaves one in the machine's temp folder [bug] open
+  tests/go_conventions_eval.sh:169-171 — changed
+  tests/go_conventions_eval.sh:160-166 — changed
+#900 A made-up issue for the rules that the recorded bodies do not show [bug] open
+  made-up/move.sh:10 — holds
+  :11 (made-up/move.sh) — moved to :13
+  made-up/move.sh:5-15 — changed
+  made-up/move.sh:20 — changed
+  :30 (made-up/move.sh) — holds
+  :45 (made-up/move.sh) — moved to :46
+  once.sh:3 — moved to once.sh:4
+  made-up/gone.sh:5 — changed
+  made-up/move.sh:12-13 — moved to made-up/move.sh:14-15
+  :15 (made-up/move.sh) — moved to :17
+== end: 33 citations

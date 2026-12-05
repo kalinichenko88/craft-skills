@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Runs map-citations.sh of the github skill on the bodies of four issues as
+# they were before the merge of #537, and on the hunks of that merge, both
+# recorded in tests/fixtures/github/citations-537.*. #900, #901 and the files
+# under made-up/ are made up, for the rules that those bodies do not show.
+# Each line of #318, #376, #377 and #527 that the script moves is the line
+# that was corrected by hand after that merge (#538).
+
+set -eu
+
+# shellcheck source=tests/github_harness.sh
+. "$(dirname "$0")/github_harness.sh"
+
+# The parent: a file of 400 numbered lines for each path that the diff or a
+# body names. The merge puts the new count of lines of each hunk in the place
+# of its old lines, the last hunk of a file first.
+repo=$tmp/repo
+git init -q "$repo"
+{
+  sed -n 's/^--- a\///p' "$fixtures/citations-537.diff"
+  grep -oE '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]+' "$fixtures/citations-537.md"
+} | sort -u | while IFS= read -r f; do
+  mkdir -p "$repo/$(dirname "$f")"
+  awk 'BEGIN { for (i = 1; i <= 400; i++) print "line " i }' >"$repo/$f"
+done
+# The merge deletes line 20 of made-up/move.sh, which reads as a file
+# header in the diff, as "--- note", and its next hunk is still its own.
+sed -i.bak '20s/.*/-- note/' "$repo/made-up/move.sh" && rm "$repo/made-up/move.sh.bak"
+commit() { git -C "$repo" add -A && git -C "$repo" -c user.name=t -c user.email=t -c commit.gpgsign=false commit -q -m "$1"; }
+commit Parent
+awk '/^--- / { f = ($0 == "--- /dev/null") ? "" : substr($0, 7) }
+  /^@@ / && f != "" { split($2, o, ","); split($3, w, ","); print f, substr(o[1], 2), ((2 in o) ? o[2] : 1), ((2 in w) ? w[2] : 1) }' \
+  "$fixtures/citations-537.diff" | sort -k1,1 -k2,2nr | while read -r f a b d; do
+  awk -v a="$a" -v b="$b" -v d="$d" 'function add(j) { for (j = 1; j <= d; j++) print "new" }
+    b == 0 && NR == a { print; add(); next }
+    b > 0 && NR == a { add() }
+    b > 0 && NR >= a && NR < a + b { next }
+    { print }' "$repo/$f" >"$repo/$f.new"
+  mv "$repo/$f.new" "$repo/$f"
+done
+# A file that the merge renames: each line of its old path is changed.
+git -C "$repo" mv made-up/gone.sh made-up/renamed.sh
+commit Merge
+merge=$(git -C "$repo" rev-parse HEAD)
+# A commit on top of the merge moves line 1 of a cited file: the script maps
+# through the merge alone, so the expected lines do not change.
+sed -i.bak '1d' "$repo/tests/rules_decision_eval.sh" && rm "$repo/tests/rules_decision_eval.sh.bak"
+commit 'After the merge'
+oid() { printf '{"mergeCommit":{"oid":"%s"}}' "$1" >"$tmp/pr.json"; }
+map() { cp "$fixtures/citations-537.md" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" '#537' 2>&1); }
+
+oid "$merge"
+out=$(map)
+check 'map-citations.sh gives each citation of a changed file its new line' "$(cat "$fixtures/citations-537.out")" "$out"
+check 'map-citations.sh appends what it prints to the file' \
+  "$(cat "$fixtures/citations-537.md"; echo; echo "$out")" "$(cat "$tmp/collected")"
+(cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
+
+# A PR with no merge commit, and a merge commit that the checkout does not
+# hold: the script stops, and the file stays as it was.
+for case in 'no merge commit|null|PR #537 has no merge commit: it is not merged' \
+  'a merge commit not fetched|0123456789abcdef0123456789abcdef01234567|this directory is not a checkout that holds the merge commit'; do
+  IFS="|" read -r name given want <<<"$case"
+  if [ "$given" = null ]; then echo '{"mergeCommit":null}' >"$tmp/pr.json"; else oid "$given"; fi
+  out=$(map) && fail "map-citations.sh exits 0 for $name" "$out"
+  case $out in "$want"*) ;; *) fail "map-citations.sh says why it stops for $name" "$out" ;; esac
+  cmp -s "$fixtures/citations-537.md" "$tmp/collected" || fail "map-citations.sh changes the file for $name"
+done
+
+echo 'github_citations_test: ok'
