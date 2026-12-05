@@ -89,7 +89,7 @@ def status($me):
     (prs | "PR #\(.number) by \(.author | who($me))") ]
   | if . == [] or . == ["assigned to you"] then "free" else join(", ") end;
 def also: [.body | split("\n")[] | select(startswith("## Also:"))] | length;
-# A line of a body that starts as a line of this file starts with a space.
+# A body line that starts with == or "-- comment by " starts with a space.
 def text: if . == "" then "(empty)" else [gsub("\r"; "") | split("\n")[] | if startswith("==") or startswith("-- comment by ") then " " + . else . end] | join("\n") end;
 def entry($me):
   "==> " + line,
