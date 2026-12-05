@@ -187,7 +187,8 @@ Where the split does not fit:
 ## Patterns
 
 Patterns 1, 2, 3 and 5 hold for each `.sh` script in `skills/*/scripts/`
-and `.claude/skills/*/scripts/`.
+and `.claude/skills/*/scripts/`. Pattern 8 holds for these scripts and for
+those in `hooks/`.
 Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
 
 1. The header is the contract: what the script does, its
@@ -222,6 +223,13 @@ Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
    `tests/makefile_test.sh` checks the harness.
 7. ShellCheck reads the paths that the `lint` target of the Makefile lists:
    a new `scripts/` folder joins that line.
+8. A script stays fast on a large repository, as one with 30 000 files. It
+   reads each kind of data once in a run: a loop over files, checks or
+   names does not call `git` or `gh` for each item when one call before
+   the loop gives the data. Calls to the network that do not depend on
+   each other run in parallel, with `&` and `wait`. A change that adds a
+   call to `git` or `gh` inside a loop gives the time of the script before
+   and after, on such a repository, in its pull request.
 
 ## Invariants
 
