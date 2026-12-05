@@ -124,6 +124,7 @@ module too: the text that the flows are checked against.
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
+| readme | `skills/readme/` | text only |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release, infographic | `.claude/skills/<name>/` | none |
@@ -142,8 +143,9 @@ review-loop, typescript-conventions and react-conventions. architecture
 names debt, github, product, roadmap and react-conventions. debt names
 architecture, github, roadmap and review-loop. review-loop names
 architecture, debt, github, product, typescript-conventions,
-react-conventions and go-conventions. product names architecture, github,
-review-loop and roadmap. roadmap names github. react-conventions names
+react-conventions, go-conventions and readme. product names architecture,
+github, review-loop and roadmap. roadmap names github. readme names github,
+product and writing. react-conventions names
 typescript-conventions. go-conventions names architecture, github and
 review-loop. architecture and debt name each other, and so do architecture
 and product, github and review-loop, debt and review-loop, product and
@@ -353,7 +355,7 @@ status of an ADR that is not accepted.
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
-- [0014 A house choice of the person enters the text of a conventions skill
-  with no threshold](adr/0014-house-choice-enters-with-no-threshold.md)
+- [0014 A house choice of the person enters the text of a skill with no
+  threshold, when it names its source](adr/0014-house-choice-enters-with-no-threshold.md)
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)
