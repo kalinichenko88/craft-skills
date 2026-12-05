@@ -79,10 +79,9 @@ bodies() {
     shift $(($# < 20 ? $# : 20))
   done
 }
-want=$(grep '^want	' <<<"$out" || true)
 # The bodies of the candidates and of the work in progress, read once.
 # shellcheck disable=SC2046 # one number per word
-texts=$(bodies $(awk -F'\t' '($2 == "cand" || $2 == "wip") && !seen[$3]++ { print $3 }' <<<"$want"))
+texts=$(bodies $(awk -F'\t' '$1 == "want" && ($2 == "cand" || $2 == "wip") && !seen[$3]++ { print $3 }' <<<"$out"))
 # A body line that starts with == gets a space before it: in the file, == starts
 # a section or an entry.
 body() { awk -F'\t' -v n="$1" '$1 == n { sub(/^[^\t]*\t/, ""); sub(/^==/, " =="); print }' <<<"$texts"; }
