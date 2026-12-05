@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sourced by tests/go_conventions_eval.sh: the judge of a run or of a sample
-# of tests/fixtures/go_conventions. It reads rules, task and logs of the eval.
-# shellcheck disable=SC2154 # rules, task and logs are set by the eval
+# of tests/fixtures/go_conventions. It reads rules, task, logs and start of
+# the eval.
+# shellcheck disable=SC2154 # rules, task, logs and start are set by the eval
 
 # lines <task>: the judge lines of the inventory whose tasks name <task>, as
 # "<id>: <rule>".
@@ -10,12 +11,14 @@ lines() { awk -F '\t' -v task="$1" '!/^#/ && $4 == "judge" && index("," $5 ",", 
 # files <tree>: each text file of <tree> but go.sum, outside vendor/ and
 # .git/, sorted by path, as "== <path>" and its lines, each after its number.
 # A file with a NUL byte, as a binary or a database, is left out, and so is an
-# empty file.
+# empty file, and a file that is the same in <start>, the folder that a run
+# of the task starts from.
 files() {
   local f
   (cd "$1" && find . \( -name vendor -o -name .git \) -prune -o -type f ! -name go.sum -print) | LC_ALL=C sort |
     while IFS= read -r f; do
       LC_ALL=C grep -Iq . "$1/$f" || continue
+      [ -z "${start:-}" ] || ! cmp -s "$1/$f" "$start/$f" || continue
       echo "== ${f#./}"
       awk '{ printf "%6d\t%s\n", FNR, $0 }' "$1/$f"
     done

@@ -66,10 +66,11 @@ size is not its recorded size (ADR 0009, ADR 0010).
   `PATH`, so a change to it changes the three; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
-  `tests/skill_load_ts_checks.sh` and `tests/scenarios_take_in.sh` — the
-  parts of an eval in files of their own: its checks, the reads of its log,
-  or what its cases share. `tests/go_conventions_eval.sh` sources the first
-  two, `tests/skill_load_eval.sh` sources the third, and
+  `tests/go_conventions_judge.sh`, `tests/skill_load_ts_checks.sh` and
+  `tests/scenarios_take_in.sh` — the parts of an eval in files of their own:
+  its checks, the reads of its log, its judge, or what its cases share.
+  `tests/go_conventions_eval.sh` sources the first three,
+  `tests/skill_load_eval.sh` sources the fourth, and
   `tests/scenarios_eval.sh` runs the last with `bash`. The last sources each
   case, `tests/scenarios_take_in/<case>.sh`. The tests of an eval reach the
   same files, directly, through the eval or through a harness, so a change

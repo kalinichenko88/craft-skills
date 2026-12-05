@@ -163,7 +163,7 @@ got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
 # The Makefile of each judge sample is a copy of reference/Makefile.
-for dir in judge/cli-positive judge/cli-negative judge/service-negative; do
+for dir in judge/cli-positive judge/cli-negative judge/service-negative judge/client-positive judge/client-negative; do
   cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
     fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
 done
@@ -193,5 +193,31 @@ fi
 got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-install GOLANGCI_LINT_DIR="$tmp/bin" 2>&1) ||
   fail 'lint-install fails with a curl that prints a script' "$got"
 [ "$got" = "args: -b $tmp/bin $version" ] || fail 'lint-install gives the script other arguments' "$got"
+
+# reads: a Bash cat of program.md through a variable, as a run of 2026-12-05
+# read it, before main.go, a _test.go file before the
+# Read of tests.md, a Read of http.md before an Edit of a file that imports
+# net/http, and a Bash write of a store, by a path in the run's folder, with
+# no read of storage.md before it.
+use() { jq -cn --arg n "$1" --argjson i "$2" '{type: "assistant", message: {content: [{type: "tool_use", name: $n, input: $i}]}}'; }
+run=$tmp/reads/client-1
+mkdir -p "$run/internal/api"
+printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
+printf 'package main\n' >"$run/main_test.go"
+printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
+printf 'package main\n\nimport "database/sql"\n' >"$run/store.go"
+skill=/plugin/skills/go-conventions
+{
+  use Bash "{\"command\": \"D=$skill; cat \$D/program.md\"}"
+  use Write '{"file_path": "/work/client-1/main.go"}'
+  use Write '{"file_path": "/work/client-1/main_test.go"}'
+  use Read "{\"file_path\": \"$skill/tests.md\"}"
+  use Read "{\"file_path\": \"$skill/http.md\"}"
+  use Edit '{"file_path": "/work/client-1/internal/api/api.go"}'
+  use Bash '{"command": "cat > store.go <<EOF"}'
+} >"$tmp/reads.jsonl"
+got=$(reads "$tmp/reads.jsonl" "$run")
+[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no' ] ||
+  fail 'reads gives other reads of the side files' "$got"
 
 echo 'go_conventions_cases_test: ok'

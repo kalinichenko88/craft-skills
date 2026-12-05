@@ -34,3 +34,36 @@ cost() {
       + " tokens \(.usage.input_tokens // 0) in, \(.usage.output_tokens // 0) out,"
       + " \((.usage.cache_creation_input_tokens // 0) + (.usage.cache_read_input_tokens // 0)) cache" end' "$1"
 }
+
+# reads <log> <tree>: for program.md, tests.md, http.md and storage.md, yes
+# when the session read the side file before its first write of a file of its
+# moment, no when it did not, and - with no such write. The moment of a .go
+# file, by the file as it is in <tree> at the end of the run: one with a
+# func main(), a _test.go file, one that imports net/http, and one that
+# imports database/sql, sqlx or a SQL driver. A read is a Read of the file in
+# go-conventions/, or a Bash call that names the file, also through a
+# variable, as cat $D/program.md; a write is as in loaded.
+reads() {
+  jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage)\\.md$")? | "read \(.f)")
+      elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(endswith(".go")) | "write \(.)")
+      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage)\\.md") | "read \(.[0])"),
+        (scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") | "write \(.[0])"))
+      else empty end' "$1" | awk -v tree="$2" '
+    function moment(m) { if (!(m in first)) first[m] = (m in read) ? "yes" : "no" }
+    function of(m) { return (m in first) ? first[m] : "-" }
+    $1 == "read" { read[$2] = 1; next }
+    $1 == "write" {
+      p = substr($0, 7); name = tree; sub(/.*\//, "", name)
+      i = index(p, "/" name "/"); if (i) p = substr(p, i + length(name) + 2)
+      f = tree "/" p
+      if (p ~ /_test\.go$/) moment("tests")
+      while ((getline line < f) > 0) {
+        if (line ~ /^func main\(\)/) moment("program")
+        if (line ~ /"net\/http"/) moment("http")
+        if (line ~ /"database\/sql"|jmoiron\/sqlx|modernc\.org\/sqlite|mattn\/go-sqlite3|jackc\/pgx|lib\/pq|go-sql-driver\/mysql/) moment("storage")
+      }
+      close(f)
+    }
+    END { printf "program.md %s, tests.md %s, http.md %s, storage.md %s\n", of("program"), of("tests"), of("http"), of("storage") }'
+}

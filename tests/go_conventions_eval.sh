@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Measures craft:go-conventions. Opus writes a Go module for a task in an
-# empty folder, with the plugin of a given ref, and the eval holds what it
+# empty folder, or for client in a copy of the reference service, with the
+# plugin of a given ref, and the eval holds what it
 # wrote against each line of tests/go_conventions_rules.txt, the inventory of
 # the candidate rules, whose tasks name the task. A run <task>-<n> keeps its
 # log, its tree and, in <task>-<n>.out/, the output of the Go tools and the
@@ -9,7 +10,8 @@
 #
 # First the judge, Opus with no tools, reads the two samples of the task in
 # tests/fixtures/go_conventions: reference/ and judge/service-negative/ for
-# service, judge/cli-positive/ and judge/cli-negative/ for cli. The positive
+# service, judge/<task>-positive/ and judge/<task>-negative/ for cli and
+# client. The positive
 # must keep each judge line of the task, and the negative must break each id
 # of its .ids file, one id a line. Else the eval exits 1 before the sessions.
 # Then the sessions run, JOBS at once (default 5). After them, one run at a
@@ -28,7 +30,8 @@
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run:
 # for each run a line with its module, whether it loaded the skill before its
-# first write of a .go file, and its cost, then the cost of its judge call
+# first write of a .go file, and its cost, a line with the side files that it
+# read before the write of their moment, then the cost of its judge call
 # when it has one, and each break of a script check; last, for each line, the
 # runs that break it, of the runs with a result.
 # RULES names another inventory. It exits 1 when a run has no module, its
@@ -44,13 +47,13 @@
 # machine, no MCP server and no Codex login of its account, only the plugin
 # of <ref>.
 #
-# Usage: [TASK=service|cli] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
+# Usage: [TASK=service|cli|client] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
 #        tests/go_conventions_eval.sh --check <logs folder>
 
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: [TASK=service|cli] [JOBS=<n>] $0 [runs, at least 1] [ref] | $0 --check <logs folder>" >&2; exit 2; }
+usage() { echo "usage: [TASK=service|cli|client] [JOBS=<n>] $0 [runs, at least 1] [ref] | $0 --check <logs folder>" >&2; exit 2; }
 # shellcheck source=tests/go_conventions_checks.sh
 . "$root/tests/go_conventions_checks.sh"
 # shellcheck source=tests/go_conventions_log.sh
@@ -91,16 +94,18 @@ summary() {
   done <"$2"
 }
 
-# session <n>: a session in <task>-<n>/, with only the plugin of <ref> and
-# <task>-<n>.tmp/ as its TMPDIR. The commands of the session get that TMPDIR
-# too, so a golangci-lint that it runs takes no lock of another session. The
-# mktemp of macOS does not read TMPDIR: a folder that a session makes with it
-# goes to the temp folder of the machine. --strict-mcp-config with no
-# --mcp-config gives it no MCP server, as a connector of the account, and
-# the empty Codex home <task>-<n>.codex gives a codex that it starts no login.
+# session <n>: a session in <task>-<n>/, a copy of <start> when it is set,
+# with only the plugin of <ref> and <task>-<n>.tmp/ as its TMPDIR. The
+# commands of the session get that TMPDIR too, so a golangci-lint that it
+# runs takes no lock of another session. The mktemp of macOS does not read
+# TMPDIR: a folder that a session makes with it goes to the temp folder of
+# the machine. --strict-mcp-config with no --mcp-config gives it no MCP
+# server, as a connector of the account, and the empty Codex home
+# <task>-<n>.codex gives a codex that it starts no login.
 # Its log holds stderr too, so each read of it takes only its JSON lines.
 session() {
   mkdir "$logs/$task-$1" "$logs/$task-$1.tmp" "$logs/$task-$1.codex"
+  [ -z "$start" ] || cp -R "$start/." "$logs/$task-$1"
   (cd "$logs/$task-$1" && TMPDIR="$logs/$task-$1.tmp" CODEX_HOME="$logs/$task-$1.codex" claude -p --model opus --setting-sources project \
     --strict-mcp-config --plugin-dir "$plugin" --dangerously-skip-permissions --no-session-persistence \
     --disallowedTools ListAgents --output-format stream-json --verbose <<<"$ask") >"$logs/$task-$1.jsonl" 2>&1 || true
@@ -168,9 +173,10 @@ else
   jobs=${JOBS:-5}
   [ "$runs" -ge 1 ] 2>/dev/null && [ "$jobs" -ge 1 ] 2>/dev/null || usage
   case $task in
-    service) pos=$fixtures/reference ;;
-    cli) pos=$fixtures/judge/cli-positive ;;
-    *) echo "usage: TASK is service or cli, not '$task'" >&2; exit 2 ;;
+    service) pos=$fixtures/reference start= ;;
+    cli) pos=$fixtures/judge/cli-positive start= ;;
+    client) pos=$fixtures/judge/client-positive start=$fixtures/reference ;;
+    *) echo "usage: TASK is service, cli or client, not '$task'" >&2; exit 2 ;;
   esac
   ask=$(cat "$fixtures/tasks/$task.txt")
   # No person answers a session. craft:product and craft:architecture take
@@ -228,6 +234,7 @@ for log in "$logs"/*.jsonl; do
   name=${run##*/}
   task=${name%-*}
   echo "== $name: module $(module_of "$run.out"), loaded $(loaded "$log"), $(cost "$log")"
+  echo "   reads: $(reads "$log" "$run")"
   jq -r '"   judge $\(.total_cost_usd)"' "$run.out/judge-call.json" 2>/dev/null || true
   why=$(ended "$log")
   [ -n "$why" ] || [ "$(module_of "$run.out")" != none ] || why="no module"
