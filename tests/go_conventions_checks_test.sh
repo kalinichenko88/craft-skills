@@ -259,7 +259,7 @@ fi
 checkout=$tmp/copy
 neg=$checkout/tests/fixtures/go_conventions/judge/service-negative
 mkdir -p "$checkout/skills/go-conventions" "$checkout/tests/fixtures/go_conventions"
-cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,rules.txt} "$checkout/tests/"
+cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,judge.sh,rules.txt} "$checkout/tests/"
 cp -R "$fixtures/reference" "$fixtures/judge" "$fixtures/tasks" "$checkout/tests/fixtures/go_conventions/"
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
