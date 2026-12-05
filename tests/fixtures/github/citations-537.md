@@ -162,6 +162,10 @@ also: 0
   `once.sh` is named on a line under the item.
 - `:16` has no path in its item.
 
+At 5ed8f55, before the merge, the list below gave the old lines:
+
+- `made-up/move.sh:12` was the old call.
+
 ```bash
 sed -n 11p made-up/move.sh:11
 ```

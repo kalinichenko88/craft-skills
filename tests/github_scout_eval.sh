@@ -26,7 +26,8 @@
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
 # It runs with this machine's other plugins and settings, but no MCP server
 # and no Codex login (#526), and needs the history of this checkout down to
-# #217.
+# #217, and gh logged in to GitHub: map-citations.sh reads the merge of #217
+# with it.
 #
 # Usage: tests/github_scout_eval.sh [runs, default 3]
 

@@ -17,7 +17,8 @@
 # changed gets one line: holds, moved to its new lines, or changed, when a
 # hunk changes a cited line or adds a line inside a cited range. The section
 # gives no line to the other citations: of a file that the merge did not
-# change, in a comment or a code block, or on a line that names a commit.
+# change, in a comment or a code block, or on a line that names a commit, or
+# in a list item under a line that names one, as "At 3f2a1c9:".
 #
 # Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
 
@@ -151,14 +152,20 @@ section=$(PR=$pr LC_ALL=C awk '
   /^==> / { open = $0 ~ /^==> #[0-9]+ / && $0 ~ / open$/; num = $2; hdr = substr($0, 5); shown = 0; body = 0; next }
   /^==/ { open = 0; next }
   !open { next }
-  !body { if ($0 == "") { body = 1; fence = 0; last = "" }; next }
+  !body { if ($0 == "") { body = 1; fence = 0; last = ""; leadsha = 0 }; next }
   /^-- comment by / { open = 0; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
-  # A paragraph and a list item start with no path.
+  # A paragraph and a list item start with no path. A list item takes the
+  # commit of the line that opens its list.
   /^[ \t]*$/ { last = ""; next }
-  /^ *([-*+]|[0-9]+[.)]) / { last = "" }
-  { sha = commit($0); scan($0) }
+  {
+    item = /^ *([-*+]|[0-9]+[.)]) /
+    if (item) last = ""
+    sha = commit($0) || (item && leadsha)
+    scan($0)
+    if (!item && !/^  /) leadsha = sha
+  }
   END {
     printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count
