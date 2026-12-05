@@ -51,10 +51,10 @@
     "bash": "^gh\\s+pr\\s+merge\\b"
   },
   {
-    "rule": "filing.md before a new issue or add-finding.sh",
+    "rule": "filing.md or plugin-defect.md before a new issue or add-finding.sh",
     "from": "github/SKILL.md",
     "says": "filing[.]md",
-    "text": "github/filing.md",
+    "text": ["github/filing.md", "github/plugin-defect.md"],
     "bash": "^gh\\s+issue\\s+create\\b|^gh\\s+api\\s+\\S*repos/[^/\\s]+/[^/\\s]+/issues(?=\\s|$)(?=.*\\s(-[fF]|--field|--raw-field|--input)[\\s=])|^(bash(\\s+-\\S+)*\\s+)?\\S*scripts/add-finding[.]sh\\b"
   }
 ]
