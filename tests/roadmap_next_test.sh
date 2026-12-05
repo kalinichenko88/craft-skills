@@ -213,8 +213,8 @@ check 'the files of a large PR, page by page' "files: $(jq -r '[.[].filename] | 
 check 'one files query a page' 2 "$(grep -c 'pullRequest(number: ' "$FAKE/calls")"
 # A path with a line break stays on its line, and the next page still comes.
 jq '.[0].filename = "docs/a\nb.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
-check 'a file name with a line break' 'docs/a b.md' \
-  "$(sed -n '/^==> #21 /,/^==> /p' "$(FAKE_PAGE=3 overlap)" | sed -n 's/^files: \([^,]*\),.*/\1/p')"
+check 'a file name with a line break' "files: $(jq -r '[.[].filename | gsub("\n"; " ")] | join(", ")' "$FAKE/pr-files.json")" \
+  "$(sed -n '/^==> #21 /,/^==> /p' "$(FAKE_PAGE=3 overlap)" | grep '^files: ')"
 jq '.[0].filename = "docs/a\\new.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
 check 'a file name with a backslash' 'docs/a\new.md' "$(sed -n '/^==> #21 /,/^==> /p' "$(overlap)" | sed -n 's/^files: \([^,]*\),.*/\1/p')"
 # GitHub can give no file list for a PR.
