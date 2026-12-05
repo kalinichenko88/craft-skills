@@ -1,6 +1,7 @@
 cat /h/skills/github/filing.md	github/filing.md
 D=/h/skills; cat $D/github/filing.md	github/filing.md
 cat /h/skills/github/filing.md 2>/dev/null	github/filing.md
+cat /h/skills/github/plugin-defect.md	github/plugin-defect.md
 cat /h/skills/github/SKILL.md	github/SKILL.md
 cat /h/skills/x/skills/github/filing.md	github/filing.md
 cat /home/u/.claude/skills/github/SKILL.md	

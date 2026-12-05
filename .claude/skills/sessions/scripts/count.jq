@@ -12,12 +12,13 @@ def skill: "/plugins/cache/[^/]+/(craft|kalinichenko)/[^/]+/skills/(?<skill>[a-z
 def file: "(^|/)(?<!claude/)skills/(?<skill>[a-z-]+)/(?<rest>[^\\s\"'/]*[.]md)\\b";
 
 # The rules that $text, the text of $from, states: rules.md or a SKILL.md, as
-# github/SKILL.md. The rules whose text is $file, as github/take-in.md. The
+# github/SKILL.md. The rules whose text is $file, as github/take-in.md, or
+# holds it, when the text is a list of files. The
 # rules whose regex at $key, edit, call or bash, matches $s: a rule with main
 # is no moment in a subagent.
 def given($from; $text):
   $rules[0] | to_entries[] | .value as $r | select($r.from == $from and ($text | test($r.says))) | .key + 1;
-def traces($file): $rules[0] | to_entries[] | select(.value.text == $file) | .key + 1;
+def traces($file): $rules[0] | to_entries[] | select([.value.text] | flatten | any(. == $file)) | .key + 1;
 def moments($f; $key; $s):
   $rules[0] | to_entries[]
   | select((.value[$key] // empty) as $e | ($s | test($e)) and (.value.main != true or ($f | test("/subagents/") | not)))

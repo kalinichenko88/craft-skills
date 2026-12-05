@@ -88,7 +88,8 @@ bad=$(jq -nrR --slurpfile rules "$root/.claude/skills/sessions/scripts/rules.jso
 }
 
 # Each read form of count.jq on its samples in reads.tsv: a Bash command, and
-# the rule texts that it shows, or none.
+# the rule texts that it shows, or none. Of a rule whose text is a list, the
+# file that the command names.
 scripts=$root/.claude/skills/sessions/scripts
 jq -cR 'split("\t")[0] as $c | {type: "assistant", timestamp: "2999-01-01T00:00:00Z",
   message: {id: ($c | @base64), content: [{type: "tool_use", id: ($c | @base64), name: "Bash", input: {command: $c}}]}}' \
@@ -97,7 +98,8 @@ bad=$(jq -r --slurpfile rules "$scripts/rules.json" -f "$scripts/count.jq" "$tmp
   awk -F '\t' '$2 == "trace" { print $4 "\t" $3 }' |
   jq -nrR --slurpfile rules "$scripts/rules.json" --rawfile want "$root/tests/fixtures/sessions/reads.tsv" '
     ([inputs | split("\t")] | group_by(.[0])
-      | map({key: .[0][0], value: ([.[][1] | tonumber | $rules[0][. - 1].text] | unique | join(","))}) | from_entries) as $got
+      | map((.[0][0] | @base64d) as $c | {key: .[0][0], value: ([.[][1] | tonumber | $rules[0][. - 1].text
+          | if type == "array" then .[] | select(. as $t | $c | contains($t)) else . end] | unique | join(","))}) | from_entries) as $got
     | $want | split("\n")[] | select(. != "") | split("\t") as [$c, $w]
     | ($got[$c | @base64] // "") as $g | select($g != ($w // "")) | "\($c) shows \($g), not \($w // "")"')
 [ -z "$bad" ] || {
@@ -124,7 +126,9 @@ bad=$(jq -r --slurpfile rules "$scripts/rules.json" -f "$scripts/count.jq" "$tmp
 # write with a field before the github load; a review and a gh call in a
 # subagent are no moment. r3 loads github in the message of a gh read, a
 # moment of the gh call only, then reads merge.md in the message of a gh -R
-# merge: each result comes before the next call, as in Claude Code. r4 reads
+# merge: each result comes before the next call, as in Claude Code. Then it
+# reads plugin-defect.md before a gh issue create in the plugin's tracker: a
+# text of the filing rule too (#437). r4 reads
 # with gh api --hostname <host> graphql, no write, before the github load
 # and a gh write, and sends a reader with security-lens.md with no load of
 # review-loop. n1 has moments but no rules.md.
@@ -137,7 +141,7 @@ react-conventions before a React edit	2	1	50%	0	0	-
 review-loop before a review	3	1	33%	0	0	-
 take-in.md before take-in-check.sh	2	1	50%	0	0	-
 merge.md before gh pr merge	2	1	50%	0	0	-
-filing.md before a new issue or add-finding.sh	2	1	50%	0	0	-"
+filing.md or plugin-defect.md before a new issue or add-finding.sh	3	2	67%	0	0	-"
 actual=$(bash "$count" 14 "$tmp/rules" | sed -n '/^rule	/,$p')
 [ "$actual" = "$expected" ] || {
   echo "FAIL: count.sh printed for the rules:"

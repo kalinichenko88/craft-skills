@@ -41,7 +41,9 @@ correct result, so a script makes them, and no model reads a transcript.
    the text that states the rule (`from` and `says` in `rules.json`:
    `rules.md` from a hook, or a `SKILL.md` that loaded); a context with an
    old version of that text has no moment. The first such moment decides:
-   `kept` counts the contexts where the rule's `text` came before it. That
+   `kept` counts the contexts where the rule's `text` came before it, or
+   one file of it when `text` is a list, as `filing.md` and
+   `plugin-defect.md` for a new issue. That
    is a load from the plugin cache, when the `text` is a `SKILL.md`, or a
    read of all or part of the file whose result came before the call of
    the moment: by `Read`, or by `cat`, `sed`, `head`, `tail`, `grep` or
