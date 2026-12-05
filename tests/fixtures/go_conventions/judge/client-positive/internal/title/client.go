@@ -75,6 +75,8 @@ type temporaryError struct {
 	err error
 }
 
+// Error returns the text of the failure.
 func (e *temporaryError) Error() string { return e.err.Error() }
 
+// Unwrap returns the failure, for errors.Is and errors.As.
 func (e *temporaryError) Unwrap() error { return e.err }
