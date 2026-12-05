@@ -33,7 +33,8 @@ graphql() {
 prs=$(bash "$dir/read.sh" prs)
 # The files of each open PR past 100: one query a round for 20 of them, each
 # with its next page of 100 files, until none has one more. todo holds
-# number<TAB>cursor, got holds f<TAB>number<TAB>path.
+# number<TAB>cursor, got holds f<TAB>number<TAB>path. As in read.sh, a tab or
+# a line break in a path becomes a space: a path stays on its line.
 todo=$(awk -F'\t' '$1 == "pr" && $6 > 100 { print $2 "\t" }' <<<"$prs")
 got=''
 while [ -n "$todo" ]; do
@@ -42,7 +43,7 @@ while [ -n "$todo" ]; do
     q="$q p$n: pullRequest(number: $n) { number files(first: 100${c:+, after: \"$c\"}) { pageInfo { hasNextPage endCursor } nodes { path } } }"
   done < <(head -20 <<<"$todo")
   page=$(graphql "$q" '.data.repository[] | .number as $n
-    | (.files.nodes[]? | "f\t\($n)\t\(.path)"), (.files.pageInfo | select(.hasNextPage) | "\($n)\t\(.endCursor)")')
+    | (.files.nodes[]? | "f\t\($n)\t\(.path | gsub("[\t\r\n]"; " "))"), (.files.pageInfo | select(.hasNextPage) | "\($n)\t\(.endCursor)")')
   got=$got$(grep '^f	' <<<"$page" || true)$'\n'
   todo=$({ sed 1,20d <<<"$todo"; grep -v '^f	' <<<"$page" || true; })
 done
