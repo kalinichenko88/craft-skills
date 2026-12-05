@@ -267,7 +267,10 @@ check 'a goal in a paragraph of the root PRODUCT.md' \
 # A goal that names its milestone by another title: nothing to check.
 printf '%s\n' 'The current goal is milestone **v1.0.0**: the functions missing for 1.0 (#17 to' '#23).' >"$FAKE/PRODUCT.md"
 check 'a goal with no M<k> name' '' "$(goal)"
-FAKE_FAIL='object(expression' bash "$scripts/next.sh" >/dev/null 2>&1 && fail 'next.sh exits 0 when the read of PRODUCT.md fails'
+# A failed read of PRODUCT.md leaves out the note, and the plan prints.
+printf '%s\n' '- **Current goal:** M3.' >"$FAKE/PRODUCT.md"
+out=$(FAKE_FAIL='object(expression' bash "$scripts/next.sh" 2>/dev/null) || fail 'next.sh stops when the read of PRODUCT.md fails'
+check 'a failed read of PRODUCT.md leaves out the note' 'goal: M1 · Stage 1' "$(sed -n 2p <<<"$out")"
 # No milestones at all.
 reset
 ms '[]'

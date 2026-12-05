@@ -54,7 +54,9 @@ prs=$(printf '%s%s\n' "$got" "$prs" | awk -F'\t' -v OFS='\t' '
   $1 == "pr" && ($2 in f) { $5 = f[$2] } 1')
 list=$(bash "$dir/read.sh" milestones)
 issues=$(bash "$dir/read.sh" issues "${1:-bug}")
-goal=$(bash "$dir/read.sh" goal)
+# The note on the goal is no part of the plan: a failed read of PRODUCT.md,
+# as with a token that cannot read the code, leaves it out.
+goal=$(bash "$dir/read.sh" goal) || goal=''
 out=$(printf '%s\n%s\n%s\n%s\n' "$list" "$issues" "$prs" "$goal" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/next.awk")
 
 # The paths a body cites: tokens with a / that end in .<extension>, URLs left out.

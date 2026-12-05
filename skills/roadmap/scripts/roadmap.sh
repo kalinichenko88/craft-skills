@@ -24,10 +24,12 @@ if [ $# -eq 1 ]; then
   only=$(bash "$dir/read.sh" milestone "$1")
   only=${only%%$'\t'*}
 fi
-# Each read stops the script when it fails: a part of the plan is a false plan.
+# Each read of the plan stops the script when it fails: a part of the plan is a
+# false plan.
 list=$(bash "$dir/read.sh" milestones)
 counts=$(bash "$dir/read.sh" counts)
 issues=$(bash "$dir/read.sh" issues)
 # A roadmap of one milestone, which other skills read as context, has no goal.
-goal=$([ -n "$only" ] || bash "$dir/read.sh" goal)
+# The note on the goal is no part of the plan: a failed read leaves it out.
+goal=$([ -n "$only" ] || bash "$dir/read.sh" goal) || goal=''
 printf '%s\n%s\n%s\n%s\n' "$list" "$counts" "$issues" "$goal" | awk -F'\t' -v only="$only" -f "$dir/graph.awk" -f "$dir/roadmap.awk"
