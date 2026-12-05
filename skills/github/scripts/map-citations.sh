@@ -27,7 +27,6 @@ usage() {
 
 [ $# -eq 3 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
 file=$1 pr=${2#\#} tree=$3
-[ -f "$file" ] || { echo "no file $file" >&2; exit 1; }
 
 merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
 [ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
