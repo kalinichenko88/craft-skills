@@ -195,7 +195,8 @@ got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-instal
 [ "$got" = "args: -b $tmp/bin $version" ] || fail 'lint-install gives the script other arguments' "$got"
 
 # reads: a Bash cat of program.md through a variable, as a run of 2026-12-05
-# read it, before main.go, a _test.go file before the
+# read it, before a Python edit of main.go, as the pilot of client made one,
+# a _test.go file before the
 # Read of tests.md, a Read of http.md before an Edit of a file that imports
 # net/http, and a Bash write of a store, by a path in the run's folder, with
 # no read of storage.md before it.
@@ -209,7 +210,7 @@ printf 'package main\n\nimport "database/sql"\n' >"$run/store.go"
 skill=/plugin/skills/go-conventions
 {
   use Bash "{\"command\": \"D=$skill; cat \$D/program.md\"}"
-  use Write '{"file_path": "/work/client-1/main.go"}'
+  use Bash '{"command": "python3 - <<'"'EOF'"'\np = '"'main.go'"'\nEOF"}'
   use Write '{"file_path": "/work/client-1/main_test.go"}'
   use Read "{\"file_path\": \"$skill/tests.md\"}"
   use Read "{\"file_path\": \"$skill/http.md\"}"

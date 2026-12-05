@@ -42,13 +42,15 @@ cost() {
 # func main(), a _test.go file, one that imports net/http, and one that
 # imports database/sql, sqlx or a SQL driver. A read is a Read of the file in
 # go-conventions/, or a Bash call that names the file, also through a
-# variable, as cat $D/program.md; a write is as in loaded.
+# variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
+# with sed -i, perl -i or python each .go file that it names.
 reads() {
   jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
     | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage)\\.md$")? | "read \(.f)")
       elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(endswith(".go")) | "write \(.)")
       elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage)\\.md") | "read \(.[0])"),
-        (scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") | "write \(.[0])"))
+        (if test("\\bsed -i|\\bperl -[a-z]*i|\\bpython") then scan("([^ ;&|<>\\x27\"=(,]+\\.go)\\b")
+         else scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") end | "write \(.[0])"))
       else empty end' "$1" | awk -v tree="$2" '
     function moment(m) { if (!(m in first)) first[m] = (m in read) ? "yes" : "no" }
     function of(m) { return (m in first) ? first[m] : "-" }
