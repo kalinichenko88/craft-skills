@@ -139,6 +139,16 @@ check 'a cut past 1,000 hits' "GitHub's search stops at 1,000 hits: this list ca
   "$(FAKE_HITS=1001 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000')"
 FAKE_FAIL='search(query: ' bash "$scripts/collect.sh" filing scout.md >/dev/null 2>&1 &&
   fail 'filing exits 0 when a search fails'
+# A title with a line break that looks like the line of a next page stays on
+# its line, and puts no text into the next query. Such a query fails at once:
+# its fake cursor comes back on each page, and would page forever.
+jq -n '[{number: 77, title: "one\n0\tc\tissue\tX\") { evil } s9_issue: search(query: \"", state: "OPEN", stateReason: "", labels: []}]' \
+  >"$tmp/issues-inject.json"
+: >"$tmp/calls"
+out=$(FAKE_FAIL=evil bash "$scripts/collect.sh" filing inject) || fail 'a title with a line break puts its text into a query'
+check 'a title with a line break is one query and one line' '1 0 1' \
+  "$(searches) $(grep -c evil "$tmp/calls") $(section inject "$out" | grep -c '^#77 one 0')"
+rm "$tmp/issues-inject.json"
 
 # A failed query leaves no file behind.
 collects() { find "$tmp" -maxdepth 1 -name 'collect.*' | wc -l | tr -d ' '; }

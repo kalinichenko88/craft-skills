@@ -70,10 +70,10 @@ defs='
 def lower: ascii_downcase;
 def labels: [(.labels | .nodes? // .)[].name] | if length > 0 then " [" + join(", ") + "]" else "" end;
 def line:
-  if .__typename == "PullRequest" then "PR #\(.number) \(.title) \(.state | lower)"
+  (if .__typename == "PullRequest" then "PR #\(.number) \(.title) \(.state | lower)"
   else "#\(.number) \(.title)\(labels) \(.state | lower)"
     + (if .state == "CLOSED" and (.stateReason // "") != "" then " " + (.stateReason | lower) else "" end)
-  end;
+  end) | gsub("[\r\n]"; " ");
 def prs:
   [ (.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN")),
     (.timelineItems.nodes[] | select(.isCrossRepository == false) | .source
