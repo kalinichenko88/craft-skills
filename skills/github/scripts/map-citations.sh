@@ -9,7 +9,9 @@
 #   map-citations.sh <file> <pr>
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
-# :N after a path on its line or, in a list, on the line that opens the list.
+# :N after a path of its paragraph or list item. A path:N whose path is no file
+# of the repository, as one of another repository, gives the short :N after
+# it no path.
 # A path is a file of the merge's parent, as written or by its last parts, as
 # read.ts for src/parser/read.ts. Each citation of a file that the merge
 # changed gets one line: holds, moved to its new lines, or changed, when a
@@ -137,7 +139,7 @@ section=$(PR=$pr LC_ALL=C awk '
       }
       if (path != "") {
         r = resolve(path)
-        if (r == "") continue
+        if (r == "") { if (lines != "") last = "?"; continue }
         last = r
       } else if (lines == "") continue
       else r = last
@@ -149,19 +151,14 @@ section=$(PR=$pr LC_ALL=C awk '
   /^==> / { open = $0 ~ /^==> #[0-9]+ / && $0 ~ / open$/; num = $2; hdr = substr($0, 5); shown = 0; body = 0; next }
   /^==/ { open = 0; next }
   !open { next }
-  !body { if ($0 == "") { body = 1; fence = 0; last = lead = ""; leadsha = 0 }; next }
+  !body { if ($0 == "") { body = 1; fence = 0; last = "" }; next }
   /^-- comment by / { open = 0; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
+  # A paragraph and a list item start with no path.
   /^[ \t]*$/ { last = ""; next }
-  {
-    item = /^ *([-*+]|[0-9]+[.)]) /
-    sha = 0
-    if (item) { last = lead; sha = leadsha }
-    if (commit($0)) sha = 1
-    scan($0)
-    if (!item && !/^  /) { lead = last; leadsha = sha }
-  }
+  /^ *([-*+]|[0-9]+[.)]) / { last = "" }
+  { sha = commit($0); scan($0) }
   END {
     printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count

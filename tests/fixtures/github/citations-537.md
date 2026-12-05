@@ -150,19 +150,17 @@ Related to #462.
 status: free
 also: 0
 
-**Where.** `made-up/move.sh` (at 5ed8f55):
+**Where.** At 5ed8f55, `made-up/move.sh:11` was the old call: the line names a commit, so the scout reads it.
 
-- `:11` names a commit on the line that opens its list: the scout reads it.
-
-**Now.** `made-up/move.sh:10` is above the two added lines, `:11` below them, and `made-up/move.sh:5-15` holds them. The deletion takes `made-up/move.sh:20`, and `:30` is past both. `:45` is past the line that the merge adds after line 40. `once.sh:3` names its file by its name alone; `move.sh:12` names two files, as `made-up/a/move.sh` has that name too. `made-up/move.sh:10` comes twice in this issue, and `made-up/gone.sh:5` is in a file that the merge renames.
+**Now.** `made-up/move.sh:10` is above the two added lines, `:11` below them, and `made-up/move.sh:5-15` holds them. The deletion takes `made-up/move.sh:20`, and `:30` is past both. `:45` is past the line that the merge adds after line 40. `once.sh:3` names its file by its name alone; `move.sh:12` names two files, as `made-up/a/move.sh` has that name too. `made-up/gone.sh:5` is in a file that the merge renames, but `other.go:7` and `:9` are lines of another repository. `made-up/move.sh:10` comes twice in this issue.
 
 `:31` starts a paragraph, so no path comes before it.
 
-`made-up/move.sh` is the path of the list below:
+`made-up/move.sh` opens the list below, and gives its items no path:
 
-- `:12-13` and `:15`.
+- `made-up/move.sh:12-13` and `:15`.
   `once.sh` is named on a line under the item.
-- `:16` takes the path of the line that opens the list too.
+- `:16` has no path in its item.
 
 ```bash
 sed -n 11p made-up/move.sh:11
