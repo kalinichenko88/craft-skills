@@ -63,7 +63,7 @@ package-size	open	structure.md	judge	none	out Q7: no default size of a package	A
 package-doc-place	open	structure.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	The doc comment of a package sits in its main file, and doc.go only in a large package.
 # Files
 file-concern	choice	SKILL.md	judge	service,client,cli,library	text	Each file is about one thing, as a type with its methods or one stage of a pipeline.
-file-test-pair	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Each source file has one test file of the same name, and no second test file.
+file-test-pair	open	SKILL.md	judge	none	out Q12: a style with no defect	Each source file has one test file of the same name, and no second test file.
 file-split	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A file splits by concern, not by length, and a new concern starts a new file.
 file-name	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A file name is lowercase and one word when it can be, and two words take the form that the repository uses.
 platform-files	practice	SKILL.md	judge	none	out Q12: no run met it	Code for one platform sits in a file with a build constraint, as foo_unix.go and foo_windows.go, with a stub where a platform lacks the feature.
@@ -87,7 +87,7 @@ unexported-default	choice	SKILL.md	judge	service,client,cli,library	text	A name 
 component-fields	choice	SKILL.md	judge	service,client,cli,library	text	A component keeps its fields unexported, and a config or value type exports its fields.
 adapter-settings	open	SKILL.md	judge	none	out Q12: component-fields and zero-defaults cover it	An adapter takes its settings as exported fields of a struct whose zero value works.
 pointer-receiver	choice	SKILL.md	judge	service,client,cli,library	text	Methods use pointer receivers, and a value receiver only for a small value that never changes.
-receiver-name	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A receiver has a name of one or two letters of its type, the same in each method of the type.
+receiver-name	open	SKILL.md	judge	none	out Q12: a style with no defect	A receiver has a name of one or two letters of its type, the same in each method of the type.
 receiver-not-self	choice	SKILL.md	lint:staticcheck:^ST1006: receiver name should be a reflection	service,client,cli,library	lint	A receiver is never named this or self.
 constructor-name	choice	SKILL.md	judge	service,client,cli,library	text	A package's primary type is built by New, its other types by NewX, and its unexported types by newX.
 return-concrete	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A constructor returns the concrete type, and an error only when it does I/O, parses or validates.
@@ -205,7 +205,7 @@ operator-error	open	SKILL.md	judge	service,cli	kept 10/10 service 2026-12-03	An 
 cleanup-error	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	When a close or a cleanup fails after an earlier error, the earlier error wins.
 close-written-file	practice	concurrency.md	judge	cli		The Close of a file that the code wrote has its error checked.
 sentinel-need	open	SKILL.md	judge	service,client,cli,library	kept 8/10 cli 2026-12-03	A sentinel error exists only when a caller tests for that condition, and stays unexported when only its own package does.
-error-type	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	An error type exists only when a caller needs its data, and it has a pointer receiver and unwraps to a sentinel.
+error-type	open	SKILL.md	judge	none	out Q12: a style with no defect	An error type exists only when a caller needs its data, and it has a pointer receiver and unwraps to a sentinel.
 errors-is	practice	SKILL.md	lint:errorlint:will fail on wrapped errors	service,client,cli,library	lint	Code matches an error with errors.Is or errors.As, never with == or a type assertion.
 fs-errnotexist	practice	SKILL.md	judge	none	out Q12: no run met it	Code tests for a missing file with errors.Is(err, fs.ErrNotExist), not os.IsNotExist.
 no-error-text-match	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code branches on an error by its type or sentinel, never by its text.
@@ -227,7 +227,7 @@ cli-diagnostic-lines	choice	SKILL.md	judge	cli	text	A CLI tool writes each diagn
 progress-renderer	open	SKILL.md	judge	none	out Q12: no task meets it	A renderer of typed events draws the progress for people, separate from the diagnostics, with colors from github.com/fatih/color.
 jsonl-record	open	SKILL.md	judge	none	out Q12: no task meets it	A run that needs a durable record writes its events to a JSONL file.
 log-lowercase	open	SKILL.md	judge	service	kept 10/10 service 2026-12-03	A log message is lowercase after its level tag.
-log-levels	open	SKILL.md	judge	service,client	kept 8/10 service 2026-12-03	Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
+log-levels	choice	SKILL.md	judge	service,client	text	Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
 lgr-setup	choice	SKILL.md	judge	service	text	A service sets up lgr with milliseconds, level braces and a stack trace on errors, and adds the caller in debug mode.
 mask-secrets	practice	SKILL.md	judge	service,client		No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
 library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.

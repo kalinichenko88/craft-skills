@@ -25,8 +25,9 @@ the first option of its question. Each library comes in with
   later: `main` sets it up with
   `lgr.SetupStdLogger(lgr.Msec, lgr.LevelBraces, lgr.StackTraceOnError)`,
   and adds `lgr.Debug`, `lgr.CallerFile` and `lgr.CallerFunc` in debug mode.
-  The code calls the standard `log.Printf` with the level in the text, as
-  `[INFO]` or `[WARN]`.
+  The code calls the standard `log.Printf` with the level of the event in
+  the text: `[ERROR]` for a failure that stops a request or the program,
+  `[WARN]` for a retry, and `[INFO]` or `[DEBUG]` for the rest.
 - **A CLI tool** has no logger, not even the standard `log`: its
   result goes to stdout, and its messages go to stderr. Each diagnostic is
   a short line that starts with `error:` or `warning:`.

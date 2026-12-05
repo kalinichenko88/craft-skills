@@ -294,9 +294,12 @@ help with practices that a model does not know, and cost about 20% more).
     go-flags get lines that go `out`: no task meets them. The settings of
     an adapter as exported fields with a working zero value go `out` too,
     by the person's answer: `component-fields` and `zero-defaults` cover
-    them. A pin of
-    golangci-lint whose release an older Go built moves to the latest
-    release, in step 3 of *The check of a module*.
+    them. A pin of golangci-lint whose release an older Go built moves to
+    the latest release, in step 3 of *The check of a module*.
+  - The runs of 2026-12-05, with the text of pull request 2, broke four
+    `kept` lines in 3 of 10 runs or more (rule 3). The person made
+    `log-levels` a choice, and took `error-type`, `receiver-name` and
+    `file-test-pair` out, as a style with no defect.
 
 ## Approaches
 
