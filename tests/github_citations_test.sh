@@ -54,7 +54,7 @@ check 'map-citations.sh appends what it prints to the file' \
 # A PR with no merge commit, and a merge commit that the checkout does not
 # hold: the script stops, and the file stays as it was.
 for case in 'no merge commit|null|PR #537 has no merge commit: it is not merged' \
-  'a merge commit not fetched|0123456789abcdef0123456789abcdef01234567|this checkout does not hold the merge commit'; do
+  'a merge commit not fetched|0123456789abcdef0123456789abcdef01234567|this directory is not a checkout that holds the merge commit'; do
   IFS="|" read -r name given want <<<"$case"
   if [ "$given" = null ]; then echo '{"mergeCommit":null}' >"$tmp/pr.json"; else oid "$given"; fi
   out=$(map) && fail "map-citations.sh exits 0 for $name" "$out"

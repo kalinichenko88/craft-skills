@@ -32,7 +32,7 @@ file=$1 pr=${2#\#}
 merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
 [ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
 git cat-file -e "$merge^{commit}" 2>/dev/null ||
-  { echo "this checkout does not hold the merge commit $merge of PR #$pr: run git fetch origin first" >&2; exit 1; }
+  { echo "this directory is not a checkout that holds the merge commit $merge of PR #$pr: run the script in one, after git fetch origin" >&2; exit 1; }
 
 tmp=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "${tmp%/}/map-citations.XXXXXX")
