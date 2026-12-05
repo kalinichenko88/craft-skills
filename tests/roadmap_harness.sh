@@ -40,6 +40,12 @@ pages() {
 }
 case "$*" in
   'api graphql'*mutation*) ;;
+  # The PRODUCT.md of the default branch is $FAKE/docs-PRODUCT.md or
+  # $FAKE/PRODUCT.md; with neither, the project has none.
+  'api graphql'*'object(expression: '*)
+    text() { if [ -f "$FAKE/$1" ]; then jq -Rs '{text: .}' "$FAKE/$1"; else echo null; fi; }
+    jq -n --argjson d "$(text docs-PRODUCT.md)" --argjson r "$(text PRODUCT.md)" '{data: {repository: {docs: $d, root: $r}}}' |
+      jq -r "$filter" ;;
   'api graphql'*'milestones(states: OPEN'*) pages milestone-counts ;;
   'api graphql'*'issues(states: OPEN'*) pages issues ;;
   'api graphql'*'pullRequests(states: OPEN'*) pages prs ;;

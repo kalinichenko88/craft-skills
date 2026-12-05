@@ -122,6 +122,16 @@ check 'a cycle prints each issue once' 2 "$(bash "$scripts/roadmap.sh" | grep -c
 # A due date shows as its day: golang/go's Unplanned is due 2099-12-31T05:00:00Z.
 ms 'map(if (.title | startswith("M1 ")) then .due_on = "2099-12-31T05:00:00Z" else . end)'
 check 'a due date' "current, $(progress M1), due 2099-12-31" "$(bash "$scripts/roadmap.sh" | sed -n '/^## M1 /{n;p;}')"
+# The note on the current goal of PRODUCT.md (#441) comes under the title; a
+# roadmap of one milestone does not read the file.
+printf '%s\n' '- **Current goal:** M2 · Stage 2.' >"$FAKE/docs-PRODUCT.md"
+check 'a goal that names another milestone first' \
+  "$(printf '%s\n\n%s' 'note: the current goal of docs/PRODUCT.md names M2 · Stage 2 first, but the first current milestone is M1 · Stage 1; offer to correct the line from the descriptions of the current milestones' '## M0 · Stage 0')" \
+  "$(bash "$scripts/roadmap.sh" | sed -n 3,5p)"
+: >"$FAKE/calls"
+bash "$scripts/roadmap.sh" M1 | grep -q '^note: ' && fail 'roadmap.sh M1 prints the note on the goal'
+check 'roadmap.sh M1 does not read PRODUCT.md' 0 "$(grep -c 'object(expression' "$FAKE/calls" || true)"
+rm "$FAKE/docs-PRODUCT.md"
 # A milestone closed between the list read and the count read has no count.
 ms '. + [{number: 998, title: "M9 · Stage 9", description: "", state: "open", open_issues: 0, closed_issues: 0}]'
 check 'a milestone with no count' 'not counted' "$(bash "$scripts/roadmap.sh" | sed -n '/^## M9 /{n;p;}')"

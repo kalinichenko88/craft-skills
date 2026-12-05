@@ -54,7 +54,8 @@ prs=$(printf '%s%s\n' "$got" "$prs" | awk -F'\t' -v OFS='\t' '
   $1 == "pr" && ($2 in f) { $5 = f[$2] } 1')
 list=$(bash "$dir/read.sh" milestones)
 issues=$(bash "$dir/read.sh" issues "${1:-bug}")
-out=$(printf '%s\n%s\n%s\n' "$list" "$issues" "$prs" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/next.awk")
+goal=$(bash "$dir/read.sh" goal)
+out=$(printf '%s\n%s\n%s\n%s\n' "$list" "$issues" "$prs" "$goal" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/next.awk")
 
 # The paths a body cites: tokens with a / that end in .<extension>, URLs left out.
 cites() {

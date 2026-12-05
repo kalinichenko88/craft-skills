@@ -28,4 +28,7 @@ fi
 list=$(bash "$dir/read.sh" milestones)
 counts=$(bash "$dir/read.sh" counts)
 issues=$(bash "$dir/read.sh" issues)
-printf '%s\n%s\n%s\n' "$list" "$counts" "$issues" | awk -F'\t' -v only="$only" -f "$dir/graph.awk" -f "$dir/roadmap.awk"
+# A roadmap of one milestone, which other skills read as context, has no goal.
+goal=''
+[ -n "$only" ] || goal=$(bash "$dir/read.sh" goal)
+printf '%s\n%s\n%s\n%s\n' "$list" "$counts" "$issues" "$goal" | awk -F'\t' -v only="$only" -f "$dir/graph.awk" -f "$dir/roadmap.awk"
