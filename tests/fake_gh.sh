@@ -145,13 +145,13 @@ case "$1 $2" in
             labels: {nodes: [$i.labels[] | {name: .}]}, linkedBranches: {nodes: $linked},
             closedByPullRequestsReferences: {nodes: $closing}}}}}' "$state")"
     elif [[ $* == *'search(query: '* ]]; then # the searches of collect.sh: the issues whose title or body holds the words, and every pull request
-      qs=$(for a in "${args[@]}"; do [[ $a != q[0-9]*=* ]] || printf '%s\n' "$a"; done)
+      qs=$(for a in "${args[@]}"; do [[ $a != q[0-9]*_*=* ]] || printf '%s\n' "$a"; done)
       out "$(jq -Rsc --slurpfile s "$state" <<<"$qs" '$s[0] as $s
-        | reduce (split("\n")[] | select(length > 0) | capture("^q(?<i>[0-9]+)=repo:(?<r>[^ ]+) (?<q>.*)$")) as $a ({};
-          .["s\($a.i)"] = ([$s.issues[] | select((.repo // $s.repo) == $a.r and (.number | IN(($s.unreadable // [])[]) | not)
+        | reduce (split("\n")[] | select(length > 0) | capture("^q(?<k>[0-9]+_(?<t>issue|pr))=repo:(?<r>[^ ]+) is:(issue|pr) (?<q>.*)$")) as $a ({};
+          .["s\($a.k)"] = (if $a.t == "issue" then [$s.issues[] | select((.repo // $s.repo) == $a.r and (.number | IN(($s.unreadable // [])[]) | not)
               and ((.title + " " + .body) | ascii_downcase | contains($a.q | ascii_downcase)))
             | {__typename: "Issue", number, title, state, stateReason: (.stateReason // null), labels: {nodes: [.labels[] | {name: .}]}}]
-            + [($s.prs // [])[] | {__typename: "PullRequest", number, title, state}]
+            else [($s.prs // [])[] | {__typename: "PullRequest", number, title, state}] end
             | {issueCount: length, pageInfo: {hasNextPage: false, endCursor: null}, nodes: .}))
         | {data: .}')"
     elif [[ $* == *issueOrPullRequest* ]]; then # the entries of collect.sh, with no timeline, of issues only

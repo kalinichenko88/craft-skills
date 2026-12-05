@@ -163,7 +163,7 @@ size() {
 # Appends every open title, and a section of hits for each name, to $file;
 # adds the numbers of the hits to $hits.
 titles_and_searches() {
-  local name names=() hit todo got='' page i c q vars args hits_of
+  local name names=() hit todo got='' page i t c q vars args hits_of
   printf '== Open issues\n\n' >>"$file"
   # Without --search, gh pages past 1,000: the limit only has to be high.
   gh issue list --state open --limit 100000 --json number,title,labels,state \
@@ -172,33 +172,34 @@ titles_and_searches() {
   # for everything.
   while IFS= read -r name; do names+=("$name"); done < <(printf '%s\n' "$@" | sed 's:/*$::' |
     awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }')
-  # One search for each name finds its issues and pull requests together, in
-  # GitHub's order. A query a round asks for 20 searches, each its next page of
-  # 100 hits, until none has one more. todo holds <i><TAB><cursor>, got holds
-  # <i><TAB>I or P<TAB><line> and <i><TAB>n<TAB><hits>, for the name at index
-  # <i>: a variable, never in the query's text. The search names $repo: from the
-  # remote, gh sends the old name of a renamed repository, which finds nothing.
+  # Each name has a search of the issues and one of the pull requests, each in
+  # GitHub's order: a GitHub App's user token gets no search of both. A query
+  # asks for 20 searches, each its next page of 100 hits, until none has one
+  # more. todo holds <i><TAB>issue or pr<TAB><cursor>, got holds <i><TAB>I or
+  # P<TAB><line> and <i><TAB>n<TAB><hits>, for the name at index <i>: a variable,
+  # never in the query's text. The search names $repo: from the remote, gh
+  # sends the old name of a renamed repository, which finds nothing.
   hit='__typename ... on Issue { number title state stateReason labels(first: 20) { nodes { name } } } ... on PullRequest { number title state }'
-  todo=$(for i in "${!names[@]}"; do printf '%s\t\n' "$i"; done)
+  todo=$(for i in "${!names[@]}"; do printf '%s\tissue\t\n%s\tpr\t\n' "$i" "$i"; done)
   while [ -n "$todo" ]; do
     q='' vars='' args=()
-    while IFS=$'\t' read -r i c; do
-      vars="$vars, \$q$i: String!"
-      q="$q s$i: search(query: \$q$i, type: ISSUE, first: 100${c:+, after: \"$c\"}) { issueCount pageInfo { hasNextPage endCursor } nodes { $hit } }"
-      args+=(-f "q$i=repo:$repo ${names[$i]}")
+    while IFS=$'\t' read -r i t c; do
+      vars="$vars, \$q${i}_$t: String!"
+      q="$q s${i}_$t: search(query: \$q${i}_$t, type: ISSUE, first: 100${c:+, after: \"$c\"}) { issueCount pageInfo { hasNextPage endCursor } nodes { $hit } }"
+      args+=(-f "q${i}_$t=repo:$repo is:$t ${names[$i]}")
     done < <(head -20 <<<"$todo")
     page=$(gh api graphql "${args[@]}" -f query="query(${vars#, }) { $q }" --jq "$defs"'.data | to_entries[]
-      | (.key | ltrimstr("s")) as $i | .value
+      | (.key | ltrimstr("s") | split("_")) as [$i, $t] | .value
       | (.nodes[] | select(.number) | "\($i)\t\(if .__typename == "PullRequest" then "P" else "I" end)\t\(line)"),
-        "\($i)\tn\t\(.issueCount)", (.pageInfo | select(.hasNextPage) | "\($i)\tc\t\(.endCursor)")')
+        "\($i)\tn\t\(.issueCount)", (.pageInfo | select(.hasNextPage) | "\($i)\tc\t\($t)\t\(.endCursor)")')
     got=$got$(grep -v '^[0-9]*	c	' <<<"$page" || true)$'\n'
     todo=$({ sed 1,20d <<<"$todo"; sed -n 's/^\([0-9]*\)	c	/\1	/p' <<<"$page"; })
   done
   # A section: the issues, then the pull requests, then the cut, if any.
   for i in "${!names[@]}"; do
     hits_of=$(I=$i awk -F'\t' '$1 != ENVIRON["I"] { next } { t = $0; sub(/^[^\t]*\t[^\t]*\t/, "", t) }
-      $2 == "I" { print t } $2 == "P" { prs = prs t "\n" } $2 == "n" { n = t + 0 }
-      END { printf "%s", prs; if (n > 1000) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got")
+      $2 == "I" { print t } $2 == "P" { prs = prs t "\n" } $2 == "n" && t + 0 > 1000 { cut = 1 }
+      END { printf "%s", prs; if (cut) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got")
     printf '\n== Search: %s\n\n%s\n' "${names[$i]}" "${hits_of:-none}" >>"$file"
     numbers open <<<"$hits_of" >>"$hits"
   done

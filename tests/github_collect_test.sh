@@ -111,26 +111,29 @@ rm "$tmp/issues-sheet.json"
 # A path is searched by its base name too; an empty name is not searched.
 : >"$tmp/calls"
 bash "$scripts/collect.sh" filing '' skills/github/scout.md/ >/dev/null
-check 'filing searches each name and base name once' \
-  "$(printf 'skills/github/scout.md\nscout.md')" \
-  "$(grep -oE 'q[0-9]+=repo:[^ ]+ [^ ]+' "$tmp/calls" | sed 's/^[^ ]* //')"
+check 'filing searches the issues and the pull requests of each name and base name once' \
+  "$(printf '%s\n' 'is:issue skills/github/scout.md' 'is:pr skills/github/scout.md' 'is:issue scout.md' 'is:pr scout.md')" \
+  "$(grep -oE 'q[0-9]+_[a-z]+=repo:[^ ]+ is:[a-z]+ [^ ]+' "$tmp/calls" | sed 's/^[^ ]* //')"
 
-# One search finds the issues and the pull requests of a name, and one query
-# asks for the searches of 20 names, each a page at a time.
+# A name has a search of its issues and one of its pull requests, and one
+# query asks for 20 searches, each a page at a time.
 searches() { grep -c 'search(query: ' "$tmp/calls"; }
-section() { sed -n "/^== Search: $1\$/,/^== /p" "${2%%: *}"; }
+section() { H="== Search: $1" awk '$0 == ENVIRON["H"] { on = 1; print; next } /^== / { on = 0 } on' "${2%%: *}"; }
 : >"$tmp/calls"
 whole=$(bash "$scripts/collect.sh" filing scout.md typescript)
 check 'one query for the searches of two names' 1 "$(searches)"
 : >"$tmp/calls"
 paged=$(FAKE_PAGE=2 bash "$scripts/collect.sh" filing scout.md typescript)
 check 'a search page by page finds the same hits' "$(section scout.md "$whole")" "$(section scout.md "$paged")"
-check 'one query a page' "$(jq -s '(.[0] + .[1]) | length | (. + 1) / 2 | ceil' "$fixtures/issues-scout.md.json" "$fixtures/prs-scout.md.json")" "$(searches)"
+check 'one query a page of the longer list' "$(jq -s '[.[] | length / 2 | ceil] | max' "$fixtures/issues-scout.md.json" "$fixtures/prs-scout.md.json")" "$(searches)"
 : >"$tmp/calls"
-bash "$scripts/collect.sh" filing $(seq 1 21) >/dev/null
-check 'one query for every 20 names' 2 "$(searches)"
+out=$(bash "$scripts/collect.sh" filing $(seq 1 10) scout.md)
+check 'one query for every 20 searches' 2 "$(searches)"
+check 'the 21st search finds its hits' "$(section scout.md "$whole")" "$(section scout.md "$out")"
+# Each list has its own 1,000 hits.
 for n in 999 1000; do
-  check "no cut at $n hits" '' "$(FAKE_HITS=$n bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000' || true)"
+  out=$(FAKE_HITS=$n bash "$scripts/collect.sh" filing scout.md) || fail "filing fails at $n hits"
+  check "no cut at $n hits" 0 "$(grep -c 'stops at 1,000' "${out%%: *}" || true)"
 done
 check 'a cut past 1,000 hits' "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name." \
   "$(FAKE_HITS=1001 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000')"

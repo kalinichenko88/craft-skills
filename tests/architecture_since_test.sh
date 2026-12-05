@@ -155,4 +155,36 @@ run "$repo4" --new-since HEAD
 check 'a subfolder of a debt folder' "1 $(printf '%s\n' 'I-1 FAIL' \
   '  new src/a/new 4' '  src/a/old 4' '  debt src/a 4')" "$code $out"
 
+# A lines check whose path at the base is narrower: a hit outside the base's
+# path is new.
+repo5=$tmp/repo5
+new_repo "$repo5"
+mkdir -p "$repo5/src/a" "$repo5/src/b" "$repo5/docs"
+seq 3 >"$repo5/src/a/x.ts"
+seq 3 >"$repo5/src/b/y.ts"
+printf '%s\n' '- **I-1.** a' '  Check: lines 2 in `src/a/`.' >"$repo5/docs/ARCHITECTURE.md"
+commit "$repo5" 'check src/a'
+printf '%s\n' '- **I-1.** a' '  Check: lines 2 in `src/`.' >"$repo5/docs/ARCHITECTURE.md"
+run "$repo5" --new-since HEAD
+check 'a path that the base does not check' "1 $(printf '%s\n' 'I-1 FAIL' '  src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
+
+# A corrupt blob: git grep fails on that commit, so each of its invariants
+# stops, and against it as the base each hit is new. A lost blob does not do
+# this: git grep leaves it out and exits 0.
+seq 4 >"$repo5/src/b/z.ts"
+commit "$repo5" 'add z'
+lost=$(git -C "$repo5" rev-parse HEAD)
+blob=$(git -C "$repo5" rev-parse HEAD:src/b/z.ts)
+git -C "$repo5" rm -q src/b/z.ts
+commit "$repo5" 'remove z'
+obj=$repo5/.git/objects/${blob:0:2}/${blob:2}
+chmod u+w "$obj"
+echo corrupt >"$obj"
+run "$repo5" "$lost"
+check 'a commit that git cannot list' "2 " "$code $out"
+grep -qxF 'invariants.sh: git grep failed' <<<"$err" || fail 'no line on stderr for the listing' "$err"
+run "$repo5" --new-since "$lost" HEAD
+check 'a base that git cannot list' "1 $(printf '%s\n' 'I-1 FAIL' '  new src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
+grep -qxF "invariants.sh: at $lost: each hit of I-1 is new" <<<"$err" || fail 'no line on stderr for the base' "$err"
+
 echo 'architecture_since_test: ok'
