@@ -178,6 +178,8 @@ out=$(bash "$scripts/next.sh")
 check 'one body query for every 20 issues' 2 "$(grep -c ' issue(number: ' "$FAKE/calls")"
 check 'the body of an issue past the first 20' 'cites: src/x/y.ts' \
   "$(sed -n '/^==> #25 /,/^==> /p' "$(sed -n 's/^overlap: \([^ ]*\) .*/\1/p' <<<"$out")" | grep '^cites: ')"
+check 'a body stays in its own entry' '' \
+  "$(sed -n '/^==> #2 /,/^==> /p' "$(sed -n 's/^overlap: \([^ ]*\) .*/\1/p' <<<"$out")" | grep '^cites: ' || true)"
 
 # The overlap file.
 overlap() { bash "$scripts/next.sh" | sed -n 's/^overlap: \([^ ]*\) .*/\1/p'; }
@@ -200,23 +202,31 @@ jq '.data.repository.pullRequests.nodes[].closingIssuesReferences.nodes = [{numb
 check 'PRs closing only closed issues' "$(jq '.data.repository.pullRequests.nodes | length' "$fixtures/prs-1.json")" \
   "$(bash "$scripts/next.sh" | grep -c '^PR #.*: closes no open issue$')"
 echo '{"files": []}' >"$FAKE/compare.json"
-check 'no diff yet' 'no diff yet' "$(sed -n '/^==> #21 /{n;p;}' "$(overlap)")"
+printf 'Fix src/q.ts\n' >"$FAKE/body-21"
+check 'no diff yet, then the body' "$(printf 'no diff yet\nFix src/q.ts')" "$(sed -n '/^==> #21 /{n;N;p;}' "$(overlap)")"
 # The files of an open PR that closes the issue win over the branch, and past
-# 100 they come from REST.
+# 100 they come page by page.
 jq '.data.repository.pullRequests.nodes[0].closingIssuesReferences.nodes = [{number: 21, repository: {nameWithOwner: "kalinichenko88/agent-skills"}}]
   | .data.repository.pullRequests.nodes[0].files |= {totalCount: 150, nodes: .nodes[:1]}' "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
-check 'all the files of a large PR' "files: $(jq -r '[.[].filename] | join(", ")' "$fixtures/pr-files.json")" \
-  "$(sed -n '/^==> #21 /,/^==> /p' "$(overlap)" | grep '^files: ')"
 : >"$FAKE/calls"
 check 'the files of a large PR, page by page' "files: $(jq -r '[.[].filename] | join(", ")' "$fixtures/pr-files.json")" \
   "$(sed -n '/^==> #21 /,/^==> /p' "$(FAKE_PAGE=3 overlap)" | grep '^files: ')"
 check 'one files query a page' 2 "$(grep -c 'pullRequest(number: ' "$FAKE/calls")"
-# A path with a line break stays on its line, and the next page still comes.
-jq '.[0].filename = "docs/a\nb.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
-check 'a file name with a line break' "files: $(jq -r '[.[].filename | gsub("\n"; " ")] | join(", ")' "$FAKE/pr-files.json")" \
+check 'no body read for work with the files of a PR' 0 "$(grep -c ' i21: issue(number: 21)' "$FAKE/calls" || true)"
+FAKE_FAIL='pullRequest(number: ' bash "$scripts/next.sh" >/dev/null 2>&1 && fail 'next.sh exits 0 when a page of files fails'
+# A path with a line break or a tab stays on its line, and the next page still comes.
+jq '.[0].filename = "docs/a\nb.md" | .[1].filename = "c\td.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
+check 'a file name with a line break or a tab' "files: $(jq -r '[.[].filename | gsub("[\t\n]"; " ")] | join(", ")' "$FAKE/pr-files.json")" \
   "$(sed -n '/^==> #21 /,/^==> /p' "$(FAKE_PAGE=3 overlap)" | grep '^files: ')"
 jq '.[0].filename = "docs/a\\new.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
 check 'a file name with a backslash' 'docs/a\new.md' "$(sed -n '/^==> #21 /,/^==> /p' "$(overlap)" | sed -n 's/^files: \([^,]*\),.*/\1/p')"
+# One query reads the next pages of 20 large PRs, and the 21st comes in the next.
+jq '.data.repository.pullRequests.nodes |= [range(21) as $i | .[0] | .number = 1000 + $i
+  | .closingIssuesReferences.nodes = [] | .files |= {totalCount: 150, nodes: .nodes[:1]}]' "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
+: >"$FAKE/calls"
+check 'the files of the 21st large PR' "files: $(jq -r '[.[].filename] | join(", ")' "$FAKE/pr-files.json")" \
+  "$(sed -n '/^==> PR #1020 /,/^==> /p' "$(overlap)" | grep '^files: ')"
+check 'one files query for every 20 large PRs' 2 "$(grep -c 'pullRequest(number: ' "$FAKE/calls")"
 # GitHub can give no file list for a PR.
 jq '.data.repository.pullRequests.nodes[0].files = null' "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
 bash "$scripts/next.sh" >/dev/null 2>&1 || fail 'next.sh stops on a PR without a file list'
@@ -227,6 +237,7 @@ put '19:-'
 check 'no milestones' 'current: none' "$(bash "$scripts/next.sh" | head -1)"
 # A failed read stops the script.
 FAKE_FAIL='pullRequests(' bash "$scripts/next.sh" >/dev/null 2>&1 && fail 'next.sh exits 0 when a read fails'
+FAKE_FAIL=' issue(number: ' bash "$scripts/next.sh" >/dev/null 2>&1 && fail 'next.sh exits 0 when a body read fails'
 check 'next.sh prints nothing when a read fails' '' "$(FAKE_FAIL='milestones?' bash "$scripts/next.sh" 2>/dev/null || true)"
 FAKE_FAIL='milestones(states' bash "$scripts/next.sh" >/dev/null 2>&1 || fail 'next.sh reads the counts it does not print'
 echo 'roadmap_next_test: ok'

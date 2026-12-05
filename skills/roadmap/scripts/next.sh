@@ -50,7 +50,7 @@ done
 # Through stdin, not -v, which would read a backslash in a path as an escape.
 prs=$(printf '%s%s\n' "$got" "$prs" | awk -F'\t' -v OFS='\t' '
   !NF { next }
-  $1 == "f" { p = $0; sub(/^f\t[^\t]*\t/, "", p); f[$2] = ($2 in f ? f[$2] "," : "") p; next }
+  $1 == "f" { p = $0; sub(/^f\t[^\t]*\t/, "", p); if ($2 in f) f[$2] = f[$2] "," p; else f[$2] = p; next }
   $1 == "pr" && ($2 in f) { $5 = f[$2] } 1')
 list=$(bash "$dir/read.sh" milestones)
 issues=$(bash "$dir/read.sh" issues "${1:-bug}")
@@ -80,9 +80,11 @@ bodies() {
     shift $(($# < 20 ? $# : 20))
   done
 }
-# The bodies of the candidates and of the work in progress, read once.
+# The bodies that the file can print, read once: each candidate's, and that
+# of each piece of work in progress with no files of a PR, which gets its body
+# when its branches give no diff either.
 # shellcheck disable=SC2046 # one number per word
-texts=$(bodies $(awk -F'\t' '$1 == "want" && ($2 == "cand" || $2 == "wip") && !seen[$3]++ { print $3 }' <<<"$out"))
+texts=$(bodies $(awk -F'\t' '$1 == "want" && ($2 == "cand" || ($2 == "wip" && $6 == "-")) && !seen[$3]++ { print $3 }' <<<"$out"))
 # A body line that starts with == gets a space before it: in the file, == starts
 # a section or an entry.
 body() { awk -F'\t' -v n="$1" '$1 == n { sub(/^[^\t]*\t/, ""); sub(/^==/, " =="); print }' <<<"$texts"; }
