@@ -10,7 +10,7 @@ A codebase that consistently does otherwise wins — match it and say so.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces, the layout, the files, the types and the errors | *The house choices* below |
-| Each write or edit of the `main` of a program: its start, its options or its stop | `main` follows the steps of `program.md` | `program.md` in this skill's base directory |
+| A `main` package: its options, its signals or its stop | `main` follows the steps of `program.md` | `program.md` in this skill's base directory |
 | `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices

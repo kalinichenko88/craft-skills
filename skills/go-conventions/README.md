@@ -26,6 +26,18 @@ it and says so.
 - **The layout.** The Go team's page "Organizing a Go module": `main.go` at
   the root or in `cmd/<name>/`, the other packages in `internal/`, one area
   to a package, and a new package only for one of five reasons.
+- **The code.** A file holds one thing, in a fixed order. A name is exported
+  only for a caller outside its package; constructors are `New`, `NewX` and
+  `newX`; methods take a pointer receiver; a function with no `ctx` takes at
+  most three parameters. An empty branch, an ignored error and a field of a
+  config each get a comment. A wrapped error names its step and its object,
+  with no "failed to". A decoder rejects unknown fields, and an invalid
+  value gives an error. A CLI tool writes `error:` and `warning:` lines, and
+  a service sets up lgr with milliseconds and a stack trace on errors.
+- **A program.** `program.md` holds the steps of `main`: a `run` function,
+  the check of the options right after the parse, the listener bound before
+  the server serves, and a limit of about 5 seconds on each wait of the
+  stop.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -35,7 +47,9 @@ it and says so.
   `go test -race`, and a check that `go generate` changes no file. The pin
   is one release, as `vX.Y.Z`, and CI, when the module has it, pins the same
   release. A pin of v1 moves to the latest release, and a pin of v2 as
-  `vX.Y` to the latest patch of that `vX.Y`. Each flag that only v1 has
+  `vX.Y` to the latest patch of that `vX.Y`. A pin whose release an older Go
+  built than the module's moves to the latest release too, and
+  `lint-install` stops when the download of the install script fails. Each flag that only v1 has
   changes to its v2 form, in CI and in the Makefile. The agent converts a
   config of v1 with `golangci-lint migrate` and the migration guide, and
   copies back its comments. Each enabled linter that the pinned release has
@@ -110,3 +124,7 @@ task that meets them, or the result `out`.
 - **A default size.** The skill sets no limit on the length of a function, a
   file or a package. A limit of your project holds.
 - **A library for retries.** The skill names none.
+- **The rules that the list of pull request 2 left out.** The person
+  declined 12 that the runs broke, and 43 others went out because no task of
+  the eval meets them or no run met them. The result of each one in
+  `tests/go_conventions_rules.txt` gives its reason.

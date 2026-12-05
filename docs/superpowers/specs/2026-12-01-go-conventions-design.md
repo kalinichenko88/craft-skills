@@ -282,11 +282,18 @@ help with practices that a model does not know, and cost about 20% more).
     call).
   - 12 other such lines went `out`, each with its reason in the inventory.
   - 83 lines that no task broke in 3 of 10 runs got the result `kept`
-    (rule 3), and 27 lines with the tasks `none` went `out`.
+    (rule 3), and 26 lines with the tasks `none` went `out`. `decorator`,
+    whose one task is `client`, waits for pull request 3.
   - Of the practices with no result, the 12 with the tasks `none` went
     `out`, and so did `platform-files`, `option-list-delim` and
     `fs-errnotexist`, which no run met. `mask-secrets` and
-    `validate-settings` wait for the `client` task of pull request 3.
+    `validate-settings` get the task `client`, and wait for its runs in
+    pull request 3.
+  - Of the practices that #522 found with no line, a late or cyclic
+    dependency through a `SetX` or `WithX` setter and the details of
+    go-flags get lines that go `out`: no task meets them. A pin of
+    golangci-lint whose release an older Go built moves to the latest
+    release, in step 3 of *The check of a module*.
 
 ## Approaches
 
@@ -379,7 +386,11 @@ reason that a step puts in a comment goes in the commit message. The steps:
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
    as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
-   binary as its docs say, not with `go install` or `go tool`. A release of
+   binary as its docs say, not with `go install` or `go tool`. When
+   `golangci-lint version` then names a Go older than the one of
+   `go version` in the module's folder, as go1.25 against go1.27, move the
+   pin to the latest release: a release that an older Go built gives a
+   typecheck issue on each import of the standard library. A release of
    v2 takes no flag that only v1 has, as `--out-format`: change each such
    flag in CI and in the Makefile as the migration guide of golangci-lint
    says. A linter of a config of v2 that the pinned release does not have
@@ -477,7 +488,7 @@ document:
 
 | File | Moment | Sections of the document | Their size | Pull request |
 | --- | --- | --- | --- | --- |
-| `structure.md` | where code goes | layout, packages, architecture and layers | about 18,000 | 2 |
+| `structure.md` | where code goes | layout, packages, architecture and layers | about 18,000 | later (Q12) |
 | `program.md` | a new program | the life of a program, configuration and the command line, terminal UI | about 12,000 | 2 |
 | `tests.md` | tests | tests | about 8,500 | 3 |
 | `http.md` | HTTP | HTTP services and web UI | about 5,100 | 3 |
@@ -709,7 +720,7 @@ file that its task reads changed since.
 | Pull request | It adds | Runs |
 | --- | --- | --- |
 | 1 | the machine part and the house choices: `SKILL.md` with the table, the house choices and the check of a module; `golangci.yml`; the README; the lens line and the Go tasks of the load eval; the eval, its checks, the inventory and the reference service; the new PDR and the line in PDR 0009 | the pilot; 10 `service` and 10 `cli` on the base; 10 `service` and 10 `cli` with the text: about 40 |
-| 2 | the practices of each edit in `SKILL.md`, and `structure.md` and `program.md`: each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
+| 2 | the practices of each edit in `SKILL.md`, and `program.md` (Q12): each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
 | 3 | `tests.md`, `http.md`, `storage.md` | 10 `client` on the base; 10 `service` and 10 `client` |
 | 4 | `concurrency.md`, `library.md` | 10 `library` on the base; 10 `client`, 10 `cli` and 10 `library` |
 | 5 | `release.md` | 10 `release` on the base; 10 `release` |

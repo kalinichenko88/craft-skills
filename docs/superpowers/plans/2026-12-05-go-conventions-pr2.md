@@ -82,7 +82,9 @@ Q12 and rule 3 as amended on 2026-12-05.
   `bind-first` and `shutdown-limit`, as ordered steps of writing `main`.
 - [ ] Step 3: a pin whose release an older Go built moves to the latest
   release; `golangci-lint version` names that Go.
-- [ ] Record the sizes in `tests/text_size.txt`; `make check` passes.
+- [ ] Record the sizes in `tests/text_size.txt`, with the flow line
+  `go-program` of `rules.md`, `SKILL.md` and `program.md`; `make check`
+  passes.
 - [ ] Commit `feat(go-conventions): add the choices of the list of pull request 2 and the side file of a program`.
 
 ### Task 3: `lint-install` fails when the download fails (#532)
@@ -115,7 +117,10 @@ Q12 and rule 3 as amended on 2026-12-05.
   tests/go_conventions_eval.sh 10`, alone, one after the other.
 - [ ] *The counts* of the README: each choice of Q12 and each practice of
   the text, with the runs of 2026-12-03 as the base; whether each run read
-  `program.md`. A practice still at 3 of 10 or more goes to the summary.
+  `program.md`; the count of the `kept` lines, 97 after Q12. A practice
+  still at 3 of 10 or more goes to the summary.
+- [ ] Each `kept` line that a new run of its task breaks in 3 of 10 runs
+  goes to the person again (rule 3); its result keeps the new count.
 - [ ] Commit `docs(go-conventions): record the counts of pull request 2`.
 
 ### Task 6: The review and the pull request
