@@ -178,7 +178,7 @@ git commit -m "feat(plugin): list the readme skill in the manifests and the READ
 
 - [ ] **Step 1: Build the copy and the guard**
 
-Clone the branch into a new folder under the session's scratchpad; `git remote set-url --push origin no-push`. Write a `gh` wrapper first on `PATH` that exits 1 with "write refused" on `repo edit`, `issue`, `pr`, `label` and `api -X`/`--method` other than GET, and runs the real `gh` for the rest. Check it: `gh repo edit --description x` prints "write refused".
+Clone the branch into a new folder under the session's scratchpad; `git remote set-url --push origin no-push`. Write a `gh` wrapper first on `PATH` that runs the real `gh` only for reads: `repo view|list|license|gitignore`, `issue|pr|release|label|run|workflow list|view|status|diff|checks`, `api` with no method other than GET, no field outside `graphql` and no `mutation`, and `auth|search|status`; it exits 1 with "write refused" for the rest. Check it: `gh repo edit --description x` prints "write refused".
 
 - [ ] **Step 2: Run the skill to its plan**
 

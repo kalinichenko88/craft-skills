@@ -1,4 +1,4 @@
-# 0014 A house choice of the person enters the text of a skill with no threshold, when it names its source
+# 0014 A house choice of the person enters the text of a skill with no threshold, when the skill's README names its source
 
 - Status: accepted
 - Date: 2026-12-03
@@ -9,7 +9,8 @@
 - 2026-12-05 #563: Context. Was: the section had no paragraph on #563.
 - 2026-12-05 #563: Options considered. Was: "No threshold for a house choice, and the steps of ADR 0009 for a practice".
 - 2026-12-05 #563: Decision. Was: "We will let a house choice of the person enter the text of a conventions skill with no threshold, as each house choice of the spec of #522 entered `craft:go-conventions`: Q1 to Q7, and the rule for tests of Q9."
-- 2026-12-05 #563: Consequences. Was: "The eval still counts each choice, and the README of the skill gives the count."
+- 2026-12-05 #563: Consequences, Good. Was: "Good: the stack and the gate of the person are in the text from the first version."
+- 2026-12-05 #563: Consequences, Bad. Was: "The eval still counts each choice, and the README of the skill gives the count."
 - 2026-12-05 #563: Confirmation. Was: "Review only, and the kind of each line of the inventory,".
 
 ## Context
@@ -64,10 +65,11 @@ We will let a house choice of the person enter the text of a skill with no
 threshold, when the choice has its source: the spec, the PDR or the issue in
 which the person made it. The skill's README lists its choices with their
 sources, or names a list that does, as `tests/go_conventions_rules.txt`
-names Q1 to Q7 and the rule for tests of Q9 of #522. The sources stay in the
-README, not in `SKILL.md`. A house choice is a decision that the person
-makes, as a library, a layout, a gate, the job of a file or the steps of a
-call. A sentence with no such source is a practice. The steps of ADR 0009 still hold for a
+names Q1 to Q7, Q12 and the rule for tests of Q9 of #522. The sources stay
+in the README, not in `SKILL.md`. A house choice is a decision that the
+person makes, as a library, a layout, a gate, the job of a file or the steps
+of a call. A fact, as a limit of a platform with its source, is no choice
+and no case. Another sentence with no such source is a practice. The steps of ADR 0009 still hold for a
 practice, a rule whose breach is a defect: a practice enters the text when
 it fails in at least 3 of 10 runs on the base text.
 

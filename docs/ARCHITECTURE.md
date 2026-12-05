@@ -356,6 +356,6 @@ status of an ADR that is not accepted.
 - [0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
 - [0014 A house choice of the person enters the text of a skill with no
-  threshold, when it names its source](adr/0014-house-choice-enters-with-no-threshold.md)
+  threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)

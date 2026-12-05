@@ -26,7 +26,7 @@ touch it.
 | CONTRIBUTING | a person who changes the code | how to set up, the check, how to send a pull request, the release | a description of each test or script: its header or the architecture file holds it |
 | LICENSE | a user of the code | the licence that the person chose | |
 | Description | a person in a search or a list | one sentence: what it is and for whom | |
-| Topics | GitHub search | the area, the language, the kind of tool | a detail from a private source |
+| Topics | GitHub search | the area, the language, the kind of tool | in a private repository, any of its content that is not public, as a client's name |
 
 In a private repository, the visitor of the README is a teammate.
 
@@ -57,20 +57,25 @@ front:
 
 1. Read the repository: its tree, its manifest, its check command, the files
    of the front, and
-   `gh repo view --json description,repositoryTopics,visibility,licenseInfo`.
+   `gh repo view <owner/name> --json description,repositoryTopics,visibility,licenseInfo`.
+   `<owner/name>` is the repository of the remote that the person pushes to:
+   with no argument, `gh` can take the upstream of a fork.
 2. Check each file and each field against its job: what is missing, what is
    false, what is out of its job and where it goes.
 3. Show the plan: each file to make, rewrite or cut, the place of each moved
    detail, and the new description and topics. Wait for the person's yes.
-4. Write the files. Each claim comes from a line of the repository, by the
-   rule of `craft:writing`, with its list of claims after the text.
-5. Set the description and the topics with `gh repo edit`, after the
-   visibility read of *Public repositories* in `craft:github`. Topics are
-   public in a private repository too ("Topic names are always public, even
-   if you create the topic from within a private repository", GitHub Docs),
-   so that rule holds for them as for a public repository. The description
-   has the visibility of the repository.
-6. Report what changed, and what the person still does by hand.
+4. Write the files. Each claim comes from a line of the repository or of
+   what the person gave, by the rule of `craft:writing`, with its list of
+   claims outside the files.
+5. Set the description and the topics with `gh repo edit <owner/name>`,
+   after the visibility read of *Public repositories* in `craft:github`.
+   Topics are public in a private repository too ("Topic names are always
+   public, even if you create the topic from within a private repository",
+   GitHub Docs), so that rule holds for them as for a public repository,
+   and in a private repository its own content counts as a private source
+   for them. The description has the visibility of the repository.
+6. Report what changed, and what the person still does by hand: in a public
+   repository, the social preview image, in its settings page.
 
 A request about one part, as "fix the topics", runs these steps for that
 part alone.

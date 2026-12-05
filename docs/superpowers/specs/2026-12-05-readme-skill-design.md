@@ -15,7 +15,7 @@ front, the edit goes through the skill, before the review.
 **Problem:** A person who opens a repository does not see at once what it is,
 whom it is for and why to use it, and its owner keeps coming back to fix the
 README and the CONTRIBUTING by hand, with a prompt written each time.
-**Touches:** `skills/writing/SKILL.md:1-38` each claim of a README from a line
+**Touches:** `skills/writing/SKILL.md:1-32` each claim of a README from a line
 of the input; `skills/github/SKILL.md` *Public repositories*, the visibility
 read before a write; `rules.md:54-60` *Docs move with the change*, the step
 in which a change edits its docs; `README.md:1-35` and `:36-82` the opening
@@ -62,7 +62,7 @@ conventions skill do, and no sentence for a guessed failure of the model.
 The data of this repository, 2026-12-05: `README.md` changed in 69 commits in
 60 days, almost all of them `feat` and `fix` commits of other work, because
 it restates the rules of `rules.md` and each skill. `CONTRIBUTING.md` has 403
-lines, 390 of them in one section, *Develop*, and each new eval added a
+lines, 389 of them in one section, *Develop*, and each new eval added a
 paragraph there.
 
 ## Goals
@@ -134,7 +134,8 @@ that it links (the same three places), the LICENSE at the root, the
 description and the topics. A README in a subfolder, as
 `skills/<name>/README.md` here or a package README in a monorepo, is not the
 front: it has a job of its own, and the skill does not touch it. In this
-repository, 18 files are named `README.md`; one of them is the front.
+repository, 18 files are named `README.md` before this change; one of them
+is the front.
 
 ### The files of the skill
 
@@ -160,7 +161,7 @@ failing run of the loads by the description first (ADR 0011), a run of
 `tests/rules_decision_eval.sh` and the CI rows that read `rules.md`; it waits
 until the loads in review-loop show a miss. `review-loop/SKILL.md` has 17,776
 characters, under the cap of 20,000 and over its target of 15,000; the
-sentence adds about 150. A target fails no check (ADR 0009).
+sentence adds 118. A target fails no check (ADR 0009).
 
 A direct request about one part, as "fix the topics", runs the steps of a
 call by name for that part alone.
@@ -269,7 +270,7 @@ Both only on the person's request.
   the text of a skill, not only of a conventions skill, with a fence: each
   choice has its source, a spec, a PDR or an issue, and the skill's README
   lists the choices with their sources, or names a list that does, as
-  `tests/go_conventions_rules.txt` with Q1 to Q7 of #522. The sources go in
+  `tests/go_conventions_rules.txt` with Q1 to Q7 and Q12 of #522. The sources go in
   the README, not in `SKILL.md`. The title, *Decision*, *Consequences*,
   *Confirmation* and *Options considered* (the old scope, as *A changed ADR*
   asks) change, each with its `## Updates` line, and the index line
@@ -286,7 +287,7 @@ Both only on the person's request.
 Before the merge, run `craft:readme` on a copy of this repository up to step 3,
 and the author judges the plan for `README.md` and `CONTRIBUTING.md`. The
 rewrite of craft's own README and CONTRIBUTING is the next pull request, from
-an issue filed in this one: the move of about 390 lines of CONTRIBUTING needs
+an issue filed in this one: the move of about 389 lines of CONTRIBUTING needs
 its own decisions, where the eval descriptions go, and
 `tests/eval_sessions_test.sh:24` and `.claude/rules/scenarios.md:20` read or
 cite that file (the person's answer, 2026-12-05).

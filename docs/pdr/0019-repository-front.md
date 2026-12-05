@@ -21,12 +21,13 @@ person's request.
 
 - `README.md` of craft changed in 69 commits in the 60 days to 2026-12-05,
   almost all of them `feat` and `fix` commits of other work, because it
-  restates the rules and each skill.
-- `CONTRIBUTING.md` of craft has 403 lines, 390 of them in one section,
-  mostly a paragraph for each eval.
+  restates the rules and each skill, by `git log --since=60.days -- README.md`.
+- `CONTRIBUTING.md` of craft has 403 lines, 389 of them in one section,
+  *Develop* (lines 5-393), mostly a paragraph for each eval, at the base of
+  #563.
 - With no skill, the person writes a prompt each time to fix the README. The
   worth of the skill is the call, not a failure of the model that a run with
-  no skill would show.
+  no skill would show, by the person's words in the conversation of #563.
 - A house choice is a decision of the person, not a guess about the model:
   `docs/PRODUCT.md` asks a rule to earn its place "by a measured run, not by
   a guess", and ADR 0014 admits a choice with its source.

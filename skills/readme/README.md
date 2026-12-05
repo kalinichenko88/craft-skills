@@ -57,7 +57,13 @@ front, and the skill does not touch it.
 ## The choices and their sources
 
 These are the person's choices (ADR 0014). Each one comes from the spec
-`docs/superpowers/specs/2026-12-05-readme-skill-design.md` and #563.
+`docs/superpowers/specs/2026-12-05-readme-skill-design.md` and #563. The
+list of each choice in the text of the skill is the section *The design* of
+that spec: the front, the job of each file, the signs of a file that is
+needed now, the steps of a call and of the work cycle, and the badges and
+pictures. The order in which GitHub picks a README, the public topics of a
+private repository and the settings page of the social preview are facts of
+GitHub, with their source in GitHub Docs.
 
 - The call `craft:readme` builds what is missing or fixes what is there.
 - The README is for a visitor: what it is, what for, and a wish to use it.
