@@ -4,6 +4,10 @@
 - Level: project
 - Date: 2026-11-25
 
+## Updates
+
+- 2026-12-05 #542: Rests on. Was: "In ZCode itself, on GLM-5.4, the main session sent one subagent". The model that answered these runs was not checked: with the provider config of the app bundle, a profile that names GLM-5.4 gets `glm-5.3`.
+
 ## Decision
 
 We will review a change with texts of the plugin. A round of
@@ -57,8 +61,8 @@ review. A session in Codex reviews with `/review` until a run of its own
 - A second model finds what the first does not: no reader on Opus named #90
   in more than 20 runs, and Codex named #90 and #91 in 2 of 2 runs, with the
   lens and with its prompt before it.
-- In ZCode itself, on GLM-5.4, the main session sent one subagent with the
-  four lines of the prompt, and each of six reports was whole: the case
+- In ZCode itself, with a profile that named GLM-5.4, the main session sent
+  one subagent with the four lines of the prompt, and each of six reports was whole: the case
   `swap` in 2 of 2 runs, the #466 case in 2 of 2, and two of the six forms
   of PR #426 in each of two runs. A run took 8 to 17 minutes on the small
   cases and 55 and 78 minutes on PR #426. The final text named the case
