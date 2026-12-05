@@ -19,7 +19,7 @@
 3238 skills/debt/instructions-lens.md
 17757 skills/debt/SKILL.md
 8291 skills/docker/SKILL.md
-5789 skills/github/citations.md
+5808 skills/github/citations.md
 2868 skills/github/continue.md
 10287 skills/github/filing.md
 9962 skills/github/merge.md
