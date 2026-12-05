@@ -28,7 +28,8 @@
 11693 skills/github/SKILL.md
 15846 skills/github/take-in.md
 6468 skills/github/tracker.md
-8664 skills/go-conventions/SKILL.md
+1017 skills/go-conventions/program.md
+11962 skills/go-conventions/SKILL.md
 4717 skills/product/reader.md
 12008 skills/product/SKILL.md
 6860 skills/product/store.md
@@ -56,3 +57,4 @@ flow continue 76000 rules.md skills/github/SKILL.md skills/github/take-in.md ski
 flow filing 41000 rules.md skills/github/SKILL.md skills/github/filing.md skills/github/tracker.md
 flow merge 51000 rules.md skills/github/SKILL.md skills/github/merge.md skills/github/tracker.md skills/github/plugin-defect.md
 flow plugin-defect 31000 rules.md skills/github/SKILL.md skills/github/plugin-defect.md
+flow go-program 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/program.md

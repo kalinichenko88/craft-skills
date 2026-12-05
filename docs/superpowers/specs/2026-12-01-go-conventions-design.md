@@ -265,6 +265,41 @@ help with practices that a model does not know, and cost about 20% more).
   option 1 in *The worth of the task*. With them: #522 goes ahead of M7 and
   M8; lgr v0.12.4 or later; no text or code copied from the source projects;
   no issue to the author of repeater without the person's yes.
+- **Q12 The list of pull request 2** (2026-12-05). The person decided the
+  `open` lines of `SKILL.md`, `structure.md` and `program.md` with their
+  counts in the runs of pull request 1 with the text:
+  - 20 lines that a task broke in at least 3 of 10 runs became `choice`:
+    `file-concern`, `file-order`, `param-limit-no-ctx`,
+    `unexported-default`, `component-fields`, `pointer-receiver`,
+    `constructor-name`, `zero-defaults`, `config-field-comment`,
+    `check-names`, `named-results`, `empty-says-why`, `provider-interface`,
+    `run-main`, `cli-error-line`, `wrap-text`, `error-no-failed-to`,
+    `cli-diagnostic-lines`, `lgr-setup` and `fix-before-nolint`.
+    `provider-interface` goes into `SKILL.md`, beside the rule of Q3.
+    The two practices of `structure.md` that failed, `strict-decode` and
+    `reject-invalid`, go into `SKILL.md` too: each edit that reads input
+    meets them. `structure.md` waits for a practice of its own moment (my
+    call).
+  - 12 other such lines went `out`, each with its reason in the inventory.
+  - 83 lines that no task broke in 3 of 10 runs got the result `kept`
+    (rule 3), and 26 lines with the tasks `none` went `out`. `decorator`,
+    whose one task is `client`, waits for pull request 3.
+  - Of the practices with no result, the 12 with the tasks `none` went
+    `out`, and so did `platform-files`, `option-list-delim` and
+    `fs-errnotexist`, which no run met. `mask-secrets` and
+    `validate-settings` get the task `client`, and wait for its runs in
+    pull request 3.
+  - Of the practices that #522 found with no line, a late or cyclic
+    dependency through a `SetX` or `WithX` setter and the details of
+    go-flags get lines that go `out`: no task meets them. The settings of
+    an adapter as exported fields with a working zero value go `out` too,
+    by the person's answer: `component-fields` and `zero-defaults` cover
+    them. A pin of golangci-lint whose release an older Go built moves to
+    the latest release, in step 3 of *The check of a module*.
+  - The runs of 2026-12-05, with the text of pull request 2, broke four
+    `kept` lines in 3 of 10 runs or more (rule 3). The person made
+    `log-levels` a choice, and took `error-type`, `receiver-name` and
+    `file-test-pair` out, as a style with no defect.
 
 ## Approaches
 
@@ -316,7 +351,7 @@ and the lens that reads find it the same way (ADR 0009, step 7). The plan:
 | Each write or edit of a `.go` file | this file |
 | `go mod init`, or a module with no `.golangci.yml` or no `check` target | *The check of a module*, in this file |
 | A new package or folder, a new layer, or a call across packages | `structure.md` |
-| A `main` package: its options, signals and shutdown | `program.md` |
+| Each write or edit of a `main` package | `program.md` |
 | A file that imports `net/http` | `http.md` |
 | A file that imports `database/sql`, `sqlx` or a SQL driver | `storage.md` |
 | A `go` statement, a channel or a `sync` type; a file that imports `os/exec` or writes files | `concurrency.md` |
@@ -328,9 +363,9 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7 and for the
-rule for tests of Q9: what to use, and at which moment. The reasons stay in
-#522 and in the new PDR. With
+A section of `SKILL.md`, one line for each decision of Q1 to Q7 and Q12, and
+for the rule for tests of Q9: what to use, and at which moment. The reasons
+stay in #522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
 of the skill is the agent's pick after a no, and the first option of the
 question after a yes. A module that consistently uses another library keeps
@@ -357,7 +392,14 @@ reason that a step puts in a comment goes in the commit message. The steps:
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
    as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
-   binary as its docs say, not with `go install` or `go tool`. A release of
+   binary with `lint-install` of the fragment below, not with `go install`
+   or `go tool`. When `golangci-lint version` then names an older Go release
+   than `go version` in the module's folder, as go1.25 against go1.27 but
+   not go1.27.0 against go1.27.4, move the pin to the latest release: a
+   release that an older Go built gives a typecheck issue on each import of
+   the standard library. When the latest release is older too, keep it, and
+   say in the report that these issues stay until a release that the new Go
+   built. A release of
    v2 takes no flag that only v1 has, as `--out-format`: change each such
    flag in CI and in the Makefile as the migration guide of golangci-lint
    says. A linter of a config of v2 that the pinned release does not have
@@ -455,7 +497,7 @@ document:
 
 | File | Moment | Sections of the document | Their size | Pull request |
 | --- | --- | --- | --- | --- |
-| `structure.md` | where code goes | layout, packages, architecture and layers | about 18,000 | 2 |
+| `structure.md` | where code goes | layout, packages, architecture and layers | about 18,000 | later (Q12) |
 | `program.md` | a new program | the life of a program, configuration and the command line, terminal UI | about 12,000 | 2 |
 | `tests.md` | tests | tests | about 8,500 | 3 |
 | `http.md` | HTTP | HTTP services and web UI | about 5,100 | 3 |
@@ -484,8 +526,8 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, and the rule for
-  tests of Q9); `practice`, whose
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, and the rule
+  for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
 - `file`: the file of the map where the rule goes when it passes.
@@ -505,9 +547,9 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 do not decide is `open`,
-as a `run` function in `main` (my call). The builder sets the kind of each
-line, and the person can change it (rule 5).
+rule of shape, name, order or structure that Q1 to Q7 and Q12 do not decide
+is `open`, as a `run` function in `main` (my call). The builder sets the kind
+of each line, and the person can change it (rule 5).
 
 The rules of the inventory:
 
@@ -519,7 +561,11 @@ The rules of the inventory:
    result `lint` and no sentence.
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
-   person's reason.
+   person's reason. A line that no task broke in 3 of 10 runs with the text
+   can get the result `kept` instead (Q12): it gets no sentence, and its
+   tasks stay, so each later stage counts it again. A `kept` line that a
+   task breaks in 3 of 10 runs goes to the person again, in the list of
+   rule 5.
 4. A line with the tasks `none` goes to the person in the same list: a new
    task, or `out`. In the plan, the terminal UI and server-sent events have no
    task.
@@ -683,7 +729,7 @@ file that its task reads changed since.
 | Pull request | It adds | Runs |
 | --- | --- | --- |
 | 1 | the machine part and the house choices: `SKILL.md` with the table, the house choices and the check of a module; `golangci.yml`; the README; the lens line and the Go tasks of the load eval; the eval, its checks, the inventory and the reference service; the new PDR and the line in PDR 0009 | the pilot; 10 `service` and 10 `cli` on the base; 10 `service` and 10 `cli` with the text: about 40 |
-| 2 | the practices of each edit in `SKILL.md`, and `structure.md` and `program.md`: each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
+| 2 | the practices of each edit in `SKILL.md`, and `program.md` (Q12): each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
 | 3 | `tests.md`, `http.md`, `storage.md` | 10 `client` on the base; 10 `service` and 10 `client` |
 | 4 | `concurrency.md`, `library.md` | 10 `library` on the base; 10 `client`, 10 `cli` and 10 `library` |
 | 5 | `release.md` | 10 `release` on the base; 10 `release` |

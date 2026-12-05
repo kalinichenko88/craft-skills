@@ -168,4 +168,30 @@ for dir in judge/cli-positive judge/cli-negative judge/service-negative; do
     fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
 done
 
+# lint-install of reference/Makefile is the recipe of the fragment in
+# SKILL.md (#532). With a curl that fails, make fails; with a curl that prints
+# a script, sh runs that script with -b, the folder and the version.
+recipe() { awk '/^lint-install:/ { on = 1; next } on && /^\t/ { print; next } on { exit }' "$1"; }
+awk '/^```make$/ { on = 1; next } /^```$/ { on = 0 } on' "$root/skills/go-conventions/SKILL.md" >"$tmp/fragment.mk"
+[ -n "$(recipe "$tmp/fragment.mk")" ] && [ "$(recipe "$fixtures/reference/Makefile")" = "$(recipe "$tmp/fragment.mk")" ] ||
+  fail 'lint-install of reference/Makefile is not the recipe of SKILL.md' "$(recipe "$fixtures/reference/Makefile")"
+mkdir "$tmp/curl-fails" "$tmp/curl-prints"
+cat >"$tmp/curl-fails/curl" <<'EOF'
+#!/bin/sh
+echo 'curl: (22) The requested URL returned error: 404' >&2
+exit 22
+EOF
+cat >"$tmp/curl-prints/curl" <<'EOF'
+#!/bin/sh
+echo 'echo "args: $*"'
+EOF
+chmod +x "$tmp/curl-fails/curl" "$tmp/curl-prints/curl"
+version=$(sed -n 's/^GOLANGCI_LINT_VERSION := //p' "$fixtures/reference/Makefile")
+if PATH="$tmp/curl-fails:$PATH" make -s -C "$fixtures/reference" lint-install GOLANGCI_LINT_DIR="$tmp/bin" >"$tmp/install.out" 2>&1; then
+  fail 'lint-install exits 0 when the download of the install script fails' "$(cat "$tmp/install.out")"
+fi
+got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-install GOLANGCI_LINT_DIR="$tmp/bin" 2>&1) ||
+  fail 'lint-install fails with a curl that prints a script' "$got"
+[ "$got" = "args: -b $tmp/bin $version" ] || fail 'lint-install gives the script other arguments' "$got"
+
 echo 'go_conventions_cases_test: ok'
