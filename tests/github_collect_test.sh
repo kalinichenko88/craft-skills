@@ -113,7 +113,27 @@ rm "$tmp/issues-sheet.json"
 bash "$scripts/collect.sh" filing '' skills/github/scout.md/ >/dev/null
 check 'filing searches each name and base name once' \
   "$(printf 'skills/github/scout.md\nscout.md')" \
-  "$(sed -n 's/^issue list .* --search \(.*\) --json.*/\1/p' "$tmp/calls")"
+  "$(grep -oE 'q[0-9]+=repo:[^ ]+ [^ ]+' "$tmp/calls" | sed 's/^[^ ]* //')"
+
+# One search finds the issues and the pull requests of a name, and one query
+# asks for the searches of 20 names, each a page at a time.
+searches() { grep -c 'search(query: ' "$tmp/calls"; }
+section() { sed -n "/^== Search: $1\$/,/^== /p" "${2%%: *}"; }
+: >"$tmp/calls"
+whole=$(bash "$scripts/collect.sh" filing scout.md typescript)
+check 'one query for the searches of two names' 1 "$(searches)"
+: >"$tmp/calls"
+paged=$(FAKE_PAGE=2 bash "$scripts/collect.sh" filing scout.md typescript)
+check 'a search page by page finds the same hits' "$(section scout.md "$whole")" "$(section scout.md "$paged")"
+check 'one query a page' "$(jq -s '(.[0] + .[1]) | length | (. + 1) / 2 | ceil' "$fixtures/issues-scout.md.json" "$fixtures/prs-scout.md.json")" "$(searches)"
+: >"$tmp/calls"
+bash "$scripts/collect.sh" filing $(seq 1 21) >/dev/null
+check 'one query for every 20 names' 2 "$(searches)"
+check 'no cut below 1,001 hits' '' "$(FAKE_HITS=1000 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000' || true)"
+check 'a cut past 1,000 hits' "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name." \
+  "$(FAKE_HITS=1001 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000')"
+FAKE_FAIL='search(query: ' bash "$scripts/collect.sh" filing scout.md >/dev/null 2>&1 &&
+  fail 'filing exits 0 when a search fails'
 
 # A failed query leaves no file behind.
 collects() { find "$tmp" -maxdepth 1 -name 'collect.*' | wc -l | tr -d ' '; }

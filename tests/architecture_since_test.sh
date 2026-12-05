@@ -65,6 +65,10 @@ want=$(printf '%s\n' 'I-1 FAIL' \
   'I-3 PASS' '  new debt src/many 5')
 run "$repo3" --new-since "$base" HEAD
 check 'new since the base' "1 $want" "$code $out"
+# A run lists the code files of a commit once, whatever the count of checks:
+# git grep -c runs once on the branch and once on the base.
+GIT_TRACE=$tmp/trace run "$repo3" --new-since "$base" HEAD
+check 'one listing of each commit' 2 "$(grep -c 'built-in: git grep .* -c -e' "$tmp/trace")"
 run "$repo3" --new-since "$base"
 check 'new since the base, working tree' "1 $want" "$code $out"
 run "$repo3" --new-since "$first" "$first"

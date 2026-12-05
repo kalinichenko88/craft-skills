@@ -34,10 +34,31 @@ list() {
   if [ -f "$FAKE/$f" ]; then f=$FAKE/$f; else f=$FIXTURES/$f; fi
   if [ -f "$f" ]; then jq -r "$filter" "$f"; else echo '[]' | jq -r "$filter"; fi
 }
+# A search answers each name, its variable q<i>, from issues-<name>.json and
+# prs-<name>.json, as one search of GitHub finds both, in pages of $FAKE_PAGE
+# hits; the cursor is the offset of the next page. $FAKE_HITS, when set, is
+# the count of hits that GitHub gives.
+searches() {
+  local v k name after
+  for v in "$@"; do
+    case $v in q[0-9]*=*) ;; *) continue ;; esac
+    k=${v%%=*} name=${v#*=}
+    case $name in "repo:kalinichenko88/agent-skills "*) name=${name#* } ;; *) name=none ;; esac
+    after=$(grep -oE "s${k#q}: search\(query: \\\$$k, type: ISSUE, first: 100, after: \"[0-9]+\"" <<<"$*" | grep -oE '[0-9]+"$' | tr -d '"')
+    for f in issues prs; do
+      if [ -f "$FAKE/$f-$name.json" ]; then cat "$FAKE/$f-$name.json"; elif [ -f "$FIXTURES/$f-$name.json" ]; then cat "$FIXTURES/$f-$name.json"; else echo '[]'; fi
+    done | jq -s --arg s "s${k#q}" --argjson k "${after:-0}" --argjson p "${FAKE_PAGE:-100}" --arg hits "${FAKE_HITS:-}" '
+      ([.[0][] | {__typename: "Issue", number, title, state, stateReason, labels: {nodes: .labels}}]
+        + [.[1][] | {__typename: "PullRequest", number, title, state}]) as $all
+      | {($s): {issueCount: (if $hits == "" then ($all | length) else ($hits | tonumber) end),
+          pageInfo: {hasNextPage: ($all | length > $k + $p), endCursor: ($k + $p | tostring)}, nodes: $all[$k:$k + $p]}}'
+  done | jq -s '{data: add}'
+}
 case "$1 $2" in
   'api repos/{owner}/{repo}') echo kalinichenko88/agent-skills ;;
   'api user') echo kalinichenko88 ;;
   'api graphql')
+    case "$*" in *'search(query: '*) searches "$@" | jq -r "$filter"; exit ;; esac
     # As GitHub, only the issues that the query asks for.
     asked=$(grep -oE 'n[0-9]+: issueOrPullRequest' <<<"$*" | cut -d: -f1 | jq -Rsc 'split("\n") - [""]')
     jq --argjson asked "$asked" 'if $asked == [] then . else

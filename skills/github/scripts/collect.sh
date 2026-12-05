@@ -163,7 +163,7 @@ size() {
 # Appends every open title, and a section of hits for each name, to $file;
 # adds the numbers of the hits to $hits.
 titles_and_searches() {
-  local name issues prs
+  local name names=() hit todo got='' page i c q vars args issues prs
   {
     echo "== Open issues"
     echo
@@ -173,27 +173,46 @@ titles_and_searches() {
   } >>"$file"
   # Each name once, and the base name of a path. An empty name would search
   # for everything.
-  printf '%s\n' "$@" | sed 's:/*$::' |
-    awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }' |
-    while IFS= read -r name; do
-      # The search takes the repository from --repo: from the remote, it sends
-      # the old name of a renamed repository, and the search finds nothing.
-      issues=$(gh issue list --repo "$repo" --state all --limit 1000 --search "$name" \
-        --json number,title,labels,state,stateReason --jq "$defs"'.[] | line')
-      prs=$(gh pr list --repo "$repo" --state all --limit 1000 --search "$name" \
-        --json number,title,state --jq '.[] | "PR #\(.number) \(.title) \(.state | ascii_downcase)"')
-      {
-        echo
-        echo "== Search: $name"
-        echo
-        [ -z "$issues$prs" ] && echo "none"
-        [ -z "$issues" ] || echo "$issues"
-        [ -z "$prs" ] || echo "$prs"
-        [ "$(echo "$issues" | wc -l)" -lt 1000 ] && [ "$(echo "$prs" | wc -l)" -lt 1000 ] ||
-          echo "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name."
-      } >>"$file"
-      printf '%s\n%s\n' "$issues" "$prs" | numbers open >>"$hits"
-    done
+  while IFS= read -r name; do names+=("$name"); done < <(printf '%s\n' "$@" | sed 's:/*$::' |
+    awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }')
+  # One search for each name finds its issues and pull requests together, in
+  # GitHub's order. A query a round asks for 20 searches, each its next page
+  # of 100 hits, until none has one more. todo holds <i><TAB><cursor>, got
+  # holds <i><TAB>I or P<TAB><line> and <i><TAB>n<TAB><hits>, where <i> is the
+  # index of the name. A name goes as a variable, never into the query's text.
+  # The search names the repository that collect.sh resolved: from the remote,
+  # gh sends the old name of a renamed repository, and the search finds nothing.
+  hit='__typename ... on Issue { number title state stateReason labels(first: 20) { nodes { name } } } ... on PullRequest { number title state }'
+  todo=$(for i in "${!names[@]}"; do printf '%s\t\n' "$i"; done)
+  while [ -n "$todo" ]; do
+    q='' vars='' args=()
+    while IFS=$'\t' read -r i c; do
+      vars="$vars, \$q$i: String!"
+      q="$q s$i: search(query: \$q$i, type: ISSUE, first: 100${c:+, after: \"$c\"}) { issueCount pageInfo { hasNextPage endCursor } nodes { $hit } }"
+      args+=(-f "q$i=repo:$repo ${names[$i]}")
+    done < <(head -20 <<<"$todo")
+    page=$(gh api graphql "${args[@]}" -f query="query(${vars#, }) { $q }" --jq "$defs"'.data | to_entries[]
+      | (.key | ltrimstr("s")) as $i | .value
+      | (.nodes[] | select(.number) | "\($i)\t\(if .__typename == "PullRequest" then "P" else "I" end)\t\(line)"),
+        "\($i)\tn\t\(.issueCount)", (.pageInfo | select(.hasNextPage) | "\($i)\tc\t\(.endCursor)")')
+    got=$got$(grep -v '^[0-9]*	c	' <<<"$page" || true)$'\n'
+    todo=$({ sed 1,20d <<<"$todo"; sed -n 's/^\([0-9]*\)	c	/\1	/p' <<<"$page"; })
+  done
+  for i in "${!names[@]}"; do
+    issues=$(I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "I" { sub(/^[^\t]*\t[^\t]*\t/, ""); print }' <<<"$got")
+    prs=$(I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "P" { sub(/^[^\t]*\t[^\t]*\t/, ""); print }' <<<"$got")
+    {
+      echo
+      echo "== Search: ${names[$i]}"
+      echo
+      [ -z "$issues$prs" ] && echo "none"
+      [ -z "$issues" ] || echo "$issues"
+      [ -z "$prs" ] || echo "$prs"
+      I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "n" { n = $3 } END {
+        if (n > 1000) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got"
+    } >>"$file"
+    printf '%s\n%s\n' "$issues" "$prs" | numbers open >>"$hits"
+  done
 }
 
 [ $# -ge 1 ] || usage
