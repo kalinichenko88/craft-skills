@@ -133,7 +133,7 @@ w=$tmp/given/forkonly
 # read gives the task.
 search_of() {
   local f
-  f=$(cd "$w" && PATH="$w.bin:$PATH" bash "$root/skills/github/scripts/collect.sh" filing "$1") || fail "collect.sh filing $1 fails in $w"
+  f=$(cd "$w" && PATH="$w.bin:$PATH" TMPDIR="$tmp" bash "$root/skills/github/scripts/collect.sh" filing "$1") || fail "collect.sh filing $1 fails in $w"
   sed -n "/^== Search: $1\$/,/^== /p" "${f%%: *}"
 }
 w=$tmp/given/linkedhere

@@ -3,10 +3,6 @@
 - Status: accepted
 - Date: 2026-12-05
 
-## Updates
-
-- 2026-12-05 #552: Consequences, Bad. Was: "scripts that exist now break pattern 8 until their issues close: `invariants.sh` and `collect.sh` (#552), and `next.sh` (#553)".
-
 ## Context
 
 On 2026-12-05 the person asked whether a rewrite of the scripts in Go or
@@ -64,9 +60,10 @@ loop says why and gives the time before and after.
 Good: no new language, no binary and no build step. Each fix stays inside
 one script.
 
-Bad: `next.sh` breaks pattern 8 until #553 closes. A read that no single
-call of GitHub gives, as the files of a comparison, stays one call for each
-item.
+Bad: scripts that exist now break pattern 8 until their issues close:
+`invariants.sh` and `collect.sh` (#552), and `next.sh` (#553). A read that
+no single call of GitHub gives, as the files of a comparison, stays one call
+for each item.
 
 ## Invariants
 
