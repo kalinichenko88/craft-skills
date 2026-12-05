@@ -265,6 +265,28 @@ help with practices that a model does not know, and cost about 20% more).
   option 1 in *The worth of the task*. With them: #522 goes ahead of M7 and
   M8; lgr v0.12.4 or later; no text or code copied from the source projects;
   no issue to the author of repeater without the person's yes.
+- **Q12 The list of pull request 2** (2026-12-05). The person decided the
+  `open` lines of `SKILL.md`, `structure.md` and `program.md` with their
+  counts in the runs of pull request 1 with the text:
+  - 20 lines that a task broke in at least 3 of 10 runs became `choice`:
+    `file-concern`, `file-order`, `param-limit-no-ctx`,
+    `unexported-default`, `component-fields`, `pointer-receiver`,
+    `constructor-name`, `zero-defaults`, `config-field-comment`,
+    `check-names`, `named-results`, `empty-says-why`, `provider-interface`,
+    `run-main`, `cli-error-line`, `wrap-text`, `error-no-failed-to`,
+    `cli-diagnostic-lines`, `lgr-setup` and `fix-before-nolint`.
+    `provider-interface` goes into `SKILL.md`, beside the rule of Q3.
+    The two practices of `structure.md` that failed, `strict-decode` and
+    `reject-invalid`, go into `SKILL.md` too: each edit that reads input
+    meets them. `structure.md` waits for a practice of its own moment (my
+    call).
+  - 12 other such lines went `out`, each with its reason in the inventory.
+  - 83 lines that no task broke in 3 of 10 runs got the result `kept`
+    (rule 3), and 27 lines with the tasks `none` went `out`.
+  - Of the practices with no result, the 12 with the tasks `none` went
+    `out`, and so did `platform-files`, `option-list-delim` and
+    `fs-errnotexist`, which no run met. `mask-secrets` and
+    `validate-settings` wait for the `client` task of pull request 3.
 
 ## Approaches
 
@@ -519,7 +541,11 @@ The rules of the inventory:
    result `lint` and no sentence.
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
-   person's reason.
+   person's reason. A line that no task broke in 3 of 10 runs with the text
+   can get the result `kept` instead (Q12): it gets no sentence, and its
+   tasks stay, so each later stage counts it again. A `kept` line that a
+   task breaks in 3 of 10 runs goes to the person again, in the list of
+   rule 5.
 4. A line with the tasks `none` goes to the person in the same list: a new
    task, or `out`. In the plan, the terminal UI and server-sent events have no
    task.
