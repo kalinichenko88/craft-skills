@@ -72,6 +72,9 @@ starts and what you get.
 - [`craft:writing`](skills/writing/README.md) — a pull request description,
   a README or a post that says only what its input holds, with the list of
   what each claim stands on.
+- [`craft:readme`](skills/readme/README.md) — the front of a repository: a
+  README that tells a visitor what it is and why to use it, a CONTRIBUTING
+  with the steps, the licence, the description and the topics.
 - [`craft:typescript-conventions`](skills/typescript-conventions/README.md) —
   house TypeScript style.
 - [`craft:react-conventions`](skills/react-conventions/README.md) — layers and
