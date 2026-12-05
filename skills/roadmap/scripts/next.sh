@@ -8,12 +8,13 @@
 #
 # The label defaults to bug. The file holds each candidate's body and the
 # paths it cites, and the files of each piece of work in progress: an open
-# PR's files (past 100, the whole list from REST), else the compare of each
-# linked branch with the default branch; an issue with neither gets "no diff
-# yet" and its body.
+# PR's files (past 100, the whole list), else the compare of each linked
+# branch with the default branch; an issue with neither gets "no diff yet" and
+# its body.
 #
 # Needs only bash, gh and awk.
 
+# shellcheck disable=SC2016 # the single-quoted $ are jq's and GraphQL's
 set -euo pipefail
 
 [ $# -le 1 ] || {
@@ -22,12 +23,34 @@ set -euo pipefail
 }
 dir=$(dirname "$0")
 
+# graphql <fields> <filter>: one GraphQL query for the fields of the
+# repository, each with an alias, filtered by gh's own --jq.
+graphql() {
+  gh api graphql -F owner='{owner}' -F name='{repo}' --jq "$2" \
+    -f query="query(\$owner: String!, \$name: String!) { repository(owner: \$owner, name: \$name) { $1 } }"
+}
+
 prs=$(bash "$dir/read.sh" prs)
-while read -r n; do
-  files=$(gh api "repos/{owner}/{repo}/pulls/$n/files?per_page=100" --paginate --jq '.[].filename' | paste -sd, -)
-  # Through ENVIRON, not -v, which would read a backslash in a path as an escape.
-  prs=$(F=$files awk -F'\t' -v OFS='\t' -v n="$n" '$1 == "pr" && $2 == n { $5 = ENVIRON["F"] } 1' <<<"$prs")
-done < <(awk -F'\t' '$1 == "pr" && $6 > 100 { print $2 }' <<<"$prs")
+# The files of each open PR past 100: one query a round for 20 of them, each
+# with its next page of 100 files, until none has one more. todo holds
+# number<TAB>cursor, got holds f<TAB>number<TAB>path.
+todo=$(awk -F'\t' '$1 == "pr" && $6 > 100 { print $2 "\t" }' <<<"$prs")
+got=''
+while [ -n "$todo" ]; do
+  q=''
+  while IFS=$'\t' read -r n c; do
+    q="$q p$n: pullRequest(number: $n) { number files(first: 100${c:+, after: \"$c\"}) { pageInfo { hasNextPage endCursor } nodes { path } } }"
+  done < <(head -20 <<<"$todo")
+  page=$(graphql "$q" '.data.repository[] | .number as $n
+    | (.files.nodes[]? | "f\t\($n)\t\(.path)"), (.files.pageInfo | select(.hasNextPage) | "\($n)\t\(.endCursor)")')
+  got=$got$(grep '^f	' <<<"$page" || true)$'\n'
+  todo=$({ sed 1,20d <<<"$todo"; grep -v '^f	' <<<"$page" || true; })
+done
+# Through stdin, not -v, which would read a backslash in a path as an escape.
+prs=$(printf '%s%s\n' "$got" "$prs" | awk -F'\t' -v OFS='\t' '
+  !NF { next }
+  $1 == "f" { p = $0; sub(/^f\t[^\t]*\t/, "", p); f[$2] = ($2 in f ? f[$2] "," : "") p; next }
+  $1 == "pr" && ($2 in f) { $5 = f[$2] } 1')
 list=$(bash "$dir/read.sh" milestones)
 issues=$(bash "$dir/read.sh" issues "${1:-bug}")
 out=$(printf '%s\n%s\n%s\n' "$list" "$issues" "$prs" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/next.awk")
@@ -45,10 +68,24 @@ cites() {
     }
   } END { if (all != "") print "cites: " all }'
 }
+# bodies <n>...: each line of the bodies of the issues, as <n><TAB><line>,
+# from one query for every 20 issues.
+bodies() {
+  local q n
+  while [ $# -gt 0 ]; do
+    q=''
+    for n in "${@:1:20}"; do q="$q i$n: issue(number: $n) { number body }"; done
+    graphql "$q" '.data.repository[] | .number as $n | "\($n)\t" + (.body | gsub("\n"; "\n\($n)\t"))' || return
+    shift $(($# < 20 ? $# : 20))
+  done
+}
+want=$(grep '^want	' <<<"$out" || true)
+# The bodies of the candidates and of the work in progress, read once.
+# shellcheck disable=SC2046 # one number per word
+texts=$(bodies $(awk -F'\t' '($2 == "cand" || $2 == "wip") && !seen[$3]++ { print $3 }' <<<"$want"))
 # A body line that starts with == gets a space before it: in the file, == starts
 # a section or an entry.
-# ponytail: one gh call per body, about a second each; one aliased GraphQL query if the file gets slow.
-body() { gh issue view "$1" --json body --jq .body | sed 's/^==/ ==/'; }
+body() { awk -F'\t' -v n="$1" '$1 == n { sub(/^[^\t]*\t/, ""); sub(/^==/, " =="); print }' <<<"$texts"; }
 default=''
 # A branch that cannot be compared, as one in a fork, has no diff yet.
 diff_of() {

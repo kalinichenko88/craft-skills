@@ -235,8 +235,7 @@ Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
    its pull request why no single call gives the data, and gives the time
    of the script before and after, on a repository or a tracker large
    enough to show the cost (ADR 0015). `invariants.sh` and `collect.sh`
-   (#552) and `next.sh` (#553) break this pattern until their issues
-   close.
+   break this pattern until #552 closes.
 
 ## Invariants
 

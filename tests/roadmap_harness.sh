@@ -45,6 +45,21 @@ case "$*" in
   'api graphql'*'pullRequests(states: OPEN'*) pages prs ;;
   'api graphql'*'a: issue(number'*)
     jq -nr --arg a "$a" --arg b "$b" '{data: {repository: {a: {id: "I_\($a)"}, b: {id: "I_\($b)"}}}}' | jq -r "$filter" ;;
+  # The body of issue <n> is $FAKE/body-<n>, else empty.
+  'api graphql'*' issue(number: '*)
+    for n in $(grep -oE ' issue\(number: [0-9]+' <<<"$*" | grep -oE '[0-9]+$'); do
+      if [ -f "$FAKE/body-$n" ]; then jq -Rs --argjson n "$n" '{("i\($n)"): {number: $n, body: .}}' "$FAKE/body-$n"
+      else jq -n --argjson n "$n" '{("i\($n)"): {number: $n, body: ""}}'; fi
+    done | jq -s '{data: {repository: add}}' | jq -r "$filter" ;;
+  # Every PR has the files of pr-files.json, in pages of $FAKE_PAGE; the
+  # cursor is the offset of the next page.
+  'api graphql'*'pullRequest(number: '*)
+    grep -oE 'pullRequest\(number: [0-9]+\) \{ number files\(first: 100(, after: "[0-9]+")?' <<<"$*" |
+      sed -E 's/^pullRequest\(number: ([0-9]+)\).*after: "([0-9]+)"$/\1 \2/; s/^pullRequest\(number: ([0-9]+)\).*/\1 0/' |
+      while read -r n k; do
+        jq --argjson n "$n" --argjson k "$k" --argjson p "${FAKE_PAGE:-100}" '{("p\($n)"): {number: $n, files: {
+          pageInfo: {hasNextPage: (length > $k + $p), endCursor: ($k + $p | tostring)}, nodes: [.[$k:$k + $p][] | {path: .filename}]}}}' "$(src pr-files.json)"
+      done | jq -s '{data: {repository: add}}' | jq -r "$filter" ;;
   'api graphql'*'projectsV2('*) jq -r "$filter" "$(src projects-linked.json)" ;;
   'api graphql'*'views('*) jq -r "$filter" "$(src project-views.json)" ;;
   'api graphql'*'workflows('*) jq -r "$filter" "$(src project-workflows.json)" ;;
@@ -54,10 +69,7 @@ case "$*" in
   'api repos/{owner}/{repo}/milestones/'*)
     jq --argjson n "${2##*/}" '.[] | select(.number == $n)' "$(src milestones.json)" | jq -r "$filter" ;;
   'api repos/{owner}/{repo}/compare/'*) jq -r "$filter" "$(src compare.json)" ;;
-  'api repos/{owner}/{repo}/pulls/'*/files*) jq -r "$filter" "$(src pr-files.json)" ;;
   'api repos/{owner}/{repo}'*) jq -r "$filter" "$(src repo.json)" ;;
-  'issue view'*)
-    if [ -f "$FAKE/body-$3" ]; then jq -Rs '{body: .}' "$FAKE/body-$3"; else echo '{"body": ""}'; fi | jq -r "$filter" ;;
   'issue list'*)
     for f in $(ls "$FAKE"/issues-*.json 2>/dev/null || ls "$FIXTURES"/issues-*.json); do
       jq '.data.repository.issues.nodes' "$f"

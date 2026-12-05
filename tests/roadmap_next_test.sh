@@ -169,6 +169,15 @@ out=$(bash "$scripts/next.sh")
 check 'the main path shows its top 5' 'and 2 more' "$(section 'main path' <<<"$out" | tail -1)"
 check 'the overlap file takes the whole main path' 7 \
   "$(grep -c '^==> #.*\[main path, ' "$(sed -n 's/^overlap: \([^ ]*\) .*/\1/p' <<<"$out")")"
+# The bodies come from one query for every 20 issues.
+reset
+pages 25
+printf 'Fix src/x/y.ts\n' >"$FAKE/body-25"
+: >"$FAKE/calls"
+out=$(bash "$scripts/next.sh")
+check 'one body query for every 20 issues' 2 "$(grep -c ' issue(number: ' "$FAKE/calls")"
+check 'the body of an issue past the first 20' 'cites: src/x/y.ts' \
+  "$(sed -n '/^==> #25 /,/^==> /p' "$(sed -n 's/^overlap: \([^ ]*\) .*/\1/p' <<<"$out")" | grep '^cites: ')"
 
 # The overlap file.
 overlap() { bash "$scripts/next.sh" | sed -n 's/^overlap: \([^ ]*\) .*/\1/p'; }
@@ -198,6 +207,10 @@ jq '.data.repository.pullRequests.nodes[0].closingIssuesReferences.nodes = [{num
   | .data.repository.pullRequests.nodes[0].files |= {totalCount: 150, nodes: .nodes[:1]}' "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
 check 'all the files of a large PR' "files: $(jq -r '[.[].filename] | join(", ")' "$fixtures/pr-files.json")" \
   "$(sed -n '/^==> #21 /,/^==> /p' "$(overlap)" | grep '^files: ')"
+: >"$FAKE/calls"
+check 'the files of a large PR, page by page' "files: $(jq -r '[.[].filename] | join(", ")' "$fixtures/pr-files.json")" \
+  "$(sed -n '/^==> #21 /,/^==> /p' "$(FAKE_PAGE=3 overlap)" | grep '^files: ')"
+check 'one files query a page' 2 "$(grep -c 'pullRequest(number: ' "$FAKE/calls")"
 jq '.[0].filename = "docs/a\\new.md"' "$fixtures/pr-files.json" >"$FAKE/pr-files.json"
 check 'a file name with a backslash' 'docs/a\new.md' "$(sed -n '/^==> #21 /,/^==> /p' "$(overlap)" | sed -n 's/^files: \([^,]*\),.*/\1/p')"
 # GitHub can give no file list for a PR.
