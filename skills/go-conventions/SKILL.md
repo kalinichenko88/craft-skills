@@ -9,7 +9,8 @@ A codebase that consistently does otherwise wins — match it and say so.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
-| Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces and the layout | *The house choices* below |
+| Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces, the layout, the files, the types and the errors | *The house choices* below |
+| Each write or edit of the `main` of a program: its start, its options or its stop | `main` follows the steps of `program.md` | `program.md` in this skill's base directory |
 | `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices
@@ -21,10 +22,14 @@ the first option of its question. Each library comes in with
 
 - **A program with settings** reads them with `github.com/jessevdk/go-flags`.
 - **A service or a daemon** logs with `github.com/go-pkgz/lgr`, v0.12.4 or
-  later: `main` sets it up with `lgr.SetupStdLogger`, and the code calls the
-  standard `log.Printf` with the level in the text, as `[INFO]` or `[WARN]`.
+  later: `main` sets it up with
+  `lgr.SetupStdLogger(lgr.Msec, lgr.LevelBraces, lgr.StackTraceOnError)`,
+  and adds `lgr.Debug`, `lgr.CallerFile` and `lgr.CallerFunc` in debug mode.
+  The code calls the standard `log.Printf` with the level in the text, as
+  `[INFO]` or `[WARN]`.
 - **A CLI tool** has no logger, not even the standard `log`: its
-  result goes to stdout, and its messages and errors go to stderr.
+  result goes to stdout, and each message goes to stderr as a short line
+  that starts with `error:` or `warning:`.
 - **A library** takes its logger as an interface with the one method `Logf`,
   and logs nothing when it gets none.
 - **A service with routes** registers them with
@@ -43,9 +48,11 @@ the first option of its question. Each library comes in with
   start of a process or the clock, gets an interface, not a function value
   as `now func() time.Time`. The package that calls the dependency declares
   the interface, with only the methods that it uses: the interface is the
-  seam that the tests of that package need. Pure functions and values,
-  which cross no boundary, get none. The dependency itself is tested for
-  real: SQLite in a temporary folder, a server of `httptest`.
+  seam that the tests of that package need. An interface sits beside its
+  implementations only when one package provides several of them. Pure
+  functions and values, which cross no boundary, get none. The dependency
+  itself is tested for real: SQLite in a temporary folder, a server of
+  `httptest`.
 - **The layout** follows the Go team's page "Organizing a Go module":
   `main.go` at the root, or `cmd/<name>/main.go` for several programs; the
   other packages in `internal/<area>/`; a package that other modules import
@@ -59,9 +66,41 @@ the first option of its question. Each library comes in with
   consumer needs, out of a package about something else; an import cycle to
   break; or other modules that import it. Else the code goes into a new file
   of a package that exists.
+- **A file** holds one thing, as a type with its methods or one stage of a
+  pipeline. Its parts go in this order: constants and variables, the
+  interfaces that it consumes, the main type and its constructor, its
+  methods in the order of their calls, and helpers last.
+- **A name** is exported only when code outside its package uses it. A
+  component keeps its fields unexported, and a config or a value type
+  exports its fields.
+- **A constructor** is `New` for the main type of a package, `NewX` for its
+  other types and `newX` for an unexported type. A method that checks a
+  value is `validate` or `CheckX`, and a method that fills in the defaults
+  is `withDefaults`.
+- **A zero value** means the default, which `withDefaults` or a getter
+  fills in, and a nil seam means the real implementation. Each field of a
+  config or a state struct has a short comment at the end of its line: its
+  unit, its default or the meaning of zero.
+- **A method** has a pointer receiver, and a value receiver only for a
+  small value that never changes.
+- **A function** with no `ctx` parameter takes at most three parameters.
+  Its results have names only to tell apart two results of the same type,
+  or for a deferred function that sets the error.
+- **An empty branch**, a default case that does nothing and an ignored
+  error each have a comment with the reason.
+- **An error that wraps another** names the step that failed and its
+  object, as `fmt.Errorf("open store %s: %w", path, err)`. Its text has no
+  "failed to", "error", "can't" or "unable to": the wrap already says that
+  the step failed.
+- **Input** from outside is checked where it comes in. A decoder rejects
+  unknown fields, with `DisallowUnknownFields` for JSON and
+  `KnownFields(true)` for YAML, so that a misspelt field gives an error, not
+  a zero value. An invalid value gives an error, never a default in its
+  place.
 - **Lint and format** go through golangci-lint v2 and the config of this
   skill, with gofmt -s and goimports as its formatters. Zero issues is the
-  gate, as *The check of a module* sets it up. A false finding goes out
+  gate, as *The check of a module* sets it up. An issue is fixed in the
+  code, and only a false finding goes out
   through its narrowest exclusion in the module's config of golangci-lint, a
   rule of the linter or a path, with the reason in a comment, or in the
   commit message for a `.golangci.json`. The linter leaves only when no
@@ -93,7 +132,11 @@ each reason that a step puts in a comment goes in the commit message.
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
    as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
-   binary as its docs say, not with `go install` or `go tool`. A release of
+   binary as its docs say, not with `go install` or `go tool`. When
+   `golangci-lint version` then names a Go older than the one of
+   `go version` in the module's folder, as go1.25 against go1.27, move the
+   pin to the latest release: a release that an older Go built gives a
+   typecheck issue on each import of the standard library. A release of
    v2 takes no flag that only v1 has, as `--out-format`: change each such
    flag in CI and in the Makefile as the migration guide of golangci-lint
    says. A linter of a config of v2 that the pinned release does not have
