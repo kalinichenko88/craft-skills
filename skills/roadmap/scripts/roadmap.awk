@@ -6,6 +6,7 @@ END {
   init()
   print "# Roadmap of " repo
   print ""
+  if ((t = goalnote()) != "") print t "\n"
   if (only != "") {
     section(only, 1)
     exit

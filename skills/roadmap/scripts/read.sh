@@ -7,6 +7,7 @@
 #   read.sh counts               the issue counts of the open milestones
 #   read.sh milestone <name>     the number and title of one open milestone
 #   read.sh prs                  the open pull requests
+#   read.sh goal                 the milestone that PRODUCT.md names as the goal
 #
 # The records:
 #
@@ -18,7 +19,13 @@
 #   mc    <n> <open issues> <closed issues>
 #   md    <n> <description line>
 #   pr    <n> <author|you> <closed issues|-> <files|-> <file count>
+#   goal  <path> <k of its M<k>>
 #
+# goal reads docs/PRODUCT.md, else PRODUCT.md, on the default branch. Its
+# goal is the first paragraph or list item, not a heading, that has the words
+# "current goal"; its milestone is the first M<k> after those words, as a later
+# one can be a milestone that is not made yet. With no such M<k>, it prints
+# nothing.
 # Busy is in collect.sh's words: "assigned to <login>", "label in progress",
 # "branch <name>", "PR #<n> by <login>", with you for the account gh is logged
 # in as. Your own assignee alone is not busy: an assignee says who may take an
@@ -175,6 +182,24 @@ case $1 in
         | ["pr", .number, (if .author == null then "ghost" elif .author.login == $me then "you" else .author.login end),
            ([.closingIssuesReferences.nodes[] | select(.repository.nameWithOwner == $repo) | .number | tostring] | join(",") | dash),
            ([.files.nodes[]?.path] | join(",") | dash), (.files.totalCount // 0)] | tsv)'
+    ;;
+  goal)
+    [ $# -eq 1 ] || usage
+    query='query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    docs: object(expression: "HEAD:docs/PRODUCT.md") { ... on Blob { text } }
+    root: object(expression: "HEAD:PRODUCT.md") { ... on Blob { text } }
+  }
+}'
+    gh api graphql -F owner='{owner}' -F name='{repo}' -f query="$query" --jq "$tsv"'
+      def blocks: reduce (gsub("\r"; "") | split("\n")[]) as $l ([];
+        if ($l | test("^\\s*$|^#+\\s")) then . + [""]
+        elif ($l | test("^\\s*([-*+]|[0-9]+[.)])\\s")) then . + [$l]
+        elif length == 0 then [$l]
+        else .[length - 1] += " " + $l end);
+      .data.repository | (if .docs.text then ["docs/PRODUCT.md", .docs.text] elif .root.text then ["PRODUCT.md", .root.text] else empty end) as [$path, $text]
+      | first($text | blocks[] | select(test("(?i)current goal")) | sub("(?i)^.*?current goal"; ""))
+      | first(scan("\\bM([0-9]+)\\b")) | ["goal", $path, .[0]] | tsv'
     ;;
   *) usage ;;
 esac
