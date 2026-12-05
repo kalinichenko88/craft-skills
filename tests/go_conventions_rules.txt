@@ -125,7 +125,7 @@ seam-restore	practice	tests.md	judge	service,client,cli,library		A test that cha
 edge-through-ports	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	A handler reaches the outside world only through the interfaces that it declares.
 orchestration-bounds	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration imports no adapter, reads no flag and never writes to os.Stdout.
 no-forwarding-layer	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	The handlers of a CRUD service call the store interface, and an orchestration layer comes only with real rules, never to pass calls on.
-consumer-interface	choice	SKILL.md	judge	service,client,cli,library	text	Each consumer defines its own interface for a dependency, limited to the methods it needs.
+consumer-interface	choice	SKILL.md	judge	service,client,cli,library	text	Each consumer defines its own interface for a dependency, limited to the methods it needs, unless one package provides several implementations beside their interface.
 boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, the start of a process or the clock, gets an interface, not a function value, and pure functions and values get none.
 real-dependency-test	choice	SKILL.md	judge	service,client,cli	text	The dependency itself is tested for real, as SQLite in a temporary folder or a server of httptest.
 small-port	open	structure.md	judge	service,client,cli	kept 8/10 service 2026-12-03	An interface has few methods, one to three as a rule.
