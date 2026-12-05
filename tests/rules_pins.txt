@@ -359,3 +359,12 @@ skills/review-loop/SKILL.md|correct a wrong range or tree, and send its reader o
 # detail in it from a source that is not theirs, as the name of a customer.
 skills/github/SKILL.md|A log, a file or notes that the person gives you for the work, with their consent too: do not offer to publish them.
 skills/github/SKILL.md|and a text that the person asks you to put there unasked, as a post or an issue that they dictate, except a detail in it from a source that is not their own.
+
+# #456: tracker.md, take-in.md and merge.md gave the citations prompt as its
+# `Job:` and `Tree:` lines, and citations.md needs the file and the collector
+# too: a scout sent with these two lines alone answered that it did not run
+# the check. Of 94 citations prompts in the recorded sessions of 2026-11-18
+# to 2026-12-02, 15 had no `File:` line or no `Collector:` line: 6 of 15 at
+# take-in and 9 of 79 at *Finishing*. The prompt is a block of its own, with
+# each of its lines.
+skills/github/tracker.md|Read <dir>/citations.md and do what it says. Job: citations #91. File: <the path collect.sh printed> Collector: bash <dir>/scripts/collect.sh Tree: <the worktree>
