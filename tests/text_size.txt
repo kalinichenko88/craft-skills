@@ -13,8 +13,8 @@
 # itself, or a duplicate held for its reproduction, is not on a flow line.
 6042 rules.md
 3087 skills/architecture/adrs.md
-10513 skills/architecture/first-file.md
-4637 skills/architecture/invariants.md
+10675 skills/architecture/first-file.md
+4661 skills/architecture/invariants.md
 16886 skills/architecture/SKILL.md
 3238 skills/debt/instructions-lens.md
 17757 skills/debt/SKILL.md

@@ -70,8 +70,8 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   wrong call, no git repository, a line that the script cannot read, a
   `Check:` or `debt` line outside an invariant, a code fence that does not
   close, an indented code fence with a closing line 1 to 3 columns past its
-  opening line, a path with no code file outside its `except` paths, a
-  pattern or a path that git rejects, two invariants with one number, no
+  opening line, a path with no code file outside its `except` paths in a
+  tree that has code, a pattern or a path that git rejects, two invariants with one number, no
   `checks.awk` beside the script, or no debt skill beside this one. Correct
   the call, the line in the architecture file, or the install. A path with
   no code file, or a pattern or a path that git rejects, stops only the

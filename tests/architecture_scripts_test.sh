@@ -121,6 +121,38 @@ check 'each cause, past the first' "2 $(printf '%s\n' 'invariants.sh: I-1: no co
   "$code $(grep '^invariants' <<<"$err")
 $out"
 
+# A repository with no code file at all, as one that holds only Markdown
+# before its first code (#265): a check of a path with no code file says "no
+# code yet", and the run exits 0. Git still rejects a path or a pattern. From
+# the first code file on, the path with no code file is an error again.
+md=$tmp/md
+new_repo "$md"
+mkdir "$md/docs"
+printf '%s\n' '- **I-1.** No code file in apps/ has more than 400 lines.' '  Check: lines 400 in `apps/`.' \
+  '- **I-2.** Only apps/api calls fetch.' '  Check: grep `fetch\(` in `apps/` except `apps/api/`.' \
+  '- **I-3.** A folder of apps/ holds at most 10 code files.' '  Check: files 10 in `apps/`.' \
+  '- **I-4.** Modules talk through their index files.' >"$md/docs/ARCHITECTURE.md"
+echo '# A plan' >"$md/README.md"
+commit "$md" 'add the docs'
+want=$(printf '%s\n' 'I-1 no code yet' 'I-2 no code yet' 'I-3 no code yet' 'I-4 review only')
+run "$md"
+check 'no code yet' "0 $want" "$code $err$out"
+run "$md" HEAD
+check 'no code yet at a ref' "0 $want" "$code $err$out"
+printf '%s\n' '- **I-1.** No fetch.' '  Check: grep `fetch(` in `apps/`.' '- **I-2.** No fetch.' '  Check: grep `fetch\(` in `../x/`.' \
+  '- **I-3.** No fetch.' '  Check: grep `fetch\(` in `apps/`.' >"$md/docs/ARCHITECTURE.md"
+run "$md"
+check 'no code yet, and git rejects' "2 $(printf '%s\n' 'invariants.sh: I-1: git grep failed' 'invariants.sh: I-2: git grep failed' 'I-3 no code yet')" \
+  "$code $(grep '^invariants' <<<"$err")
+$out"
+mkdir "$md/scripts"
+echo 'echo hi' >"$md/scripts/a.sh"
+git -C "$md" checkout -q -- docs
+run "$md"
+check 'the first code file' "2 $(printf '%s\n' 'invariants.sh: I-1: no code file under apps/' 'invariants.sh: I-2: no code file under apps/' \
+  'invariants.sh: I-3: no code file under apps/' 'I-4 review only')" "$code $err
+$out"
+
 # A debt line belongs to the Check: line of its invariant wherever it stands
 # in the block after it. A line that the script would drop changes what a
 # check means, so the run leaves its invariant out: a debt line with no
