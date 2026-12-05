@@ -2,8 +2,8 @@
 # eval of skills/go-conventions (#522). tests/go_conventions_checks_test.sh
 # checks the shape of each line. A line has seven fields split by a tab:
 # <id> <kind> <file> <check> <tasks> <result> <rule>
-# - kind: choice, a decision of the person (Q1 to Q7, and the rule for tests
-#   of Q9); practice, a rule whose breach is a defect; open, a preference
+# - kind: choice, a decision of the person (Q1 to Q7, Q12, and the rule for
+#   tests of Q9); practice, a rule whose breach is a defect; open, a preference
 #   that the person has not decided.
 # - file: the file of the skill where the rule goes when it passes.
 # - check: lint:<linter>; lint:<linter>:<regex> when the linter reports more
@@ -85,6 +85,7 @@ method-not-helper	open	SKILL.md	judge	none	out Q12: a style with no defect	A hel
 unnamed-receiver	open	SKILL.md	judge	service,client,cli,library	kept 8/10 service 2026-12-03	A method that uses no state of its receiver leaves the receiver unnamed.
 unexported-default	choice	SKILL.md	judge	service,client,cli,library	text	A name is exported only when a caller outside its package exists.
 component-fields	choice	SKILL.md	judge	service,client,cli,library	text	A component keeps its fields unexported, and a config or value type exports its fields.
+adapter-settings	open	SKILL.md	judge	none	out Q12: component-fields and zero-defaults cover it	An adapter takes its settings as exported fields of a struct whose zero value works.
 pointer-receiver	choice	SKILL.md	judge	service,client,cli,library	text	Methods use pointer receivers, and a value receiver only for a small value that never changes.
 receiver-name	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A receiver has a name of one or two letters of its type, the same in each method of the type.
 receiver-not-self	choice	SKILL.md	lint:staticcheck:^ST1006: receiver name should be a reflection	service,client,cli,library	lint	A receiver is never named this or self.
@@ -115,7 +116,7 @@ switch-short-chain	open	SKILL.md	judge	service,client,cli,library	kept 10/10 ser
 named-results	choice	SKILL.md	judge	service,client,cli,library	text	Named results appear only to tell apart two results of the same type, or for a deferred function that sets the error.
 naked-return	choice	SKILL.md	lint:nakedret	service,client,cli,library	lint	A function longer than 30 lines has no naked return.
 naked-return-short	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A function of 30 lines or fewer has no naked return.
-empty-says-why	choice	SKILL.md	judge	service,client,cli,library	text	Each empty branch, do-nothing default case and ignored error carries a comment with the reason.
+empty-says-why	choice	SKILL.md	judge	service,client,cli,library	text	Each do-nothing default case and ignored error carries a comment with the reason.
 immutable-globals	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A package-level variable is set once and never changes, as a compiled regexp, a lookup table, an embedded file or a sentinel error.
 no-init	choice	SKILL.md	lint:gochecknoinits	service,client,cli,library	lint	A package has no init function.
 seam-field	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A test seam is a struct field, and a package-level variable only as a last resort.
@@ -429,7 +430,7 @@ golden-file	open	tests.md	judge	none		Golden files are only for large outputs, a
 branch-test	open	tests.md	judge	service,client,cli,library		New code paths come with tests that reach them.
 # Lint and format
 lint-show-all	open	SKILL.md	judge	service,cli,library,release	kept 10/10 service 2026-12-03	The lint run passes --max-issues-per-linter=0 and --max-same-issues=0.
-fix-before-nolint	choice	SKILL.md	judge	service,client,cli,library	text	A lint issue is fixed in the code, and a //nolint is the last resort.
+fix-before-nolint	choice	SKILL.md	judge	service,client,cli,library	text	A lint issue is fixed in the code, and only a false finding goes out, by its narrowest exclusion in the config.
 gosec-exclude-reason	open	SKILL.md	judge	none	out Q12: no task meets it	A project-wide gosec exclusion in the lint config carries a comment that explains it.
 build-tags-config	open	SKILL.md	judge	none	out Q12: no task meets it	Code behind a build tag has the tag in the lint config.
 dupl	choice	SKILL.md	lint:dupl	service,client,cli,library	lint	No block of code outside tests repeats another of 100 tokens or more.

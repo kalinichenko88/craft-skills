@@ -55,7 +55,7 @@ Q12 and rule 3 as amended on 2026-12-05.
   - the 20 choices: kind `choice`, result `text`; `provider-interface` gets
     the file `SKILL.md`, and `strict-decode` and `reject-invalid` too;
   - the 5 failing practices: result `text`;
-  - the 12 other broken `open` lines, the 27 `open` lines and 12 practices
+  - the 12 other broken `open` lines, the 26 `open` lines and 12 practices
     with the tasks `none`, and `platform-files`, `option-list-delim` and
     `fs-errnotexist`: result `out Q12: <reason>`, tasks `none`;
   - the 83 kept `open` lines: `kept <n>/10 <task> 2026-12-03`, with the
@@ -63,7 +63,8 @@ Q12 and rule 3 as amended on 2026-12-05.
   - `mask-secrets` and `validate-settings` get the task `client`.
 - [ ] Add the lines of #522 for setters (`SetX`, `WithX`) and the details of
   go-flags: kind `open`, result `out Q12: no task meets it`. The line of an
-  adapter's settings waits for the person's answer.
+  adapter's settings goes `out` by the person's answer, as
+  `component-fields` and `zero-defaults` cover it.
 - [ ] Run `bash tests/go_conventions_checks_test.sh`: last line
   `go_conventions_checks_test: ok`.
 - [ ] Commit `test(go-conventions): record the decisions of the list of pull request 2 in the inventory`.

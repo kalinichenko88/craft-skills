@@ -48,9 +48,10 @@ it and says so.
   is one release, as `vX.Y.Z`, and CI, when the module has it, pins the same
   release. A pin of v1 moves to the latest release, and a pin of v2 as
   `vX.Y` to the latest patch of that `vX.Y`. A pin whose release an older Go
-  built than the module's moves to the latest release too, and
-  `lint-install` stops when the download of the install script fails. Each flag that only v1 has
-  changes to its v2 form, in CI and in the Makefile. The agent converts a
+  built than the one of `go version` moves to the latest release too, and
+  `lint-install` stops when the download of the install script fails. Each
+  flag that only v1 has changes to its v2 form, in CI and in the Makefile.
+  The agent converts a
   config of v1 with `golangci-lint migrate` and the migration guide, and
   copies back its comments. Each enabled linter that the pinned release has
   under no name leaves the config, with its reason. Last, the agent checks the config
@@ -82,10 +83,10 @@ each run with it. The runs that break each house choice, of 10:
 | `lint-clean` | 10 | 0 | 10 | 0 |
 
 An empty cell is a house choice that the task does not exercise. No run
-broke the other 11 house choices of the two tasks, as no `vendor/`, no
-logger in a CLI tool, gofmt and the layout. The 40 house choices that a
-linter checks count in `lint-clean`. A number in brackets is the count after
-a read of the code, where the eval counts otherwise:
+broke the other 11 house choices of pull request 1 in the two tasks, as no
+`vendor/`, no logger in a CLI tool, gofmt and the layout. The 40 house
+choices that a linter checks count in `lint-clean`. A number in brackets is
+the count after a read of the code, where the eval counts otherwise:
 
 - `rest`: no run with no skill has middleware or an access log, but the
   judge broke only 1 of the 10.
@@ -108,14 +109,13 @@ so hides 8 issues that the skill's config reports. The line `checked-errors`
 of that run still breaks, as a lint line reads the lint with the skill's
 config.
 
-Of the practices of the conventions document, 14 have the result `kept` in
-the inventory, with the count: each broke in fewer than 3 of 10 runs of each
-task with the skill. No run with the skill met the case of 5 others: no run
-had code for one system, an option that holds a list, a check across
-settings, a test for a missing file or a secret. So the runs do not measure
-`platform-files`, `option-list-delim`, `validate-settings`, `fs-errnotexist`
-and `mask-secrets`. Their result stays empty, and they go to the person: a
-task that meets them, or the result `out`.
+Of the lines of the inventory, 97 have the result `kept`, with the count:
+each broke in fewer than 3 of 10 runs of each task with the skill. No run
+with the skill met the case of 5 practices: code for one system, an option
+that holds a list, a check across settings, a test for a missing file or a
+secret. `platform-files`, `option-list-delim` and `fs-errnotexist` went
+`out`, and `validate-settings` and `mask-secrets` wait for the task `client`
+of pull request 3.
 
 ## What it does not do
 
@@ -125,6 +125,6 @@ task that meets them, or the result `out`.
   file or a package. A limit of your project holds.
 - **A library for retries.** The skill names none.
 - **The rules that the list of pull request 2 left out.** The person
-  declined 12 that the runs broke, and 43 others went out because no task of
-  the eval meets them or no run met them. The result of each one in
-  `tests/go_conventions_rules.txt` gives its reason.
+  declined 12 that the runs broke, and one that two choices cover. 43 others
+  went out because no task of the eval meets them or no run met them. The
+  result of each one in `tests/go_conventions_rules.txt` gives its reason.

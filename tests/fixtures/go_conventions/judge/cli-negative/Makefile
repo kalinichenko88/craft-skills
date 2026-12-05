@@ -18,7 +18,7 @@ check:
 test:
 	go test -race -count=1 -timeout=5m ./...
 
-# the released binary, as the install docs of golangci-lint give it
+# the released binary, by the install script of the pinned tag
 lint-install:
 	script=$$(curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/$(GOLANGCI_LINT_VERSION)/install.sh) && \
 	  printf '%s\n' "$$script" | sh -s -- -b $(GOLANGCI_LINT_DIR) $(GOLANGCI_LINT_VERSION)

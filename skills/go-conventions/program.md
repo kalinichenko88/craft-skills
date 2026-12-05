@@ -10,7 +10,7 @@ options or its stop. The steps go in the order of `main`.
    code writes it.
 2. Right after the parse, methods of the options struct check the options.
    Each error names the problem and the fix, as
-   `--jobs is 0: give 1 or more`.
+   `--port is 70000: give a port from 1 to 65535`.
 3. A server binds its listener with `net.Listen` first, and then serves on
    it: an address that is in use then fails the start, not a goroutine
    later.

@@ -291,7 +291,10 @@ help with practices that a model does not know, and cost about 20% more).
     pull request 3.
   - Of the practices that #522 found with no line, a late or cyclic
     dependency through a `SetX` or `WithX` setter and the details of
-    go-flags get lines that go `out`: no task meets them. A pin of
+    go-flags get lines that go `out`: no task meets them. The settings of
+    an adapter as exported fields with a working zero value go `out` too,
+    by the person's answer: `component-fields` and `zero-defaults` cover
+    them. A pin of
     golangci-lint whose release an older Go built moves to the latest
     release, in step 3 of *The check of a module*.
 
@@ -345,7 +348,7 @@ and the lens that reads find it the same way (ADR 0009, step 7). The plan:
 | Each write or edit of a `.go` file | this file |
 | `go mod init`, or a module with no `.golangci.yml` or no `check` target | *The check of a module*, in this file |
 | A new package or folder, a new layer, or a call across packages | `structure.md` |
-| A `main` package: its options, signals and shutdown | `program.md` |
+| Each write or edit of a `main` package | `program.md` |
 | A file that imports `net/http` | `http.md` |
 | A file that imports `database/sql`, `sqlx` or a SQL driver | `storage.md` |
 | A `go` statement, a channel or a `sync` type; a file that imports `os/exec` or writes files | `concurrency.md` |
@@ -357,9 +360,9 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7 and for the
-rule for tests of Q9: what to use, and at which moment. The reasons stay in
-#522 and in the new PDR. With
+A section of `SKILL.md`, one line for each decision of Q1 to Q7 and Q12, and
+for the rule for tests of Q9: what to use, and at which moment. The reasons
+stay in #522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
 of the skill is the agent's pick after a no, and the first option of the
 question after a yes. A module that consistently uses another library keeps
@@ -386,11 +389,14 @@ reason that a step puts in a comment goes in the commit message. The steps:
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
    as `vX.Y`, look up the latest patch of that `vX.Y`. Install the released
-   binary as its docs say, not with `go install` or `go tool`. When
-   `golangci-lint version` then names a Go older than the one of
-   `go version` in the module's folder, as go1.25 against go1.27, move the
-   pin to the latest release: a release that an older Go built gives a
-   typecheck issue on each import of the standard library. A release of
+   binary with `lint-install` of the fragment below, not with `go install`
+   or `go tool`. When `golangci-lint version` then names an older Go release
+   than `go version` in the module's folder, as go1.25 against go1.27 but
+   not go1.27.0 against go1.27.4, move the pin to the latest release: a
+   release that an older Go built gives a typecheck issue on each import of
+   the standard library. When the latest release is older too, keep it, and
+   say in the report that these issues stay until a release that the new Go
+   built. A release of
    v2 takes no flag that only v1 has, as `--out-format`: change each such
    flag in CI and in the Makefile as the migration guide of golangci-lint
    says. A linter of a config of v2 that the pinned release does not have
@@ -517,8 +523,8 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, and the rule for
-  tests of Q9); `practice`, whose
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, and the rule
+  for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
 - `file`: the file of the map where the rule goes when it passes.
@@ -538,9 +544,9 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 do not decide is `open`,
-as a `run` function in `main` (my call). The builder sets the kind of each
-line, and the person can change it (rule 5).
+rule of shape, name, order or structure that Q1 to Q7 and Q12 do not decide
+is `open`, as a `run` function in `main` (my call). The builder sets the kind
+of each line, and the person can change it (rule 5).
 
 The rules of the inventory:
 
