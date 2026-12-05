@@ -234,8 +234,7 @@ Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
    A change that adds a call to `git` or `gh` inside such a loop says in
    its pull request why no single call gives the data, and gives the time
    of the script before and after, on a repository or a tracker large
-   enough to show the cost (ADR 0015). `next.sh` (#553) breaks this
-   pattern until its issue closes.
+   enough to show the cost (ADR 0015).
 
 ## Invariants
 
