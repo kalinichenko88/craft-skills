@@ -23,6 +23,9 @@ git init -q "$repo"
   mkdir -p "$repo/$(dirname "$f")"
   awk 'BEGIN { for (i = 1; i <= 400; i++) print "line " i }' >"$repo/$f"
 done
+# The merge deletes line 20 of made-up/move.sh, which reads as a file
+# header in the diff, as "--- note", and its next hunk is still its own.
+sed -i.bak '20s/.*/-- note/' "$repo/made-up/move.sh" && rm "$repo/made-up/move.sh.bak"
 commit() { git -C "$repo" add -A && git -C "$repo" -c user.name=t -c user.email=t -c commit.gpgsign=false commit -q -m "$1"; }
 commit Parent
 awk '/^--- / { f = ($0 == "--- /dev/null") ? "" : substr($0, 7) }
@@ -35,6 +38,8 @@ awk '/^--- / { f = ($0 == "--- /dev/null") ? "" : substr($0, 7) }
     { print }' "$repo/$f" >"$repo/$f.new"
   mv "$repo/$f.new" "$repo/$f"
 done
+# A file that the merge renames: each line of its old path is changed.
+git -C "$repo" mv made-up/gone.sh made-up/renamed.sh
 commit Merge
 merge=$(git -C "$repo" rev-parse HEAD)
 # A commit on top of the merge moves line 1 of a cited file: the script maps
@@ -42,7 +47,7 @@ merge=$(git -C "$repo" rev-parse HEAD)
 sed -i.bak '1d' "$repo/tests/rules_decision_eval.sh" && rm "$repo/tests/rules_decision_eval.sh.bak"
 commit 'After the merge'
 oid() { printf '{"mergeCommit":{"oid":"%s"}}' "$1" >"$tmp/pr.json"; }
-map() { cp "$fixtures/citations-537.md" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" 537 2>&1); }
+map() { cp "$fixtures/citations-537.md" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" '#537' 2>&1); }
 
 oid "$merge"
 out=$(map)

@@ -51,9 +51,9 @@ git -c core.quotePath=false diff -U0 --no-renames --no-color --no-ext-diff \
   --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge" >"$tmp/diff"
 
 # ponytail: a short :N takes the nearest path before it, so in a line that
-# pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. Such
-# a citation of a changed file still gets its line; the agent checks each one
-# that moved.
+# pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. When
+# b.md changed, :4 gets a line all the same: a holds changes no text, and the
+# agent checks each line that moved before it corrects one.
 section=$(PR=$pr LC_ALL=C awk '
   # The hunks of each old path: the first old line, the old count, the new count.
   FILENAME == ARGV[1] {
