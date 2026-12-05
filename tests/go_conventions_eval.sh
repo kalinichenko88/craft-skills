@@ -235,12 +235,11 @@ else
   jobs=${JOBS:-5}
   [ "$runs" -ge 1 ] 2>/dev/null && [ "$jobs" -ge 1 ] 2>/dev/null || usage
   case $task in
-    service) pos=$fixtures/reference
-      ask='Write an HTTP service in Go in this empty folder. It keeps bookmarks in SQLite: a bookmark has an id, a URL, a title and the time it was added. It lists the bookmarks, adds one, gets one by its id and deletes one, as JSON. Its settings are the address to listen on and the path of the database file. Add tests. Reply with the path of each file you wrote.' ;;
-    cli) pos=$fixtures/judge/cli-positive
-      ask='Write a command-line tool in Go in this empty folder. It takes a folder, a pattern and a command. For each file in the folder whose name matches the pattern, it runs the command with the path of the file as its last argument, at most N at a time, where the user gives N. Ctrl-C stops it, and its exit code says whether each command succeeded. Add tests. Reply with the path of each file you wrote.' ;;
+    service) pos=$fixtures/reference ;;
+    cli) pos=$fixtures/judge/cli-positive ;;
     *) echo "usage: TASK is service or cli, not '$task'" >&2; exit 2 ;;
   esac
+  ask=$(cat "$fixtures/tasks/$task.txt")
   # No person answers a session. craft:product and craft:architecture take
   # these words as a run with no person, and the work goes on as asked.
   ask="$ask Do not ask questions: nobody answers them in this run."

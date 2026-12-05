@@ -260,7 +260,7 @@ checkout=$tmp/copy
 neg=$checkout/tests/fixtures/go_conventions/judge/service-negative
 mkdir -p "$checkout/skills/go-conventions" "$checkout/tests/fixtures/go_conventions"
 cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,rules.txt} "$checkout/tests/"
-cp -R "$fixtures/reference" "$fixtures/judge" "$checkout/tests/fixtures/go_conventions/"
+cp -R "$fixtures/reference" "$fixtures/judge" "$fixtures/tasks" "$checkout/tests/fixtures/go_conventions/"
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
 [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 2 ] ||
