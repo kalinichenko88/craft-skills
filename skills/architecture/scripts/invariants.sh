@@ -26,8 +26,10 @@
 # that cannot run, or a fault in a line of the file it checks, stops only the
 # invariants of the cause: they get no line, the causes go to stderr, and the
 # other checks run. A code fence that the script cannot read stops the
-# invariant that holds it and each one after it. Any other cause, as a
-# wrong call, stops the run before the first check, with exit 2.
+# invariant that holds it and each one after it. When git cannot list the code
+# files of the ref or the working tree, each invariant stops but the review only
+# ones. Any other cause, as a wrong call, stops the run before the first check,
+# with exit 2.
 #
 # Needs only bash, git and awk, and the debt skill's data.ere beside this skill.
 
@@ -135,19 +137,30 @@ at=
 ggrep() {
   local out code=0
   out=$(git -c core.quotePath=false --literal-pathspecs grep --no-color --no-column --null -I "$@" "${where[@]}" -- "${ins[@]}" | tr '\0' '\036') || code=$?
-  [ "$code" -le 1 ] || die "$at$id: git grep failed"
+  [ "$code" -le 1 ] || die "$at${id:+$id: }git grep failed"
   printf '%s\n' "$out"
 }
 
-# listing: the code files under the paths of the check, one a line as
+# code_files: every code file of the tree or the commit, one a line as
 # path<TAB>lines. git grep -c leaves out an empty file, and -L gives them: all
-# on one line, each path followed by \036.
-listing() {
+# on one line, each path followed by \036. A run reads it once for the tree
+# and once for the base, not once for each check: on a large tree each read
+# takes seconds.
+code_files() {
+  local ins=(.) id=
   { ggrep -c -e '' && ggrep -L -e ''; } | DATA=$data PREFIX=$prefix awk -F'\036' '
     function add(f, n) { f = substr(f, length(ENVIRON["PREFIX"]) + 1); if (f !~ ENVIRON["DATA"]) printf "%s\t%s\n", f, n }
     NF && $NF != "" { add($1, $2); next }
     { for (i = 1; i < NF; i++) add($i, 0) }'
 }
+base_files() {
+  local where=("$base") prefix=$base: at="at $since: "
+  code_files
+}
+
+# listing <paths>: of the code files on stdin, those under the paths, a \037
+# list, as git reads the paths of the check.
+listing() { IN=$1 awk -F'\t' "$lib"'NF && under_any($1, ENVIRON["IN"])'; }
 
 # grep_hits: the lines that the pattern finds, as path<TAB>line<TAB>text,
 # with no data file and no except path.
@@ -179,7 +192,12 @@ size_hits() {
 base_hits() {
   local where=("$base") prefix=$base: arg=$barg except_=$bexcept ins at="at $since: "
   IFS=$'\037' read -r -a ins <<<"$bin"
-  if [ "$kind" = grep ]; then grep_hits; else listing | size_hits; fi
+  if [ "$kind" = grep ]; then
+    grep_hits
+  else
+    [ "$bread" = 1 ] || return 1
+    listing "$bin" <<<"$bfiles" | size_hits
+  fi
 }
 
 # report: prints the block of one invariant: the hits, the known debt, and the
@@ -224,6 +242,10 @@ report() {
 }
 
 status=0
+# The code files of the tree or the commit, and of the base: aread and bread
+# say whether each one has been read, 1 when it has, failed when it failed.
+aread='' all=''
+bread='' bfiles=''
 while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   [ -n "$id" ] || continue
   if [ "$kind" = review ]; then
@@ -231,14 +253,19 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
     continue
   fi
   IFS=$'\037' read -r -a ins <<<"$in_"
+  if [ -z "$aread" ]; then
+    aread=1
+    all=$(code_files) || aread=failed
+  fi
+  [ "$aread" = 1 ] || {
+    broken=1
+    continue
+  }
 
   # A path with no code file outside the except paths is a typo, an empty
   # folder or an except path too wide: a check that reads nothing would pass
   # forever.
-  files=$(listing) || {
-    broken=1
-    continue
-  }
+  files=$(listing "$in_" <<<"$all")
   missing=$(printf '%s\n' "$files" | ID=$id IN=$in_ EXCEPT=$except_ awk -F'\t' "$lib"'
     NF && !under_any($1, ENVIRON["EXCEPT"]) { code[$1] = 1 }
     END {
@@ -250,6 +277,12 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
       }
     }')
   if [ -n "$missing" ]; then
+    # git names a path that it rejects, as one outside the repository: its
+    # error, not "no code file", is the cause.
+    (ggrep -c -e '') >/dev/null || {
+      broken=1
+      continue
+    }
     printf '%s\n' "$missing" >&2
     broken=1
   fi
@@ -272,6 +305,10 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   [ -z "$olds" ] || rec=$(ID=$id KIND=$kind awk -F'\036' '$1 == ENVIRON["ID"] && $2 == ENVIRON["KIND"]' <<<"$olds")
   if [ -n "$rec" ]; then
     IFS=$'\036' read -r _ _ barg bin bexcept bdebt <<<"$rec"
+    if [ "$kind" != grep ] && [ -z "$bread" ]; then
+      bread=1
+      bfiles=$(base_files) || bread=failed
+    fi
     old=$(base_hits) || {
       old=
       echo "invariants.sh: at $since: each hit of $id is new" >&2

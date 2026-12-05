@@ -27,7 +27,8 @@
 #   down         true: each call but --version fails with a 502
 #   unreadable   the numbers of the issues whose title and body no read
 #                gives: issue view of them with either fails with a 502, and
-#                issue list and the entries of collect.sh leave them out
+#                issue list and the searches and entries of collect.sh leave
+#                them out
 #
 # Each write to an issue adds "<command> <number>" to .log, as "comment 91",
 # and "edit <number> body" for an edit of the body: the order of the writes. The entry ends in " +changes" when a worktree of
@@ -143,6 +144,16 @@ case "$1 $2" in
           issue: {state: $i.state, assignees: {nodes: [$i.assignees[] | {login: .}]},
             labels: {nodes: [$i.labels[] | {name: .}]}, linkedBranches: {nodes: $linked},
             closedByPullRequestsReferences: {nodes: $closing}}}}}' "$state")"
+    elif [[ $* == *'search(query: '* ]]; then # the searches of collect.sh: the issues whose title or body holds the words, and every pull request
+      qs=$(for a in "${args[@]}"; do [[ $a != q[0-9]*_*=* ]] || printf '%s\n' "$a"; done)
+      out "$(jq -Rsc --slurpfile s "$state" <<<"$qs" '$s[0] as $s
+        | reduce (split("\n")[] | select(length > 0) | capture("^q(?<k>[0-9]+_(?<t>issue|pr))=repo:(?<r>[^ ]+) is:(issue|pr) (?<q>.*)$")) as $a ({};
+          .["s\($a.k)"] = (if $a.t == "issue" then [$s.issues[] | select((.repo // $s.repo) == $a.r and (.number | IN(($s.unreadable // [])[]) | not)
+              and ((.title + " " + .body) | ascii_downcase | contains($a.q | ascii_downcase)))
+            | {__typename: "Issue", number, title, state, stateReason: (.stateReason // null), labels: {nodes: [.labels[] | {name: .}]}}]
+            else [($s.prs // [])[] | {__typename: "PullRequest", number, title, state}] end
+            | {issueCount: length, pageInfo: {hasNextPage: false, endCursor: null}, nodes: .}))
+        | {data: .}')"
     elif [[ $* == *issueOrPullRequest* ]]; then # the entries of collect.sh, with no timeline, of issues only
       nums=$(grep -oE 'n[0-9]+: issueOrPullRequest' <<<"$*" | grep -oE '^n[0-9]+' | tr -d n | jq -sc .)
       out "$(jq -c --argjson nums "$nums" '. as $s | {data: {viewer: {login: .me}, repository: (reduce

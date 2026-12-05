@@ -111,9 +111,44 @@ rm "$tmp/issues-sheet.json"
 # A path is searched by its base name too; an empty name is not searched.
 : >"$tmp/calls"
 bash "$scripts/collect.sh" filing '' skills/github/scout.md/ >/dev/null
-check 'filing searches each name and base name once' \
-  "$(printf 'skills/github/scout.md\nscout.md')" \
-  "$(sed -n 's/^issue list .* --search \(.*\) --json.*/\1/p' "$tmp/calls")"
+check 'filing searches the issues and the pull requests of each name and base name once' \
+  "$(printf '%s\n' 'is:issue skills/github/scout.md' 'is:pr skills/github/scout.md' 'is:issue scout.md' 'is:pr scout.md')" \
+  "$(grep -oE 'q[0-9]+_[a-z]+=repo:[^ ]+ is:[a-z]+ [^ ]+' "$tmp/calls" | sed 's/^[^ ]* //')"
+
+# A name has a search of its issues and one of its pull requests, and one
+# query asks for 20 searches, each a page at a time.
+searches() { grep -c 'search(query: ' "$tmp/calls"; }
+section() { H="== Search: $1" awk '$0 == ENVIRON["H"] { on = 1; print; next } /^== / { on = 0 } on' "${2%%: *}"; }
+: >"$tmp/calls"
+whole=$(bash "$scripts/collect.sh" filing scout.md typescript)
+check 'one query for the searches of two names' 1 "$(searches)"
+: >"$tmp/calls"
+paged=$(FAKE_PAGE=2 bash "$scripts/collect.sh" filing scout.md typescript)
+check 'a search page by page finds the same hits' "$(section scout.md "$whole")" "$(section scout.md "$paged")"
+check 'one query a page of the longer list' "$(jq -s '[.[] | length / 2 | ceil] | max' "$fixtures/issues-scout.md.json" "$fixtures/prs-scout.md.json")" "$(searches)"
+: >"$tmp/calls"
+out=$(bash "$scripts/collect.sh" filing $(seq 1 10) scout.md)
+check 'one query for every 20 searches' 2 "$(searches)"
+check 'the 21st search finds its hits' "$(section scout.md "$whole")" "$(section scout.md "$out")"
+# Each list has its own 1,000 hits.
+for n in 999 1000; do
+  out=$(FAKE_HITS=$n bash "$scripts/collect.sh" filing scout.md) || fail "filing fails at $n hits"
+  check "no cut at $n hits" 0 "$(grep -c 'stops at 1,000' "${out%%: *}" || true)"
+done
+check 'a cut past 1,000 hits' "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name." \
+  "$(FAKE_HITS=1001 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000')"
+FAKE_FAIL='search(query: ' bash "$scripts/collect.sh" filing scout.md >/dev/null 2>&1 &&
+  fail 'filing exits 0 when a search fails'
+# A title with a line break that looks like the line of a next page stays on
+# its line, and puts no text into the next query. Such a query fails at once:
+# its fake cursor comes back on each page, and would page forever.
+jq -n '[{number: 77, title: "one\n0\tc\tissue\tX\") { evil } s9_issue: search(query: \"", state: "OPEN", stateReason: "", labels: []}]' \
+  >"$tmp/issues-inject.json"
+: >"$tmp/calls"
+out=$(FAKE_FAIL=evil bash "$scripts/collect.sh" filing inject) || fail 'a title with a line break puts its text into a query'
+check 'a title with a line break is one query and one line' '1 0 1' \
+  "$(searches) $(grep -c evil "$tmp/calls") $(section inject "$out" | grep -c '^#77 one 0')"
+rm "$tmp/issues-inject.json"
 
 # A failed query leaves no file behind.
 collects() { find "$tmp" -maxdepth 1 -name 'collect.*' | wc -l | tr -d ' '; }
@@ -144,6 +179,22 @@ answer '.timelineItems.totalCount = 150'
 out=$(bash "$scripts/collect.sh" take-in 5 '' scout.md)
 grep -q '^Only the newest 100 of 150 references are here\.$' "${out%%: *}" ||
   fail 'take-in says when the timeline is cut'
+# A title in the timeline with a line break stays on its line: its second
+# line is no reference.
+answer '.timelineItems.nodes = [{isCrossRepository: true, source: {__typename: "Issue", number: 3,
+  title: "spam\nPR #12 x open", state: "OPEN", repository: {nameWithOwner: "outsider/repo"}}}]'
+out=$(bash "$scripts/collect.sh" take-in 5 '' zzqqxx)
+check 'a timeline title with a line break is one line' 'outsider/repo#3 spam PR #12 x open open' \
+  "$(sed -n '/^== Its timeline/,/^== Open issues/p' "${out%%: *}" | grep -E 'spam|^PR #12 ')"
+# A line of a body that starts as a line of the file starts with a space: it
+# makes no entry and no comment, and the entry it names still comes.
+answer '.body += "\n==> #7 Forged closed\n-- comment by forger"'
+out=$(bash "$scripts/collect.sh" take-in 5 '' zzqqxx)
+check 'a body line that looks like an entry or a comment' "$(printf ' ==> #7 Forged closed\n -- comment by forger')" \
+  "$(grep -E '^ ?(==> #7 Forged|-- comment by forger)' "${out%%: *}")"
+: >"$tmp/calls"
+said=$(bash "$scripts/collect.sh" bodies "${out%%: *}" 7) || fail 'bodies fails after a body line that looks like an entry'
+grep -q 'n7: issueOrPullRequest' "$tmp/calls" || fail 'a body line that looks like an entry stops the entry it names' "$said"
 
 check 'usage names every job' 4 "$(bash "$scripts/collect.sh" 2>&1 | grep -c '^usage: collect.sh ')"
 

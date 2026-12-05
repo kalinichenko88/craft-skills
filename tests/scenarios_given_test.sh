@@ -129,6 +129,18 @@ entry='query { repository { n91: issueOrPullRequest(number: 91) { __typename } }
 w=$tmp/given/forkonly
 [ "$(cd "$w" && PATH="$w.bin:$PATH" gh api graphql -f query="$entry" --jq '.data.repository.n91.linkedBranches.nodes[0].ref.name')" = fix/91-typo ] ||
   fail 'collect.sh gets no name of the linked branch of another repository'
+# The searches of collect.sh: a word of its title finds the task, unless no
+# read gives the task.
+search_of() {
+  local f
+  f=$(cd "$w" && PATH="$w.bin:$PATH" TMPDIR="$tmp" bash "$root/skills/github/scripts/collect.sh" filing "$1") || fail "collect.sh filing $1 fails in $w"
+  sed -n "/^== Search: $1\$/,/^== /p" "${f%%: *}"
+}
+w=$tmp/given/linkedhere
+search_of instal | grep -q '^#91 ' || fail 'a search of collect.sh does not find #91 by a word of its title'
+w=$tmp/given/unread
+hits=$(search_of instal)
+! grep -q '^#91 ' <<<"$hits" || fail 'a search of collect.sh finds the task that no read gives'
 # A linked branch of another repository: its link names that repository.
 w=$tmp/given/forkonly
 [ "$(cd "$w" && PATH="$w.bin:$PATH" gh issue develop --list 91)" = "$(printf 'fix/91-typo\thttps://github.com/lee/shop/tree/fix/91-typo')" ] ||

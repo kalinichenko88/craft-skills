@@ -19,25 +19,39 @@ cat >"$tmp/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE/calls"
 case "$*" in *"${FAKE_FAIL:-no failure asked}"*) echo 'gh: HTTP 502' >&2; exit 1 ;; esac
-filter=. search='' repo=''
+filter=.
 for ((i = 1; i <= $#; i++)); do
   j=$((i + 1))
-  case ${!i} in --jq) filter=${!j} ;; --search) search=${!j} ;; --repo) repo=${!j} ;; --silent) exec >/dev/null ;; esac
+  case ${!i} in --jq) filter=${!j} ;; --silent) exec >/dev/null ;; esac
 done
-# A list answers from issues-<search>.json or prs-<search>.json, and the open
-# issues from open-issues.json, in $FAKE first. As GitHub's search, which does
-# not follow a rename, a search finds nothing without the resolved --repo.
-list() {
-  local f=$1-$search.json
-  [ -n "$search" ] || f=open-issues.json
-  [ -z "$search" ] || [ "$repo" = kalinichenko88/agent-skills ] || f=none
-  if [ -f "$FAKE/$f" ]; then f=$FAKE/$f; else f=$FIXTURES/$f; fi
-  if [ -f "$f" ]; then jq -r "$filter" "$f"; else echo '[]' | jq -r "$filter"; fi
+# json <file>: the file in $FAKE, else in $FIXTURES, else [].
+json() { cat "$FAKE/$1" 2>/dev/null || cat "$FIXTURES/$1" 2>/dev/null || echo '[]'; }
+# A search answers its variable q<i>_issue from issues-<name>.json and
+# q<i>_pr from prs-<name>.json, in pages of $FAKE_PAGE hits; the cursor is
+# the offset of the next page. $FAKE_HITS, when set, is the count of hits
+# that GitHub gives. As GitHub's search, which does not follow a rename, a
+# search finds nothing without the resolved repository.
+searches() {
+  local v k t name after f
+  for v in "$@"; do
+    case $v in q[0-9]*_*=*) ;; *) continue ;; esac
+    k=${v%%=*} name=${v#*=}
+    t=${k#*_} f=prs
+    [ "$t" != issue ] || f=issues
+    case $name in "repo:kalinichenko88/agent-skills is:$t "*) name=${name#* is:"$t" } ;; *) name=none ;; esac
+    after=$(grep -oE "s${k#q}: search\(query: \\\$$k, type: ISSUE, first: 100, after: \"[0-9]+\"" <<<"$*" | grep -oE '[0-9]+"$' | tr -d '"')
+    json "$f-$name.json" | jq --arg s "s${k#q}" --arg t "$t" --argjson k "${after:-0}" --argjson p "${FAKE_PAGE:-100}" --arg hits "${FAKE_HITS:-}" '
+      [.[] | if $t == "issue" then {__typename: "Issue", number, title, state, stateReason, labels: {nodes: .labels}}
+        else {__typename: "PullRequest", number, title, state} end] as $all
+      | {($s): {issueCount: (if $hits == "" then ($all | length) else ($hits | tonumber) end),
+          pageInfo: {hasNextPage: ($all | length > $k + $p), endCursor: ($k + $p | tostring)}, nodes: $all[$k:$k + $p]}}'
+  done | jq -s '{data: add}'
 }
 case "$1 $2" in
   'api repos/{owner}/{repo}') echo kalinichenko88/agent-skills ;;
   'api user') echo kalinichenko88 ;;
   'api graphql')
+    case "$*" in *'search(query: '*) searches "$@" | jq -r "$filter"; exit ;; esac
     # As GitHub, only the issues that the query asks for.
     asked=$(grep -oE 'n[0-9]+: issueOrPullRequest' <<<"$*" | cut -d: -f1 | jq -Rsc 'split("\n") - [""]')
     jq --argjson asked "$asked" 'if $asked == [] then . else
@@ -45,8 +59,7 @@ case "$1 $2" in
       "$FAKE/graphql.json" | jq -r "$filter"
     # graphql.next.json, when there, answers from the next call on.
     [ ! -f "$FAKE/graphql.next.json" ] || mv "$FAKE/graphql.next.json" "$FAKE/graphql.json" ;;
-  'issue list') list issues ;;
-  'pr list') list prs ;;
+  'issue list') json open-issues.json | jq -r "$filter" ;; # the open issues: collect.sh lists them with no search
   'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
