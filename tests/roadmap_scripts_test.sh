@@ -131,6 +131,7 @@ check 'a goal that names another milestone first' \
 : >"$FAKE/calls"
 bash "$scripts/roadmap.sh" M1 | grep -q '^note: ' && fail 'roadmap.sh M1 prints the note on the goal'
 check 'roadmap.sh M1 does not read PRODUCT.md' 0 "$(grep -c 'object(expression' "$FAKE/calls" || true)"
+FAKE_FAIL='object(expression' bash "$scripts/roadmap.sh" >/dev/null 2>&1 && fail 'roadmap.sh exits 0 when the read of PRODUCT.md fails'
 rm "$FAKE/docs-PRODUCT.md"
 # A milestone closed between the list read and the count read has no count.
 ms '. + [{number: 998, title: "M9 · Stage 9", description: "", state: "open", open_issues: 0, closed_issues: 0}]'
