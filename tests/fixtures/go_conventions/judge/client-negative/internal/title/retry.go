@@ -13,7 +13,8 @@ const (
 	baseDelay = time.Second // the wait between two requests
 )
 
-// retrier is a fetcher that asks next again after a *temporaryError.
+// retrier wraps a fetcher and asks it again after a *temporaryError. It is no fetcher: its Fetch also
+// returns the number of requests, so the worker holds a *retrier.
 type retrier struct {
 	next fetcher // the fetcher that sends each request
 }
