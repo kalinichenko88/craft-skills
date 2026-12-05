@@ -187,7 +187,8 @@ Where the split does not fit:
 ## Patterns
 
 Patterns 1, 2, 3 and 5 hold for each `.sh` script in `skills/*/scripts/`
-and `.claude/skills/*/scripts/`.
+and `.claude/skills/*/scripts/`. Pattern 8 holds for these scripts and for
+those in `hooks/`.
 Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
 
 1. The header is the contract: what the script does, its
@@ -222,6 +223,20 @@ Pattern 4 holds for the `.md` files of each skill and for `hooks/hooks.json`.
    `tests/makefile_test.sh` checks the harness.
 7. ShellCheck reads the paths that the `lint` target of the Makefile lists:
    a new `scripts/` folder joins that line.
+8. A script stays fast on a large repository and a large tracker. A loop
+   over files, checks, names or issues does not call `git` or `gh` once for
+   each item when one call gives the data of all the items, or of a batch
+   of them: one `git grep` over the tree, or one GraphQL query with an
+   alias for each item, as `collect.sh` reads bodies 20 at a time. The
+   calls to GitHub go one after another, not in parallel: GitHub asks for
+   this, to keep under its secondary rate limits. A write to GitHub, and a
+   read that no single call of GitHub gives, take one call for each item.
+   A change that adds a call to `git` or `gh` inside such a loop says in
+   its pull request why no single call gives the data, and gives the time
+   of the script before and after, on a repository or a tracker large
+   enough to show the cost (ADR 0015). `invariants.sh` and `collect.sh`
+   (#552) and `next.sh` (#553) break this pattern until their issues
+   close.
 
 ## Invariants
 
@@ -342,3 +357,5 @@ status of an ADR that is not accepted.
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
 - [0014 A house choice of the person enters the text of a conventions skill
   with no threshold](adr/0014-house-choice-enters-with-no-threshold.md)
+- [0015 A script stays fast on a large repository by fewer calls, in bash
+  and awk](adr/0015-script-speed-on-a-large-repository.md)
