@@ -60,7 +60,9 @@ Five cases mark hits `new` that are not the branch's. Read the diff for them:
 
 In the last two cases, lines on stderr after `at <base>:` say so.
 
-- **Exit 0:** no invariant fails.
+- **Exit 0:** no invariant fails. `I-<n> no code yet` is no failure: the
+  tree has no code file at all, and the check waits for the first code
+  file of the tree.
 - **Exit 1:** one fails. A hit of the change is a defect: fix the code, or
   end it by the gate. On a branch, run the script with `--new-since <base>`:
   the paragraphs above tell which hits are the branch's. An ADR never excuses
@@ -70,16 +72,18 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   wrong call, no git repository, a line that the script cannot read, a
   `Check:` or `debt` line outside an invariant, a code fence that does not
   close, an indented code fence with a closing line 1 to 3 columns past its
-  opening line, a path with no code file outside its `except` paths, a
-  pattern or a path that git rejects, two invariants with one number, no
+  opening line, a path with no code file outside its `except` paths in a
+  tree that has code, a pattern or a path that git rejects, a listing of
+  the code files that git cannot give, two invariants with one number, no
   `checks.awk` beside the script, or no debt skill beside this one. Correct
-  the call, the line in the architecture file, or the install. A path with
-  no code file, or a pattern or a path that git rejects, stops only the
-  check of its own invariant: that invariant gets no line on stdout, and
-  the other checks run. A fault in the architecture file stops only the
-  checks of the invariants that `first-file.md` names for it, also at a
-  code fence that the script cannot read. Each other cause stops the run
-  before the first check. The lines of the invariants that ran count as
+  the call, the line in the architecture file, or the install. Such a path with no code file, or a pattern or a path that
+  git rejects, stops only the check of its own invariant: that invariant
+  gets no line on stdout, and the other checks run. A fault in the
+  architecture file stops only the checks of the invariants that
+  `first-file.md` names for it, also at a code fence that the script
+  cannot read. When git cannot list the code files, each invariant stops
+  but the review only ones. Each other cause stops the run before the
+  first check. The lines of the invariants that ran count as
   for exit 0 and 1: a hit of the change under a FAIL is a defect. In the
   base's file, or in a check that cannot run at the base, these causes give
   no exit 2: see the cases above.

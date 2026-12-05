@@ -35,8 +35,9 @@ checks, and an ADR for each decision that needs one.
   at the root) holds numbered invariants. Each has a `Check:` line, or is
   checked in review only. A check is a pattern that must find nothing, a size
   limit for a file, or a size limit for a folder. `scripts/invariants.sh`
-  runs the checks and prints PASS or FAIL for each, and `review only` for an
-  invariant with no check. A file or folder already past its limit is known
+  runs the checks and prints PASS or FAIL for each, `review only` for an
+  invariant with no check, and `no code yet` for a check in a project that
+  has no code file yet. A file or folder already past its limit is known
   debt, listed in the check, so the check passes now and the list shrinks
   over time. With `--new-since <base>`, it marks the hits that a branch adds.
   It needs only bash, git, awk and the debt skill beside it.

@@ -50,7 +50,8 @@ one. Make no offer when the project's `CLAUDE.md` says "This project keeps no
      that folder, as its own layout: the draft does not repeat it. Where a
      passage and the code differ, as a list that lacks an item, the draft
      follows the code, and the move names the difference.
-3. Each proposed invariant has a check that passes on the current tree. Write
+3. Each proposed invariant has a check that passes on the current tree, or
+   that gives `no code yet` in a project with no code file. Write
    the draft to the file's path, with no commit, and run `invariants.sh`.
    When a check fails now and the person wants the invariant, the paths that
    break it go into its `debt` list, as known debt. They need no issue now:
@@ -173,7 +174,8 @@ the fence hides could hold a check.
 - Documents, lockfiles, fixtures and other data are not code: the debt
   skill's `data.ere` leaves them out of every check.
 - A path of `in` with no code file under it outside the `except` paths is an
-  error, so a typo cannot pass forever.
+  error, so a typo cannot pass forever. While the tree has no code file at
+  all, the invariant gives `no code yet` instead, and no error.
 - An invariant with no `Check:` line is review only. Any other text after
   `Check:` is a line that the script cannot read. At each line that it
   cannot read, the script says why, does not check the invariant of the

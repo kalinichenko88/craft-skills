@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the Check: lines of a project's architecture file, docs/ARCHITECTURE.md
 # or ARCHITECTURE.md at the root, and prints one line per invariant: PASS,
-# FAIL or review only, with what each check found under it.
+# FAIL, review only or no code yet, with what each check found under it.
 #
 #   invariants.sh [--new-since <base>] [ref]
 #
@@ -264,7 +264,8 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
 
   # A path with no code file outside the except paths is a typo, an empty
   # folder or an except path too wide: a check that reads nothing would pass
-  # forever.
+  # forever. In a tree with no code file at all, it waits for the first code:
+  # its invariant is "no code yet", and no error.
   files=$(listing "$in_" <<<"$all")
   missing=$(printf '%s\n' "$files" | ID=$id IN=$in_ EXCEPT=$except_ awk -F'\t' "$lib"'
     NF && !under_any($1, ENVIRON["EXCEPT"]) { code[$1] = 1 }
@@ -283,8 +284,10 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
       broken=1
       continue
     }
-    printf '%s\n' "$missing" >&2
-    broken=1
+    if [ -n "$all" ]; then
+      printf '%s\n' "$missing" >&2
+      broken=1
+    fi
   fi
 
   # The script also does the grep after a missing path, so that it names a
@@ -297,7 +300,10 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   elif [ -z "$missing" ]; then
     hits=$(printf '%s\n' "$files" | size_hits)
   fi
-  [ -z "$missing" ] || continue
+  if [ -n "$missing" ]; then
+    [ -n "$all" ] || echo "$id no code yet"
+    continue
+  fi
   # The same invariant at the base: its id, with a check of the same kind.
   old=
   bdebt=
