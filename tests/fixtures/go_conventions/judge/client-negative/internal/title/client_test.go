@@ -16,7 +16,7 @@ func TestClient_Fetch(t *testing.T) {
 	tests := []struct {
 		name      string
 		status    int
-		payload   string // what the API answers
+		payload   string // what the API answers, made up here by hand: no answer of the real API was recorded
 		title     string
 		err       string // in the error; empty for none
 		temporary bool   // the error is worth a retry
