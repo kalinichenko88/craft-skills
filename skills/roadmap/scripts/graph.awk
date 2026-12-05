@@ -27,8 +27,7 @@ $1 == "br" { isbr[$2] = append(isbr[$2], ",", $3) }
 $1 == "goal" { goalpath = $2; goalk = $3 }
 
 # The note when the current goal of PRODUCT.md names first a milestone that
-# is not the first current one, as a closed one; else "". A later milestone
-# that it names can be one that is not made yet.
+# is not the first current one, as a closed one; else "".
 function goalnote(   j, m) {
   if (goalk == "") return ""
   for (j = 1; j <= msn && msorder[mslist[j]] != goalk + 0; j++) ;

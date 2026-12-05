@@ -236,7 +236,11 @@ bash "$scripts/next.sh" >/dev/null 2>&1 || fail 'next.sh stops on a PR without a
 reset
 mark M1
 put '19'
-goal() { bash "$scripts/next.sh" | grep '^note: the current goal' || true; }
+goal() {
+  local out
+  out=$(bash "$scripts/next.sh") || echo 'next.sh failed'
+  grep '^note: the current goal' <<<"$out" || true
+}
 fix='; offer to correct the line from the descriptions of the current milestones'
 printf '%s\n' '## Direction' '' '- The plugin grows past development (ADR 0002, #214).' \
   '- **Current goal:** M1 · Stage 1, then M2 · Stage 2; both milestones are' \
@@ -258,15 +262,23 @@ check 'a goal with no current milestone' "note: the current goal of docs/PRODUCT
 reset
 mark M1
 put '19'
-# A heading and a sentence before it name other milestones; the phrase is cut
-# by a line break; the file is at the root.
+# A heading and a sentence before it name other milestones; the phrase, in
+# capitals, is cut by a line break; the file is at the root.
 printf '%s\n' '## Direction and the current goal' '' 'The milestones go in order, M1 to M5, then Later. The' \
-  'current goal is M2 · Stage 2: the work runs through it.' >"$FAKE/PRODUCT.md"
+  'Current goal is M2 · Stage 2: the work runs through it.' >"$FAKE/PRODUCT.md"
 check 'a goal in a paragraph of the root PRODUCT.md' \
   "note: the current goal of PRODUCT.md names M2 · Stage 2 first, but the first current milestone is M1 · Stage 1$fix" "$(goal)"
 # A goal that names its milestone by another title: nothing to check.
 printf '%s\n' 'The current goal is milestone **v1.0.0**: the functions missing for 1.0 (#17 to' '#23).' >"$FAKE/PRODUCT.md"
 check 'a goal with no M<k> name' '' "$(goal)"
+# The next list item is no part of the goal.
+printf '%s\n' '- **Current goal:** the export works.' '- M3 comes later.' >"$FAKE/PRODUCT.md"
+check 'a list item after the goal' '' "$(goal)"
+# docs/PRODUCT.md comes before the one at the root.
+printf '%s\n' '- **Current goal:** M3.' >"$FAKE/PRODUCT.md"
+printf '%s\n' '- **Current goal:** M1.' >"$FAKE/docs-PRODUCT.md"
+check 'docs/PRODUCT.md before the root one' '' "$(goal)"
+rm "$FAKE/docs-PRODUCT.md"
 # A failed read of PRODUCT.md leaves out the note, and the plan prints.
 printf '%s\n' '- **Current goal:** M3.' >"$FAKE/PRODUCT.md"
 out=$(FAKE_FAIL='object(expression' bash "$scripts/next.sh" 2>/dev/null) || fail 'next.sh stops when the read of PRODUCT.md fails'

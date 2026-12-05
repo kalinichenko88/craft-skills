@@ -23,8 +23,9 @@
 #
 # goal reads docs/PRODUCT.md, else PRODUCT.md, on the default branch. Its
 # goal is the first paragraph or list item, not a heading, that has the words
-# "current goal"; its milestone is the first M<k> after those words. With no
-# such M<k>, it prints nothing.
+# "current goal"; its milestone is the first M<k> after those words, as a later
+# one can be a milestone that is not made yet. With no such M<k>, it prints
+# nothing.
 # Busy is in collect.sh's words: "assigned to <login>", "label in progress",
 # "branch <name>", "PR #<n> by <login>", with you for the account gh is logged
 # in as. Your own assignee alone is not busy: an assignee says who may take an
