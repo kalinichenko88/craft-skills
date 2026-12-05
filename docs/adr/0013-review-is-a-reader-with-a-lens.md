@@ -6,6 +6,8 @@
 ## Updates
 
 - 2026-12-04 #499: Consequences, Bad. Was: "The code lens reads no instruction file of the project, as a `CLAUDE.md`, which the built-in command did (#499)".
+- 2026-12-05 #542: Consequences, Bad. Was: "ZCode reads `AGENTS.md` and no `CLAUDE.md`, and whether its reader gets that file is not measured (#542)".
+- 2026-12-05 #542: Consequences. Was: "5 of 6 on Opus, 2 of 2 in ZCode on GLM-5.4".
 
 ## Context
 
@@ -99,8 +101,9 @@ Bad:
   host puts the `CLAUDE.md` files of the session into the context of the
   reader: on the case `rules`, whose two defects break rules that only its
   `CLAUDE.md` gives, the lens named 6 of 6, as `/code-review high` did
-  (#499). ZCode reads `AGENTS.md` and no `CLAUDE.md`, and whether its reader
-  gets that file is not measured (#542).
+  (#499). ZCode gives the text of `AGENTS.md` to a `general-purpose` reader and
+  none of `CLAUDE.md`. On the same case on GLM-5.4, the reader read
+  `CLAUDE.md` itself and named 6 of 6 with either file (#542).
 - Precision is not measured: the share of the findings that are true. The
   lens asks for a candidate also when the reader is not sure, so a report
   has more findings to check: 6 to 9 a run at `high`.
@@ -120,7 +123,9 @@ What the measure left out of the code lens, each with its counts:
 - The list of replaced places: with it, PR #289 gave 3 and 4 of 15, where
   the text without it gave 9, 5 and 5; PR #426 gave 12 of 30, where the text
   without it gave 11, 11 and 7. No case showed a gain, and the lens names
-  the defect of #466 without it: 5 of 6 on Opus, 2 of 2 in ZCode on GLM-5.4.
+  the defect of #466 without it: 5 of 6 on Opus, 2 of 2 in ZCode with a profile that named
+  GLM-5.4. The model that answered was not checked: with the provider config
+  of the app bundle, such a profile gets `glm-5.3` (#542).
   The script and its test are deleted; the pull request of #466 holds
   them, in its commit "feat(review-loop): add the list of replaced places
   and the check of a report".
