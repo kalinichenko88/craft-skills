@@ -129,7 +129,9 @@ check 'one query a page' "$(jq -s '(.[0] + .[1]) | length | (. + 1) / 2 | ceil' 
 : >"$tmp/calls"
 bash "$scripts/collect.sh" filing $(seq 1 21) >/dev/null
 check 'one query for every 20 names' 2 "$(searches)"
-check 'no cut below 1,001 hits' '' "$(FAKE_HITS=1000 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000' || true)"
+for n in 999 1000; do
+  check "no cut at $n hits" '' "$(FAKE_HITS=$n bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000' || true)"
+done
 check 'a cut past 1,000 hits' "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name." \
   "$(FAKE_HITS=1001 bash "$scripts/collect.sh" filing scout.md | cut -d: -f1 | xargs grep 'stops at 1,000')"
 FAKE_FAIL='search(query: ' bash "$scripts/collect.sh" filing scout.md >/dev/null 2>&1 &&

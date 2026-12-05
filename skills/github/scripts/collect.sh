@@ -163,7 +163,7 @@ size() {
 # Appends every open title, and a section of hits for each name, to $file;
 # adds the numbers of the hits to $hits.
 titles_and_searches() {
-  local name names=() hit todo got='' page i c q vars args issues prs
+  local name names=() hit todo got='' page i c q vars args hits_of
   {
     echo "== Open issues"
     echo
@@ -198,20 +198,13 @@ titles_and_searches() {
     got=$got$(grep -v '^[0-9]*	c	' <<<"$page" || true)$'\n'
     todo=$({ sed 1,20d <<<"$todo"; sed -n 's/^\([0-9]*\)	c	/\1	/p' <<<"$page"; })
   done
+  # A section: the issues, then the pull requests, then the cut, if any.
   for i in "${!names[@]}"; do
-    issues=$(I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "I" { sub(/^[^\t]*\t[^\t]*\t/, ""); print }' <<<"$got")
-    prs=$(I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "P" { sub(/^[^\t]*\t[^\t]*\t/, ""); print }' <<<"$got")
-    {
-      echo
-      echo "== Search: ${names[$i]}"
-      echo
-      [ -z "$issues$prs" ] && echo "none"
-      [ -z "$issues" ] || echo "$issues"
-      [ -z "$prs" ] || echo "$prs"
-      I=$i awk -F'\t' '$1 == ENVIRON["I"] && $2 == "n" { n = $3 } END {
-        if (n > 1000) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got"
-    } >>"$file"
-    printf '%s\n%s\n' "$issues" "$prs" | numbers open >>"$hits"
+    hits_of=$(I=$i awk -F'\t' '$1 != ENVIRON["I"] { next } { t = $0; sub(/^[^\t]*\t[^\t]*\t/, "", t) }
+      $2 == "I" { print t } $2 == "P" { prs = prs t "\n" } $2 == "n" { n = t + 0 }
+      END { printf "%s", prs; if (n > 1000) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got")
+    printf '\n== Search: %s\n\n%s\n' "${names[$i]}" "${hits_of:-none}" >>"$file"
+    numbers open <<<"$hits_of" >>"$hits"
   done
 }
 
