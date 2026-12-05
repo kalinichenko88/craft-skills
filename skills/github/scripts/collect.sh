@@ -70,10 +70,10 @@ defs='
 def lower: ascii_downcase;
 def labels: [(.labels | .nodes? // .)[].name] | if length > 0 then " [" + join(", ") + "]" else "" end;
 def line:
-  if .__typename == "PullRequest" then "PR #\(.number) \(.title) \(.state | lower)"
+  (if .__typename == "PullRequest" then "PR #\(.number) \(.title) \(.state | lower)"
   else "#\(.number) \(.title)\(labels) \(.state | lower)"
     + (if .state == "CLOSED" and (.stateReason // "") != "" then " " + (.stateReason | lower) else "" end)
-  end;
+  end) | gsub("[\r\n]"; " ");
 def prs:
   [ (.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN")),
     (.timelineItems.nodes[] | select(.isCrossRepository == false) | .source
@@ -89,7 +89,8 @@ def status($me):
     (prs | "PR #\(.number) by \(.author | who($me))") ]
   | if . == [] or . == ["assigned to you"] then "free" else join(", ") end;
 def also: [.body | split("\n")[] | select(startswith("## Also:"))] | length;
-def text: if . == "" then "(empty)" else gsub("\r"; "") end;
+# A body line that starts with == or "-- comment by " starts with a space.
+def text: if . == "" then "(empty)" else [gsub("\r"; "") | split("\n")[] | if startswith("==") or startswith("-- comment by ") then " " + . else . end] | join("\n") end;
 def entry($me):
   "==> " + line,
   ( select(.__typename == "Issue")
@@ -105,9 +106,9 @@ def entry($me):
   "";
 def ref:
   .isCrossRepository as $elsewhere | .source | select(.number)
-  | (if .__typename == "PullRequest" then "PR " else "" end)
+  | ((if .__typename == "PullRequest" then "PR " else "" end)
     + (if $elsewhere then .repository.nameWithOwner else "" end)
-    + "#\(.number) \(.title) \(.state | lower)";
+    + "#\(.number) \(.title) \(.state | lower)") | gsub("[\r\n]"; " ");
 '
 
 # Runs one GraphQL query for every 20 of the numbers "$@", with $1 as the
@@ -163,37 +164,45 @@ size() {
 # Appends every open title, and a section of hits for each name, to $file;
 # adds the numbers of the hits to $hits.
 titles_and_searches() {
-  local name issues prs
-  {
-    echo "== Open issues"
-    echo
-    # Without --search, gh pages past 1,000: the limit only has to be high.
-    gh issue list --state open --limit 100000 --json number,title,labels,state \
-      --jq "$defs"'.[] | line'
-  } >>"$file"
+  local name names=() hit todo got='' page i t c q vars args hits_of
+  printf '== Open issues\n\n' >>"$file"
+  # Without --search, gh pages past 1,000: the limit only has to be high.
+  gh issue list --state open --limit 100000 --json number,title,labels,state \
+    --jq "$defs"'.[] | line' >>"$file"
   # Each name once, and the base name of a path. An empty name would search
   # for everything.
-  printf '%s\n' "$@" | sed 's:/*$::' |
-    awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }' |
-    while IFS= read -r name; do
-      # The search takes the repository from --repo: from the remote, it sends
-      # the old name of a renamed repository, and the search finds nothing.
-      issues=$(gh issue list --repo "$repo" --state all --limit 1000 --search "$name" \
-        --json number,title,labels,state,stateReason --jq "$defs"'.[] | line')
-      prs=$(gh pr list --repo "$repo" --state all --limit 1000 --search "$name" \
-        --json number,title,state --jq '.[] | "PR #\(.number) \(.title) \(.state | ascii_downcase)"')
-      {
-        echo
-        echo "== Search: $name"
-        echo
-        [ -z "$issues$prs" ] && echo "none"
-        [ -z "$issues" ] || echo "$issues"
-        [ -z "$prs" ] || echo "$prs"
-        [ "$(echo "$issues" | wc -l)" -lt 1000 ] && [ "$(echo "$prs" | wc -l)" -lt 1000 ] ||
-          echo "GitHub's search stops at 1,000 hits: this list can be cut. Search a narrower name."
-      } >>"$file"
-      printf '%s\n%s\n' "$issues" "$prs" | numbers open >>"$hits"
-    done
+  while IFS= read -r name; do names+=("$name"); done < <(printf '%s\n' "$@" | sed 's:/*$::' |
+    awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }')
+  # Each name has a search of its issues and one of its pull requests, in
+  # GitHub's order: a GitHub App's user token cannot search both at once. A
+  # query asks for 20 searches, each its next page of 100 hits, until none has
+  # one more. todo holds <i><TAB>issue or pr<TAB><cursor>; got holds <i><TAB>I
+  # or P<TAB><line> and <i><TAB>n<TAB><hits>. A name goes as a variable. The
+  # search names $repo: gh sends the old name of a renamed repository.
+  hit='__typename ... on Issue { number title state stateReason labels(first: 20) { nodes { name } } } ... on PullRequest { number title state }'
+  todo=$(for i in "${!names[@]}"; do printf '%s\tissue\t\n%s\tpr\t\n' "$i" "$i"; done)
+  while [ -n "$todo" ]; do
+    q='' vars='' args=()
+    while IFS=$'\t' read -r i t c; do
+      vars="$vars, \$q${i}_$t: String!"
+      q="$q s${i}_$t: search(query: \$q${i}_$t, type: ISSUE, first: 100${c:+, after: \"$c\"}) { issueCount pageInfo { hasNextPage endCursor } nodes { $hit } }"
+      args+=(-f "q${i}_$t=repo:$repo is:$t ${names[$i]}")
+    done < <(head -20 <<<"$todo")
+    page=$(gh api graphql "${args[@]}" -f query="query(${vars#, }) { $q }" --jq "$defs"'.data | to_entries[]
+      | (.key | ltrimstr("s") | split("_")) as [$i, $t] | .value
+      | (.nodes[] | select(.number) | "\($i)\t\(if .__typename == "PullRequest" then "P" else "I" end)\t\(line)"),
+        "\($i)\tn\t\(.issueCount)", (.pageInfo | select(.hasNextPage) | "\($i)\tc\t\($t)\t\(.endCursor)")')
+    got=$got$(grep -v '^[0-9]*	c	' <<<"$page" || true)$'\n'
+    todo=$({ sed 1,20d <<<"$todo"; sed -n 's/^\([0-9]*\)	c	/\1	/p' <<<"$page"; })
+  done
+  # A section: the issues, then the pull requests, then the cut, if any.
+  for i in "${!names[@]}"; do
+    hits_of=$(I=$i awk -F'\t' '$1 != ENVIRON["I"] { next } { t = $0; sub(/^[^\t]*\t[^\t]*\t/, "", t) }
+      $2 == "I" { print t } $2 == "P" { prs = prs t "\n" } $2 == "n" && t + 0 > 1000 { cut = 1 }
+      END { printf "%s", prs; if (cut) print "GitHub'\''s search stops at 1,000 hits: this list can be cut. Search a narrower name." }' <<<"$got")
+    printf '\n== Search: %s\n\n%s\n' "${names[$i]}" "${hits_of:-none}" >>"$file"
+    numbers open <<<"$hits_of" >>"$hits"
+  done
 }
 
 [ $# -ge 1 ] || usage
