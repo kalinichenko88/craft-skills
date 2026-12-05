@@ -135,7 +135,7 @@ optional-capability	open	structure.md	judge	none	out Q12: no task meets it	An op
 concrete-adapter	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	Each adapter is a concrete struct for one outside system.
 adapter-seam	open	structure.md	judge	client,cli	kept 8/10 cli 2026-12-03	An adapter keeps its process, network or file boundary behind an unexported seam field, and nil means the real one.
 function-seam	open	structure.md	judge	none	out Q3: each dependency across a boundary gets an interface	A seam that is called once and needs no mock can be a plain function field, as a now func() time.Time.
-no-dto-layer	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	Domain structs cross the lines of packages, with no layer of transfer types.
+no-dto-layer	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	Domain structs cross the lines of packages, with no layer of transfer types; the unexported row structs of a store stay in its package and are no such layer.
 wire-types	open	structure.md	judge	service	kept 10/10 service 2026-12-03	Types apart from the domain types appear only at a wire or file boundary and are converted to domain types as soon as they load.
 strict-decode	practice	SKILL.md	judge	service	text	A decoder rejects unknown fields, with DisallowUnknownFields for JSON and KnownFields for YAML.
 reject-invalid	practice	SKILL.md	judge	service,client,cli	text	The code rejects an invalid value, and never replaces it with a default in silence.
