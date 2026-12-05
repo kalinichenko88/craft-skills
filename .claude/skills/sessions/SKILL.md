@@ -41,9 +41,9 @@ correct result, so a script makes them, and no model reads a transcript.
    the text that states the rule (`from` and `says` in `rules.json`:
    `rules.md` from a hook, or a `SKILL.md` that loaded); a context with an
    old version of that text has no moment. The first such moment decides:
-   `kept` counts the contexts where the rule's `text` came before it, or
-   one file of it when `text` is a list, as `filing.md` and
-   `plugin-defect.md` for a new issue. That
+   `kept` counts the contexts where the rule's `text` came before it. When
+   `text` is a list, as `filing.md` and `plugin-defect.md`, any one file
+   of it counts, before each moment of the rule. That
    is a load from the plugin cache, when the `text` is a `SKILL.md`, or a
    read of all or part of the file whose result came before the call of
    the moment: by `Read`, or by `cat`, `sed`, `head`, `tail`, `grep` or
@@ -69,7 +69,8 @@ correct result, so a script makes them, and no model reads a transcript.
    and `take-in-check.sh` at a refusal. Each one is a defect only by *Make
    sure the plugin is wrong* in `skills/github/plugin-defect.md`. A share under
    100 % is a candidate too: the steps of ADR 0009 decide what its misses
-   change. A new rule in `rules.json` comes with a case in
+   change. A new rule in `rules.json`, or a new file in the `text` of a
+   rule, comes with a case in
    `tests/fixtures/sessions/rules/` where its text comes first and one where
    it does not, a new moment with its samples in
    `tests/fixtures/sessions/moments.tsv`, and a new read form with its

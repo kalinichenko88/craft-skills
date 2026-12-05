@@ -88,8 +88,8 @@ bad=$(jq -nrR --slurpfile rules "$root/.claude/skills/sessions/scripts/rules.jso
 }
 
 # Each read form of count.jq on its samples in reads.tsv: a Bash command, and
-# the rule texts that it shows, or none. Of a rule whose text is a list, the
-# file that the command names.
+# the rule texts that it shows, or none. A text that is a list shows as its
+# files joined by |.
 scripts=$root/.claude/skills/sessions/scripts
 jq -cR 'split("\t")[0] as $c | {type: "assistant", timestamp: "2999-01-01T00:00:00Z",
   message: {id: ($c | @base64), content: [{type: "tool_use", id: ($c | @base64), name: "Bash", input: {command: $c}}]}}' \
@@ -98,8 +98,8 @@ bad=$(jq -r --slurpfile rules "$scripts/rules.json" -f "$scripts/count.jq" "$tmp
   awk -F '\t' '$2 == "trace" { print $4 "\t" $3 }' |
   jq -nrR --slurpfile rules "$scripts/rules.json" --rawfile want "$root/tests/fixtures/sessions/reads.tsv" '
     ([inputs | split("\t")] | group_by(.[0])
-      | map((.[0][0] | @base64d) as $c | {key: .[0][0], value: ([.[][1] | tonumber | $rules[0][. - 1].text
-          | if type == "array" then .[] | select(. as $t | $c | contains($t)) else . end] | unique | join(","))}) | from_entries) as $got
+      | map({key: .[0][0], value: ([.[][1] | tonumber | $rules[0][. - 1].text
+          | if type == "array" then join("|") else . end] | unique | join(","))}) | from_entries) as $got
     | $want | split("\n")[] | select(. != "") | split("\t") as [$c, $w]
     | ($got[$c | @base64] // "") as $g | select($g != ($w // "")) | "\($c) shows \($g), not \($w // "")"')
 [ -z "$bad" ] || {
