@@ -164,24 +164,20 @@ size() {
 # adds the numbers of the hits to $hits.
 titles_and_searches() {
   local name names=() hit todo got='' page i c q vars args hits_of
-  {
-    echo "== Open issues"
-    echo
-    # Without --search, gh pages past 1,000: the limit only has to be high.
-    gh issue list --state open --limit 100000 --json number,title,labels,state \
-      --jq "$defs"'.[] | line'
-  } >>"$file"
+  printf '== Open issues\n\n' >>"$file"
+  # Without --search, gh pages past 1,000: the limit only has to be high.
+  gh issue list --state open --limit 100000 --json number,title,labels,state \
+    --jq "$defs"'.[] | line' >>"$file"
   # Each name once, and the base name of a path. An empty name would search
   # for everything.
   while IFS= read -r name; do names+=("$name"); done < <(printf '%s\n' "$@" | sed 's:/*$::' |
     awk -F/ 'NF && !seen[$0]++ { print } NF > 1 && !seen[$NF]++ { print $NF }')
   # One search for each name finds its issues and pull requests together, in
-  # GitHub's order. A query a round asks for 20 searches, each its next page
-  # of 100 hits, until none has one more. todo holds <i><TAB><cursor>, got
-  # holds <i><TAB>I or P<TAB><line> and <i><TAB>n<TAB><hits>, where <i> is the
-  # index of the name. A name goes as a variable, never into the query's text.
-  # The search names the repository that collect.sh resolved: from the remote,
-  # gh sends the old name of a renamed repository, and the search finds nothing.
+  # GitHub's order. A query a round asks for 20 searches, each its next page of
+  # 100 hits, until none has one more. todo holds <i><TAB><cursor>, got holds
+  # <i><TAB>I or P<TAB><line> and <i><TAB>n<TAB><hits>, for the name at index
+  # <i>: a variable, never in the query's text. The search names $repo: from the
+  # remote, gh sends the old name of a renamed repository, which finds nothing.
   hit='__typename ... on Issue { number title state stateReason labels(first: 20) { nodes { name } } } ... on PullRequest { number title state }'
   todo=$(for i in "${!names[@]}"; do printf '%s\t\n' "$i"; done)
   while [ -n "$todo" ]; do

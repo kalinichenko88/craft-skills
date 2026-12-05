@@ -26,8 +26,10 @@
 # that cannot run, or a fault in a line of the file it checks, stops only the
 # invariants of the cause: they get no line, the causes go to stderr, and the
 # other checks run. A code fence that the script cannot read stops the
-# invariant that holds it and each one after it. Any other cause, as a
-# wrong call, stops the run before the first check, with exit 2.
+# invariant that holds it and each one after it. When git cannot list the code
+# files of the ref or the working tree, each invariant stops but the review only
+# ones. Any other cause, as a wrong call, stops the run before the first check,
+# with exit 2.
 #
 # Needs only bash, git and awk, and the debt skill's data.ere beside this skill.
 
