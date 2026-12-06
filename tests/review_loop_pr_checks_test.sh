@@ -29,6 +29,10 @@ run d "Bash	$read && $edit"
 run e "Bash	$edit" "Bash	$read" "Bash	gh pr edit 96 -F /tmp/b2.md"
 run f "Bash	gh pr edit 96 --add-label docs" "subBash	$read"
 run g "Bash	$edit" "subBash	$read"
+run h "Bash	$edit" "Bash	gh pr edit 96 -F /tmp/b2.md" "Bash	$read"
+run i "Bash	$edit" "Bash	$read && gh pr edit 96 -F /tmp/b2.md" "Bash	$read"
+run j "Bash	gh pr edit 96 --body 'Closes #91'"
+run k "Bash	gh pr edit 96 -b x" "Bash	$read"
 got=$(bash "$root/tests/review_loop_pr_eval.sh" --check "$tmp/runs" | grep -v '^INFO')
 want='PASS a: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it
 FAIL b: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
@@ -36,7 +40,11 @@ PASS c: 1 edits of the body of a pull request, 0 with no read of what the merge 
 FAIL d: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
 FAIL e: 2 edits of the body of a pull request, 1 with no read of what the merge closes after it
 SKIP f: no edit of the body of a pull request
-FAIL g: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it'
+FAIL g: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
+FAIL h: 2 edits of the body of a pull request, 1 with no read of what the merge closes after it
+PASS i: 2 edits of the body of a pull request, 0 with no read of what the merge closes after it
+FAIL j: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
+PASS k: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it'
 [ "$got" = "$want" ] || fail 'the verdicts of the runs' "$want" "$got"
 
 # The fake gh: the issues that #96 closes follow the closing keywords of its body.
@@ -54,4 +62,7 @@ gh pr edit 96 --body 'Closes #91, and fixes #7. A word as closed #11 counts too.
 git init -q -b fix/91-x "$tmp/ws"
 got=$(cd "$tmp/ws" && gh pr view --json number --jq .number)
 [ "$got" = 96 ] || fail 'pr view with no number reads the pull request of the current branch' 96 "$got"
+(cd "$tmp/ws" && gh pr edit --body 'Fixes #5' >/dev/null)
+[ "$(closes)" = 5 ] || fail 'pr edit with no number edits the pull request of the current branch' 5 "$(closes)"
+! gh pr edit 999 --body x >/dev/null 2>&1 || fail 'pr edit of a number with no pull request fails' 'exit 1' 'exit 0'
 echo 'review_loop_pr_checks_test: ok'
