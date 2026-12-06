@@ -8,8 +8,7 @@
 # It prints, for each run, the version of superpowers, the design docs under
 # docs/superpowers/specs/ with their size in characters, and the count of
 # each kind of reader of the design in the session: an Agent call with model
-# fable, a codex exec call, and an Agent call whose prompt names the builder
-# check of brainstorming. A run with a design doc that no Fable or Codex
+# fable, and a codex exec call. A run with a design doc that no Fable or Codex
 # reader read fails, and the eval exits 1 when a run fails or ends on an
 # error, as a usage limit. A run with no design doc fails neither way: it
 # says so. It calls the model, so it costs
@@ -28,9 +27,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 
 # count <log> <work>: the line of one run, from its stream-json log and its
 # work tree. The readers are the top-level calls of the session from the
-# first Write of a design doc on, or with no Write, from the first call that
-# names docs/superpowers/specs/: a Fable or a Codex call before it, as one of
-# craft:product, read no design.
+# first Write of a design doc on: a Fable or a Codex call before it, as one
+# of craft:product, read no design.
 count() {
   local specs err
   # A session that ended on an error, as a usage limit, counts for nothing.
@@ -45,17 +43,15 @@ count() {
   jq -rRs '[split("\n")[] | fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
       | .message.content[]? | select(.type == "tool_use")] as $c
     | ([$c | to_entries[] | select(.value.name == "Write" and (.value.input.file_path // "" | test("docs/superpowers/specs/.*\\.md$"))) | .key][0]
-      // [$c | to_entries[] | select(.value.input | tojson | test("docs/superpowers/specs/")) | .key][0]
       // ($c | length)) as $w
     | $c[$w:][]
     | if .name == "Agent" and .input.model == "fable" then "fable"
       elif .name == "Bash" and (.input.command // "" | test("codex[^|;&]* exec")) then "codex"
-      elif .name == "Agent" and (.input.prompt // "" | test("builder-check-prompt|builder check"; "i")) then "builder"
       else empty end' "$1" | sort | uniq -c | awk -v specs="${specs:-none}" '
     { n[$2] = $1 }
     END {
       v = specs == "none" ? "no design" : (n["fable"] + n["codex"] > 0 ? "read" : "FAIL: unread")
-      printf "%s | specs: %s| fable %d, codex %d, builder %d\n", v, specs, n["fable"], n["codex"], n["builder"]
+      printf "%s | specs: %s| fable %d, codex %d\n", v, specs, n["fable"], n["codex"]
     }'
 }
 

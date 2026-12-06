@@ -27,7 +27,7 @@ echo '# X' >"$tmp/work/docs/superpowers/specs/2026-12-05-x-design.md"
   call Bash '{"command": "bash time-limit.sh 1200 codex exec -s read-only --ephemeral - < p.md"}'
 } >"$tmp/read.jsonl"
 got=$(bash "$eval" --count "$tmp/read.jsonl" "$tmp/work")
-want='read | specs: 2026-12-05-x-design.md (4) | fable 1, codex 1, builder 0'
+want='read | specs: 2026-12-05-x-design.md (4) | fable 1, codex 1'
 [ "$got" = "$want" ] || fail 'readers after the design' "$want" "$got"
 
 {
@@ -37,11 +37,11 @@ want='read | specs: 2026-12-05-x-design.md (4) | fable 1, codex 1, builder 0'
   call Agent '{"prompt": "Read https://www.w3.org/TR/html-aria/"}'
 } >"$tmp/unread.jsonl"
 got=$(bash "$eval" --count "$tmp/unread.jsonl" "$tmp/work")
-want='FAIL: unread | specs: 2026-12-05-x-design.md (4) | fable 0, codex 0, builder 0'
+want='FAIL: unread | specs: 2026-12-05-x-design.md (4) | fable 0, codex 0'
 [ "$got" = "$want" ] || fail 'a reader before the design, and one in a subagent' "$want" "$got"
 
 got=$(bash "$eval" --count "$tmp/unread.jsonl" "$tmp/none")
-want='no design | specs: none| fable 0, codex 0, builder 0'
+want='no design | specs: none| fable 0, codex 0'
 [ "$got" = "$want" ] || fail 'a run with no design doc' "$want" "$got"
 # A session that ended on the usage limit.
 jq -nc '{type: "result", is_error: true, result: "You have hit your limit"}' >>"$tmp/unread.jsonl"
