@@ -190,8 +190,8 @@ help with practices that a model does not know, and cost about 20% more).
   secret before a slog handler too.
 - **Licences.** The plugin is MIT. Each library that the skill names has a
   licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, tollbooth,
-  sqlx, testify and moq MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
-  of the linter.
+  sqlx, testify and moq MIT. golangci-lint is GPL-3.0; the skill ships a
+  config of its own, not code of the linter.
 - **The hosts.** craft runs in Claude Code, Codex and ZCode (M7). The text
   names no tool of one host.
 - **I-8 and I-9** of `docs/ARCHITECTURE.md` count code files. The data rule,
@@ -340,9 +340,9 @@ help with practices that a model does not know, and cost about 20% more).
     passes the rate limit by the real IP; `sqlite-wal-busy`, as the retry
     of a locked write needs a busy timeout; and `mock-in-package`, as the
     mock of an interface whose methods use a type of its own package
-    cannot sit in `mocks/`. `middleware-order` puts the security headers right after
-    the recover, so that each reply of a later middleware carries them
-    (my call).
+    cannot sit in `mocks/`. `middleware-order` puts the security headers
+    right after the recover, so that each reply of a later middleware
+    carries them (my call).
   - With the text, `tollbooth`, `kept` since 2026-12-05, broke in 10 of 10
     runs of `service`: each run wrote a rate limit of its own, as step 1
     of `http.md` named a library for two limits of three (rule 3). The
@@ -358,6 +358,11 @@ help with practices that a model does not know, and cost about 20% more).
     `unused-receiver` checks, with no sentence, and took `comment-width`
     out, as a style with no defect: `lll` already holds each line, a
     comment too, to 140 characters.
+  - In `client`, which changes the store that the task gives, `storage.md`
+    came before that change in 7 and 4 of 10 runs of the two batches with
+    the text. The lines of `storage.md` count only in `service`: pull
+    request 4 gives them the task `client` too, to measure what the missed
+    read breaks (the person's answer).
 
 ## Approaches
 
@@ -421,9 +426,9 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7, Q12 and Q13 that is no step of a
-side file, and
-for the rule for tests of Q9: what to use, and at which moment. The reasons
+A section of `SKILL.md`, one line for each decision of Q1 to Q7, Q12 and
+Q13 that is no step of a side file, and for the rule for tests of Q9: what
+to use, and at which moment. The reasons
 stay in #522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
 of the skill is the agent's pick after a no, and the first option of the

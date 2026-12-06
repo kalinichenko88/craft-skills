@@ -192,6 +192,89 @@ a request at `[WARN]`, became a choice; the runs did not measure its
 sentence, which came after them. `error-type`, 7 in `cli`, `receiver-name`,
 4 in `service`, and `file-test-pair`, 4 in `cli`, went `out`.
 
+### Pull request 3
+
+On 2026-12-06 the eval ran `service` and `client` with the text of pull
+request 3: two batches of 10 runs for each task. Between the two batches,
+step 1 of `http.md` named tollbooth, step 8 of `tests.md` gave a test of
+another package its own copy of a payload, and revive got
+`unused-receiver`. The batches cost $23.12 and $22.23 in `service`, and
+$28.41 and $27.81 in `client`, with the judge. The base is the runs of
+2026-12-05 with the text of pull request 2, which the judge read again with
+the lines of pull request 3. `cli` did not run with this text, so
+`real-cli-test`, a line of `cli` alone, has no count with it.
+
+The skill loaded in each run. Each run read `tests.md` and `http.md` before
+its first write of a file of their moment, and each run of `service` read
+`storage.md` before it wrote its store. The task `client` adds a method to
+the store that it gives: `storage.md` came before that change in 7 and 4 of
+10 runs, and in 1 run of the first batch the store did not change. The
+lines of `storage.md` count only in `service`. Pull request 4 gives them
+the task `client` too, to measure what the missed read breaks.
+
+The runs that break each line of the text of pull request 3, of 10, on the
+base and in the two batches:
+
+| Line of the inventory | `service`, base | `service`, 1 | `service`, 2 | `client`, base | `client`, 1 | `client`, 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `test-names` | 8 | 0 | 0 | 1 | 0 | 0 |
+| `test-tables` | 3 | 0 | 0 | 0 | 0 | 0 |
+| `testing-t-helpers` | 3 | 0 | 1 | 0 | 0 | 0 |
+| `handler-test` | 3 | 0 | 1 |  |  |  |
+| `daemon-test` | 10 | 1 | 0 |  |  |  |
+| `handler-names` | 10 | 0 | 0 |  |  |  |
+| `middleware-order` | 6 | 0 | 0 |  |  |  |
+| `row-structs` | 5 | 0 | 0 |  |  |  |
+| `mocks-folder` | 9 | 0 | 0 | 2 | 0 | 0 |
+| `sqlx` | 10 | 0 | 0 |  |  |  |
+| `test-timeout` | 10 | 0 | 0 |  |  |  |
+| `no-sleep-test` | 6 | 0 | 2 | 4 | 1 | 0 |
+| `recorded-payloads` |  |  |  | 9 | 1 | 0 |
+| `request-limits` | 10 | 0 | 0 |  |  |  |
+| `cross-origin` | 10 | 0 | 0 |  |  |  |
+| `security-headers` | 10 | 0 | 0 |  |  |  |
+| `sqlite-one-conn` | 10 | 0 | 0 |  |  |  |
+| `sqlite-locked-retry` | 10 | 0 | 0 |  |  |  |
+| `db-rules` | 3 | 0 | 0 |  |  |  |
+| `sqlite-wal-busy` | 2 | 0 | 0 |  |  |  |
+| `tollbooth` | 0 | 10 | 0 |  |  |  |
+| `testdata-place` | 0 | 0 | 0 | 0 | 4 | 0 |
+| `unnamed-receiver` | 0 | 2 | 3 | 0 | 0 | 0 |
+
+No run broke `no-trusted-proxy` or `mock-in-package`, which the review of
+the text put in before the runs. Three lines broke because of the first
+text, and went to the person (rule 3) or got a fix:
+
+- `tollbooth`, `kept` on the base, broke in each run of the first batch of
+  `service`: each run wrote a rate limit of its own, as step 1 of `http.md`
+  named a library for two of the three limits. The person made it a choice.
+- `testdata-place`, 4 in the first batch of `client`: the test of the
+  service read the `testdata/` folder of the package of the client, to keep
+  step 8 of `tests.md`. Step 8 now gives that test a copy of its own.
+- `unnamed-receiver`, `kept`, 3 in the second batch of `service`, most
+  often a fake error type in a test of the store. The person made it a
+  choice that revive checks, and the second batch of `client` counts it
+  from the lint. `comment-width`, `kept`, broke in 3 runs of that batch too,
+  and went `out`, as `lll` already holds each line to 140 characters.
+
+In the last batch, six lines of the text of pull requests 1 and 2 still
+break in 3 of 10 runs of a task or more, and three lines of
+`concurrency.md` wait for the list of pull request 4:
+
+- `empty-says-why`, 6 in `service` and 8 in `client`: a `Close` with no
+  comment, as `defer resp.Body.Close()`.
+- `unexported-default`, 4 in `service`, and `fix-before-nolint`, 4 in
+  `service`.
+- `named-results`, `error-no-failed-to` and `param-limit-no-ctx`, 3 in
+  `service` each.
+- `timeouts-as-options`, 9 in `service` and 5 in `client`; `no-ctx-field`,
+  7 in `client`; `client-timeout`, 5 in `client`.
+
+The text of these lines is the same in the two batches of `service`, and
+their counts move: `empty-says-why` 1 and 6, `fix-before-nolint` 1 and 4,
+`error-no-failed-to` 0 and 3. A count near 3 of 10 is within the noise of
+10 runs.
+
 ## What it does not do
 
 - **Commits and the process.** `craft:github` and craft's own process set
@@ -202,4 +285,6 @@ sentence, which came after them. `error-type`, 7 in `cli`, `receiver-name`,
 - **The rules that the list of pull request 2 left out.** The person
   declined 15 that the runs broke, and one that two choices cover. 43 others
   went out because no task of the eval meets them or no run met them. The
-  result of each one in `tests/go_conventions_rules.txt` gives its reason.
+  list of pull request 3 took out 30 more that no task meets, and
+  `comment-width`, a style with no defect. The result of each one in
+  `tests/go_conventions_rules.txt` gives its reason.
