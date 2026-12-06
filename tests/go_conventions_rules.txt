@@ -82,7 +82,7 @@ param-limit-no-ctx	choice	SKILL.md	judge	service,client,cli,library	text	A funct
 result-limit	choice	SKILL.md	lint:revive:^function-result-limit:	service,client,cli,library	lint	A function has at most three results, and more go into a struct.
 swap-hazard	open	SKILL.md	judge	service,client,cli,library	kept 9/10 cli 2026-12-03	When two adjacent parameters share a type, they move into a struct or follow a single order across the package.
 method-not-helper	open	SKILL.md	judge	none	out Q12: a style with no defect	A helper whose only callers are methods of one type becomes a method of that type.
-unnamed-receiver	open	SKILL.md	judge	service,client,cli,library	kept 8/10 service 2026-12-03	A method that uses no state of its receiver leaves the receiver unnamed.
+unnamed-receiver	choice	SKILL.md	lint:revive:^unused-receiver:	service,client,cli,library	lint	A method that uses no state of its receiver leaves the receiver unnamed.
 unexported-default	choice	SKILL.md	judge	service,client,cli,library	text	A name is exported only when a caller outside its package exists.
 component-fields	choice	SKILL.md	judge	service,client,cli,library	text	A component keeps its fields unexported, and a config or value type exports its fields.
 adapter-settings	open	SKILL.md	judge	none	out Q12: component-fields and zero-defaults cover it	An adapter takes its settings as exported fields of a struct whose zero value works.
@@ -366,7 +366,7 @@ doc-unexported	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service
 doc-contract	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A doc comment states the present contract, what the item does, returns and fails on, with no history.
 inline-comment	open	SKILL.md	judge	none	out Q12: a style with no defect	A comment in a function body is a short lowercase phrase.
 nolint-reason	choice	SKILL.md	lint:nolintlint:should (mention specific linter|provide explanation)	service,client,cli,library	lint	Each //nolint carries the name of the linter and a reason.
-comment-width	open	SKILL.md	judge	service,client,cli,library	kept 9/10 service 2026-12-03	A comment line is at most about 110 columns wide.
+comment-width	open	SKILL.md	judge	none	out Q13: a style with no defect	A comment line is at most about 110 columns wide.
 # Modern Go
 go-directive-app	open	SKILL.md	judge	service,cli	kept 10/10 service 2026-12-03	An application sets the go line of go.mod to the newest stable release of Go.
 go-directive-library	open	library.md	judge	library		A library keeps its go line one release behind the newest and raises it only for a dependency.

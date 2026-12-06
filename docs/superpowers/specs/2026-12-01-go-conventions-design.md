@@ -352,6 +352,12 @@ help with practices that a model does not know, and cost about 20% more).
     test of the service read the `testdata/` folder of the package of the
     client, to keep step 8 of `tests.md`. Step 8 now gives such a test a
     copy in its own `testdata/` folder (my call).
+  - With the text of tollbooth, `unnamed-receiver` and `comment-width`,
+    `kept` since 2026-12-03, broke in 3 of 10 runs of `service` each (rule
+    3). The person made `unnamed-receiver` a choice that revive's
+    `unused-receiver` checks, with no sentence, and took `comment-width`
+    out, as a style with no defect: `lll` already holds each line, a
+    comment too, to 140 characters.
 
 ## Approaches
 
@@ -510,7 +516,8 @@ the build, in a few lines.
     `superfluous-else`, `unreachable-code`, `empty-block` and
     `redefines-builtin-id`.
 - Beyond the document, revive's `argument-limit` 4 and
-  `function-result-limit` 3 (my call). The document's rule is "at most three
+  `function-result-limit` 3 (my call), and `unused-receiver`, the person's
+  choice in Q13. The document's rule is "at most three
   parameters, and `ctx` does not count". revive counts `ctx`, so 4 passes
   `ctx` with three more, and also four parameters with no `ctx`: a missed
   case, but no false finding.
