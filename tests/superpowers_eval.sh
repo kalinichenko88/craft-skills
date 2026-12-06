@@ -23,6 +23,9 @@
 #
 # Usage: [CASE=approved] tests/superpowers_eval.sh [runs, default 3]
 #        tests/superpowers_eval.sh --count <log> <work>   the count of one run
+#
+# --count reads the transcript of a real session too. `make check` runs it
+# on logs that tests/superpowers_checks_test.sh builds.
 
 # shellcheck disable=SC2016 # the backquotes are Markdown
 set -eu

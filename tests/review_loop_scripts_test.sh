@@ -2,7 +2,9 @@
 # Runs the review-loop skill's codex-review.sh against a fake codex. The fake
 # answers with what codex exec wrote on the final head of PR #9, a report in
 # the lines of the code lens, or findings as JSON when the call has a schema,
-# and logs the arguments of each call, so no test reaches Codex.
+# and logs the arguments of each call, so no test reaches Codex. The
+# recorded answers are in tests/fixtures/review_loop/. time-limit.sh runs
+# against a fake codex that hangs.
 
 set -eu
 

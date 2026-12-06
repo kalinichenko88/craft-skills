@@ -244,6 +244,24 @@ The walk needs one tool that shows the app. In Claude Code, any of these:
 
 Codex: `codex mcp add playwright -- npx @playwright/mcp@latest`.
 
+On a machine with a screen, the Playwright MCP opens a browser window by
+default. To run it with no window, put its two variables in the `env` object
+at the top level of `~/.claude/settings.json`, then start a new session:
+
+```json
+"env": {
+  "PLAYWRIGHT_MCP_HEADLESS": "1",
+  "PLAYWRIGHT_MCP_VIEWPORT_SIZE": "1440x900"
+}
+```
+
+With no window, the walk still gets screenshots, console errors and failed
+requests. Without `PLAYWRIGHT_MCP_VIEWPORT_SIZE`, the page is 1280x720. In
+Codex, add the server with
+`codex mcp add playwright -- npx @playwright/mcp@latest --headless --viewport-size 1440x900`.
+Claude in Chrome has no mode with no window: it opens its tabs in your own
+Chrome.
+
 The walk does not write an e2e test in place of a browser tool, and adds no
 dependency to the project. When it needs a package that the project does not
 have, it stops and says so.
