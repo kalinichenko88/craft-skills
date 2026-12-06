@@ -60,8 +60,8 @@ ZCODE_BUILTIN_PROVIDER_CONFIG_FILE=$builtin ZCODE_PERSONAL_PROVIDER_CONFIG_FILE=
   zcode --prompt "$prompt" --json --cwd "$work" ${session:+--resume "$session"} >"$out" || status=$?
 
 [ ! -f "$db" ] || sql "select json_object('type', 'assistant', 'parent_tool_use_id', s.parent_id,
-    'message', json_object('model', coalesce((select u.model_id from model_usage u
-      where u.assistant_message_id = m.id order by u.started_at desc limit 1), json_extract(m.data, '\$.modelId')),
+    'message', json_object('model', (select u.model_id from model_usage u
+      where u.assistant_message_id = m.id order by u.started_at desc limit 1),
     'content', json_array(case json_extract(p.data, '\$.type')
       when 'text' then json_object('type', 'text', 'text', json_extract(p.data, '\$.text'))
       else json_object('type', 'tool_use', 'name', json_extract(p.data, '\$.tool'),
@@ -70,6 +70,5 @@ ZCODE_BUILTIN_PROVIDER_CONFIG_FILE=$builtin ZCODE_PERSONAL_PROVIDER_CONFIG_FILE=
   where p.time_created > $before and json_extract(m.data, '\$.role') = 'assistant'
     and json_extract(p.data, '\$.type') in ('text', 'tool')
   order by p.time_created, p.sequence"
-jq -ec --argjson status "$status" '{type: "result", subtype: (if $status == 0 then "success" else "error" end),
-  is_error: ($status != 0), result: (.response // ""), session_id: .sessionId, total_cost_usd: null}' "$out" 2>/dev/null ||
-  jq -nc --argjson status "$status" '{type: "result", subtype: "error", is_error: true, result: "", total_cost_usd: null, exit_code: $status}'
+jq -nc --argjson status "$status" '(try input catch {}) as $o | {type: "result", subtype: (if $status == 0 then "success"
+  else "error" end), is_error: ($status != 0), result: ($o.response // ""), session_id: $o.sessionId, total_cost_usd: null}' "$out"

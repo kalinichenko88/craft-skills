@@ -76,7 +76,7 @@ if [[ $* != *'--resume s1' ]]; then
   part p5 m2 s1 1004 '{"type":"text","text":"first"}'
   echo '{"sessionId":"s1","response":"first"}'
 else
-  q "insert into message values ('m4', 's1', 2000, '{\"role\":\"assistant\",\"modelId\":\"GLM-5.4\"}')"
+  q "insert into message values ('m4', 's1', 2000, '{\"role\":\"assistant\",\"modelId\":\"GLM-5.4\"}')"; q "insert into model_usage values ('m4', 'GLM-5.4', 3)"
   part p6 m4 s1 2000 '{"type":"text","text":"second"}'
   echo '{"sessionId":"s1","response":"second"}'
 fi
@@ -107,7 +107,7 @@ out=$(zc "$store" "$tmp/work" 'turn two' "$(jq -r 'select(.session_id) | .sessio
   fail 'turn 2 does not resume the session of turn 1' "$(cat "$store/args.log")"
 
 out=$(zc "$tmp/failed" "$tmp/work" 'fail')
-[ "$out" = '{"type":"result","subtype":"error","is_error":true,"result":"","total_cost_usd":null,"exit_code":3}' ] ||
+[ "$out" = '{"type":"result","subtype":"error","is_error":true,"result":"","session_id":null,"total_cost_usd":null}' ] ||
   fail 'a failed run gives no error result' "$out"
 
 faults=$(cat "$tmp"/*/faults 2>/dev/null || true)
