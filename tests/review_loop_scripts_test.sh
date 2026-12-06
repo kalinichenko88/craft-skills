@@ -46,6 +46,10 @@ esac
 EOF
 chmod +x "$tmp/bin/codex"
 export FAKE="$tmp" FIXTURES="$fixtures"
+# The Bash tool of ZCode sets ZCODE_SESSION_ID, and then no Codex runs: the
+# cases of ZCode below set it, and the others run as in Claude Code, also
+# when this test runs in ZCode.
+unset ZCODE_SESSION_ID
 
 fail() {
   printf 'FAIL: %s\n' "$1"
@@ -171,6 +175,17 @@ check 'not logged in: skipped, with the reason' 'skipped: codex is not logged in
 
 check 'no codex on PATH: skipped, with the reason' 'skipped: the codex CLI is not installed' "$(nocodex "$base")"
 
+# ZCode: the variables that its Bash tool sets on each call
+# (apps/zcode-cli/packages/core/src/tool/handlers/bash.ts of zai-org/ZCode,
+# since ZCode 3.17.2). Codex is installed and logged in, and does not run (#547).
+zcode=(env ZCODE_SESSION_ID=s1 ZCODE_PROJECT_DIR="$repo" CLAUDE_CODE_SESSION_ID=s1 CLAUDE_SESSION_ID=s1 CLAUDE_PROJECT_DIR="$repo")
+for docs in '' --docs; do
+  rm -f "$tmp/args"
+  check "ZCode ${docs:-code}: skipped, with the reason" 'skipped: ZCode runs no Codex, so the code goes to no other model provider' \
+    "$(cd "$repo" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$script" $docs "$base")"
+  [ ! -f "$tmp/args" ] || fail "ZCode ${docs:-code}: codex exec does not run"
+done
+
 code=0
 review no-such-commit >/dev/null 2>"$tmp/err" || code=$?
 check 'a base that is not a commit is a usage error' 2 "$code"
@@ -179,6 +194,10 @@ grep -qF 'no-such-commit is not a commit' "$tmp/err" || fail 'the usage error na
 code=0
 out=$(nocodex no-such-commit 2>&1) || code=$?
 check 'a bad base is a usage error with no codex too, not a skip' \
+  '2 codex-review.sh: no-such-commit is not a commit' "$code $out"
+code=0
+out=$(cd "$repo" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$script" no-such-commit 2>&1) || code=$?
+check 'a bad base is a usage error in ZCode too, not a skip' \
   '2 codex-review.sh: no-such-commit is not a commit' "$code $out"
 
 # GIT_CEILING_DIRECTORIES keeps git from finding a repository above $tmp.
@@ -241,6 +260,21 @@ for _ in $(seq 50); do [ -s "$tmp/hung" ] && break; sleep 0.1; done
 [ -s "$tmp/hung" ] || fail 'time-limit.sh: the hung fake codex wrote the pid of its child'
 { kill "$runner"; wait "$runner"; } 2>/dev/null || true
 if running "$(cat "$tmp/hung")"; then fail 'time-limit.sh: a run that is stopped leaves no child of the command running'; fi
+
+# In ZCode, the codex exec of a skill text does not run: as of craft:debt and
+# the spec check, as of craft:product with --search, and by its path. Another
+# command runs as before (#547). In $tmp, as bad() below: a codex that runs
+# all the same writes its files there.
+for call in 'codex exec' 'codex --search exec' "$tmp/bin/codex exec"; do
+  rm -f "$tmp/args"
+  code=0
+  # shellcheck disable=SC2086 # the words of the call
+  (cd "$tmp" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$limit" 5 $call -s read-only --ephemeral - <"$tmp/prompt") >/dev/null 2>"$tmp/err" || code=$?
+  check "time-limit.sh: in ZCode, $call exits 2" 2 "$code"
+  check "time-limit.sh: in ZCode, $call says why" 'time-limit.sh: ZCode runs no Codex, so the code goes to no other model provider' "$(cat "$tmp/err")"
+  [ ! -f "$tmp/args" ] || fail "time-limit.sh: in ZCode, $call does not run"
+done
+check 'time-limit.sh: in ZCode, another command runs' ok "$("${zcode[@]}" bash "$limit" 5 echo ok)"
 
 # bad <arg>...: the exit code of a call. The fake codex keeps a call that the
 # check lets through off the real Codex, and $tmp keeps its files out of the

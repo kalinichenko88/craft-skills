@@ -7,7 +7,8 @@
 #
 # Past the limit, it stops the command and each process under it, says so on
 # stderr and exits 124. When the script itself is stopped, as by SIGTERM, it
-# stops them too. It exits 2 for a wrong call. A codex exec that hangs writes
+# stops them too. It exits 2 for a wrong call, and for a codex command in a
+# ZCode session, which runs no Codex (#547). A codex exec that hangs writes
 # nothing and never exits: one ran for 7.5 hours (#313).
 #
 # Needs bash and pgrep.
@@ -16,6 +17,12 @@ set -euo pipefail
 
 if [ $# -lt 2 ] || case $1 in '' | *[!0-9]*) true ;; *) false ;; esac; then
   sed -n "s/^#   ${0##*/}/usage: ${0##*/}/p" "$0" >&2
+  exit 2
+fi
+# The Bash tool of ZCode sets ZCODE_SESSION_ID on each call. A ZCode session
+# runs no Codex: its project may allow no other model provider.
+if [ "${2##*/}" = codex ] && [ -n "${ZCODE_SESSION_ID:-}" ]; then
+  echo 'time-limit.sh: ZCode runs no Codex, so the code goes to no other model provider' >&2
   exit 2
 fi
 limit=$1

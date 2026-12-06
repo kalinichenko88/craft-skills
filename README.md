@@ -145,7 +145,8 @@ starts and what you get.
   Without them, the debt map has no copies, and the report says so.
 - **The Codex CLI**, logged in: the second reader in the review loop, the
   debt map and the product panel. Without it, each of them goes on with its
-  first reader, and says why.
+  first reader, and says why. A ZCode session runs no Codex, also when it is
+  installed, so the code of a project goes to no other model provider.
 - **The ponytail plugin**: the over-engineering review and audit. Without
   it, those steps are skipped, and the summary says so.
 - **The superpowers plugin**: brainstorming, specs and plans. The rules work

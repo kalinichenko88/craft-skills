@@ -120,8 +120,8 @@ each task stays as that skill sets it. In place of the final review of
   needed only one round, or after the stop at round 3. Its findings go
   through the same checks. After that stop, its defects stay unfixed, as
   round 3's do, and the summary names them. Without the Codex CLI or its
-  login, or when Codex fails or runs past 10 minutes, the step is skipped,
-  and the summary says so.
+  login, in a ZCode session, or when Codex fails or runs past 10 minutes,
+  the step is skipped, and the summary says so.
 - **A review of the tests.** For `high` and `xhigh` changes, and a change to
   tests only, one review subagent, or `/review` in Codex, reads the tests of
   the whole branch once:
@@ -188,8 +188,9 @@ each task stays as that skill sets it. In place of the final review of
   business logic wait for you.
 - **Readers of a spec and of a plan.** In Claude Code, each design doc of
   superpowers, short or full, goes to Fable and Codex in parallel, in place
-  of the one builder check that superpowers sends only for a project. Without the Codex CLI or its login, or when Codex fails or runs
-  past 20 minutes, Fable reads it alone, and the agent says so. When the
+  of the one builder check that superpowers sends only for a project. Without the Codex CLI or its login, in a ZCode session, or when
+  Codex fails or runs past 20 minutes, Fable reads it alone, and the agent
+  says so. When the
   spec records a decision that needs an ADR, the second reader of
   `craft:architecture` reads it beside them, and Fable reads again the text
   that their answers changed. After the self-review of the plan,
