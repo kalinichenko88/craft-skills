@@ -242,6 +242,14 @@ as *Finishing* does, so it needs `gh` logged in, and the history of the
 checkout down to #217. Run it after a change to
 `skills/github/citations.md`, to *Finishing* in `skills/github/merge.md`, or
 to `map-citations.sh`.
+`tests/roadmap_lanes_eval.sh` sends the overlap check of the roadmap skill,
+`skills/roadmap/lanes.md`, to Haiku, as *The next task* in
+`skills/roadmap/SKILL.md` sends it, on a small tree and an overlap file with
+three candidates (#410). #12 makes its own mockup as its first step, #14
+takes a design of another issue that nobody has agreed, and #15 is a bug.
+The eval fails a run unless #12 and #15 are ready and #14 is not.
+`--check <issue> <report>` prints the verdict that the check reads. Run it
+after a change to `lanes.md`.
 `tests/go_conventions_eval.sh` asks Opus for a Go module in an empty folder,
 with the plugin of a ref: a `service`, an HTTP service with SQLite, or with
 `TASK=cli` a CLI tool that reads files. Run it with the checkout, and again
