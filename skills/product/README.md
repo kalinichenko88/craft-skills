@@ -52,3 +52,13 @@ product ships or sends to a model counts as a change of behaviour.
 - **A store, when you want one.** In a project with none, it offers once a
   session to write `PRODUCT.md`, and writes nothing without your yes. A
   project with its own decision file keeps it: new entries go there.
+
+## What it does not do
+
+- **No sentence keeps a constraint that you bring from outside the code.**
+  When the task says that the client's contract asks for something that the
+  code breaks today, the report kept the requirement, and offered no option
+  that breaks it unmarked, in 10 of 10 runs at the light depth and in 10 of
+  10 at the full depth with Fable as its only reader, in
+  `tests/product_constraint_eval.sh`. So the source rule of `reader.md` and
+  the brief of the panel have no sentence for it (ADR 0009, #501).
