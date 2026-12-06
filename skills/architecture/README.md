@@ -71,3 +71,12 @@ checks, and an ADR for each decision that needs one.
   project or a build in your project's tree. The text of `docs/ARCHITECTURE.md` never runs as a
   command: `invariants.sh` passes each pattern and path to `git grep` as an
   argument of its own.
+
+## What it does not do
+
+- **No step of the first file sends to `craft:product` when a move writes
+  PDRs.** When the person asks to move a decisions file into ADRs, and into
+  PDRs with a new `docs/PRODUCT.md`, the session loaded `craft:product`
+  before the first PDR in 10 of 10 runs of `tests/product_move_eval.sh`,
+  by its description alone, so the first file has no pointer to it
+  (ADR 0009, #379).
