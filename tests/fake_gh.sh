@@ -21,7 +21,11 @@
 #   prs          the pull requests that `gh pr list` and `gh pr view --json`
 #                give, none if absent: each with number, title, state, author
 #                as {login}, headRefName (a branch on the origin) and closes,
-#                the numbers of the issues it closes
+#                the numbers of the issues it closes; it can have body. `gh
+#                pr view` adds url and closingIssuesReferences, from closes,
+#                and `gh pr edit` with a body sets closes from its closing
+#                keywords, as GitHub does for a pull request with no linked
+#                branch
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
 #   down         true: each call but --version fails with a 502
@@ -248,12 +252,28 @@ case "$1 $2" in
     out "$(jq -c --arg h "$(value --head -H)" --arg s "$list_state" '(.prs // [])[] | select($h == "" or .headRefName == $h)
       | select($s == "all" or (.state | ascii_downcase) == $s)' "$state" | pick . | jq -sc .)"
     ;;
-  'pr view') # with --json only, by number or by branch
-    pr=$(jq -c --arg n "$num" --arg b "${args[2]:-}" '(.prs // [])[]
-      | select(if $n == "" then .headRefName == $b else .number == ($n | tonumber) end)' "$state")
-    [ -n "$pr" ] || [ -n "$num" ] || { echo "no pull requests found for branch \"${args[2]:-}\"" >&2; exit 1; }
+  'pr view') # with --json only, by number, by branch, or of the current branch
+    b=${args[2]:-}
+    [[ $b != -* ]] || b=$(git branch --show-current 2>/dev/null)
+    pr=$(jq -c --arg n "$num" --arg b "$b" --arg repo "$repo" '(.prs // [])[]
+      | select(if $n == "" then .headRefName == $b else .number == ($n | tonumber) end)
+      | . + {url: "https://github.com/\($repo)/pull/\(.number)",
+             closingIssuesReferences: [(.closes // [])[] | {number: ., url: "https://github.com/\($repo)/issues/\(.)"}]}' "$state")
+    [ -n "$pr" ] || [ -n "$num" ] || { echo "no pull requests found for branch \"$b\"" >&2; exit 1; }
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     out "$(pick . <<<"$pr")"
+    ;;
+  'pr edit') # by number or of the current branch; a body, a title, and other flags with no effect
+    [ -n "$num" ] || num=$(jq -r --arg b "$(git branch --show-current 2>/dev/null)" '(.prs // [])[] | select(.headRefName == $b) | .number' "$state")
+    jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||
+      { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
+    if [ -n "$(value --body-file -F --body -b)" ]; then
+      save --argjson n "$num" --arg b "$(text)" '(.prs[] | select(.number == $n)) |= (.body = $b
+        | .closes = ([$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
+    fi
+    t=$(value --title -t)
+    [ -z "$t" ] || save --argjson n "$num" --arg t "$t" '(.prs[] | select(.number == $n)).title = $t'
+    echo "https://github.com/$repo/pull/$num"
     ;;
   'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}}' "$state")" ;;
   'label list') out "$(jq -c '[(.labels // [])[] | {name: .}]' "$state")" ;; # all of them: a search on GitHub matches more than the name
