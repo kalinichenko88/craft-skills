@@ -17,8 +17,9 @@ superpowers spec, and one more subagent checks its plan against it.
   `/security-review` in Claude Code, `/review` in Codex, or a review subagent.
 - A person's review comments arrive.
 - You choose a review level, or decide whether another round is needed.
-- In Claude Code, `rules.md` starts it in place of the builder check of
-  superpowers' `brainstorming`, and after the self-review of `writing-plans`.
+- In Claude Code, `rules.md` starts it when superpowers' `brainstorming` has
+  written a design doc, short or full, and after the self-review of
+  `writing-plans`.
 
 With superpowers installed, it replaces `requesting-code-review` and
 `receiving-code-review`. In `subagent-driven-development`, the review after
@@ -185,9 +186,9 @@ each task stays as that skill sets it. In place of the final review of
   nothing in them would be lost. This needs a passing check and a branch
   other than the default branch. Only the merge and the open questions on
   business logic wait for you.
-- **Readers of a spec and of a plan.** In Claude Code, the builder check
-  of a superpowers spec goes to Fable and Codex in parallel, in place of one
-  subagent. Without the Codex CLI or its login, or when Codex fails or runs
+- **Readers of a spec and of a plan.** In Claude Code, each design doc of
+  superpowers, short or full, goes to Fable and Codex in parallel, in place
+  of the one builder check that superpowers sends only for a project. Without the Codex CLI or its login, or when Codex fails or runs
   past 20 minutes, Fable reads it alone, and the agent says so. When the
   spec records a decision that needs an ADR, the second reader of
   `craft:architecture` reads it beside them, and Fable reads again the text
