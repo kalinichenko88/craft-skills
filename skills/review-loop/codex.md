@@ -26,8 +26,8 @@ in the text of a skill or a prompt.
 - Exit 2: the script did not run Codex. When the call is wrong, as a wrong
   base, working directory or argument, correct it and run the script again.
   Otherwise, go on without Codex.
-- `skipped:`: the Codex CLI is not installed or not logged in. Go on without
-  Codex.
+- `skipped:`: the Codex CLI is not installed or not logged in, or the
+  session runs in ZCode. Go on without Codex.
 - Any other error: the run failed, as when Codex fails, writes no report or
   cuts it. Go on without Codex.
 

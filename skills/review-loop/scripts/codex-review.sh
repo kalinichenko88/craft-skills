@@ -12,8 +12,9 @@
 # script prints its findings as JSON:
 # {"findings": [{"file", "line", "summary", "failure_scenario"}]}.
 #
-# When the Codex CLI is not installed or not logged in, it prints
-# "skipped: <why>" and exits 0: the review goes on without Codex. When codex
+# When the Codex CLI is not installed or not logged in, or the session runs
+# in ZCode, it prints "skipped: <why>" and exits 0: the review goes on
+# without Codex. When codex
 # fails, writes no report or findings, or runs past CODEX_REVIEW_LIMIT seconds
 # (600 by default) and is stopped, it prints the end of Codex's log on stderr
 # and exits 1. It exits 1 too for a report that the check refuses, with the
@@ -66,6 +67,12 @@ esac
 # its commits as reverted.
 from=$(git merge-base "$base" "$head")
 
+# The Bash tool of ZCode sets ZCODE_SESSION_ID on each call. A ZCode session
+# runs no Codex: its project may allow no other model provider (#547).
+[ -z "${ZCODE_SESSION_ID:-}" ] || {
+  echo 'skipped: ZCode runs no Codex, so the code goes to no other model provider'
+  exit 0
+}
 command -v codex >/dev/null || {
   echo 'skipped: the codex CLI is not installed'
   exit 0

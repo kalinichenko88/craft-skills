@@ -38,7 +38,7 @@
 3293 skills/review-loop/architecture-and-tests.md
 7578 skills/review-loop/architecture-lens.md
 2788 skills/review-loop/code-lens.md
-2085 skills/review-loop/codex.md
+2115 skills/review-loop/codex.md
 4742 skills/review-loop/docs-lens.md
 3350 skills/review-loop/documents.md
 6559 skills/review-loop/security-lens.md

@@ -302,7 +302,10 @@ hold 10. A new number needs an ADR.
   in Claude Code, and the regex of Codex has none. ZCode runs the same
   `hooks/hooks.json`, but it has no `SubagentStart`. A hook that acts only
   in ZCode tests `ZCODE_PLUGIN_ROOT`, which only ZCode sets, as
-  `hooks/subagent-rules.sh` does (ADR 0012).
+  `hooks/subagent-rules.sh` does (ADR 0012). A script tests
+  `ZCODE_SESSION_ID`, which the Bash tool of ZCode sets on each call:
+  there `codex-review.sh` and `time-limit.sh` run no Codex, so the code
+  of a project goes to no other model provider (#547).
 - **Portability.** bash 3.2 on macOS, three kinds of awk, Git Bash on
   Windows, NixOS with no `/bin/bash`: every script starts with
   `#!/usr/bin/env bash`, and every file is LF (`.gitattributes`).
