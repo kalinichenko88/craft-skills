@@ -6,6 +6,22 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.10.1 - 2026-12-06
+
+### Changed
+
+- (github) name ZCode as the third supported host, with PDR 0020 (#575)
+- (product) measure whether a report keeps a constraint from outside the code (#572)
+- (product) measure the load of craft:product at a first architecture file that moves decisions into PDRs (#571)
+- (front) cut the README and CONTRIBUTING to their jobs, and move each detail to its file (#567)
+- (review-loop) measure the read of what the merge closes after an edit of ## Review (#569)
+
+### Fixed
+
+- (review-loop) run no Codex in a ZCode session (#573)
+- (roadmap) mark a task ready when its own first step is the design that waits for approval (#570)
+- (review-loop) send the spec readers at each design doc of brainstorming, short or full (#568)
+
 ## 2.10.0 - 2026-12-06
 
 ### Added
