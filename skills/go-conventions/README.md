@@ -75,7 +75,9 @@ it and says so.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the
-eval checks it, and its result.
+eval checks it, and its result. A line of the kind `choice` is a house
+choice of the person, and the header of the file names the questions of
+the spec of #522 in which the person made each one (ADR 0014).
 
 ## The counts
 
