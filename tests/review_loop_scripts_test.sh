@@ -195,6 +195,10 @@ code=0
 out=$(nocodex no-such-commit 2>&1) || code=$?
 check 'a bad base is a usage error with no codex too, not a skip' \
   '2 codex-review.sh: no-such-commit is not a commit' "$code $out"
+code=0
+out=$(cd "$repo" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$script" no-such-commit 2>&1) || code=$?
+check 'a bad base is a usage error in ZCode too, not a skip' \
+  '2 codex-review.sh: no-such-commit is not a commit' "$code $out"
 
 # GIT_CEILING_DIRECTORIES keeps git from finding a repository above $tmp.
 mkdir "$tmp/outside"
@@ -257,15 +261,19 @@ for _ in $(seq 50); do [ -s "$tmp/hung" ] && break; sleep 0.1; done
 { kill "$runner"; wait "$runner"; } 2>/dev/null || true
 if running "$(cat "$tmp/hung")"; then fail 'time-limit.sh: a run that is stopped leaves no child of the command running'; fi
 
-# In ZCode, the codex exec of a skill text, as of craft:product or craft:debt,
-# does not run, and another command runs as before (#547). In $tmp, as bad()
-# below: a codex that runs all the same writes its files there.
-rm -f "$tmp/args"
-code=0
-(cd "$tmp" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$limit" 5 codex exec -s read-only --ephemeral - <"$tmp/prompt") >/dev/null 2>"$tmp/err" || code=$?
-check 'time-limit.sh: in ZCode, a codex call exits 2' 2 "$code"
-check 'time-limit.sh: in ZCode, a codex call says why' 'time-limit.sh: ZCode runs no Codex, so the code goes to no other model provider' "$(cat "$tmp/err")"
-[ ! -f "$tmp/args" ] || fail 'time-limit.sh: in ZCode, codex exec does not run'
+# In ZCode, the codex exec of a skill text does not run: as of craft:debt and
+# the spec check, as of craft:product with --search, and by its path. Another
+# command runs as before (#547). In $tmp, as bad() below: a codex that runs
+# all the same writes its files there.
+for call in 'codex exec' 'codex --search exec' "$tmp/bin/codex exec"; do
+  rm -f "$tmp/args"
+  code=0
+  # shellcheck disable=SC2086 # the words of the call
+  (cd "$tmp" && PATH="$tmp/bin:$PATH" "${zcode[@]}" bash "$limit" 5 $call -s read-only --ephemeral - <"$tmp/prompt") >/dev/null 2>"$tmp/err" || code=$?
+  check "time-limit.sh: in ZCode, $call exits 2" 2 "$code"
+  check "time-limit.sh: in ZCode, $call says why" 'time-limit.sh: ZCode runs no Codex, so the code goes to no other model provider' "$(cat "$tmp/err")"
+  [ ! -f "$tmp/args" ] || fail "time-limit.sh: in ZCode, $call does not run"
+done
 check 'time-limit.sh: in ZCode, another command runs' ok "$("${zcode[@]}" bash "$limit" 5 echo ok)"
 
 # bad <arg>...: the exit code of a call. The fake codex keeps a call that the
