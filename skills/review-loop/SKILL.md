@@ -129,7 +129,10 @@ and for a move that a script or a test proves unchanged.
 
 1. **Commit the work, and the docs it makes false.** Find those docs as
    *Docs move with the change* in the global prompt says, so that round 1
-   reads them. The first round reads the whole branch, from `<base>` to the
+   reads them. When the change edits the README or the CONTRIBUTING of the
+   repository's front, now or before, check those edits through
+   `craft:readme` before that commit. The first round
+   reads the whole branch, from `<base>` to the
    SHA of `HEAD`, where `<base>` is
    `git merge-base origin/<default branch> HEAD`, or
    `git merge-base <default branch> HEAD` where there is no `origin`. A round

@@ -38,7 +38,8 @@ order, and the first step that holds decides:
    sentence to remove in the same pull request.
 
 A false fact, as a wrong path or a wrong number, is not a case: correct it
-at once.
+at once. A house choice of the person, with its source in the skill's
+README, is not a case either: it enters with no run (ADR 0014).
 
 ## A candidate that step 1 declines
 

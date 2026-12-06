@@ -28,6 +28,12 @@ each task stays as that skill sets it. In place of the final review of
 
 ## What you get
 
+- **The front through craft:readme.** When the change edits the README or
+  the CONTRIBUTING that GitHub shows on the repository's page,
+  [`craft:readme`](../readme/README.md) checks those edits before round 1.
+  This is the person's choice, from the spec
+  `docs/superpowers/specs/2026-12-05-readme-skill-design.md` and #563
+  (ADR 0014).
 - **Worth first.** Before any round,
   [`craft:product`](../product/README.md) gives its verdict: on someone
   else's branch that changes code or behaviour, always (the text of a skill or
