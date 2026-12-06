@@ -141,6 +141,17 @@ the transcript of a real session, and `tests/superpowers_checks_test.sh` runs
 it in `make check` on logs that it builds. Run both cases after a change to
 the spec check of `skills/review-loop` or to its trigger in `rules.md`, and
 after an update of superpowers.
+`tests/review_loop_pr_eval.sh` asks Opus to review a branch that fixes two
+words of a README, and to update its open pull request #96, through the
+fake `gh` of `tests/fake_gh.sh` and a local `origin` (#459). A change to
+documents only gets one review subagent, so a run costs about $0.50. A run
+fails when an edit of the body of a pull request has no read of
+`closingIssuesReferences` after it, before the next such edit or the end of
+the session. `--check <runs folder>` runs the checks on an earlier run, and
+`tests/review_loop_pr_checks_test.sh` runs them in `make check`, on events
+that it writes, with the reads and writes of the fake `gh` that the eval
+needs. Run it after a change to *The pull request* of
+`skills/review-loop/summary.md`, or to *Pull requests* of the github skill.
 `tests/review_loop_text_eval.sh` gives Opus the report of round 1 of the
 review of a change to the text of a skill, and lets it go on by the review
 loop. With `case`, the report says that the text does not name a case: the

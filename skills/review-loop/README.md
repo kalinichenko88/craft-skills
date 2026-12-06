@@ -203,6 +203,11 @@ each task stays as that skill sets it. In place of the final review of
   reader. On a case whose two defects break rules that only its `CLAUDE.md`
   gives, the lens named 6 of 6 in three runs, as `/code-review high` did, so
   the lens has no step for them (ADR 0009, #499).
+- **No step of *The pull request* sends to the read of what the merge will
+  close after the edit of `## Review`.** The read is in *Pull requests* of
+  the github skill. In 10 of 10 runs of `tests/review_loop_pr_eval.sh`, the
+  edit of `## Review` of an open pull request came with that read, so the
+  step has no pointer to it (ADR 0009, #459).
 
 ## The ponytail step
 
