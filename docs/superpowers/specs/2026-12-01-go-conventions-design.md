@@ -339,8 +339,8 @@ help with practices that a model does not know, and cost about 20% more).
     `no-trusted-proxy`, as a client that sets a forwarded header itself
     passes the rate limit by the real IP; `sqlite-wal-busy`, as the retry
     of a locked write needs a busy timeout; and `mock-in-package`, as the
-    mock of an interface whose methods use an unexported type cannot sit
-    in `mocks/`. `middleware-order` puts the security headers right after
+    mock of an interface whose methods use a type of its own package
+    cannot sit in `mocks/`. `middleware-order` puts the security headers right after
     the recover, so that each reply of a later middleware carries them
     (my call).
 

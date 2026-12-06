@@ -410,7 +410,7 @@ no-default-parallel	open	tests.md	judge	service,client,cli,library	kept 10/10 se
 bug-fix-test	open	tests.md	judge	none	out Q13: no task meets it	Each bug fix comes with a test that fails on the code before the fix.
 moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
 mocks-folder	choice	SKILL.md	judge	service,client,cli	text	Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
-mock-in-package	open	SKILL.md	judge	service,client,cli	text	A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
+mock-in-package	open	SKILL.md	judge	service,client,cli	text	A mock of an interface whose methods use a type of its own package sits in the package itself, in a _test.go file.
 generated-mocks-fresh	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A generated mock is never edited by hand, and go generate runs after each change of its interface.
 mock-usage	open	tests.md	judge	service,client,cli	kept 9/10 cli 2026-12-05	A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.
