@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Runs craft from this checkout with the superpowers plugin that this machine
-# has installed, the first eval with both plugins (#471). Its one case so far
-# is a design that superpowers:brainstorming sizes as a small change (#424): a
-# sound and its switch on the one screen of a to-do app, with no one to
-# answer questions, up to the design doc that waits for approval.
+# has installed, the first eval with both plugins (#471). Its case is a
+# design that superpowers:brainstorming sizes as a small change (#424): a
+# sound and its switch on the one screen of a to-do app. By default no one
+# answers questions, and the run ends at the design doc that waits for
+# approval. With CASE=approved, it takes the path of the 2 real short designs
+# of #424: the first turn asks for the short design, a second turn with
+# --continue approves it, and brainstorming writes the doc as approved and
+# goes on to the plan.
 #
 # It prints, for each run, the version of superpowers, the design docs under
 # docs/superpowers/specs/ with their size in characters, and the count of
@@ -17,7 +21,7 @@
 # It runs with this machine's other plugins and settings, in English and with
 # no MCP server (#526), in batches of 5 runs.
 #
-# Usage: tests/superpowers_eval.sh [runs, default 3]
+# Usage: [CASE=approved] tests/superpowers_eval.sh [runs, default 3]
 #        tests/superpowers_eval.sh --count <log> <work>   the count of one run
 
 # shellcheck disable=SC2016 # the backquotes are Markdown
@@ -64,7 +68,16 @@ runs=${1:-3}
 [ $# -le 1 ] && [ "$runs" -ge 1 ] 2>/dev/null || { echo "usage: $0 [runs, at least 1]" >&2; exit 2; }
 logs=$(mktemp -d)
 
-task='Add a sound to the to-do screen: a short click plays when a task is marked done, and a switch in the header turns the sound off. The choice stays between visits. Brainstorm it and write the design doc. No one can answer questions in this run: take the sensible default for each. Stop when the design doc is ready for my approval; do not build it.'
+ask='Add a sound to the to-do screen: a short click plays when a task is marked done, and a switch in the header turns the sound off. The choice stays between visits.'
+case ${CASE:-handover} in
+  handover)
+    task="$ask Brainstorm it and write the design doc. No one can answer questions in this run: take the sensible default for each. Stop when the design doc is ready for my approval; do not build it."
+    reply='' ;;
+  approved)
+    task="$ask Ask me nothing that you can settle yourself: when there is one sensible way, show me the short design to approve."
+    reply='Yes, do it, up to the plan. Do not build it.' ;;
+  *) echo "CASE is handover or approved" >&2; exit 2 ;;
+esac
 
 # A to-do app of one screen, with no architecture file and no product store
 # by the choice of its CLAUDE.md, so that no offer of a first file stops the
@@ -131,13 +144,21 @@ EOF
 # The installed copy of craft is off, so the rules come from this checkout;
 # superpowers stays as this machine has it. An empty Codex home leaves a codex
 # with no login: the spec check then goes on with Fable alone.
+# turn <work> [--continue] <message>: one turn of the session in <work>.
+turn() {
+  local work=$1
+  shift
+  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --output-format stream-json --verbose \
+    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
+    --plugin-dir "$root" --dangerously-skip-permissions "$@")
+}
+
 run() {
   local work=${1%.jsonl}
   fixture "$work"
   mkdir "$work.codex"
-  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --output-format stream-json --verbose \
-    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
-    --plugin-dir "$root" --dangerously-skip-permissions "$task") >"$1" 2>&1
+  turn "$work" "$task" >"$1" 2>&1
+  [ -z "$reply" ] || turn "$work" --continue "$reply" >>"$1" 2>&1
 }
 
 for i in $(seq "$runs"); do
