@@ -336,13 +336,15 @@ help with practices that a model does not know, and cost about 20% more).
     list of pull request 4.
   - The review of the text before the runs put three `kept` lines into the
     text, as a step of the text gives a wrong result without them:
-    `no-trusted-proxy`, as a client that sets a forwarded header itself
-    passes the rate limit by the real IP; `sqlite-wal-busy`, as the retry
-    of a locked write needs a busy timeout; and `mock-in-package`, as the
-    mock of an interface whose methods use a type of its own package
-    cannot sit in `mocks/`. `middleware-order` puts the security headers
-    right after the recover, so that each reply of a later middleware
-    carries them (my call).
+    `no-trusted-proxy`, a security hole, as a client that sets a forwarded
+    header itself passes the rate limit by the real IP; `sqlite-wal-busy`,
+    data loss, as a locked write with no busy timeout fails its few runs
+    of the retry and is lost; and `mock-in-package`, the scope of the
+    choice `mocks-folder`, as the mock of an interface whose methods use a
+    type of its own package cannot sit in `mocks/`: its test does not
+    build. `middleware-order` puts the security headers right after the
+    recover, so that each reply of a later middleware carries them (my
+    call).
   - With the text, `tollbooth`, `kept` since 2026-12-05, broke in 10 of 10
     runs of `service`: each run wrote a rate limit of its own, as step 1
     of `http.md` named a library for two limits of three (rule 3). The
@@ -624,10 +626,12 @@ The rules of the inventory:
 2. A `practice` goes into the text when it fails in at least 3 of 10 runs of
    one of its tasks on the base text, with its check proved on a known
    positive (ADR 0009, step 1). A `practice` whose check is a linter gets the
-   result `lint` and no sentence. A line whose sentence keeps a sentence
-   of the text from a wrong result gets the result `text` with that
-   sentence, with no threshold: ADR 0009, step 6, rewrites the sentence in
-   place, and the line is no new case (Q13).
+   result `lint` and no sentence. A `practice` whose sentence keeps a
+   sentence of the text from data loss or a security hole gets the result
+   `text` with no threshold, as step 1 does not stop such a case, and step
+   6 rewrites that sentence in place. The scope of a `choice`, where the
+   choice as written gives a build that fails, goes in with the choice
+   (ADR 0014) (Q13).
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
    person's reason. A line that no task broke in 3 of 10 runs with the text
