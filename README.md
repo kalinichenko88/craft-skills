@@ -131,7 +131,7 @@ starts and what you get.
 ### Required
 
 - **bash**: the hooks and every script. Without it, the rules do not load.
-- **git** and **awk**: the scripts of the skills.
+- **git**, **awk** and **pgrep**: the scripts of the skills.
 - **`gh`**, logged in: every step on GitHub. Without it, the github skill
   skips each such step, and the roadmap skill stops. Both say so.
 

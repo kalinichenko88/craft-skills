@@ -4,8 +4,8 @@ How to work on the `craft` plugin itself. For how to use it, see the [README](RE
 
 ## Set up
 
-`make check` needs bash, git, awk, `jq`, ShellCheck and the `claude` CLI,
-which validates the manifests with `claude plugin validate .`. CI runs
+`make check` needs bash, git, awk, `jq`, `pgrep`, ShellCheck and the `claude`
+CLI, which validates the manifests with `claude plugin validate .`. CI runs
 ShellCheck 0.11.0 and `mawk` as `awk`; `make check` on macOS runs BWK awk.
 Without `node`, the test of the debt skill skips `clones.sh` and says so.
 
@@ -19,8 +19,8 @@ checkout's.
 ## Check
 
 `make check` runs the lint, the invariants of `docs/ARCHITECTURE.md` and
-every `tests/<name>_test.sh`. The comments of the `Makefile` and the header of
-each test say what it checks. Two of its rules ask for a step of yours:
+every `tests/<name>_test.sh`. The comments of the `Makefile` and of each test
+say what it checks. Two of its rules ask for a step of yours:
 
 - `tests/text_size.txt` records the size of `rules.md`, of each `SKILL.md`
   and of each other `.md` file under `skills/` except a `README.md`.
@@ -34,8 +34,8 @@ each test say what it checks. Two of its rules ask for a step of yours:
 
 ## Evals
 
-A `tests/*_eval.sh` script calls the model, so it costs tokens and is not
-part of `make check`. Its header says what it counts, what it needs and
+A `tests/*_eval.sh` script calls the model, so its runs cost tokens and are
+not part of `make check`. Its header says what it counts, what it needs and
 which arguments it takes. Before a run, read `.claude/rules/evals.md`. After
 a change, run the eval of each part that the change touches:
 
@@ -47,7 +47,7 @@ a change, run the eval of each part that the change touches:
 | `skills/review-loop/architecture-lens.md`, `skills/architecture/invariants.md`, `skills/architecture/adrs.md`, or the parts of `skills/architecture/SKILL.md` that it reads | `tests/review_loop_lens_eval.sh` |
 | A lens file of the code review or the security review | `tests/review_loop_reader_eval.sh`, alone, before and after the change; write the new counts into `tests/fixtures/review_loop_reader/cases.tsv` |
 | `skills/debt/instructions-lens.md` | `tests/debt_lens_eval.sh` |
-| The description of `craft:architecture` | `tests/architecture_eval.sh` |
+| The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
@@ -108,13 +108,10 @@ The pictures in `docs/` are drawn by Codex from the brief next to them, as
 `docs/github/brief.md`. To change a picture, change its brief and run
 `/infographic` in Claude Code from this repository.
 
-`/sessions` counts the local Claude Code transcripts of all projects on the
-computer: for each skill, the characters of its text in the context, its
-loads, the compactions after them, and the failed calls of its scripts; and
-for each rule of `.claude/skills/sessions/scripts/rules.json`, the share of
-the contexts where its text came before its first moment. Run it before you
-decide on the size of a skill or on a rule's text. Its output stays on the
-computer: a finding reaches the tracker only as its shape and its counts.
+Run `/sessions` before you decide on the size of a skill or on a rule's
+text: its `SKILL.md` says what it counts in the local transcripts. Its
+output stays on the computer: a finding reaches the tracker only as its shape
+and its counts.
 
 ## Release
 

@@ -8,7 +8,7 @@
 # lands during a run. Then the architecture skill's invariants.sh, as step 2
 # runs it, and clones.sh, with a fake npx that answers with a report recorded
 # from jscpd for the tree in tests/fixtures/debt/, and with a fake bunx when
-# bun is installed. Without node, it skips clones.sh and says so. One case
+# a real bun is installed and /usr/bin and /bin hold no npx. Without node, it skips clones.sh and says so. One case
 # runs clones.sh with no TMPDIR, so it makes and removes a directory in
 # ~/.cache.
 
