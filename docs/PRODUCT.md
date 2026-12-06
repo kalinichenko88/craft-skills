@@ -6,7 +6,8 @@ the project owes by law or licence. The code's decisions are ADRs, in
 
 ## What it is, and for whom
 
-`craft` is a plugin for Claude Code and Codex. It gives the agent working
+`craft` is a plugin for Claude Code, Codex and ZCode (PDR 0020). It gives
+the agent working
 rules and skills, so that it works on a project as a careful engineer does.
 
 It is for a solo developer or a small team that keeps its work on GitHub.
@@ -45,7 +46,13 @@ The first user is the author.
   characters, and `rules.md` loads through two hooks for each event, one for
   each part. An `Explore` subagent of Claude Code gets none (PDR 0012). After a compaction, Claude Code keeps only the first 20,000
   characters of each skill (ADR 0006). Codex runs plugin hooks only after the
-  person trusts them.
+  person trusts them. ZCode has no hook at the start of a subagent, so a
+  hook sends each subagent but `Explore` to read `rules.md` (ADR 0012); it
+  shows no line with the number and the title of an issue (PDR 0014); and a
+  ZCode session runs no Codex. On GLM-5.4, three gaps of ZCode are open:
+  #548, a review that declines a check that the change lost; #549, a test
+  that runs a CI step; #550, a take-in of a bug fix with no
+  `craft:product`.
 - **Money:** the plugin is free and earns nothing. Its cost is the user's
   tokens: the panel, the second reviewer, the walk of a screen and the evals
   call models.
@@ -76,3 +83,4 @@ None.
 - [0017 The plugin reviews with its own texts, in every host](pdr/0017-own-review-texts.md) — accepted; revisit when: the lens names fewer confirmed defects than the review command of a host on three new cases, or a text of the plugin cannot be kept at the level of a host's command for its cost
 - [0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, testify and moq](pdr/0018-go-stack.md) — accepted; revisit when: a Go release that a library of the stack does not build with, a licence file in repeater, or a security advisory against a library of the stack with no fixed release in 30 days
 - [0019 The readme skill builds a repository's front on a call and before the review, one file at a time when it is needed](pdr/0019-repository-front.md) — accepted; revisit when: the author writes a prompt by hand to fix a README or a CONTRIBUTING that the skill made, in 2 of the next 5 repositories
+- [0020 craft supports three hosts: Claude Code, Codex and ZCode](pdr/0020-hosts.md) — accepted; revisit when: a whole task in ZCode merges a known defect that the same task in Claude Code fixes, twice after #548, #549 and #550 close; or a release of ZCode stops reading `.claude-plugin/` or the hooks of a Claude Code plugin

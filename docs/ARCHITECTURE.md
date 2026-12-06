@@ -7,14 +7,16 @@ principles are in `craft:architecture`. The ADRs go in `docs/adr/`.
 
 ## Bird's-eye view
 
-The repository is one plugin, `craft`, for Claude Code and Codex. Its
+The repository is one plugin, `craft`, for three hosts: Claude Code, Codex
+and ZCode (PDR 0020). Its
 product is text that a model reads: `rules.md`, the base prompt, and one
 `SKILL.md` per skill. The bash scripts next to a skill do the steps that
 have one correct result: read the tracker, write the plan, measure the code,
 run the checks. The model does the rest.
 
-Both hosts read the same skills and `rules.md`; each host has its own
-`plugin.json`. `hooks/rules.sh` injects `rules.md` at the
+The three hosts read the same skills and `rules.md`. Claude Code and Codex
+each have their own `plugin.json`, and ZCode reads the one of Claude Code.
+`hooks/rules.sh` injects `rules.md` at the
 start of each session and each subagent, in two parts split at its marker
 line (ADR 0004). An `Explore` subagent of Claude Code gets none (PDR 0012).
 ZCode has no hook at the start of a subagent: there `hooks/subagent-rules.sh`
@@ -285,11 +287,12 @@ hold 10. A new number needs an ADR.
 
 ## Cross-cutting concerns
 
-- **Two hosts.** A step that one host cannot do names the other way: Codex
+- **Three hosts.** A step that one host cannot do names the other way: Codex
   has no subagent with a model, so it does each such step itself. Codex
   0.164.0 and later binds the trust of the hooks to every file of the
   plugin. So Codex users trust the hooks again after each release, and the
-  release level does not depend on `hooks/`. Both hosts run every hook, but
+  release level does not depend on `hooks/`. Claude Code and Codex run every
+  hook, but
   Codex fails a hook run whose output has a field that Codex does not know,
   as `sessionTitle`. Such a hook prints only for a Claude Code input: one
   with `prompt_id`, which Claude Code sends, and with no `turn_id`, which
