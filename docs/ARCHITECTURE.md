@@ -7,8 +7,8 @@ principles are in `craft:architecture`. The ADRs go in `docs/adr/`.
 
 ## Bird's-eye view
 
-The repository is one plugin, `craft`, for three hosts: Claude Code, Codex
-and ZCode (PDR 0020). Its
+The repository is one plugin, `craft`, for three supported hosts: Claude
+Code, Codex and ZCode (PDR 0020). Its
 product is text that a model reads: `rules.md`, the base prompt, and one
 `SKILL.md` per skill. The bash scripts next to a skill do the steps that
 have one correct result: read the tracker, write the plan, measure the code,

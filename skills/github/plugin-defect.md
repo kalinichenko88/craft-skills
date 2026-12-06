@@ -130,7 +130,7 @@ problem and starts with the part of the plugin: the skill, as `github:`,
   it is the first 12 characters of `gitCommitSha` in the entry of
   `~/.claude/plugins/installed_plugins.json` whose `installPath` is the root,
   when there is one. Write the version, not the path.
-- The tool: Claude Code or Codex.
+- The tool: Claude Code, Codex or ZCode.
 - The file and the line in the plugin, and what the rule or the script says.
 - What happened, and what you expected.
 - The steps that show it again.

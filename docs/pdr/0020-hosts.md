@@ -16,14 +16,17 @@ new ADR.
 ## Rests on
 
 - One user asked for craft in ZCode: the project of that user allows no
-  other agent (`docs/research/2026-11-16-zcode-third-host.md`, *The demand
-  and the cost*).
+  other agent (`docs/research/2026-11-16-zcode-third-host.md`, its first
+  paragraph).
 - Stage 4 of *The plan* in the same file says to measure before the word
   "supported". On 2026-12-05, #542 ran two whole tasks, from the take-in to
   the merge, in ZCode on GLM-5.4 and in Claude Code on Opus, each with craft
   2.9.0 (PR #551). In ZCode, the readers with a lens file named each known
   defect. The runs gave four gaps: #547, fixed in #573, and #548, #549 and
-  #550, open.
+  #550, open. The person took these runs as the measure of stage 4. The
+  scenarios of `scenarios/`, which stage 4 names, did not run on a GLM
+  model, and rows 12 and 15 of *Measurements to make* have no result: #574
+  runs an eval on GLM-5.4.
 - ZCode installs craft from this repository as it is, through
   `.claude-plugin/` (row 1 of *Measurements to make*), runs each hook with
   `bash` (#463), and updates at a release (PDR 0015).

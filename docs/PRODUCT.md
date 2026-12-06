@@ -6,8 +6,8 @@ the project owes by law or licence. The code's decisions are ADRs, in
 
 ## What it is, and for whom
 
-`craft` is a plugin for Claude Code, Codex and ZCode (PDR 0020). It gives
-the agent working
+`craft` is a plugin for three supported hosts: Claude Code, Codex and ZCode
+(PDR 0020). It gives the agent working
 rules and skills, so that it works on a project as a careful engineer does.
 
 It is for a solo developer or a small team that keeps its work on GitHub.
@@ -51,8 +51,8 @@ The first user is the author.
   shows no line with the number and the title of an issue (PDR 0014); and a
   ZCode session runs no Codex. On GLM-5.4, three gaps of ZCode are open:
   #548, a review that declines a check that the change lost; #549, a test
-  that runs a CI step; #550, a take-in of a bug fix with no
-  `craft:product`.
+  that runs a CI step; #550, a take-in of a bug fix that changes business
+  logic with no `craft:product`.
 - **Money:** the plugin is free and earns nothing. Its cost is the user's
   tokens: the panel, the second reviewer, the walk of a screen and the evals
   call models.

@@ -4,6 +4,10 @@
 - Level: project
 - Date: 2026-11-22
 
+## Updates
+
+- 2026-12-06 #482: Rests on. Was: "(the research doc, *The demand and the cost*)". That section holds the counts of the tracker; the request of the user is in the first paragraph of the research doc.
+
 ## Decision
 
 We will give the plugin one `version`, the same in `.claude-plugin/plugin.json`,
@@ -34,7 +38,7 @@ A new install takes `main` as it is, under the last version.
   So no form gives ZCode a version and keeps each push for Claude Code.
 - A release came every 1 to 4 days: 19 tags from 2026-10-22 to 2026-11-19.
 - One user asked for craft in ZCode, as that user's project allows no other
-  agent (the research doc, *The demand and the cost*).
+  agent (the research doc, its first paragraph).
 
 ## Revisit when
 
