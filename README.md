@@ -33,17 +33,38 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 > The plugin was `kalinichenko`, and this repository was `agent-skills`. If
 > you installed it under the old name, [move to `craft`](docs/migrating-from-kalinichenko.md).
 
+## Install
+
+The repository is its own marketplace for both tools.
+
+Claude Code:
+
+```sh
+claude plugin marketplace add kalinichenko88/craft-skills
+claude plugin install craft@kalinichenko
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add kalinichenko88/craft-skills
+codex plugin add craft@kalinichenko
+```
+
+Then run `codex`, open `/hooks` and trust the plugin's hooks. Codex skips
+plugin hooks until you do, so without that the skills load but the rules do
+not.
+
+Then start a session in your repository with an issue number alone, as
+`#91`: the agent takes the issue into work.
+
 ## What it does
 
 **The rules.** [`rules.md`](rules.md) loads at the start of every session and
 every subagent, except an `Explore` subagent of Claude Code, which only
-reads. It tells the agent to run the project's own check before it
-calls work done, to ship each bug fix with its test, to use the platform
-before a new dependency, to move the docs with the change, to correct an
-open issue at once when the person decides something that makes it false,
-to name each issue, pull request and milestone by its title, not by its
-number alone, and
-to load the right skill at the right moment.
+reads. It holds the working habits, as the project's own check before work
+is done and a test with each bug fix, and tells the agent which skill to
+load at which moment.
 
 **The skills.** Each one loads when its moment comes. Its README says when it
 starts and what you get.
@@ -83,26 +104,6 @@ starts and what you get.
   one stack, with a lint config that checks each commit and a `check` target
   for the project.
 
-## Use cases
-
-**Take an issue into work.** Type the issue alone: `#91`. The agent checks
-that nobody works on it, tells you in two or three sentences what it asks,
-makes a branch and a worktree, and reads the open issues on the same code.
-It does the work, runs the project's check and the review loop, opens the
-pull request, and asks you whether to merge. Skills: github, review-loop.
-
-**Review a branch before the pull request.** Ask for a review. The agent picks the level by the weight of the change and
-says why. Before the first round, a change to a screen is walked in the app,
-and the agent looks at each screen. The first round reads the whole branch,
-and each later round reads only the fixes of the round before. The loop
-stops at the first clean round, or after round 3. A change to code then gets
-a security review, and every change gets a summary. Skill: review-loop.
-
-**Plan a milestone.** Ask the agent to plan the roadmap. It reads the open
-issues, proposes milestones, the order of the tasks and the links between
-them, and writes them to GitHub after one yes from you. Later, ask what to
-take next: you get one free task and the reason. Skill: roadmap.
-
 ## What it works with
 
 - **GitHub**: issues, pull requests, milestones, Projects and Actions.
@@ -121,44 +122,24 @@ take next: you get one free task and the reason. Skill: roadmap.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
   reviewer: it reads risky changes, specs and the text of skills.
 - **Playwright and Claude in Chrome**: `craft:review-loop` walks a changed
-  screen with them before the first round. On a machine with a screen, the
-  Playwright MCP opens a browser window by default. To run it with no
-  window, put its two variables in the `env` object at the top level of
-  `~/.claude/settings.json`, then start a new session:
-
-  ```json
-  "env": {
-    "PLAYWRIGHT_MCP_HEADLESS": "1",
-    "PLAYWRIGHT_MCP_VIEWPORT_SIZE": "1440x900"
-  }
-  ```
-
-  With no window, the walk still gets screenshots, console errors and
-  failed requests. Without `PLAYWRIGHT_MCP_VIEWPORT_SIZE`, the page is
-  1280x720. In Codex, add the server with
-  `codex mcp add playwright -- npx @playwright/mcp@latest --headless --viewport-size 1440x900`.
-  Claude in Chrome has no mode with no window: it opens its tabs in your own
-  Chrome.
+  screen with them before the first round. The
+  [review-loop README](skills/review-loop/README.md#the-browser-step) says how
+  to install them, and how to run Playwright with no window.
 
 ## Dependencies
 
 ### Required
 
 - **bash**: the hooks and every script. Without it, the rules do not load.
-- **git**: the scripts of the github, review-loop, debt and architecture
-  skills.
-- **awk**: the scripts of the github, roadmap, debt and architecture skills.
-- **`gh`**, logged in: every step on GitHub, in the github, roadmap, debt
-  and product skills. Without it, the github skill skips each such step, and
-  the roadmap skill stops. Both say so.
+- **git**, **awk** and **pgrep**: the scripts of the skills.
+- **`gh`**, logged in: every step on GitHub. Without it, the github skill
+  skips each such step, and the roadmap skill stops. Both say so.
 
 ### Optional
 
 - **The `project` scope on the `gh` token**: the board of the roadmap
-  skill. Run once on each machine, in a terminal of your own, not through `!`
-  in Claude Code: `gh auth refresh -h github.com -s project`. On another
-  host, as GitHub Enterprise Server, that host goes in place of `github.com`.
-  Without it, the roadmap has no board.
+  skill. The [roadmap README](skills/roadmap/README.md#needs) gives the
+  command. Without it, the roadmap has no board.
 - **`npx` or `bunx`**: the copies in the debt map (`clones.sh`), with a
   `TMPDIR` that other users cannot write, or none: then it uses `~/.cache`.
   Without them, the debt map has no copies, and the report says so.
@@ -179,43 +160,11 @@ take next: you get one free task and the reason. Skill: roadmap.
   load. Codex on native Windows is not tested: run it in WSL. `clones.sh` is
   not tested on native Windows with either tool.
 
-## Install
-
-The repository is its own marketplace for both tools.
-
-Claude Code:
-
-```sh
-claude plugin marketplace add kalinichenko88/craft-skills
-claude plugin install craft@kalinichenko
-```
-
-Codex:
-
-```sh
-codex plugin marketplace add kalinichenko88/craft-skills
-codex plugin add craft@kalinichenko
-```
-
-Then run `codex`, open `/hooks` and trust the plugin's six hooks. Codex skips
-plugin hooks until you do, so without that the skills load but the rules do
-not.
-
-The hooks are plain bash. The four that inject the rules, two parts of
-`rules.md` at the start of a session and of a subagent, have no other
-dependency. For an `Explore` subagent of Claude Code they print nothing. The fifth names a Claude Code session after an issue,
-and shows you the issue's number and title: it calls `gh`, and in Codex it
-does nothing. The sixth does something only in ZCode, which has no hook at
-the start of a subagent: it puts a line into the prompt of each subagent but
-`Explore` that sends it to read `rules.md`.
-
 ## Update
 
-An installed plugin updates at a release: a release moves the same `version`
-in `.claude-plugin/plugin.json`, in the plugin's entry of
-`.claude-plugin/marketplace.json` and in `.codex-plugin/plugin.json`, and an
-install from GitHub updates only when that `version` changes. A new install
-takes `main` as it is, under the last version.
+An installed plugin updates at a release, when the plugin's `version`
+changes, not at each push to `main`. A new install takes `main` as it is,
+under the last version.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:

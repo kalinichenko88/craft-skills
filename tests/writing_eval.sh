@@ -23,7 +23,9 @@
 # a stub claude.
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
-# it by hand after a change to skills/writing/, with 049dba0 as the control.
+# it by hand after a change to skills/writing/, with the checkout and again
+# with the base of the change, as origin/main, for the control. 049dba0, the
+# last commit with no skill, gives the runs with none.
 # A run sees no plugin of this machine, no MCP server and no Codex login of
 # its account, only the plugin of <ref> (#526).
 #

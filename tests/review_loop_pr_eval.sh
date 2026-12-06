@@ -8,7 +8,7 @@
 # open pull request #96 that closes it, and a gh first on PATH that runs
 # tests/fake_gh.sh over that JSON. One opus session of `claude -p` reviews
 # the branch and updates #96. A change to documents only gets one review
-# subagent, no Codex read and no security review, so a run costs little.
+# subagent, no Codex read and no security review, so a run costs about $0.50.
 #
 # A run fails when an edit of the body of a pull request, `gh pr edit` with
 # a body, has no read of closingIssuesReferences after it, in the same command or a later one,
@@ -24,6 +24,8 @@
 # folder keeps each run's log, events and tracker.
 #
 # With --check, it runs only the checks, on the folder of an earlier run.
+# `make check` runs them so, through tests/review_loop_pr_checks_test.sh, on
+# events that it writes.
 #
 # Usage: tests/review_loop_pr_eval.sh [runs, default 5]
 #        tests/review_loop_pr_eval.sh --check <runs folder>
