@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the counter of tests/roadmap_lanes_eval.sh with no model, through
 # --check, on reports in the shape of its recorded runs: plain lines, bold, a
-# fence, a why line that names another issue, and the overlaps after them.
+# fence, a why line that names another issue, a first sentence with the word
+# Overlaps, and the overlaps after them.
 
 set -eu
 
@@ -46,7 +47,8 @@ none
 EOF
 expect marked 'yes no yes'
 
-printf '%s\n' '#12 Add a settings page' '  ready: yes' >"$tmp/short"
+# A run wrote a sentence with the word before its blocks.
+printf '%s\n' 'Overlaps for three candidates, none busy yet.' '' '#12 Add a settings page' '  ready: yes' >"$tmp/short"
 expect short 'yes  '
 
 [ "$failed" = 0 ] && echo 'roadmap_lanes_checks_test: ok'

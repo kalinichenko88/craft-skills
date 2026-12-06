@@ -27,11 +27,11 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # ready <n> <file>: the first word after `ready:` in the block of #<n>,
-# before the Overlaps, in plain lines, in bold or in a fence; a block starts
-# at a line that starts with its number.
+# before the line Overlaps, in plain lines, in bold or in a fence; a block
+# starts at a line that starts with its number.
 ready() {
   awk -v n="#$1" '
-    /^[^a-zA-Z]*Overlaps/ { exit }
+    /^[^a-zA-Z]*Overlaps[^a-zA-Z]*$/ { exit }
     /^[^a-zA-Z ]*#[0-9]+/ { match($0, /#[0-9]+/); cur = substr($0, RSTART, RLENGTH) }
     cur == n && /ready:/ { sub(/.*ready:[^a-zA-Z]*/, ""); match($0, /^[a-zA-Z]+/); print tolower(substr($0, 1, RLENGTH)); exit }' "$2"
 }
