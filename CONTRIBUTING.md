@@ -243,7 +243,7 @@ checkout down to #217. Run it after a change to
 `skills/github/citations.md`, to *Finishing* in `skills/github/merge.md`, or
 to `map-citations.sh`.
 `tests/roadmap_lanes_eval.sh` sends the overlap check of the roadmap skill,
-`skills/roadmap/lanes.md`, to Haiku, as *The next task* in
+`skills/roadmap/lanes.md`, to Haiku, as *The lanes* in
 `skills/roadmap/SKILL.md` sends it, on a small tree and an overlap file with
 three candidates (#410). #12 makes its own mockup as its first step, #14
 takes a design of another issue that nobody has agreed, and #15 is a bug.

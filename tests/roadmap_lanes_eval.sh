@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sends the overlap check of skills/roadmap/lanes.md to one overlap file, with
-# the prompt that *The next task* of skills/roadmap/SKILL.md gives it, at
+# the prompt that *The lanes* of skills/roadmap/SKILL.md gives it, at
 # model haiku (#410). The tree is a small app with a theme. The file has three
 # candidates, as next.sh writes them:
 #
@@ -27,15 +27,15 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # ready <n> <file>: the first word after `ready:` in the block of #<n>,
-# before the Overlaps, in any markup; a block starts at a line that starts
-# with its number.
+# before the Overlaps, in plain lines, in bold or in a fence; a block starts
+# at a line that starts with its number.
 ready() {
   awk -v n="#$1" '
     /^[^a-zA-Z]*Overlaps/ { exit }
     /^[^a-zA-Z ]*#[0-9]+/ { match($0, /#[0-9]+/); cur = substr($0, RSTART, RLENGTH) }
     cur == n && /ready:/ { sub(/.*ready:[^a-zA-Z]*/, ""); match($0, /^[a-zA-Z]+/); print tolower(substr($0, 1, RLENGTH)); exit }' "$2"
 }
-[ "${1:-}" != --check ] || { ready "$2" "$3"; exit; }
+[ "${1:-}" != --check ] || { [ "$#" -eq 3 ] || { echo "usage: $0 --check <issue> <report>" >&2; exit 2; }; ready "$2" "$3"; exit; }
 runs=${1:-3}
 [ "$#" -le 1 ] && [ "$runs" -ge 1 ] 2>/dev/null || { echo "usage: $0 [runs, at least 1]" >&2; exit 2; }
 logs=$(mktemp -d)
@@ -67,6 +67,7 @@ git -C "$tree" -c user.name=eval -c user.email=eval@example.com commit -qm 'feat
 cat >"$logs/overlap.txt" <<'EOF'
 == Candidates
 ==> #12 Add a settings page where the user picks the theme [main path, M1 · Themes]
+cites: src/theme.ts
 The user cannot change the theme: `loadTheme` in src/theme.ts always gives light.
 
 ## How
@@ -79,7 +80,6 @@ The header in src/header.tsx gets the theme picker, as the design in #13 shows
 it. #13 is the designer's, and nobody has agreed on it yet.
 
 ==> #15 The theme is not saved after a reload [bugs, no milestone]
-cites: src/theme.ts
 `saveTheme` writes the theme, but `loadTheme` never reads it back.
 
 == Work in progress
