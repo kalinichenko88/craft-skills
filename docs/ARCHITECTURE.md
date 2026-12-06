@@ -67,6 +67,11 @@ size is not its recorded size (ADR 0009, ADR 0010).
   tracker that the evals of rules, github, review-loop and scenarios put
   first on `PATH`, so a change to it changes the four; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
+  `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
+  model (#574): the first runs a whole eval through `claude -p` on the
+  address of Z.ai, and the second runs one turn in the ZCode CLI and prints
+  it as the stream-json of `claude -p`, so the checks of an eval read it.
+  `tests/rules_decision_eval.sh` runs each turn with it under `HOST=zcode`.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/skill_load_ts_checks.sh` and `tests/scenarios_take_in.sh` — the
   parts of an eval in files of their own: its checks, the reads of its log,
@@ -130,7 +135,7 @@ module too: the text that the flows are checked against.
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release, infographic | `.claude/skills/<name>/` | none |
-| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account |
+| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude and `tests/zcode.sh` with a stub ZCode CLI |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
 trigger, the header of each script in `scripts/`, and each file or section

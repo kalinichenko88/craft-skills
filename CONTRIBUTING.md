@@ -8,6 +8,8 @@ How to work on the `craft` plugin itself. For how to use it, see the [README](RE
 CLI, which validates the manifests with `claude plugin validate .`. CI runs
 ShellCheck 0.11.0 and `mawk` as `awk`; `make check` on macOS runs BWK awk.
 Without `node`, the test of the debt skill skips `clones.sh` and says so.
+Without `sqlite3`, the test of the GLM runners skips `tests/zcode.sh` and
+says so.
 
 To try an edit in Claude Code without installing: `claude --plugin-dir .`.
 
@@ -64,6 +66,29 @@ a change, run the eval of each part that the change touches:
 
 A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured
 as the header of the eval says.
+
+An eval runs on a GLM model of Z.ai too (#574). `tests/glm.sh` runs it
+through `claude -p` on the Anthropic-compatible address of Z.ai: each alias
+of the eval, as `--model opus`, goes to `GLM_MODEL`, `glm-5.4` by default.
+This measures the model. `tests/zcode.sh` runs one turn in the ZCode CLI on
+GLM-5.4 with craft from the checkout, for a case where the host matters. An
+eval with a `HOST=zcode` mode, as `tests/rules_decision_eval.sh`, runs each
+turn with it. It needs the ZCode desktop, started once, so that it
+downloads the provider config that lists GLM-5.4. Both take a Z.ai Coding
+Plan API key only from `ZAI_API_KEY`: keep the key in a file outside each
+checkout, with the mode 600.
+
+```bash
+ZAI_API_KEY=$(cat ~/.config/zai/api-key) tests/glm.sh tests/rules_decision_eval.sh 4
+ZAI_API_KEY=$(cat ~/.config/zai/api-key) HOST=zcode tests/rules_decision_eval.sh 3
+```
+
+Each run line of `tests/rules_decision_eval.sh` names the models that
+answered. A run with `<synthetic>` among them got an API error and does not
+count: on 2026-12-06, Z.ai rejected 4 of 10 sessions that started at once
+with a 429, and none of 4. Through `claude -p`, the `$` of a run is what
+Claude Code computes for a model that it does not know, not a price of
+Z.ai. ZCode gives no cost.
 
 `scenarios/check.md` reads the scenarios against each other, as
 `scenarios/README.md` says. Run it by hand from the root of the checkout.
