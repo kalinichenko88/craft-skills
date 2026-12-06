@@ -189,8 +189,8 @@ help with practices that a model does not know, and cost about 20% more).
   floor in the text: lgr v0.12.4 or later, the first release that masks a
   secret before a slog handler too.
 - **Licences.** The plugin is MIT. Each library that the skill names has a
-  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, testify and moq
-  MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
+  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, sqlx, testify
+  and moq MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
   of the linter.
 - **The hosts.** craft runs in Claude Code, Codex and ZCode (M7). The text
   names no tool of one host.
@@ -321,9 +321,11 @@ help with practices that a model does not know, and cost about 20% more).
     `sqlite-locked-retry` and `db-rules`.
   - 41 lines that no task broke in 3 of 10 runs got the result `kept`,
     among them `decorator`, `mask-secrets` and `validate-settings`, which
-    no run of `client` broke. 30 lines with the tasks `none` went `out`: no
-    task meets a web UI, a login, server-sent events, PostgreSQL, a
-    container, a terminal UI or a cache. `binary-version-test` waits for
+    no run of `client` broke. 30 lines with the tasks `none` went `out`, as no
+    task meets them: a web UI, a login, server-sent events, PostgreSQL, a
+    container, a terminal UI, a cache, a benchmark, golden files, a store
+    in plain files, a store of several tenants, coverage, the README of
+    `testdata/` and the test of each bug fix. `binary-version-test` waits for
     the task `release`.
   - `doc-exported`, `kept` since 2026-12-03, broke in 3 of 10 runs of
     `client`, each on the method `Error` of an error type (rule 3). It stays
@@ -332,6 +334,15 @@ help with practices that a model does not know, and cost about 20% more).
   - `client` broke `client-timeout`, `timeouts-as-options` and
     `no-ctx-field` of `concurrency.md` in 4 of 10 runs each: they go to the
     list of pull request 4.
+  - The review of the text before the runs put three `kept` lines into the
+    text, as a step of the text gives a wrong result without them:
+    `no-trusted-proxy`, as a client that sets a forwarded header itself
+    passes the rate limit by the real IP; `sqlite-wal-busy`, as the retry
+    of a locked write needs a busy timeout; and `mock-in-package`, as the
+    mock of an interface whose methods use an unexported type cannot sit
+    in `mocks/`. `middleware-order` puts the security headers right after
+    the recover, so that each reply of a later middleware carries them
+    (my call).
 
 ## Approaches
 
@@ -418,9 +429,10 @@ reason that a step puts in a comment goes in the commit message. The steps:
    `example.com/module`. An existing config stays.
 2. Give the Makefile in the module's folder a `check` target, or add to the
    one that exists the steps that it lacks: the format, `golangci-lint run`,
-   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
-   it changed no file. In a Makefile above the module, each step runs in the
-   module's folder, as `cd <dir> && ...`.
+   `go test -race -count=1 -timeout=5m ./...`, and `go generate ./...` with
+   a check that it changed no file. In a Makefile above the module, each
+   step runs in the module's folder, as `cd <dir> && ...`. CI, when the
+   module has it, runs `go test` with the same flags.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2

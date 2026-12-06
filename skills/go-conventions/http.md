@@ -18,12 +18,16 @@ outside API needs none of them.
 3. A request that changes state goes through
    `http.NewCrossOriginProtection().Handler`, so that a page of another
    site cannot send it with the cookies of the user.
-4. The global middleware goes on the router in this order: the recover,
-   the security headers, the real IP of the client, the rate limit, the cap
-   on the requests at once, the cap on the body size, the app info, the
-   ping, and the cross-origin protection. A panic then still gets a reply,
-   each reply carries the security headers, the rate limit counts the real
-   client, and a request that a limit refuses costs nothing past it.
-5. A handler is a method `handleX(w, r)` of its server, and its doc comment
+4. The real IP of the client comes from the forwarded headers only for a
+   request from a proxy that a setting lists, with no proxy by default, as
+   `rest.RealIPWithTrustedProxies` does. Else a client sets the header
+   itself, and passes the rate limit with a new address on each request.
+5. The global middleware goes on the router in this order: the recover,
+   the security headers, the real IP, the rate limit, the cap on the
+   requests at once, the cap on the body size, the app info, the ping, and
+   the cross-origin protection. A panic then still gets a reply, each reply
+   carries the security headers, the rate limit counts the real client, and
+   a request that a limit refuses costs nothing past it.
+6. A handler is a method `handleX(w, r)` of its server, and its doc comment
    names its route, as `// handleAdd serves POST /bookmarks: ...`, so that
    a search for a route finds its handler.

@@ -2,9 +2,9 @@
 # eval of skills/go-conventions (#522). tests/go_conventions_checks_test.sh
 # checks the shape of each line. A line has seven fields split by a tab:
 # <id> <kind> <file> <check> <tasks> <result> <rule>
-# - kind: choice, a decision of the person (Q1 to Q7, Q12, and the rule for
-#   tests of Q9); practice, a rule whose breach is a defect; open, a preference
-#   that the person has not decided.
+# - kind: choice, a decision of the person (Q1 to Q7, Q12, Q13, and the rule
+#   for tests of Q9); practice, a rule whose breach is a defect; open, a
+#   preference that the person has not decided.
 # - file: the file of the skill where the rule goes when it passes.
 # - check: lint:<linter>; lint:<linter>:<regex> when the linter reports more
 #   kinds of issue than the rule, and then only an issue whose Text matches
@@ -187,7 +187,7 @@ cli-ini	open	program.md	judge	none	out Q12: no task meets it	The config file of 
 setting-tag-only	open	program.md	judge	none	out Q12: go-flags takes the help and the environment variable from the tag	Each setting is declared once, in its struct tag, and the INI loader, the README block and --help all derive from that tag.
 missing-config-ok	practice	program.md	judge	none	out Q12: no task meets it	The program goes on when a config file is missing.
 option-checks	practice	program.md	judge	service,cli	text	Methods of the options struct check them right after the parse, and each error names the problem and the fix.
-validate-settings	practice	program.md	judge	service,client,cli	kept 10/10 service 2026-12-05	One Validate method holds the checks across settings, and each path that changes settings runs it.
+validate-settings	practice	program.md	judge	service,client,cli	kept 10/10 client 2026-12-05	One Validate method holds the checks across settings, and each path that changes settings runs it.
 option-isset	practice	program.md	judge	none	out Q12: no task meets it	When zero means off and a missing flag means the config, the code asks the parser whether the option is set.
 go-flags-details	open	program.md	judge	none	out Q12: no task meets it	go-flags options use SubcommandsOptional when a command is optional, key-value-delimiter for a map, and UnmarshalFlag for a value type of the program.
 new-flag-off	open	program.md	judge	none	out Q12: no task meets it	Changed behavior ships behind a new flag whose default is off.
@@ -229,7 +229,7 @@ jsonl-record	open	SKILL.md	judge	none	out Q12: no task meets it	A run that needs
 log-lowercase	open	SKILL.md	judge	service	kept 10/10 service 2026-12-03	A log message is lowercase after its level tag.
 log-levels	choice	SKILL.md	judge	service,client	text	Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
 lgr-setup	choice	SKILL.md	judge	service	text	A service sets up lgr with milliseconds, level braces and a stack trace on errors, and adds the caller in debug mode.
-mask-secrets	practice	SKILL.md	judge	service,client	kept 10/10 service 2026-12-05	No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
+mask-secrets	practice	SKILL.md	judge	service,client	kept 10/10 client 2026-12-05	No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
 library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
 # Concurrency and context
 ctx-first	practice	concurrency.md	judge	service,client,cli,library		A function that blocks or does I/O takes ctx first, and a function that only computes takes no ctx.
@@ -285,7 +285,7 @@ file-watch	open	concurrency.md	judge	none		A file watch uses github.com/fsnotify
 # HTTP services
 route-groups	open	http.md	judge	service	kept 9/10 service 2026-12-05	Routes go into groups through Mount, Route or Group, and the middleware of one route comes through With.
 use-before-routes	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A bundle of routegroup calls Use before it adds its routes.
-middleware-order	choice	http.md	judge	service	text	The global middleware runs recover, real IP, rate limit, throttle, size limit, app info, ping, then cross-origin protection.
+middleware-order	choice	http.md	judge	service	text	The global middleware runs recover, security headers, real IP, rate limit, throttle, size limit, app info, ping, then cross-origin protection.
 group-middleware	open	http.md	judge	service	kept 10/10 service 2026-12-05	Auth and no-cache middleware are applied per group, only where the routes need them.
 handler-register	open	http.md	judge	service	kept 10/10 service 2026-12-05	Each handler package adds its routes to the router through a method of its own.
 state-change-methods	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Only POST, PUT and DELETE change state, never GET.
@@ -299,7 +299,7 @@ templates-once	open	http.md	judge	none	out Q13: no task meets it	Templates are p
 render-buffer	practice	http.md	judge	none	out Q13: no task meets it	A page is rendered into a buffer before any byte goes to the client, and a template error returns a plain 500.
 htmx-headers	open	http.md	judge	none	out Q13: no task meets it	The server steers HTMX through its headers, and one handler serves JSON and HTMX by the HX-Request header.
 no-inline-script	open	http.md	judge	none	out Q13: no task meets it	JavaScript appears only where HTML and HTMX fall short, and never inline.
-no-trusted-proxy	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Forwarded headers set the client IP only for a request that comes through a proxy listed by a flag, and by default no proxy is trusted.
+no-trusted-proxy	practice	http.md	judge	service	text	Forwarded headers set the client IP only for a request that comes through a proxy listed by a flag, and by default no proxy is trusted.
 request-limits	practice	http.md	judge	service	text	A server sets a cap on the body size, on the request rate and on the requests that run at once.
 tollbooth	open	http.md	judge	service	kept 10/10 service 2026-12-05	The rate limit comes from github.com/didip/tollbooth/v8.
 cross-origin	practice	http.md	judge	service	text	Forms and state changes go through http.NewCrossOriginProtection.
@@ -331,7 +331,7 @@ idempotent-migrations	practice	storage.md	judge	service	kept 10/10 service 2026-
 catalog-not-probe	practice	storage.md	judge	none	out Q13: no task meets it	A migration reads the catalog to find what is missing, and never probes with a query that can fail inside a transaction.
 schema-one-tx	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The schema, its migrations and its indexes go through one transaction when they are more than one statement.
 sqlite-one-conn	practice	storage.md	judge	service	text	A SQLite store has one open connection and a sync.RWMutex.
-sqlite-wal-busy	practice	storage.md	judge	service	kept 8/10 service 2026-12-05	The SQLite DSN turns on WAL and a busy timeout.
+sqlite-wal-busy	practice	storage.md	judge	service	text	The SQLite DSN turns on WAL and a busy timeout.
 sqlite-locked-retry	practice	storage.md	judge	service	text	The store retries a database is locked error after a short backoff.
 pg-pool	open	storage.md	judge	none	out Q13: no task meets it	A PostgreSQL store limits its connection pool and takes no application-level lock.
 tenant-filter	practice	storage.md	judge	none	out Q13: no task meets it	In a multi-tenant store, each table holds a tenant column, and no query runs without a filter on it.
@@ -410,7 +410,7 @@ no-default-parallel	open	tests.md	judge	service,client,cli,library	kept 10/10 se
 bug-fix-test	open	tests.md	judge	none	out Q13: no task meets it	Each bug fix comes with a test that fails on the code before the fix.
 moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
 mocks-folder	choice	SKILL.md	judge	service,client,cli	text	Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
-mock-in-package	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
+mock-in-package	open	SKILL.md	judge	service,client,cli	text	A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
 generated-mocks-fresh	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A generated mock is never edited by hand, and go generate runs after each change of its interface.
 mock-usage	open	tests.md	judge	service,client,cli	kept 9/10 cli 2026-12-05	A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.

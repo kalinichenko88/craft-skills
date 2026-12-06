@@ -44,11 +44,15 @@ the first option of its question. Each library comes in with
 - **A test** uses `github.com/stretchr/testify`: `require` where a failure
   ends the test, as an error or a precondition, and `assert` for values. A
   mock comes from `github.com/matryer/moq`, a tool of the module
-  (`go get -tool github.com/matryer/moq@latest`), through a
-  `//go:generate go tool moq -out mocks/<name>.go -pkg mocks ...` line above
-  the interface: one file for each interface, its name in snake case, in a
-  `mocks/` folder beside the package of the interface. Only a trivial
-  collaborator gets a fake by hand.
+  (`go get -tool github.com/matryer/moq@latest`), through a line
+  `//go:generate go tool moq -out mocks/<name>.go -pkg mocks -skip-ensure . <interface>:<Name>Mock`
+  above the interface, with the name of the interface in snake case as
+  `<name>`: one file for each interface, in a `mocks/` folder beside its
+  package. With `-skip-ensure` the mock does not import that package, so a
+  test inside the package can use it, and `<Name>Mock` gives the mock of an
+  unexported interface an exported name. An interface whose methods use an
+  unexported type gets its mock in a `_test.go` file of its own package.
+  Only a trivial collaborator gets a fake by hand.
 - **No test** starts a real model, a paid API or a service that the test
   does not own.
 - **A dependency across a boundary**, as a store, an external API, the start
@@ -135,7 +139,8 @@ each reason that a step puts in a comment goes in the commit message.
    one that exists the steps that it lacks: the format, `golangci-lint run`,
    `go test -race -count=1 -timeout=5m ./...`, and `go generate ./...` with
    a check that it changed no file. In a Makefile above the module, each
-   step runs in the module's folder, as `cd <dir> && ...`.
+   step runs in the module's folder, as `cd <dir> && ...`. CI, when the
+   module has it, runs `go test` with the same flags.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2

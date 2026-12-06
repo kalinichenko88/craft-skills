@@ -45,11 +45,11 @@ it and says so.
   a free port, a real outside tool, and the payloads of an API in
   `testdata/`.
 - **An HTTP server.** `http.md`: the limits of a request, the security
-  headers, the cross-origin protection, the order of the middleware, and
-  the names of the handlers.
-- **Storage.** `storage.md`: the rules of the data in the schema, one
-  connection and a lock in a SQLite store, a retry of a locked write, and
-  unexported row structs.
+  headers, the cross-origin protection, the real IP only from a listed
+  proxy, the order of the middleware, and the names of the handlers.
+- **Storage.** `storage.md`: the rules of the data in the schema, WAL, a
+  busy timeout, one connection and a lock in a SQLite store, a retry of a
+  locked write, and unexported row structs.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -127,8 +127,8 @@ each broke in fewer than 3 of 10 runs of each task with the skill. No run
 with the skill met the case of 5 practices: code for one system, an option
 that holds a list, a check across settings, a test for a missing file or a
 secret. `platform-files`, `option-list-delim` and `fs-errnotexist` went
-`out`, and `validate-settings` and `mask-secrets` wait for the task `client`
-of pull request 3.
+`out`, and `validate-settings` and `mask-secrets` waited for the task
+`client` of pull request 3, whose 10 runs on the base kept both.
 
 ### Pull request 2
 
