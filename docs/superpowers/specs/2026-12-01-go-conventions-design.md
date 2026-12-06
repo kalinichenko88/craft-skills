@@ -189,8 +189,8 @@ help with practices that a model does not know, and cost about 20% more).
   floor in the text: lgr v0.12.4 or later, the first release that masks a
   secret before a slog handler too.
 - **Licences.** The plugin is MIT. Each library that the skill names has a
-  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, sqlx, testify
-  and moq MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
+  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, tollbooth,
+  sqlx, testify and moq MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
   of the linter.
 - **The hosts.** craft runs in Claude Code, Codex and ZCode (M7). The text
   names no tool of one host.
@@ -343,6 +343,15 @@ help with practices that a model does not know, and cost about 20% more).
     cannot sit in `mocks/`. `middleware-order` puts the security headers right after
     the recover, so that each reply of a later middleware carries them
     (my call).
+  - With the text, `tollbooth`, `kept` since 2026-12-05, broke in 10 of 10
+    runs of `service`: each run wrote a rate limit of its own, as step 1
+    of `http.md` named a library for two limits of three (rule 3). The
+    person made it a choice: step 1 names tollbooth, with an expiry of the
+    counts and one count for each address.
+  - With the text, `testdata-place` broke in 4 of 10 runs of `client`: the
+    test of the service read the `testdata/` folder of the package of the
+    client, to keep step 8 of `tests.md`. Step 8 now gives such a test a
+    copy in its own `testdata/` folder (my call).
 
 ## Approaches
 

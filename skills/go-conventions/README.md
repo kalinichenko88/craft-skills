@@ -19,11 +19,12 @@ it and says so.
 
 - **The stack.** go-flags for the settings of a program; lgr, v0.12.4 or
   later, as the logger of a service or a daemon, and no logger in a CLI
-  tool; routegroup and rest for the routes and the middleware of a service;
-  sqlx for SQL; testify for tests, and moq for their mocks, in a `mocks/`
-  folder beside the package of each interface. The agent adds a library with
-  `go get <module>@latest`, never at a version from memory. An interface sits
-  at each boundary, and a test runs the real store or server that it owns.
+  tool; routegroup, rest and tollbooth for the routes, the middleware and
+  the rate limit of a service; sqlx for SQL; testify for tests, and moq for
+  their mocks, in a `mocks/` folder beside the package of each interface.
+  The agent adds a library with `go get <module>@latest`, never at a
+  version from memory. An interface sits at each boundary, and a test runs
+  the real store or server that it owns.
 - **The layout.** The Go team's page "Organizing a Go module": `main.go` at
   the root or in `cmd/<name>/`, the other packages in `internal/`, one area
   to a package, and a new package only for one of five reasons.

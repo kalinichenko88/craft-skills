@@ -1,4 +1,4 @@
-# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, sqlx, testify and moq
+# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, testify and moq
 
 - Status: accepted
 - Level: feature
@@ -13,7 +13,8 @@
 We will give `craft:go-conventions` one stack of libraries:
 `github.com/jessevdk/go-flags` for settings, `github.com/go-pkgz/lgr`
 (v0.12.4 or later) for logs, `github.com/go-pkgz/routegroup` for routes,
-`github.com/go-pkgz/rest` for middleware, `github.com/jmoiron/sqlx` for SQL,
+`github.com/go-pkgz/rest` for middleware, `github.com/didip/tollbooth/v8`
+for the rate limit of a server, `github.com/jmoiron/sqlx` for SQL,
 `github.com/stretchr/testify` and `github.com/matryer/moq` for tests. The
 skill names no library for retries while `github.com/go-pkgz/repeater` has no
 licence file.
@@ -36,6 +37,11 @@ licence file.
   into structs with `db` tags. Its licence is MIT, and its last release is
   v1.4.0 of 2024-04-23. The person chose it on 2026-12-06, in the list of
   pull request 3 of #522.
+- tollbooth keeps a token bucket for each client address, with an expiry of
+  the counts. Its licence is MIT, and its last tag is v8.2.5 of 2026-12-03.
+  With a text that named no library for the rate limit, 10 of 10 runs of
+  `service` wrote a limiter of their own; the person chose tollbooth on
+  2026-12-06.
 
 ## Revisit when
 
@@ -52,6 +58,9 @@ fixed release in 30 days.
   environment variable, the default and the help text from one tag.
 - The standard `flag`: it has no environment variables and no config file.
 - `database/sql` alone for SQL: each column of a row is scanned by hand.
+- A rate limit of each program's own, on `sync` or `golang.org/x/time/rate`:
+  code that a library already has, with no expiry of the counts unless the
+  program writes one.
 - chi: a router with its own types. routegroup groups routes and mounts them
   over the standard `http.ServeMux`.
 

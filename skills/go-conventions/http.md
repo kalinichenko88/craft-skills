@@ -5,10 +5,14 @@ steps are for a server, its middleware and its handlers; a client of an
 outside API needs none of them.
 
 1. A request has three limits: a cap on the size of its body, a rate for
-   each client address, and a cap on the requests that run at once, as
-   `rest.SizeLimit` and `rest.Throttle` give two of them. A limit answers
-   with its status: 413, 429 or 503. With no limit, one client fills the
-   memory or the workers of the server.
+   each client address, and a cap on the requests that run at once. They
+   come from `rest.SizeLimit`, `tollbooth.HTTPMiddleware` of
+   `github.com/didip/tollbooth/v8` and `rest.Throttle`, and answer with
+   413, 429 and 503. The limiter of tollbooth gets
+   `limiter.ExpirableOptions` with a `DefaultExpirationTTL`, as an hour,
+   and `SetIgnoreURL(true)`: by default it keeps the count of an address
+   for ten years, and counts each path of an address apart. With no limit,
+   one client fills the memory or the workers of the server.
 2. Each reply carries the headers `X-Content-Type-Options: nosniff` and
    `Content-Security-Policy`, as `rest.Secure` with
    `rest.SecContentSecurityPolicy` sets them. A JSON API takes the policy

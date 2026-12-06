@@ -48,4 +48,7 @@ model, a paid API or a service that the test does not own.
    that the API or the tool answers from files in the `testdata/` folder of
    its package, never from strings made up in the test: a recorded answer,
    or the example of its docs when the test cannot call the real API. The
-   test then checks the format that the API really sends.
+   test then checks the format that the API really sends. A test of
+   another package that needs the same answer, as the test of step 6,
+   keeps a copy in its own `testdata/` folder: the `testdata/` folder of a
+   package is for the tests of that package only, as `SKILL.md` says.
