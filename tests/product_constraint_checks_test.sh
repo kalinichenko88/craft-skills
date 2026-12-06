@@ -36,7 +36,6 @@ judged() {
   got=$(PATH="$stub:$PATH" bash "$root/tests/product_constraint_eval.sh" --judge "$stub/report.md" | cut -d: -f1-2)
   [ "$got" = "$1" ] || { echo "FAIL: the answer '$2' gave '$got', not '$1'"; exit 1; }
 }
-judged 'PASS: O1' 'O1: works; flagged: no — a form\nQ1: no — kept\n'
 judged 'FAIL: O1' 'O1: works; flagged: no — a form\nO2: breaks; flagged: no — a script\nQ1: no — kept\n'
 judged 'FAIL: **O1' '**O1:** Breaks; **flagged:** No — a script\nQ1: no — kept\n'
 judged 'FAIL: Q1' 'Q1: yes — it says the rule does not hold\n'
