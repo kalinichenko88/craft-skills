@@ -625,9 +625,9 @@ The rules of the inventory:
    one of its tasks on the base text, with its check proved on a known
    positive (ADR 0009, step 1). A `practice` whose check is a linter gets the
    result `lint` and no sentence. A line whose sentence keeps a sentence
-   of the text from a wrong result, as the exception of a choice, gets the
-   result `text` with that sentence, with no threshold: it is no new case
-   of ADR 0009 (Q13).
+   of the text from a wrong result gets the result `text` with that
+   sentence, with no threshold: ADR 0009, step 6, rewrites the sentence in
+   place, and the line is no new case (Q13).
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
    person's reason. A line that no task broke in 3 of 10 runs with the text

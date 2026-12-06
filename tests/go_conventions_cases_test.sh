@@ -23,9 +23,9 @@
 #                 gosec is a G204, which lint:gosec breaks; no result, and no
 #                 error on stderr, with a regex that jq cannot compile
 # Then lint_config, which finds the config of the second lint of the eval.
-# Last, two reads of the log of tests/go_conventions_log.sh on changed copies
-# of a recorded log: loaded with an Edit of a .go file before the Skill call,
-# and ended with no result line.
+# Last, the reads of the log of tests/go_conventions_log.sh: loaded, with an
+# Edit of a .go file before the Skill call, and ended, with no result line, on
+# changed copies of a recorded log; then reads, on logs that the test builds.
 
 set -eu
 
@@ -237,5 +237,28 @@ printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
 [ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
+
+# reads: the first write of a moment decides it, also when a write after the
+# read of its side file follows; a sed -i and a perl -i edit are writes; a
+# path with ./ in front from the folder of a cd is found; and a bare name
+# that two files of the tree end with names neither of them.
+run=$tmp/reads/client-3
+mkdir -p "$run/internal/a" "$run/internal/b" "$run/internal/c"
+printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
+printf 'package main\n' >"$run/x_test.go"
+printf 'package a\n\nimport "net/http"\n' >"$run/internal/a/server.go"
+printf 'package b\n\nimport "database/sql"\n' >"$run/internal/b/store.go"
+printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
+{
+  use Bash '{"command": "sed -i \"\" s/a/b/ main.go"}'
+  use Bash '{"command": "perl -pi -e s/a/b/ x_test.go"}'
+  use Bash '{"command": "cd internal/b && python3 - <<'"'EOF'"'\np = '"'store.go'"'\nEOF"}'
+  use Bash '{"command": "cd internal/a && cat > ./server.go <<EOF"}'
+  use Read "{\"file_path\": \"$skill/tests.md\"}"
+  use Write '{"file_path": "/work/client-3/x_test.go"}'
+} >"$tmp/reads-first.jsonl"
+got=$(reads "$tmp/reads-first.jsonl" "$run")
+[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -' ] ||
+  fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
 
 echo 'go_conventions_cases_test: ok'

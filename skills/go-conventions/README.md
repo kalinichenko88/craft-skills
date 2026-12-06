@@ -126,7 +126,7 @@ so hides 8 issues that the skill's config reports. The line `checked-errors`
 of that run still breaks, as a lint line reads the lint with the skill's
 config.
 
-After pull request 1, 93 lines of the inventory had the result `kept`:
+After pull request 2, 93 lines of the inventory had the result `kept`:
 each broke in fewer than 3 of 10 runs of each task with the skill. No run
 with the skill met the case of 5 practices: code for one system, an option
 that holds a list, a check across settings, a test for a missing file or a
@@ -244,12 +244,13 @@ base and in the two batches:
 | `testdata-place` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `unnamed-receiver` | 0 | 2 | 3 | 0 | 0 | 0 |
 
-A number in brackets is the count after a read of the code. The judge read
-`no-sleep-test` and `recorded-payloads` by the old words of their lines,
-which the review then made the same as the text: it broke a
-`require.Eventually` that waits for `/ping` of a server that the test
-started, as step 6 of `tests.md` asks, and payloads from the example of
-the docs, which step 8 allows.
+The judge read each line by the words that it had at the runs. After the
+runs, the review gave seven lines the words of the text, and a read of the
+code changes the count of two of them. A number in brackets is that count:
+with its old words, `no-sleep-test` broke a `require.Eventually` that waits
+for `/ping` of a server that the test started, as step 6 of `tests.md`
+asks, and `recorded-payloads` broke payloads from the example of the docs,
+which step 8 allows.
 
 No run broke `no-trusted-proxy` or `mock-in-package`, which the review of
 the text put in before the runs. Two lines broke because of the first
@@ -265,8 +266,9 @@ the person (rule 3) or got a fix:
 - `unnamed-receiver`, `kept`, 3 in the second batch of `service`, most
   often a fake error type in a test of the store. The person made it a
   choice that revive checks, and the second batch of `client` counts it
-  from the lint. `comment-width`, `kept`, broke in 3 runs of the second batch of `service` too,
-  and went `out`, as `lll` already holds each line to 140 characters.
+  from the lint. `comment-width`, `kept`, broke in 3 runs of the second
+  batch of `service` too, and went `out`, as `lll` already holds each line
+  to 140 characters.
 
 In the last batch, six lines of the text of pull requests 1 and 2 still
 break in 3 of 10 runs of a task or more, and three lines of
@@ -287,8 +289,10 @@ their counts move: `empty-says-why` 1 and 6, `fix-before-nolint` 1 and 4,
 10 runs.
 
 Of the lines of the inventory, 128 now have the result `kept`, with no
-sentence: no task broke them in 3 of 10 runs. 90 got it on 2026-12-03, and
-38 on 2026-12-05, from the base of this pull request.
+sentence: no task broke them in 3 of 10 runs, but for `doc-exported`, which
+broke in 3 runs of `client` until the person narrowed its rule. 90 got the
+result on 2026-12-03, and 38 on 2026-12-05, from the base of this pull
+request.
 
 ## What it does not do
 

@@ -26,9 +26,10 @@ model, a paid API or a service that the test does not own.
    goroutine of the bubble waits. In a table, each case calls
    `synctest.Test` inside its `t.Run`: `t.Run` panics inside a bubble. Code
    that keeps the time, as the time of a new record, still reads it through
-   its clock interface, as `SKILL.md` says. A bubble has no real network and
-   no real process, so the tests of steps 6 and 7 run outside one, and only
-   there does `require.Eventually` wait, for a real server or tool.
+   its clock interface, as `SKILL.md` says. The clock of a bubble does not
+   move while a goroutine waits on a real network or a real process, so the
+   tests of steps 6 and 7 run outside one, and only there does
+   `require.Eventually` wait, for a real server or tool.
 5. A test of a handler calls it directly: `httptest.NewRequest`, an
    `httptest.NewRecorder`, and moq mocks of the interfaces of the server.
    A test of the routes and the middleware calls `ServeHTTP` of the whole

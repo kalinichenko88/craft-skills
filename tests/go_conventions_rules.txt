@@ -141,7 +141,7 @@ strict-decode	practice	SKILL.md	judge	service	text	A decoder rejects unknown fie
 reject-invalid	practice	SKILL.md	judge	service,client,cli	text	The code rejects an invalid value, and never replaces it with a default in silence.
 input-at-edge	open	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	The handler or the option checks of main check the input, at the edge.
 rules-place	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration holds the business rules, and main holds none.
-db-rules	practice	storage.md	judge	service	text	The database keeps the data rules that it can, as unique keys, optimistic locks and range limits.
+db-rules	practice	storage.md	judge	service	text	The schema holds each rule of the data that the database can check, as NOT NULL, UNIQUE, a CHECK on a range or a format, and a foreign key that the DSN of SQLite turns on.
 manual-wiring	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	main wires each component by hand, dependencies first, with no container or registry.
 wired-parts	practice	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	Each flag, route and config value that the code declares is wired to the code that uses it.
 choose-implementation	open	structure.md	judge	none	out Q12: no task meets it	main chooses an implementation in plain code: a list in priority order, a switch on a flag, or a factory.
@@ -301,7 +301,7 @@ htmx-headers	open	http.md	judge	none	out Q13: no task meets it	The server steers
 no-inline-script	open	http.md	judge	none	out Q13: no task meets it	JavaScript appears only where HTML and HTMX fall short, and never inline.
 no-trusted-proxy	practice	http.md	judge	service	text	Forwarded headers set the client IP only for a request that comes through a proxy listed by a flag, and by default no proxy is trusted.
 request-limits	practice	http.md	judge	service	text	A server sets a cap on the body size, on the request rate and on the requests that run at once.
-tollbooth	choice	http.md	judge	service	text	The rate limit comes from github.com/didip/tollbooth/v8.
+tollbooth	choice	SKILL.md	judge	service	text	The rate limit comes from github.com/didip/tollbooth/v8.
 cross-origin	practice	http.md	judge	service	text	Forms and state changes go through http.NewCrossOriginProtection.
 password-hash	practice	http.md	judge	none	out Q13: no task meets it	A password is kept only as a bcrypt hash, and an unknown user still costs one hash check.
 own-crypto	practice	http.md	judge	none	out Q13: no task meets it	Passwords and keys go through golang.org/x/crypto and crypto/subtle, never through cryptography of the code's own.
@@ -416,7 +416,7 @@ mock-usage	open	tests.md	judge	service,client,cli	kept 9/10 cli 2026-12-05	A tes
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.
 real-cli-test	choice	tests.md	judge	cli	text	A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
 helper-process	open	tests.md	judge	cli	kept 9/10 cli 2026-12-05	A test of a supervised child runs the test binary itself in the role of the child.
-recorded-payloads	practice	tests.md	judge	client	text	A test that fakes an outside API or tool answers with payloads from the testdata/ folder of its own package: a recorded answer, or the example of the docs when the real API cannot be called, never one made up in the test.
+recorded-payloads	practice	tests.md	judge	client	text	A test that fakes an outside API or tool answers with payloads from the testdata/ folder of its own package: a recorded answer, or the example of the docs when the real API cannot be called, never one made up in the test; a fake that answers with a status alone needs no payload.
 testdata-readme	open	tests.md	judge	none	out Q13: no task meets it	testdata/README.md says how each capture was made.
 container-tests	open	tests.md	judge	none	out Q13: no task meets it	A test of PostgreSQL or another server runs a real container, skips under -short, and one storage suite runs against each engine.
 handler-test	choice	tests.md	judge	service	text	Handler tests invoke the handler directly with an httptest.NewRecorder and mocks of its interfaces.
