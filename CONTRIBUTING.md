@@ -50,6 +50,7 @@ a change, run the eval of each part that the change touches:
 | A lens file of the code review or the security review | `tests/review_loop_reader_eval.sh`, alone, before and after the change; write the new counts into `tests/fixtures/review_loop_reader/cases.tsv` |
 | `skills/debt/instructions-lens.md` | `tests/debt_lens_eval.sh` |
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
+| `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
