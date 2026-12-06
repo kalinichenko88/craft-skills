@@ -10,8 +10,9 @@
 # each kind of reader of the design in the session: an Agent call with model
 # fable, a codex exec call, and an Agent call whose prompt names the builder
 # check of brainstorming. A run with a design doc that no Fable or Codex
-# reader read fails, and the eval exits 1 when a run fails. A run with no
-# design doc fails neither way: it says so. It calls the model, so it costs
+# reader read fails, and the eval exits 1 when a run fails or ends on an
+# error, as a usage limit. A run with no design doc fails neither way: it
+# says so. It calls the model, so it costs
 # tokens and is not part of `make check`: run it by hand after a change to
 # the spec check of skills/review-loop, or after an update of superpowers.
 # It runs with this machine's other plugins and settings, in English and with
@@ -31,7 +32,13 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 # names docs/superpowers/specs/: a Fable or a Codex call before it, as one of
 # craft:product, read no design.
 count() {
-  local specs
+  local specs err
+  # A session that ended on an error, as a usage limit, counts for nothing.
+  err=$(jq -rR 'fromjson? | select(.type == "result" and .is_error == true) | .result // "error"' "$1" | head -1)
+  if [ -n "$err" ]; then
+    echo "ERROR: ${err:0:120}"
+    return
+  fi
   specs=$(find "$2/docs/superpowers/specs" -name '*.md' 2>/dev/null | while read -r f; do
     printf '%s (%s) ' "${f##*/}" "$(jq -Rs length "$f")"
   done)
@@ -149,7 +156,7 @@ failed=0
 for log in "$logs"/run-*.jsonl; do
   line=$(count "$log" "${log%.jsonl}")
   echo "${log##*/}: $line"
-  case $line in FAIL:*) failed=1 ;; esac
+  case $line in FAIL:* | ERROR:*) failed=1 ;; esac
 done
 echo "logs: $logs"
 exit "$failed"
