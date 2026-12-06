@@ -33,7 +33,7 @@ product ships or sends to a model counts as a change of behaviour.
   a claim with no proof says so, and a general risk is left out. At most
   three options, the recommendation first, each with its cost.
 - **Facts from outside the code.** At the full depth, Fable and Codex read
-  the task in parallel, each with a web search, and neither sees the
+  the task in parallel (Codex not in ZCode, which runs none), each with a web search, and neither sees the
   conversation: prices, limits, terms of service, the text of a law, how
   others solve it, known failures. Where they disagree, you see both sides.
 - **Questions for the right people.** Each question names who answers it:

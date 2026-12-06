@@ -177,7 +177,7 @@ check 'no codex on PATH: skipped, with the reason' 'skipped: the codex CLI is no
 
 # ZCode: the variables that its Bash tool sets on each call
 # (apps/zcode-cli/packages/core/src/tool/handlers/bash.ts of zai-org/ZCode,
-# since 2026-11-03). Codex is installed and logged in, and does not run (#547).
+# since ZCode 3.17.2). Codex is installed and logged in, and does not run (#547).
 zcode=(env ZCODE_SESSION_ID=s1 ZCODE_PROJECT_DIR="$repo" CLAUDE_CODE_SESSION_ID=s1 CLAUDE_SESSION_ID=s1 CLAUDE_PROJECT_DIR="$repo")
 for docs in '' --docs; do
   rm -f "$tmp/args"
