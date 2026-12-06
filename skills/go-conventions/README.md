@@ -21,7 +21,9 @@ it and says so.
   later, as the logger of a service or a daemon, and no logger in a CLI
   tool; routegroup, rest and tollbooth for the routes, the middleware and
   the rate limit of a service; sqlx for SQL; testify for tests, and moq for
-  their mocks, in a `mocks/` folder beside the package of each interface.
+  their mocks, in a `mocks/` folder beside the package of each interface,
+  or in a `_test.go` file of that package where `mocks/` gives an import
+  cycle.
   The agent adds a library with `go get <module>@latest`, never at a
   version from memory. An interface sits at each boundary, and a test runs
   the real store or server that it owns.
@@ -99,8 +101,9 @@ each run with it. The runs that break each house choice, of 10:
 An empty cell is a house choice that the task does not exercise. No run
 broke the other 11 house choices of pull request 1 in the two tasks, as no
 `vendor/`, no logger in a CLI tool, gofmt and the layout. The 40 house
-choices that a linter checks count in `lint-clean`. A number in brackets is
-the count after a read of the code, where the eval counts otherwise:
+choices that a linter checked in these runs count in `lint-clean`. A number
+in brackets is the count after a read of the code, where the eval counts
+otherwise:
 
 - `rest`: no run with no skill has middleware or an access log, but the
   judge broke only 1 of the 10.
@@ -123,7 +126,7 @@ so hides 8 issues that the skill's config reports. The line `checked-errors`
 of that run still breaks, as a lint line reads the lint with the skill's
 config.
 
-Of the lines of the inventory, 93 have the result `kept`, with the count:
+After pull request 1, 93 lines of the inventory had the result `kept`:
 each broke in fewer than 3 of 10 runs of each task with the skill. No run
 with the skill met the case of 5 practices: code for one system, an option
 that holds a list, a check across settings, a test for a missing file or a
@@ -195,22 +198,22 @@ sentence, which came after them. `error-type`, 7 in `cli`, `receiver-name`,
 ### Pull request 3
 
 On 2026-12-06 the eval ran `service` and `client` with the text of pull
-request 3: two batches of 10 runs for each task. Between the two batches,
-step 1 of `http.md` named tollbooth, step 8 of `tests.md` gave a test of
-another package its own copy of a payload, and revive got
-`unused-receiver`. The batches cost $23.12 and $22.23 in `service`, and
-$28.41 and $27.81 in `client`, with the judge. The base is the runs of
-2026-12-05 with the text of pull request 2, which the judge read again with
-the lines of pull request 3. `cli` did not run with this text, so
-`real-cli-test`, a line of `cli` alone, has no count with it.
+request 3: two batches of 10 runs for each task. Between the two batches of
+each task, step 1 of `http.md` named tollbooth, and step 8 of `tests.md`
+gave a test of another package its own copy of a payload. Before the second
+batch of `client`, revive also got `unused-receiver`. The batches cost
+$23.12 and $22.23 in `service`, and $28.41 and $27.81 in `client`, with the
+judge. The base is the runs of 2026-12-05 with the text of pull request 2,
+which the judge read again with the lines of pull request 3. `cli` did not
+run with this text, so `real-cli-test`, a line of `cli` alone, has no count
+with it.
 
 The skill loaded in each run. Each run read `tests.md` and `http.md` before
 its first write of a file of their moment, and each run of `service` read
 `storage.md` before it wrote its store. The task `client` adds a method to
-the store that it gives: `storage.md` came before that change in 7 and 4 of
-10 runs, and in 1 run of the first batch the store did not change. The
-lines of `storage.md` count only in `service`. Pull request 4 gives them
-the task `client` too, to measure what the missed read breaks.
+the store that it gives: `storage.md` came before that change in 8 and 4 of
+10 runs. The lines of `storage.md` count only in `service`. Pull request 4
+gives them the task `client` too, to measure what the missed read breaks.
 
 The runs that break each line of the text of pull request 3, of 10, on the
 base and in the two batches:
@@ -228,8 +231,8 @@ base and in the two batches:
 | `mocks-folder` | 9 | 0 | 0 | 2 | 0 | 0 |
 | `sqlx` | 10 | 0 | 0 |  |  |  |
 | `test-timeout` | 10 | 0 | 0 |  |  |  |
-| `no-sleep-test` | 6 | 0 | 2 | 4 | 1 | 0 |
-| `recorded-payloads` |  |  |  | 9 | 1 | 0 |
+| `no-sleep-test` | 6 | 0 | 2 (0) | 4 | 1 | 0 |
+| `recorded-payloads` |  |  |  | 9 | 1 (0) | 0 |
 | `request-limits` | 10 | 0 | 0 |  |  |  |
 | `cross-origin` | 10 | 0 | 0 |  |  |  |
 | `security-headers` | 10 | 0 | 0 |  |  |  |
@@ -241,9 +244,17 @@ base and in the two batches:
 | `testdata-place` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `unnamed-receiver` | 0 | 2 | 3 | 0 | 0 | 0 |
 
+A number in brackets is the count after a read of the code. The judge read
+`no-sleep-test` and `recorded-payloads` by the old words of their lines,
+which the review then made the same as the text: it broke a
+`require.Eventually` that waits for `/ping` of a server that the test
+started, as step 6 of `tests.md` asks, and payloads from the example of
+the docs, which step 8 allows.
+
 No run broke `no-trusted-proxy` or `mock-in-package`, which the review of
-the text put in before the runs. Three lines broke because of the first
-text, and went to the person (rule 3) or got a fix:
+the text put in before the runs. Two lines broke because of the first
+text, and two `kept` lines in the second batch of `service`. Each went to
+the person (rule 3) or got a fix:
 
 - `tollbooth`, `kept` on the base, broke in each run of the first batch of
   `service`: each run wrote a rate limit of its own, as step 1 of `http.md`
@@ -274,6 +285,10 @@ The text of these lines is the same in the two batches of `service`, and
 their counts move: `empty-says-why` 1 and 6, `fix-before-nolint` 1 and 4,
 `error-no-failed-to` 0 and 3. A count near 3 of 10 is within the noise of
 10 runs.
+
+Of the lines of the inventory, 128 now have the result `kept`, with no
+sentence: no task broke them in 3 of 10 runs. 90 got it on 2026-12-03, and
+38 on 2026-12-05, from the base of this pull request.
 
 ## What it does not do
 

@@ -359,7 +359,7 @@ help with practices that a model does not know, and cost about 20% more).
     out, as a style with no defect: `lll` already holds each line, a
     comment too, to 140 characters.
   - In `client`, which changes the store that the task gives, `storage.md`
-    came before that change in 7 and 4 of 10 runs of the two batches with
+    came before that change in 8 and 4 of 10 runs of the two batches with
     the text. The lines of `storage.md` count only in `service`: pull
     request 4 gives them the task `client` too, to measure what the missed
     read breaks (the person's answer).
@@ -624,7 +624,10 @@ The rules of the inventory:
 2. A `practice` goes into the text when it fails in at least 3 of 10 runs of
    one of its tasks on the base text, with its check proved on a known
    positive (ADR 0009, step 1). A `practice` whose check is a linter gets the
-   result `lint` and no sentence.
+   result `lint` and no sentence. A line whose sentence keeps a sentence
+   of the text from a wrong result, as the exception of a choice, gets the
+   result `text` with that sentence, with no threshold: it is no new case
+   of ADR 0009 (Q13).
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
    person's reason. A line that no task broke in 3 of 10 runs with the text

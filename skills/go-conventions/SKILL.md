@@ -51,10 +51,11 @@ the first option of its question. Each library comes in with
   `<name>`: one file for each interface, in a `mocks/` folder beside its
   package. With `-skip-ensure` the mock does not import that package for a
   check of the interface, and `<Name>Mock` gives the mock of an unexported
-  interface an exported name. An interface whose methods use a type of its
-  own package gets its mock in a `_test.go` file of that package instead:
-  a mock in `mocks/` would import the package, and a test inside it could
-  not import that mock. Only a trivial collaborator gets a fake by hand.
+  interface an exported name. When a test inside the package of an
+  interface uses its mock, and the methods of the interface use a type of
+  that package, the mock goes into a `_test.go` file of that package
+  instead: a mock in `mocks/` would import the package, and that test could
+  not import the mock. Only a trivial collaborator gets a fake by hand.
 - **No test** starts a real model, a paid API or a service that the test
   does not own.
 - **A dependency across a boundary**, as a store, an external API, the start

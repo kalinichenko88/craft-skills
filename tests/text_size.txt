@@ -30,9 +30,9 @@
 6468 skills/github/tracker.md
 2254 skills/go-conventions/http.md
 1017 skills/go-conventions/program.md
-13242 skills/go-conventions/SKILL.md
+13304 skills/go-conventions/SKILL.md
 1358 skills/go-conventions/storage.md
-3494 skills/go-conventions/tests.md
+3499 skills/go-conventions/tests.md
 4717 skills/product/reader.md
 12008 skills/product/SKILL.md
 6860 skills/product/store.md
