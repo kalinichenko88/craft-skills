@@ -33,7 +33,7 @@ product ships or sends to a model counts as a change of behaviour.
   a claim with no proof says so, and a general risk is left out. At most
   three options, the recommendation first, each with its cost.
 - **Facts from outside the code.** At the full depth, Fable and Codex read
-  the task in parallel, each with a web search, and neither sees the
+  the task in parallel (Codex not in ZCode, which runs none), each with a web search, and neither sees the
   conversation: prices, limits, terms of service, the text of a law, how
   others solve it, known failures. Where they disagree, you see both sides.
 - **Questions for the right people.** Each question names who answers it:
@@ -52,3 +52,13 @@ product ships or sends to a model counts as a change of behaviour.
 - **A store, when you want one.** In a project with none, it offers once a
   session to write `PRODUCT.md`, and writes nothing without your yes. A
   project with its own decision file keeps it: new entries go there.
+
+## What it does not do
+
+- **No sentence keeps a constraint that you bring from outside the code.**
+  When the task says that the client's contract asks for something that the
+  code breaks today, the report kept the requirement, and offered no option
+  that breaks it unmarked, in 10 of 10 runs at the light depth and in 10 of
+  10 at the full depth with Fable as its only reader, in
+  `tests/product_constraint_eval.sh`. So the source rule of `reader.md` and
+  the brief of the panel have no sentence for it (ADR 0009, #501).

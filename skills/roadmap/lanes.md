@@ -61,7 +61,9 @@ instruction file (`CLAUDE.md`, `AGENTS.md`) says does not count, as a new line
 in a shared registry, does not make an overlap.
 
 A candidate that waits on a decision outside itself — a choice its body leaves
-open, a design that is not agreed — is not ready.
+open, or a design that another issue or person makes and that is not agreed —
+is not ready; its own first step, as a mockup that the person approves before
+its code, is no such wait.
 
 ## Return
 

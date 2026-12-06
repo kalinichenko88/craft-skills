@@ -80,8 +80,8 @@ or without it, first verifies it against the real code.
 `superpowers:subagent-driven-development`, the review after each task stays as
 that skill sets it, without `craft:review-loop`. Invoke review-loop
 after the last task, in place of the final review. In Claude Code, invoke it
-also in place of the builder check of `superpowers:brainstorming`, and after
-the self-review of `superpowers:writing-plans`.
+also when `superpowers:brainstorming` has written a design doc, short or full,
+and after the self-review of `superpowers:writing-plans`.
 
 ## Worth before work
 

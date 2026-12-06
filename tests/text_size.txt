@@ -11,7 +11,7 @@
 # reads `scout.md` or `citations.md` alone: the line of that file is its flow.
 # A read that a condition starts, as a small file that the session reads
 # itself, or a duplicate held for its reproduction, is not on a flow line.
-6042 rules.md
+6054 rules.md
 3087 skills/architecture/adrs.md
 10675 skills/architecture/first-file.md
 4934 skills/architecture/invariants.md
@@ -23,7 +23,7 @@
 2868 skills/github/continue.md
 10287 skills/github/filing.md
 9962 skills/github/merge.md
-9711 skills/github/plugin-defect.md
+9718 skills/github/plugin-defect.md
 6945 skills/github/scout.md
 11693 skills/github/SKILL.md
 15846 skills/github/take-in.md
@@ -37,19 +37,20 @@
 12008 skills/product/SKILL.md
 6860 skills/product/store.md
 12737 skills/react-conventions/SKILL.md
+5999 skills/readme/SKILL.md
 3293 skills/review-loop/architecture-and-tests.md
 7578 skills/review-loop/architecture-lens.md
 2788 skills/review-loop/code-lens.md
-2085 skills/review-loop/codex.md
+2115 skills/review-loop/codex.md
 4742 skills/review-loop/docs-lens.md
 3350 skills/review-loop/documents.md
 6559 skills/review-loop/security-lens.md
-17776 skills/review-loop/SKILL.md
-2329 skills/review-loop/spec-and-plan.md
+17989 skills/review-loop/SKILL.md
+2569 skills/review-loop/spec-and-plan.md
 5439 skills/review-loop/summary.md
 3069 skills/review-loop/tests-lens.md
 2848 skills/review-loop/walk.md
-3516 skills/roadmap/lanes.md
+3649 skills/roadmap/lanes.md
 4724 skills/roadmap/planning.md
 12709 skills/roadmap/SKILL.md
 10239 skills/roadmap/triage.md

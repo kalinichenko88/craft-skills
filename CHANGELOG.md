@@ -6,6 +6,44 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.10.1 - 2026-12-06
+
+### Changed
+
+- (github) name ZCode as the third supported host, with PDR 0020 (#575)
+- (product) measure whether a report keeps a constraint from outside the code (#572)
+- (product) measure the load of craft:product at a first architecture file that moves decisions into PDRs (#571)
+- (front) cut the README and CONTRIBUTING to their jobs, and move each detail to its file (#567)
+- (review-loop) measure the read of what the merge closes after an edit of ## Review (#569)
+
+### Fixed
+
+- (review-loop) run no Codex in a ZCode session (#573)
+- (roadmap) mark a task ready when its own first step is the design that waits for approval (#570)
+- (review-loop) send the spec readers at each design doc of brainstorming, short or full (#568)
+
+## 2.10.0 - 2026-12-06
+
+### Added
+
+- (readme) add a skill that builds or fixes a repository's front on a call and before the review (#565)
+- (go-conventions) add the choices of the list of pull request 2 and the side file of a program (#561)
+
+### Changed
+
+- (scripts) list the tree once in invariants.sh, and batch the searches of collect.sh (#557)
+- (roadmap) batch the body and pull request file reads of next.sh into GraphQL queries (#556)
+- (architecture) add pattern 8 and ADR 0015: a script stays fast on a large repository by fewer calls (#554)
+- (research) measure craft in ZCode on GLM-5.4 from take-in to merge (#551)
+
+### Fixed
+
+- (roadmap) note a current goal in PRODUCT.md that names first a milestone that is not the first current one (#562)
+- (architecture) report a check as no code yet in a tree with no code file (#560)
+- (sessions) count a plugin defect filed from plugin-defect.md as a kept filing rule (#558)
+- (github) map each citation through the merge's diff before the citations scout reads it (#555)
+- (github) give the citations scout prompt as a block with its File: and Collector: lines (#546)
+
 ## 2.9.0 - 2026-12-04
 
 ### Added

@@ -24,6 +24,19 @@ $1 == "is" {
   islist[++isn] = $2
 }
 $1 == "br" { isbr[$2] = append(isbr[$2], ",", $3) }
+$1 == "goal" { goalpath = $2; goalk = $3 }
+
+# The note when the current goal of PRODUCT.md names first a milestone that
+# is not the first current one, as a closed one; else "".
+function goalnote(   j, m) {
+  if (goalk == "") return ""
+  for (j = 1; j <= msn && msorder[mslist[j]] != goalk + 0; j++) ;
+  m = j <= msn ? mstitle[mslist[j]] : "M" goalk
+  for (j = 1; j <= msn && !mscur[mslist[j]]; j++) ;
+  if (j <= msn && m == mstitle[mslist[j]]) return ""
+  return "note: the current goal of " goalpath " names " m " first, but " (j <= msn ? "the first current milestone is " mstitle[mslist[j]] : "no milestone is current") \
+    "; offer to correct the line from the descriptions of the current milestones"
+}
 
 function init(   i, j, k, c, w, b) {
   for (i = 1; i <= isn; i++) {

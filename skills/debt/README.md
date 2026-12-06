@@ -49,7 +49,7 @@ instruction files.
   ponytail the step is skipped; it installs as the
   [review-loop README](../review-loop/README.md#the-ponytail-step) says.
 - **Instruction files that agree.** Two readers, Fable and Codex when it is
-  installed, read every `CLAUDE.md` and `AGENTS.md` and the architecture
+  installed and the session is not in ZCode, read every `CLAUDE.md` and `AGENTS.md` and the architecture
   file, and find a rule that two of them state, two texts that give
   different rules for one case, and text that no agent needs: a rule that
   the linter already enforces, or the history of an incident. All of it is

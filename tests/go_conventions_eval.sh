@@ -43,7 +43,10 @@
 # those runs.
 #
 # The live arm calls the model, so it costs tokens and is not part of `make
-# check`: run it alone (.claude/rules/evals.md). A run sees no plugin of this
+# check`: run it alone (.claude/rules/evals.md), with the checkout and again
+# with the base of the change, as origin/main, for the control. 246f4c7, the
+# last commit with no skill, gives the runs with none. It needs Go and
+# golangci-lint. A run sees no plugin of this
 # machine, no MCP server and no Codex login of its account, only the plugin
 # of <ref>.
 #

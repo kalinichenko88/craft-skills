@@ -48,6 +48,10 @@ run in parallel, and what is left to close a milestone.
 - **A plan that cannot go stale.** It lives in GitHub: milestones in order,
   "blocked by" links and sub-issues. Scripts read it at the moment of the
   question. No file in the repository holds the plan.
+- **A goal line that does not go stale unseen.** When the current goal of
+  the project's `PRODUCT.md` names first a milestone that is closed or not
+  the first current one, the roadmap and the next task say so, and the agent
+  offers to correct the line.
 - **A board.** The skill sets up a GitHub Project with saved views that show
   the plan.
 

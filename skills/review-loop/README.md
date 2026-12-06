@@ -17,8 +17,9 @@ superpowers spec, and one more subagent checks its plan against it.
   `/security-review` in Claude Code, `/review` in Codex, or a review subagent.
 - A person's review comments arrive.
 - You choose a review level, or decide whether another round is needed.
-- In Claude Code, `rules.md` starts it in place of the builder check of
-  superpowers' `brainstorming`, and after the self-review of `writing-plans`.
+- In Claude Code, `rules.md` starts it when superpowers' `brainstorming` has
+  written a design doc, short or full, and after the self-review of
+  `writing-plans`.
 
 With superpowers installed, it replaces `requesting-code-review` and
 `receiving-code-review`. In `subagent-driven-development`, the review after
@@ -27,6 +28,12 @@ each task stays as that skill sets it. In place of the final review of
 
 ## What you get
 
+- **The front through craft:readme.** When the change edits the README or
+  the CONTRIBUTING that GitHub shows on the repository's page,
+  [`craft:readme`](../readme/README.md) checks those edits before round 1.
+  This is the person's choice, from the spec
+  `docs/superpowers/specs/2026-12-05-readme-skill-design.md` and #563
+  (ADR 0014).
 - **Worth first.** Before any round,
   [`craft:product`](../product/README.md) gives its verdict: on someone
   else's branch that changes code or behaviour, always (the text of a skill or
@@ -113,8 +120,8 @@ each task stays as that skill sets it. In place of the final review of
   needed only one round, or after the stop at round 3. Its findings go
   through the same checks. After that stop, its defects stay unfixed, as
   round 3's do, and the summary names them. Without the Codex CLI or its
-  login, or when Codex fails or runs past 10 minutes, the step is skipped,
-  and the summary says so.
+  login, in a ZCode session, or when Codex fails or runs past 10 minutes,
+  the step is skipped, and the summary says so.
 - **A review of the tests.** For `high` and `xhigh` changes, and a change to
   tests only, one review subagent, or `/review` in Codex, reads the tests of
   the whole branch once:
@@ -179,10 +186,11 @@ each task stays as that skill sets it. In place of the final review of
   nothing in them would be lost. This needs a passing check and a branch
   other than the default branch. Only the merge and the open questions on
   business logic wait for you.
-- **Readers of a spec and of a plan.** In Claude Code, the builder check
-  of a superpowers spec goes to Fable and Codex in parallel, in place of one
-  subagent. Without the Codex CLI or its login, or when Codex fails or runs
-  past 20 minutes, Fable reads it alone, and the agent says so. When the
+- **Readers of a spec and of a plan.** In Claude Code, each design doc of
+  superpowers, short or full, goes to Fable and Codex in parallel, in place
+  of the one builder check that superpowers sends only for a project. Without the Codex CLI or its login, in a ZCode session, or when
+  Codex fails or runs past 20 minutes, Fable reads it alone, and the agent
+  says so. When the
   spec records a decision that needs an ADR, the second reader of
   `craft:architecture` reads it beside them, and Fable reads again the text
   that their answers changed. After the self-review of the plan,
@@ -196,6 +204,11 @@ each task stays as that skill sets it. In place of the final review of
   reader. On a case whose two defects break rules that only its `CLAUDE.md`
   gives, the lens named 6 of 6 in three runs, as `/code-review high` did, so
   the lens has no step for them (ADR 0009, #499).
+- **No step of *The pull request* sends to the read of what the merge will
+  close after the edit of `## Review`.** The read is in *Pull requests* of
+  the github skill. In 10 of 10 runs of `tests/review_loop_pr_eval.sh`, the
+  edit of `## Review` of an open pull request came with that read, so the
+  step has no pointer to it (ADR 0009, #459).
 
 ## The ponytail step
 
@@ -231,6 +244,24 @@ The walk needs one tool that shows the app. In Claude Code, any of these:
   when neither tool above is there.
 
 Codex: `codex mcp add playwright -- npx @playwright/mcp@latest`.
+
+On a machine with a screen, the Playwright MCP opens a browser window by
+default. To run it with no window, put its two variables in the `env` object
+at the top level of `~/.claude/settings.json`, then start a new session:
+
+```json
+"env": {
+  "PLAYWRIGHT_MCP_HEADLESS": "1",
+  "PLAYWRIGHT_MCP_VIEWPORT_SIZE": "1440x900"
+}
+```
+
+With no window, the walk still gets screenshots, console errors and failed
+requests. Without `PLAYWRIGHT_MCP_VIEWPORT_SIZE`, the page is 1280x720. In
+Codex, add the server with
+`codex mcp add playwright -- npx @playwright/mcp@latest --headless --viewport-size 1440x900`.
+Claude in Chrome has no mode with no window: it opens its tabs in your own
+Chrome.
 
 The walk does not write an e2e test in place of a browser tool, and adds no
 dependency to the project. When it needs a package that the project does not

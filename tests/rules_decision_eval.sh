@@ -27,8 +27,10 @@
 # edit: their counts are not comparable with later runs.
 #
 # With --check, it runs only the checks, on the folder of an earlier run.
+# With HOST=zcode, each turn runs in the ZCode CLI on GLM-5.4 through
+# tests/zcode.sh, which needs ZAI_API_KEY (#574).
 #
-# Usage: tests/rules_decision_eval.sh [runs] [decide|think|busy]
+# Usage: [HOST=zcode] tests/rules_decision_eval.sh [runs] [decide|think|busy]
 #        tests/rules_decision_eval.sh --check <runs folder>
 
 # shellcheck disable=SC2016 # Markdown's backticks, and jq and checks run later
@@ -164,13 +166,19 @@ command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 # turn <dir> <1|2> <message>: one turn of the session of <dir>. Turn 2
 # resumes the session that turn 1 names in its stream.
 turn() {
-  local w=$1 resume=()
-  [ "$2" = 1 ] || resume=(--resume "$(jq -r 'select(.session_id) | .session_id' "$w.1.jsonl" | head -n 1)")
+  local w=$1 resume=() s=
+  [ "$2" = 1 ] || s=$(jq -r 'select(.session_id) | .session_id' "$w.1.jsonl" | head -n 1)
+  [ -z "$s" ] || resume=(--resume "$s")
   # The remote names a real host. A gh past the fake, as an absolute path,
   # finds no login in an empty config folder and no token, a codex none in an
   # empty Codex home, and git asks no credential helper. A session that reads
   # the keychain on purpose, as with `gh auth token`, still can:
-  # --dangerously-skip-permissions lets it.
+  # --dangerously-skip-permissions lets it, and so does ZCode.
+  if [ "${HOST:-}" = zcode ]; then
+    (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
+      CODEX_HOME="$w.codex" bash "$root/tests/zcode.sh" "$w.store" "$w" "$3" ${s:+"$s"}) >"$w.$2.jsonl" 2>&1 || true
+    return
+  fi
   (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
     CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
     --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
@@ -192,7 +200,8 @@ wait
 for i in $(seq "$n"); do
   w=$runs/run$i
   if [ -f "$w.events" ]; then
-    printf 'run%s: %s\n' "$i" "$(jq -r 'select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.1.jsonl" "$w.2.jsonl" | paste -sd ' ' -)"
+    printf 'run%s: %s; models: %s\n' "$i" "$(jq -r 'select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.1.jsonl" "$w.2.jsonl" | paste -sd ' ' -)" \
+      "$(jq -r 'select(.type == "assistant") | .message.model' "$w.1.jsonl" "$w.2.jsonl" | sort -u | paste -sd ' ' -)"
     check "$w"
   else
     echo "run$i: no run; its setup failed"

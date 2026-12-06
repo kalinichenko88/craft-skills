@@ -7,14 +7,16 @@ principles are in `craft:architecture`. The ADRs go in `docs/adr/`.
 
 ## Bird's-eye view
 
-The repository is one plugin, `craft`, for Claude Code and Codex. Its
+The repository is one plugin, `craft`, for three supported hosts: Claude
+Code, Codex and ZCode (PDR 0020). Its
 product is text that a model reads: `rules.md`, the base prompt, and one
 `SKILL.md` per skill. The bash scripts next to a skill do the steps that
 have one correct result: read the tracker, write the plan, measure the code,
 run the checks. The model does the rest.
 
-Both hosts read the same skills and `rules.md`; each host has its own
-`plugin.json`. `hooks/rules.sh` injects `rules.md` at the
+The three hosts read the same skills and `rules.md`. Claude Code and Codex
+each have their own `plugin.json`, and ZCode reads the one of Claude Code.
+`hooks/rules.sh` injects `rules.md` at the
 start of each session and each subagent, in two parts split at its marker
 line (ADR 0004). An `Explore` subagent of Claude Code gets none (PDR 0012).
 ZCode has no hook at the start of a subagent: there `hooks/subagent-rules.sh`
@@ -62,9 +64,14 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github and scenarios put first on
-  `PATH`, so a change to it changes the three; what differs from one eval
+  tracker that the evals of rules, github, review-loop and scenarios put
+  first on `PATH`, so a change to it changes the four; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
+  `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
+  model (#574): the first runs a whole eval through `claude -p` on the
+  address of Z.ai, and the second runs one turn in the ZCode CLI and prints
+  it as the stream-json of `claude -p`, so the checks of an eval read it.
+  `tests/rules_decision_eval.sh` runs each turn with it under `HOST=zcode`.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/go_conventions_judge.sh`, `tests/skill_load_ts_checks.sh` and
   `tests/scenarios_take_in.sh` — the parts of an eval in files of their own:
@@ -117,18 +124,19 @@ module too: the text that the flows are checked against.
 | --- | --- | --- |
 | rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
 | github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
-| roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/fixtures/roadmap/`, `docs/roadmap/` |
-| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/` |
+| roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/roadmap_lanes_eval.sh`, `tests/roadmap_lanes_checks_test.sh`, `tests/fixtures/roadmap/`, `docs/roadmap/` |
+| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/superpowers_eval.sh`, which runs the spec check with the superpowers plugin of the machine (#471), `tests/superpowers_checks_test.sh`, the test of its count, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/` |
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
-| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/fixtures/product/` |
+| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/fixtures/product/` |
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
+| readme | `skills/readme/` | text only |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release, infographic | `.claude/skills/<name>/` | none |
-| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account |
+| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude and `tests/zcode.sh` with a stub ZCode CLI |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
 trigger, the header of each script in `scripts/`, and each file or section
@@ -143,8 +151,9 @@ review-loop, typescript-conventions and react-conventions. architecture
 names debt, github, product, roadmap and react-conventions. debt names
 architecture, github, roadmap and review-loop. review-loop names
 architecture, debt, github, product, typescript-conventions,
-react-conventions and go-conventions. product names architecture, github,
-review-loop and roadmap. roadmap names github. react-conventions names
+react-conventions, go-conventions and readme. product names architecture,
+github, review-loop and roadmap. roadmap names github. readme names github,
+product and writing. react-conventions names
 typescript-conventions. go-conventions names architecture, github and
 review-loop. architecture and debt name each other, and so do architecture
 and product, github and review-loop, debt and review-loop, product and
@@ -284,11 +293,12 @@ hold 10. A new number needs an ADR.
 
 ## Cross-cutting concerns
 
-- **Two hosts.** A step that one host cannot do names the other way: Codex
+- **Three hosts.** A step that one host cannot do names the other way: Codex
   has no subagent with a model, so it does each such step itself. Codex
   0.164.0 and later binds the trust of the hooks to every file of the
   plugin. So Codex users trust the hooks again after each release, and the
-  release level does not depend on `hooks/`. Both hosts run every hook, but
+  release level does not depend on `hooks/`. Claude Code and Codex run every
+  hook, but
   Codex fails a hook run whose output has a field that Codex does not know,
   as `sessionTitle`. Such a hook prints only for a Claude Code input: one
   with `prompt_id`, which Claude Code sends, and with no `turn_id`, which
@@ -301,7 +311,10 @@ hold 10. A new number needs an ADR.
   in Claude Code, and the regex of Codex has none. ZCode runs the same
   `hooks/hooks.json`, but it has no `SubagentStart`. A hook that acts only
   in ZCode tests `ZCODE_PLUGIN_ROOT`, which only ZCode sets, as
-  `hooks/subagent-rules.sh` does (ADR 0012).
+  `hooks/subagent-rules.sh` does (ADR 0012). A script tests
+  `ZCODE_SESSION_ID`, which the Bash tool of ZCode sets on each call:
+  there `codex-review.sh` and `time-limit.sh` run no Codex, so the code
+  of a project goes to no other model provider (#547).
 - **Portability.** bash 3.2 on macOS, three kinds of awk, Git Bash on
   Windows, NixOS with no `/bin/bash`: every script starts with
   `#!/usr/bin/env bash`, and every file is LF (`.gitattributes`).
@@ -354,7 +367,7 @@ status of an ADR that is not accepted.
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
-- [0014 A house choice of the person enters the text of a conventions skill
-  with no threshold](adr/0014-house-choice-enters-with-no-threshold.md)
+- [0014 A house choice of the person enters the text of a skill with no
+  threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)

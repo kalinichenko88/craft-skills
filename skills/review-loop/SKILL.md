@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Use when a change is reviewed, before or after its pull request opens — running /code-review or /security-review in Claude Code or /review in Codex, sending a review subagent, choosing a review level, deciding whether another round is needed, or handling the findings a review or a person's review comments return. Also at the builder check of superpowers:brainstorming and after the self-review of superpowers:writing-plans.
+description: Use when a change is reviewed, before or after its pull request opens — running /code-review or /security-review in Claude Code or /review in Codex, sending a review subagent, choosing a review level, deciding whether another round is needed, or handling the findings a review or a person's review comments return. Also when superpowers:brainstorming has written a design doc, short or full, and after the self-review of superpowers:writing-plans.
 ---
 
 # Review loop
@@ -42,7 +42,7 @@ this skill's base directory.
 | The last pass starts, or the only round of the loop confirms no defect: at `high` or `xhigh`, or for a change to tests only | The review of the tests | `architecture-and-tests.md` |
 | In Claude Code, in a code review: the last pass starts, the only round of the loop confirms no defect, or step 4 of *The rounds* stops the rounds | Codex reads the whole branch | `codex.md` |
 | The review ends, or the person answers the merge question | The check, the summary, and on its conditions the pull request and the merge question | `summary.md` |
-| In Claude Code, the checks of superpowers on a spec and on a plan | Two readers of the spec and one of the plan, with no rounds | `spec-and-plan.md` |
+| In Claude Code, a design doc of superpowers, short or full, and the self-review of its plan | Two readers of the spec and one of the plan, with no rounds | `spec-and-plan.md` |
 
 A file in the last column sits next to this one, in `<dir>`. Read all of it
 before the first step of that moment: its row is a summary, not its rules.
@@ -129,7 +129,10 @@ and for a move that a script or a test proves unchanged.
 
 1. **Commit the work, and the docs it makes false.** Find those docs as
    *Docs move with the change* in the global prompt says, so that round 1
-   reads them. The first round reads the whole branch, from `<base>` to the
+   reads them. When the change edits the README or the CONTRIBUTING of the
+   repository's front, now or before, check those edits through
+   `craft:readme` before that commit. The first round
+   reads the whole branch, from `<base>` to the
    SHA of `HEAD`, where `<base>` is
    `git merge-base origin/<default branch> HEAD`, or
    `git merge-base <default branch> HEAD` where there is no `origin`. A round

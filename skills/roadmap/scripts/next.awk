@@ -40,6 +40,7 @@ END {
     if (!first) first = i
   }
   print "current: " (titles == "" ? "none" : titles)
+  if ((t = goalnote()) != "") print t
   if (first) {
     g = mslist[first]
     if (mainset(g) == 0) {
