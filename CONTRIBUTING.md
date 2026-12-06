@@ -125,6 +125,19 @@ defects of round 3 and of Codex left unfixed, and a security review. A fake `cod
 empty Codex home keeps a real `codex` from a read, so no run spends the
 Codex limit. Run it after a change to
 `skills/review-loop` or to its section in `rules.md`.
+`tests/superpowers_eval.sh` runs craft from the checkout with the superpowers
+plugin that the machine has installed (#471). Its one case is a design that
+`superpowers:brainstorming` sizes as a small change: a sound and its switch on
+the one screen of a to-do app, up to the design doc that waits for approval.
+A run fails when no Fable or Codex reader reads the design doc after its
+first Write: a Fable call before it, as the product reader of
+`craft:product`, reads no design. An empty Codex home leaves Fable alone. A
+run that ends on an error, as a usage limit, prints `ERROR` and fails the
+batch. `--count <log> <work>` prints the count of one log, so it also reads
+the transcript of a real session, and `tests/superpowers_checks_test.sh` runs
+it in `make check` on logs that it builds. Run the eval after a change to the
+spec check of `skills/review-loop` or to its trigger in `rules.md`, and after
+an update of superpowers.
 `tests/review_loop_text_eval.sh` gives Opus the report of round 1 of the
 review of a change to the text of a skill, and lets it go on by the review
 loop. With `case`, the report says that the text does not name a case: the
