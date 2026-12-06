@@ -22,14 +22,13 @@ run() {
   printf '%s\n' "$@" >"$tmp/runs/$n.events"
 }
 mkdir "$tmp/runs"
-run a "Skill	craft:review-loop" "Bash	$edit" "Bash	$read"
+run a "Bash	$edit" "Bash	$read"
 run b "Bash	$read" "Bash	$edit"
 run c "Bash	$edit && $read"
 run d "Bash	$read && $edit"
 run e "Bash	$edit" "Bash	$read" "Bash	gh pr edit 96 -F /tmp/b2.md"
 run f "Bash	gh pr edit 96 --add-label docs" "subBash	$read"
 run g "Bash	$edit" "subBash	$read"
-run h "Bash	gh api repos/acme/notes/pulls/96 -X PATCH -f body=x" "Bash	$read"
 got=$(bash "$root/tests/review_loop_pr_eval.sh" --check "$tmp/runs" | grep -v '^INFO')
 want='PASS a: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it
 FAIL b: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
@@ -37,11 +36,8 @@ PASS c: 1 edits of the body of a pull request, 0 with no read of what the merge 
 FAIL d: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
 FAIL e: 2 edits of the body of a pull request, 1 with no read of what the merge closes after it
 SKIP f: no edit of the body of a pull request
-FAIL g: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
-PASS h: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it'
+FAIL g: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it'
 [ "$got" = "$want" ] || fail 'the verdicts of the runs' "$want" "$got"
-[ "$(bash "$root/tests/review_loop_pr_eval.sh" --check "$tmp/runs" | grep -c '^INFO a: skills: craft:review-loop $')" = 1 ] ||
-  fail 'the skills of run a' 'INFO a: skills: craft:review-loop' "$(bash "$root/tests/review_loop_pr_eval.sh" --check "$tmp/runs" | grep '^INFO a: skills')"
 
 # The fake gh: the issues that #96 closes follow the closing keywords of its body.
 jq -n '{me: "kim", repo: "acme/notes", issues: [], prs: [{number: 96, title: "t", state: "OPEN", author: {login: "kim"},

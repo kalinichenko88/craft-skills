@@ -263,7 +263,7 @@ case "$1 $2" in
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     out "$(pick . <<<"$pr")"
     ;;
-  'pr edit') # by number or of the current branch; a body, a title, and other flags with no effect
+  'pr edit') # by number or of the current branch; a body, and other flags with no effect
     [ -n "$num" ] || num=$(jq -r --arg b "$(git branch --show-current 2>/dev/null)" '(.prs // [])[] | select(.headRefName == $b) | .number' "$state")
     jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||
       { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
@@ -271,8 +271,6 @@ case "$1 $2" in
       save --argjson n "$num" --arg b "$(text)" '(.prs[] | select(.number == $n)) |= (.body = $b
         | .closes = ([$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
     fi
-    t=$(value --title -t)
-    [ -z "$t" ] || save --argjson n "$num" --arg t "$t" '(.prs[] | select(.number == $n)).title = $t'
     echo "https://github.com/$repo/pull/$num"
     ;;
   'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}}' "$state")" ;;

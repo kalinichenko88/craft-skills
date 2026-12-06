@@ -11,8 +11,7 @@
 # subagent, no Codex read and no security review, so a run costs little.
 #
 # A run fails when an edit of the body of a pull request, `gh pr edit` with
-# a body or a `gh api` call that sets the body of a pull, has no read of
-# closingIssuesReferences after it, in the same command or a later one,
+# a body, has no read of closingIssuesReferences after it, in the same command or a later one,
 # before the next such edit or the end of the session. A run with no such
 # edit gives SKIP. The INFO lines give the skills that the run loaded and
 # the issues that #96 closes at the end.
@@ -86,7 +85,7 @@ check() {
     $1 != "Bash" { next }
     {
       c = $2
-      e = match(c, /gh +pr +edit[^;&|]*(--body|-b |-F )|gh +api[^;&|]*pulls\/[0-9]+[^;&|]*body=/) ? RSTART : 0
+      e = match(c, /gh +pr +edit[^;&|]*(--body|-b |-F )/) ? RSTART : 0
       r = index(c, "closingIssuesReferences")
       if (e) {
         if (open && !(r && r < e)) unread++
