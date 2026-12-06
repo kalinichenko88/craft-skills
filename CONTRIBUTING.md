@@ -8,6 +8,8 @@ How to work on the `craft` plugin itself. For how to use it, see the [README](RE
 CLI, which validates the manifests with `claude plugin validate .`. CI runs
 ShellCheck 0.11.0 and `mawk` as `awk`; `make check` on macOS runs BWK awk.
 Without `node`, the test of the debt skill skips `clones.sh` and says so.
+Without `sqlite3`, the test of the GLM runners skips `tests/zcode.sh` and
+says so.
 
 To try an edit in Claude Code without installing: `claude --plugin-dir .`.
 

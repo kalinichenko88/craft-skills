@@ -11,7 +11,8 @@
 # session and a subagent, and records what the run gives it. The test checks
 # the stream-json of each turn, the resume of turn 2 with only its own
 # parts, the result of a failed run, and the key: only in the profile, never
-# in the CLI's environment, and gone at the end.
+# in the CLI's environment, and gone at the end. Without sqlite3, it skips
+# tests/zcode.sh and says so.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -40,6 +41,7 @@ out=$(PATH="$tmp/claude:$PATH" ANTHROPIC_API_KEY=sk-ant ZAI_API_KEY=test.key GLM
 a real error
 exit 7' ] || fail 'glm.sh does not run claude on the GLM model with its own stderr' "$out"
 
+command -v sqlite3 >/dev/null || { echo 'glm_test: tests/zcode.sh not run, no sqlite3'; echo 'glm_test: ok'; exit 0; }
 touch "$tmp/cli.cjs" "$tmp/builtin.json"
 cat >"$tmp/bin/node" <<'EOF'
 #!/usr/bin/env bash
