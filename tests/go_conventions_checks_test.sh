@@ -51,7 +51,9 @@
 # lines numbered, in a call with no tool and no session kept. Then the whole
 # arm, on a copy of the eval and its samples: the sessions, their isolation
 # flags and their waves, the tools and the judge of each run and their
-# TMPDIRs, the --fix=false of each lint, and the Logs: line at the end.
+# TMPDIRs, the --fix=false of each lint, and the Logs: line at the end. A
+# session of service starts in an empty folder, and one of client in a copy
+# of reference/.
 
 set -eu
 
@@ -126,14 +128,14 @@ faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a 
 # An id of a .ids file that is no judge line of the task costs two judge calls
 # before the eval fails on it. The config of a sample is the config of the
 # skill, with the module path of the sample in the place of example.com/module.
-for task in service cli; do
+for task in service cli client; do
   ids=$fixtures/judge/$task-negative.ids
   [ -s "$ids" ] || fail "judge/$task-negative.ids is missing or empty" 'It names the judge lines that the negative sample breaks.'
   bad=$(awk -F '\t' -v task="$task" 'FNR == NR { if (!/^#/ && $4 == "judge" && index("," $5 ",", "," task ",")) ok[$1] = 1; next }
     !($0 in ok) { print FNR ": " $0 }' "$rules" "$ids")
   [ -z "$bad" ] || fail "judge/$task-negative.ids names a line that is no judge line of $task" "$bad"
 done
-for dir in reference judge/service-negative judge/cli-positive judge/cli-negative; do
+for dir in reference judge/service-negative judge/cli-positive judge/cli-negative judge/client-positive judge/client-negative; do
   module=$(sed -n 's/^module //p' "$fixtures/$dir/go.mod" 2>/dev/null || true)
   want=$(sed "s#example.com/module#$module#" "$root/skills/go-conventions/golangci.yml")
   got=$(cat "$fixtures/$dir/.golangci.yml" 2>/dev/null || true)
@@ -204,7 +206,7 @@ live() {
   while [ "$1" != -- ]; do env+=("$1"); shift; done
   shift
   code=0
-  rm -f "$stub/called" "$stub/tools.log" "$stub"/ask-*
+  rm -f "$stub/called" "$stub/tools.log" "$stub"/ask-* "$stub"/start-*
   out=$(cd "${checkout:-$root}" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
   logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
 }
@@ -259,8 +261,8 @@ fi
 checkout=$tmp/copy
 neg=$checkout/tests/fixtures/go_conventions/judge/service-negative
 mkdir -p "$checkout/skills/go-conventions" "$checkout/tests/fixtures/go_conventions"
-cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,rules.txt} "$checkout/tests/"
-cp -R "$fixtures/reference" "$fixtures/judge" "$checkout/tests/fixtures/go_conventions/"
+cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,judge.sh,rules.txt} "$checkout/tests/"
+cp -R "$fixtures/reference" "$fixtures/judge" "$fixtures/tasks" "$checkout/tests/fixtures/go_conventions/"
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
 [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 2 ] ||
@@ -305,5 +307,24 @@ grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/servic
   fail 'the live arm ran another number of lints than 3, or a lint without --fix=false' "$log"
 [ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"
 rm -rf "$logs"
+[ ! -s "$stub/start-service-1" ] || fail 'a session of service started in a folder with files' "$(cat "$stub/start-service-1")"
+
+# A session of client starts in a copy of the reference service, and the
+# judge of its run reads only go.mod, the one file that the stub changes.
+echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/client-negative/NEGATIVE"
+live TASK=client -- 1
+[ "$(ls -A "$fixtures/reference")" = "$(cat "$stub/start-client-1" 2>&1)" ] ||
+  fail 'a session of client did not start in a copy of reference/' "$out"
+[ "$(grep -x '== .*' "$stub/prompt")" = '== go.mod' ] ||
+  fail 'the judge of a client run reads other files than the one that the run changed' "$(grep -x '== .*' "$stub/prompt")"
+rm -rf "$logs"
+
+# The check of client reads judge/client-positive: with NEGATIVE in it, the
+# judge breaks the lines of the positive sample, and the eval stops there.
+echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/client-positive/NEGATIVE"
+live TASK=client -- 1
+[ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
+  fail 'the check of client does not read judge/client-positive' "$out"
+rm -rf "$logs" "$checkout/tests/fixtures/go_conventions/judge/client-positive/NEGATIVE"
 
 echo 'go_conventions_checks_test: ok'

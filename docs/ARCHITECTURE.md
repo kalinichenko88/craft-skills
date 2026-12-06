@@ -73,10 +73,11 @@ size is not its recorded size (ADR 0009, ADR 0010).
   it as the stream-json of `claude -p`, so the checks of an eval read it.
   `tests/rules_decision_eval.sh` runs each turn with it under `HOST=zcode`.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
-  `tests/skill_load_ts_checks.sh` and `tests/scenarios_take_in.sh` — the
-  parts of an eval in files of their own: its checks, the reads of its log,
-  or what its cases share. `tests/go_conventions_eval.sh` sources the first
-  two, `tests/skill_load_eval.sh` sources the third, and
+  `tests/go_conventions_judge.sh`, `tests/skill_load_ts_checks.sh` and
+  `tests/scenarios_take_in.sh` — the parts of an eval in files of their own:
+  its checks, the reads of its log, its judge, or what its cases share.
+  `tests/go_conventions_eval.sh` sources the first three,
+  `tests/skill_load_eval.sh` sources the fourth, and
   `tests/scenarios_eval.sh` runs the last with `bash`. The last sources each
   case, `tests/scenarios_take_in/<case>.sh`. The tests of an eval reach the
   same files, directly, through the eval or through a harness, so a change
@@ -129,7 +130,7 @@ module too: the text that the flows are checked against.
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/fixtures/product/` |
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
-| go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
+| go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
 | readme | `skills/readme/` | text only |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, and `tests/scenarios_take_in.sh`, what its cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |

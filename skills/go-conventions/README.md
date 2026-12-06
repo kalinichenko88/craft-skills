@@ -19,10 +19,14 @@ it and says so.
 
 - **The stack.** go-flags for the settings of a program; lgr, v0.12.4 or
   later, as the logger of a service or a daemon, and no logger in a CLI
-  tool; routegroup and rest for the routes and the middleware of a service;
-  testify for tests, and moq for their mocks. The agent adds a library with
-  `go get <module>@latest`, never at a version from memory. An interface sits
-  at each boundary, and a test runs the real store or server that it owns.
+  tool; routegroup, rest and tollbooth for the routes, the middleware and
+  the rate limit of a service; sqlx for SQL; testify for tests, and moq for
+  their mocks, in a `mocks/` folder beside the package of each interface,
+  or in a `_test.go` file of that package where `mocks/` gives an import
+  cycle.
+  The agent adds a library with `go get <module>@latest`, never at a
+  version from memory. An interface sits at each boundary, and a test runs
+  the real store or server that it owns.
 - **The layout.** The Go team's page "Organizing a Go module": `main.go` at
   the root or in `cmd/<name>/`, the other packages in `internal/`, one area
   to a package, and a new package only for one of five reasons.
@@ -38,13 +42,25 @@ it and says so.
   the check of the options right after the parse, the listener bound before
   the server serves, and a limit of about 5 seconds on each wait of the
   stop.
+- **Tests.** `tests.md`: the names of tests and subtests, a table for the
+  cases of one behaviour, the helpers of `testing.T`, no test that waits
+  for time to pass, a handler called with a recorder, a service started on
+  a free port, a real outside tool, and the payloads of an API in
+  `testdata/`.
+- **An HTTP server.** `http.md`: the limits of a request, the security
+  headers, the cross-origin protection, the real IP only from a listed
+  proxy, the order of the middleware, and the names of the handlers.
+- **Storage.** `storage.md`: the rules of the data in the schema, WAL, a
+  busy timeout, one connection and a lock in a SQLite store, a retry of a
+  locked write, and unexported row structs.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
   folder or in a folder above it. Zero issues is the gate.
 - **The check.** A `check` target in the Makefile, or the steps that an
   existing one lacks: the format, the linter at a pinned release,
-  `go test -race`, and a check that `go generate` changes no file. The pin
+  `go test -race` with a time limit, and a check that `go generate`
+  changes no file. The pin
   is one release, as `vX.Y.Z`, and CI, when the module has it, pins the same
   release. A pin of v1 moves to the latest release, and a pin of v2 as
   `vX.Y` to the latest patch of that `vX.Y`. A pin whose release an older Go
@@ -59,7 +75,9 @@ it and says so.
 
 Each candidate rule of the conventions document behind the skill has a line
 in `tests/go_conventions_rules.txt`, with the file where it goes, how the
-eval checks it, and its result.
+eval checks it, and its result. A line of the kind `choice` is a house
+choice of the person, and the header of the file names the questions of
+the spec of #522 in which the person made each one (ADR 0014).
 
 ## The counts
 
@@ -85,8 +103,9 @@ each run with it. The runs that break each house choice, of 10:
 An empty cell is a house choice that the task does not exercise. No run
 broke the other 11 house choices of pull request 1 in the two tasks, as no
 `vendor/`, no logger in a CLI tool, gofmt and the layout. The 40 house
-choices that a linter checks count in `lint-clean`. A number in brackets is
-the count after a read of the code, where the eval counts otherwise:
+choices that a linter checked in these runs count in `lint-clean`. A number
+in brackets is the count after a read of the code, where the eval counts
+otherwise:
 
 - `rest`: no run with no skill has middleware or an access log, but the
   judge broke only 1 of the 10.
@@ -109,13 +128,13 @@ so hides 8 issues that the skill's config reports. The line `checked-errors`
 of that run still breaks, as a lint line reads the lint with the skill's
 config.
 
-Of the lines of the inventory, 93 have the result `kept`, with the count:
+After pull request 2, 93 lines of the inventory had the result `kept`:
 each broke in fewer than 3 of 10 runs of each task with the skill. No run
 with the skill met the case of 5 practices: code for one system, an option
 that holds a list, a check across settings, a test for a missing file or a
 secret. `platform-files`, `option-list-delim` and `fs-errnotexist` went
-`out`, and `validate-settings` and `mask-secrets` wait for the task `client`
-of pull request 3.
+`out`, and `validate-settings` and `mask-secrets` waited for the task
+`client` of pull request 3, whose 10 runs on the base kept both.
 
 ### Pull request 2
 
@@ -178,6 +197,105 @@ a request at `[WARN]`, became a choice; the runs did not measure its
 sentence, which came after them. `error-type`, 7 in `cli`, `receiver-name`,
 4 in `service`, and `file-test-pair`, 4 in `cli`, went `out`.
 
+### Pull request 3
+
+On 2026-12-06 the eval ran `service` and `client` with the text of pull
+request 3: two batches of 10 runs for each task. Between the two batches of
+each task, step 1 of `http.md` named tollbooth, and step 8 of `tests.md`
+gave a test of another package its own copy of a payload. Before the second
+batch of `client`, revive also got `unused-receiver`. The batches cost
+$23.12 and $22.23 in `service`, and $28.41 and $27.81 in `client`, with the
+judge. The base is the runs of 2026-12-05 with the text of pull request 2,
+which the judge read again with the lines of pull request 3. `cli` did not
+run with this text, so `real-cli-test`, a line of `cli` alone, has no count
+with it.
+
+The skill loaded in each run. Each run read `tests.md` and `http.md` before
+its first write of a file of their moment, and each run of `service` read
+`storage.md` before it wrote its store. The task `client` adds a method to
+the store that it gives: `storage.md` came before that change in 8 and 4 of
+10 runs. The lines of `storage.md` count only in `service`. Pull request 4
+gives them the task `client` too, to measure what the missed read breaks.
+
+The runs that break each line of the text of pull request 3, of 10, on the
+base and in the two batches:
+
+| Line of the inventory | `service`, base | `service`, 1 | `service`, 2 | `client`, base | `client`, 1 | `client`, 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `test-names` | 8 | 0 | 0 | 1 | 0 | 0 |
+| `test-tables` | 3 | 0 | 0 | 0 | 0 | 0 |
+| `testing-t-helpers` | 3 | 0 | 1 | 0 | 0 | 0 |
+| `handler-test` | 3 | 0 | 1 |  |  |  |
+| `daemon-test` | 10 | 1 | 0 |  |  |  |
+| `handler-names` | 10 | 0 | 0 |  |  |  |
+| `middleware-order` | 6 | 0 | 0 |  |  |  |
+| `row-structs` | 5 | 0 | 0 |  |  |  |
+| `mocks-folder` | 9 | 0 | 0 | 2 | 0 | 0 |
+| `sqlx` | 10 | 0 | 0 |  |  |  |
+| `test-timeout` | 10 | 0 | 0 |  |  |  |
+| `no-sleep-test` | 6 | 0 | 2 (0) | 4 | 1 | 0 |
+| `recorded-payloads` |  |  |  | 9 | 1 (0) | 0 |
+| `request-limits` | 10 | 0 | 0 |  |  |  |
+| `cross-origin` | 10 | 0 | 0 |  |  |  |
+| `security-headers` | 10 | 0 | 0 |  |  |  |
+| `sqlite-one-conn` | 10 | 0 | 0 |  |  |  |
+| `sqlite-locked-retry` | 10 | 0 | 0 |  |  |  |
+| `db-rules` | 3 | 0 | 0 |  |  |  |
+| `sqlite-wal-busy` | 2 | 0 | 0 |  |  |  |
+| `tollbooth` | 0 | 10 | 0 |  |  |  |
+| `testdata-place` | 0 | 0 | 0 | 0 | 4 | 0 |
+| `unnamed-receiver` | 0 | 2 | 3 | 0 | 0 | 0 |
+
+The judge read each line by the words that it had at the runs. After the
+runs, the review gave seven lines the words of the text, and a read of the
+code changes the count of two of them. A number in brackets is that count:
+with its old words, `no-sleep-test` broke a `require.Eventually` that waits
+for `/ping` of a server that the test started, as step 6 of `tests.md`
+asks, and `recorded-payloads` broke payloads from the example of the docs,
+which step 8 allows.
+
+No run broke `no-trusted-proxy` or `mock-in-package`, which the review of
+the text put in before the runs. Two lines broke because of the first
+text, and two `kept` lines in the second batch of `service`. Each went to
+the person (rule 3) or got a fix:
+
+- `tollbooth`, `kept` on the base, broke in each run of the first batch of
+  `service`: each run wrote a rate limit of its own, as step 1 of `http.md`
+  named a library for two of the three limits. The person made it a choice.
+- `testdata-place`, 4 in the first batch of `client`: the test of the
+  service read the `testdata/` folder of the package of the client, to keep
+  step 8 of `tests.md`. Step 8 now gives that test a copy of its own.
+- `unnamed-receiver`, `kept`, 3 in the second batch of `service`, most
+  often a fake error type in a test of the store. The person made it a
+  choice that revive checks, and the second batch of `client` counts it
+  from the lint. `comment-width`, `kept`, broke in 3 runs of the second
+  batch of `service` too, and went `out`, as `lll` already holds each line
+  to 140 characters.
+
+In the last batch, six lines of the text of pull requests 1 and 2 still
+break in 3 of 10 runs of a task or more, and three lines of
+`concurrency.md` wait for the list of pull request 4:
+
+- `empty-says-why`, 6 in `service` and 8 in `client`: a `Close` with no
+  comment, as `defer resp.Body.Close()`.
+- `unexported-default`, 4 in `service`, and `fix-before-nolint`, 4 in
+  `service`.
+- `named-results`, `error-no-failed-to` and `param-limit-no-ctx`, 3 in
+  `service` each.
+- `timeouts-as-options`, 9 in `service` and 5 in `client`; `no-ctx-field`,
+  7 in `client`; `client-timeout`, 5 in `client`.
+
+The text of these lines is the same in the two batches of `service`, and
+their counts move: `empty-says-why` 1 and 6, `fix-before-nolint` 1 and 4,
+`error-no-failed-to` 0 and 3. A count near 3 of 10 is within the noise of
+10 runs.
+
+Of the lines of the inventory, 128 now have the result `kept`, with no
+sentence: no task broke them in 3 of 10 runs, but for `doc-exported`, which
+broke in 3 runs of `client` until the person narrowed its rule. 90 got the
+result on 2026-12-03, and 38 on 2026-12-05, from the base of this pull
+request.
+
 ## What it does not do
 
 - **Commits and the process.** `craft:github` and craft's own process set
@@ -188,4 +306,6 @@ sentence, which came after them. `error-type`, 7 in `cli`, `receiver-name`,
 - **The rules that the list of pull request 2 left out.** The person
   declined 15 that the runs broke, and one that two choices cover. 43 others
   went out because no task of the eval meets them or no run met them. The
-  result of each one in `tests/go_conventions_rules.txt` gives its reason.
+  list of pull request 3 took out 30 more that no task meets, and
+  `comment-width`, a style with no defect. The result of each one in
+  `tests/go_conventions_rules.txt` gives its reason.

@@ -34,3 +34,47 @@ cost() {
       + " tokens \(.usage.input_tokens // 0) in, \(.usage.output_tokens // 0) out,"
       + " \((.usage.cache_creation_input_tokens // 0) + (.usage.cache_read_input_tokens // 0)) cache" end' "$1"
 }
+
+# reads <log> <tree>: for program.md, tests.md, http.md and storage.md, yes
+# when the session read the side file before its first write of a file of its
+# moment, no when it did not, and - with no such write. The moment of a .go
+# file, by the file as it is in <tree> at the end of the run: one with a
+# func main(), a _test.go file, one that imports net/http, and one that
+# imports database/sql, sqlx or a SQL driver. A read is a Read of the file in
+# go-conventions/, or a Bash call that names the file, also through a
+# variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
+# with sed -i, perl -i or python each .go file that it names. A path that is
+# not in <tree> from its root, as one from the folder of a cd, names the one
+# .go file of <tree> whose path ends with it, with no ./ or ../ in front.
+reads() {
+  jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage)\\.md$")? | "read \(.f)")
+      elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(endswith(".go")) | "write \(.)")
+      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage)\\.md") | "read \(.[0])"),
+        (if test("\\bsed -i|\\bperl -[a-z]*i|\\bpython") then scan("([^ ;&|<>\\x27\"=(,]+\\.go)\\b")
+         else scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") end | "write \(.[0])"))
+      else empty end' "$1" | GO_FILES=$(cd "$2" 2>/dev/null && find . -name '*.go' | sed 's|^\./||') awk -v tree="$2" '
+    BEGIN { n = split(ENVIRON["GO_FILES"], list, "\n"); for (k = 1; k <= n; k++) if (list[k] != "") have[list[k]] = 1 }
+    function locate(p,   k, hit, c) {
+      sub(/^(\.\.?\/)+/, "", p)
+      if (p in have) return p
+      for (k in have) if (substr(k, length(k) - length(p)) == "/" p) { hit = k; c++ }
+      return c == 1 ? hit : p
+    }
+    function moment(m) { if (!(m in first)) first[m] = (m in read) ? "yes" : "no" }
+    function of(m) { return (m in first) ? first[m] : "-" }
+    $1 == "read" { read[$2] = 1; next }
+    $1 == "write" {
+      p = substr($0, 7); name = tree; sub(/.*\//, "", name)
+      i = index(p, "/" name "/"); if (i) p = substr(p, i + length(name) + 2)
+      p = locate(p); f = tree "/" p
+      if (p ~ /_test\.go$/) moment("tests")
+      while ((getline line < f) > 0) {
+        if (line ~ /^func main\(\)/) moment("program")
+        if (line ~ /"net\/http"/) moment("http")
+        if (line ~ /"database\/sql"|jmoiron\/sqlx|modernc\.org\/sqlite|mattn\/go-sqlite3|jackc\/pgx|lib\/pq|go-sql-driver\/mysql/) moment("storage")
+      }
+      close(f)
+    }
+    END { printf "program.md %s, tests.md %s, http.md %s, storage.md %s\n", of("program"), of("tests"), of("http"), of("storage") }'
+}

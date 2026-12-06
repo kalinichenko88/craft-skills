@@ -31,7 +31,8 @@ stubs() {
 #!/usr/bin/env bash
 # The stub claude. It adds a line to called at each call. On a session, in the
 # folder <task>-<n>, it logs its run, its TMPDIR and its arguments to
-# tools.log, keeps its stdin in ask-<task>-<n>, writes a module at the root of
+# tools.log, lists the files of its folder in start-<task>-<n>, keeps its
+# stdin in ask-<task>-<n>, writes a module at the root of
 # each run but run 2, and an empty config of golangci-lint at the root of run
 # 1, and ends run 3 in an error. On a judge prompt, it keeps the prompt in
 # prompt and its arguments in args, each as bash quotes it, and answers
@@ -42,6 +43,7 @@ d=$(dirname "$0") n=${PWD##*-}
 echo >>"$d/called"
 if [[ $* == *stream-json* ]]; then
   echo "claude ${PWD##*/} $TMPDIR $*" >>"$d/tools.log"
+  ls -A >"$d/start-${PWD##*/}"
   cat >"$d/ask-${PWD##*/}"
   [ "$n" = 2 ] || echo 'module example.com/stub' >go.mod
   [ "$n" != 1 ] || touch .golangci.yml

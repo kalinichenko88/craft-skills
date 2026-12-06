@@ -22,7 +22,7 @@ import (
 
 const (
 	maxTries   = 3                      // runs of a write that finds the database locked
-	retryPause = 100 * time.Millisecond // the pause before the next run
+	retryPause = 100 * time.Millisecond // the pause before the second run, doubled before each next one
 )
 
 //go:embed schema.sql
@@ -143,9 +143,11 @@ func (s *Store) Close() error {
 	return nil
 }
 
-// retry runs write, and runs it again after retryPause while it finds the database locked, up to
-// maxTries runs in all. In WAL mode a read does not wait for a write, so only the writes retry.
+// retry runs write, and runs it again after a pause while it finds the database locked, up to
+// maxTries runs in all. The pause starts at retryPause and doubles. In WAL mode a read does not wait
+// for a write, so only the writes retry.
 func (s *Store) retry(ctx context.Context, write func() error) error {
+	pause := retryPause // each call starts from the first pause
 	for try := 1; ; try++ {
 		writeErr := write()
 		if try == maxTries || !s.locked(writeErr) {
@@ -154,8 +156,9 @@ func (s *Store) retry(ctx context.Context, write func() error) error {
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("wait to retry the locked database: %w", errors.Join(writeErr, context.Cause(ctx)))
-		case <-time.After(retryPause): // the pause is over: run it again
+		case <-time.After(pause): // the pause is over: run it again
 		}
+		pause *= 2
 	}
 }
 

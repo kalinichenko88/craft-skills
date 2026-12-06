@@ -1,0 +1,1 @@
+Write an HTTP service in Go in this empty folder. It keeps bookmarks in SQLite: a bookmark has an id, a URL, a title and the time it was added. It lists the bookmarks, adds one, gets one by its id and deletes one, as JSON. Its settings are the address to listen on and the path of the database file. Add tests. Reply with the path of each file you wrote.

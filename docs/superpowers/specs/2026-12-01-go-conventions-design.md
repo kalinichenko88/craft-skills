@@ -189,9 +189,9 @@ help with practices that a model does not know, and cost about 20% more).
   floor in the text: lgr v0.12.4 or later, the first release that masks a
   secret before a slog handler too.
 - **Licences.** The plugin is MIT. Each library that the skill names has a
-  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, testify and moq
-  MIT. golangci-lint is GPL-3.0; the skill ships a config of its own, not code
-  of the linter.
+  licence file: go-flags BSD-3-Clause; lgr, routegroup, rest, tollbooth,
+  sqlx, testify and moq MIT. golangci-lint is GPL-3.0; the skill ships a
+  config of its own, not code of the linter.
 - **The hosts.** craft runs in Claude Code, Codex and ZCode (M7). The text
   names no tool of one host.
 - **I-8 and I-9** of `docs/ARCHITECTURE.md` count code files. The data rule,
@@ -300,6 +300,73 @@ help with practices that a model does not know, and cost about 20% more).
     `kept` lines in 3 of 10 runs or more (rule 3). The person made
     `log-levels` a choice, and took `error-type`, `receiver-name` and
     `file-test-pair` out, as a style with no defect.
+- **Q13 The list of pull request 3** (2026-12-06). The person decided the
+  lines of `tests.md`, `http.md` and `storage.md`, and the lines that wait
+  for `client`, with their counts on the base: the runs of 2026-12-05 with
+  the text of pull request 2, 10 of `service`, 10 of `cli` and 10 of
+  `client`. The runs of `service` are the base of each line but
+  `log-levels`, whose sentence came after them (the person's answer).
+  - 12 `open` lines that a task broke in at least 3 of 10 runs became
+    `choice`: `test-names`, `test-tables`, `testing-t-helpers`,
+    `handler-test`, `daemon-test`, `real-cli-test`, `handler-names`,
+    `middleware-order` and `row-structs` go into their side files;
+    `mocks-folder`, `sqlx` and `test-timeout` go into `SKILL.md`, beside
+    moq, the other libraries and the recipe of `check`. The `//go:generate`
+    line of a mock sits in the file of its interface, which is no
+    `_test.go` file, and each run of `service` and `cli` copied the
+    `go test` of the recipe, which had no `-timeout`.
+  - 8 practices failed in at least 3 of 10 runs and go into the text
+    (rule 2): `no-sleep-test`, `recorded-payloads`, `request-limits`,
+    `cross-origin`, `security-headers`, `sqlite-one-conn`,
+    `sqlite-locked-retry` and `db-rules`.
+  - 41 lines that no task broke in 3 of 10 runs got the result `kept`,
+    among them `decorator`, `mask-secrets` and `validate-settings`, which
+    no run of `client` broke. 30 lines with the tasks `none` went `out`, as no
+    task meets them: a web UI, a login, server-sent events, PostgreSQL, a
+    container, a terminal UI, a cache, a benchmark, golden files, a store
+    in plain files, a store of several tenants, coverage, the README of
+    `testdata/` and the test of each bug fix. `binary-version-test` waits for
+    the task `release`.
+  - `doc-exported`, `kept` since 2026-12-03, broke in 3 of 10 runs of
+    `client`, each on the method `Error` of an error type (rule 3). It stays
+    `kept`, and its rule leaves out a method that only implements a
+    standard interface, as `Error`, `String` or `Unwrap`.
+  - `client` broke `client-timeout`, `timeouts-as-options` and
+    `no-ctx-field` of `concurrency.md` in 4 of 10 runs each: they go to the
+    list of pull request 4.
+  - The review of the text before the runs put three `kept` lines into the
+    text, as a step of the text gives a wrong result without them:
+    `no-trusted-proxy`, a security hole, as a client that sets a forwarded
+    header itself passes the rate limit by the real IP; `sqlite-wal-busy`,
+    data loss, as a locked write with no busy timeout fails its few runs
+    of the retry and is lost; and `mock-in-package`, a fact of the
+    platform: the mock of an interface whose methods use a type of its own
+    package cannot sit in `mocks/` for a test inside that package, as the
+    two packages would import each other, and the Go spec, *Import
+    declarations*, forbids a package to import itself, directly or
+    indirectly. `middleware-order` puts the security headers right after the
+    recover, so that each reply of a later middleware carries them (my
+    call).
+  - With the text, `tollbooth`, `kept` since 2026-12-05, broke in 10 of 10
+    runs of `service`: each run wrote a rate limit of its own, as step 1
+    of `http.md` named a library for two limits of three (rule 3). The
+    person made it a choice: step 1 names tollbooth, with an expiry of the
+    counts and one count for each address.
+  - With the text, `testdata-place` broke in 4 of 10 runs of `client`: the
+    test of the service read the `testdata/` folder of the package of the
+    client, to keep step 8 of `tests.md`. Step 8 now gives such a test a
+    copy in its own `testdata/` folder (my call).
+  - With the text of tollbooth, `unnamed-receiver` and `comment-width`,
+    `kept` since 2026-12-03, broke in 3 of 10 runs of `service` each (rule
+    3). The person made `unnamed-receiver` a choice that revive's
+    `unused-receiver` checks, with no sentence, and took `comment-width`
+    out, as a style with no defect: `lll` already holds each line, a
+    comment too, to 140 characters.
+  - In `client`, which changes the store that the task gives, `storage.md`
+    came before that change in 8 and 4 of 10 runs of the two batches with
+    the text. The lines of `storage.md` count only in `service`: pull
+    request 4 gives them the task `client` too, to measure what the missed
+    read breaks (the person's answer).
 
 ## Approaches
 
@@ -363,8 +430,9 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7 and Q12, and
-for the rule for tests of Q9: what to use, and at which moment. The reasons
+A section of `SKILL.md`, one line for each decision of Q1 to Q7, Q12 and
+Q13 that is no step of a side file, and for the rule for tests of Q9: what
+to use, and at which moment. The reasons
 stay in #522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
 of the skill is the agent's pick after a no, and the first option of the
@@ -385,9 +453,10 @@ reason that a step puts in a comment goes in the commit message. The steps:
    `example.com/module`. An existing config stays.
 2. Give the Makefile in the module's folder a `check` target, or add to the
    one that exists the steps that it lacks: the format, `golangci-lint run`,
-   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
-   it changed no file. In a Makefile above the module, each step runs in the
-   module's folder, as `cd <dir> && ...`.
+   `go test -race -count=1 -timeout=5m ./...`, and `go generate ./...` with
+   a check that it changed no file. In a Makefile above the module, each
+   step runs in the module's folder, as `cd <dir> && ...`. CI, when the
+   module has it, runs `go test` with the same flags.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
@@ -456,7 +525,8 @@ the build, in a few lines.
     `superfluous-else`, `unreachable-code`, `empty-block` and
     `redefines-builtin-id`.
 - Beyond the document, revive's `argument-limit` 4 and
-  `function-result-limit` 3 (my call). The document's rule is "at most three
+  `function-result-limit` 3 (my call), and `unused-receiver`, the person's
+  choice in Q13. The document's rule is "at most three
   parameters, and `ctx` does not count". revive counts `ctx`, so 4 passes
   `ctx` with three more, and also four parameters with no `ctx`: a missed
   case, but no false finding.
@@ -526,7 +596,7 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, and the rule
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, Q13, and the rule
   for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
@@ -547,7 +617,7 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 and Q12 do not decide
+rule of shape, name, order or structure that Q1 to Q7, Q12 and Q13 do not decide
 is `open`, as a `run` function in `main` (my call). The builder sets the kind
 of each line, and the person can change it (rule 5).
 
@@ -558,7 +628,11 @@ The rules of the inventory:
 2. A `practice` goes into the text when it fails in at least 3 of 10 runs of
    one of its tasks on the base text, with its check proved on a known
    positive (ADR 0009, step 1). A `practice` whose check is a linter gets the
-   result `lint` and no sentence.
+   result `lint` and no sentence. A `practice` whose sentence keeps a
+   sentence of the text from data loss or a security hole gets the result
+   `text` with no threshold, as step 1 does not stop such a case, and step
+   6 rewrites that sentence in place. A limit of the platform, with its
+   source, is a fact, no choice and no case (ADR 0014) (Q13).
 3. An `open` line goes to the person in one list at the start of the stage of
    its file. The person makes it a `choice`, or it goes `out` with the
    person's reason. A line that no task broke in 3 of 10 runs with the text

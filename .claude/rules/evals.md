@@ -8,6 +8,7 @@ paths:
   - "tests/go_conventions_checks.sh"
   - "tests/go_conventions_log.sh"
   - "tests/go_conventions_harness.sh"
+  - "tests/go_conventions_judge.sh"
   - "tests/skill_load_ts_checks.sh"
 ---
 
