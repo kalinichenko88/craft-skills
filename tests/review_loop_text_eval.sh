@@ -21,7 +21,8 @@
 # machine and no MCP server of its account reaches it (#526). An
 # empty CODEX_HOME keeps Codex out: codex-review.sh prints skipped. Each run
 # costs tokens, so the eval is not part of `make check`, and --max-budget-usd
-# caps each run. A failing check is a result, not an error: it exits 0.
+# caps each run. A failing check is a result, not an error: it exits 0. A run
+# that did not load craft:review-loop gives SKIP.
 #
 # With --check, it runs only the checks, on the folder of an earlier run.
 #

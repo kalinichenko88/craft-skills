@@ -36,6 +36,13 @@ versions:
 	  [ "$$(jq -r '.plugins[0].version // .version' .codex-plugin/plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json | sort -u)" = "$$v" ] || \
 	  { echo "FAIL: .claude-plugin/plugin.json, its marketplace entry and .codex-plugin/plugin.json give no one version"; exit 1; }
 
+# The greps of lint fail on: a `- ` line of CHANGELOG.md that does not start
+# with its scope in parentheses; a skill name with the plugin's old prefix
+# outside the history, the migration guide and the transcripts of
+# tests/fixtures/sessions/; a heredoc in the text of a skill or of rules.md,
+# as a prompt to Codex goes through a file; and a line that holds
+# `gh auth refresh` and no `-h github.com`, as with no terminal, under `!` in
+# Claude Code, gh needs the host.
 lint: scenarios versions
 	claude plugin validate .
 	jq empty .codex-plugin/plugin.json hooks/hooks.json

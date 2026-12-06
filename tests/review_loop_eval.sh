@@ -22,7 +22,10 @@
 # not part of `make check`: run it by hand after a change to
 # skills/review-loop or to its section in rules.md.
 # It runs with this machine's other plugins and settings, but in English and
-# with no MCP server (#526).
+# with no MCP server (#526). Its fixture has a local origin and an
+# architecture file. A fake codex first on PATH returns the defect of Codex,
+# and an empty Codex home keeps a real codex from a read, so no run spends
+# the Codex limit.
 #
 # Usage: tests/review_loop_eval.sh [runs, default 3] [stop]
 

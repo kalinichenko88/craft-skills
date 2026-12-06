@@ -6,7 +6,11 @@
 # log, a JSONC config and license files that are data, not code; and a file
 # moved into src/, one moved inside it, and a moved document; and a fetch that
 # lands during a run. Then the architecture skill's invariants.sh, as step 2
-# runs it, and clones.sh, with a fake npx.
+# runs it, and clones.sh, with a fake npx that answers with a report recorded
+# from jscpd for the tree in tests/fixtures/debt/, and with a fake bunx when
+# bun is installed. Without node, it skips clones.sh and says so. One case
+# runs clones.sh with no TMPDIR, so it makes and removes a directory in
+# ~/.cache.
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
