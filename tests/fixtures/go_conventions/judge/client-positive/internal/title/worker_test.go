@@ -22,12 +22,15 @@ func TestWorker_Run(t *testing.T) {
 		listErr  error
 		failed   bookmark.ID   // the API gives no title for it; 0 for none
 		gone     bookmark.ID   // deleted before the worker gets to it; 0 for none
-		titled   []bookmark.ID // the bookmarks that get a title, in order
+		unkept   bookmark.ID   // the store fails to keep its title; 0 for none
+		titled   []bookmark.ID // the bookmarks whose title the worker sends to the store, in order
 	}{
 		{name: "titles the bookmarks with no title, then the queued one", untitled: []bookmark.ID{1, 2}, titled: []bookmark.ID{1, 2, 3}},
 		{name: "a bookmark with no title from the API does not stop the rest", untitled: []bookmark.ID{1, 2}, failed: 1,
 			titled: []bookmark.ID{2, 3}},
 		{name: "a bookmark that is gone is passed over", untitled: []bookmark.ID{1, 2}, gone: 2, titled: []bookmark.ID{1, 3}},
+		{name: "a title that the store fails to keep does not stop the rest", untitled: []bookmark.ID{1, 2}, unkept: 1,
+			titled: []bookmark.ID{1, 2, 3}},
 		{name: "a failed list still leaves the queue served", listErr: errors.New("disk I/O error"), titled: []bookmark.ID{3}},
 	}
 	for _, tt := range tests {
@@ -41,7 +44,12 @@ func TestWorker_Run(t *testing.T) {
 						}
 						return bookmark.Link{ID: id, URL: pageURL(id)}, nil
 					},
-					SetTitleFunc: func(context.Context, bookmark.ID, string) error { return nil },
+					SetTitleFunc: func(_ context.Context, id bookmark.ID, _ string) error {
+						if id == tt.unkept {
+							return errors.New("database is locked")
+						}
+						return nil
+					},
 				}
 				w := New(st, Config{})
 				w.titles = &mocks.FetcherMock{FetchFunc: func(_ context.Context, page string) (string, error) {
