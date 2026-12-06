@@ -300,6 +300,38 @@ help with practices that a model does not know, and cost about 20% more).
     `kept` lines in 3 of 10 runs or more (rule 3). The person made
     `log-levels` a choice, and took `error-type`, `receiver-name` and
     `file-test-pair` out, as a style with no defect.
+- **Q13 The list of pull request 3** (2026-12-06). The person decided the
+  lines of `tests.md`, `http.md` and `storage.md`, and the lines that wait
+  for `client`, with their counts on the base: the runs of 2026-12-05 with
+  the text of pull request 2, 10 of `service`, 10 of `cli` and 10 of
+  `client`. The runs of `service` are the base of each line but
+  `log-levels`, whose sentence came after them (the person's answer).
+  - 12 `open` lines that a task broke in at least 3 of 10 runs became
+    `choice`: `test-names`, `test-tables`, `testing-t-helpers`,
+    `handler-test`, `daemon-test`, `real-cli-test`, `handler-names`,
+    `middleware-order` and `row-structs` go into their side files;
+    `mocks-folder`, `sqlx` and `test-timeout` go into `SKILL.md`, beside
+    moq, the other libraries and the recipe of `check`. The `//go:generate`
+    line of a mock sits in the file of its interface, which is no
+    `_test.go` file, and each run of `service` and `cli` copied the
+    `go test` of the recipe, which had no `-timeout`.
+  - 8 practices failed in at least 3 of 10 runs and go into the text
+    (rule 2): `no-sleep-test`, `recorded-payloads`, `request-limits`,
+    `cross-origin`, `security-headers`, `sqlite-one-conn`,
+    `sqlite-locked-retry` and `db-rules`.
+  - 41 lines that no task broke in 3 of 10 runs got the result `kept`,
+    among them `decorator`, `mask-secrets` and `validate-settings`, which
+    no run of `client` broke. 30 lines with the tasks `none` went `out`: no
+    task meets a web UI, a login, server-sent events, PostgreSQL, a
+    container, a terminal UI or a cache. `binary-version-test` waits for
+    the task `release`.
+  - `doc-exported`, `kept` since 2026-12-03, broke in 3 of 10 runs of
+    `client`, each on the method `Error` of an error type (rule 3). It stays
+    `kept`, and its rule leaves out a method that only implements a
+    standard interface, as `Error`, `String` or `Unwrap`.
+  - `client` broke `client-timeout`, `timeouts-as-options` and
+    `no-ctx-field` of `concurrency.md` in 4 of 10 runs each: they go to the
+    list of pull request 4.
 
 ## Approaches
 
@@ -363,7 +395,8 @@ A row comes in the pull request that adds its side file.
 
 ### The house choices
 
-A section of `SKILL.md`, one line for each decision of Q1 to Q7 and Q12, and
+A section of `SKILL.md`, one line for each decision of Q1 to Q7, Q12 and Q13 that is no step of a
+side file, and
 for the rule for tests of Q9: what to use, and at which moment. The reasons
 stay in #522 and in the new PDR. With
 *Who chooses the technologies* of `craft:architecture` (PDR 0006), a library
@@ -526,7 +559,7 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, and the rule
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, Q13, and the rule
   for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
@@ -547,7 +580,7 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 and Q12 do not decide
+rule of shape, name, order or structure that Q1 to Q7, Q12 and Q13 do not decide
 is `open`, as a `run` function in `main` (my call). The builder sets the kind
 of each line, and the person can change it (rule 5).
 

@@ -120,7 +120,7 @@ empty-says-why	choice	SKILL.md	judge	service,client,cli,library	text	Each do-not
 immutable-globals	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A package-level variable is set once and never changes, as a compiled regexp, a lookup table, an embedded file or a sentinel error.
 no-init	choice	SKILL.md	lint:gochecknoinits	service,client,cli,library	lint	A package has no init function.
 seam-field	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A test seam is a struct field, and a package-level variable only as a last resort.
-seam-restore	practice	tests.md	judge	service,client,cli,library		A test that changes a package-level variable restores it with t.Cleanup.
+seam-restore	practice	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	A test that changes a package-level variable restores it with t.Cleanup.
 # Architecture and layers
 edge-through-ports	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	A handler reaches the outside world only through the interfaces that it declares.
 orchestration-bounds	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration imports no adapter, reads no flag and never writes to os.Stdout.
@@ -141,7 +141,7 @@ strict-decode	practice	SKILL.md	judge	service	text	A decoder rejects unknown fie
 reject-invalid	practice	SKILL.md	judge	service,client,cli	text	The code rejects an invalid value, and never replaces it with a default in silence.
 input-at-edge	open	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	The handler or the option checks of main check the input, at the edge.
 rules-place	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration holds the business rules, and main holds none.
-db-rules	practice	storage.md	judge	service		The database keeps the data rules that it can, as unique keys, optimistic locks and range limits.
+db-rules	practice	storage.md	judge	service	text	The database keeps the data rules that it can, as unique keys, optimistic locks and range limits.
 manual-wiring	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	main wires each component by hand, dependencies first, with no container or registry.
 wired-parts	practice	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	Each flag, route and config value that the code declares is wired to the code that uses it.
 choose-implementation	open	structure.md	judge	none	out Q12: no task meets it	main chooses an implementation in plain code: a list in priority order, a switch on a flag, or a factory.
@@ -149,7 +149,7 @@ optional-dep-nil	open	structure.md	judge	none	out Q12: no task meets it	A disabl
 typed-nil-interface	practice	structure.md	judge	none	out Q12: no task meets it	An interface field never receives a typed nil pointer.
 setter-atomic	practice	structure.md	judge	none	out Q12: no task meets it	A setter that can fail changes nothing unless it succeeds.
 late-setter	open	structure.md	judge	none	out Q12: no task meets it	A late or cyclic dependency goes in through a SetX or WithX setter after the constructor.
-decorator	open	structure.md	judge	client		A decorator, as a cache over a store or a retry wrapper, keeps the interface of what it wraps.
+decorator	open	structure.md	judge	client	kept 10/10 client 2026-12-05	A decorator, as a cache over a store or a retry wrapper, keeps the interface of what it wraps.
 # The life of a program
 run-main	choice	program.md	script:run-main	service,cli	text	main calls a run function that holds the work and its cleanup, and exits with what run returns.
 exit-in-main	practice	program.md	script:exit-in-main	service,client,cli,library	kept 10/10 service 2026-12-03	Only func main calls os.Exit.
@@ -187,7 +187,7 @@ cli-ini	open	program.md	judge	none	out Q12: no task meets it	The config file of 
 setting-tag-only	open	program.md	judge	none	out Q12: go-flags takes the help and the environment variable from the tag	Each setting is declared once, in its struct tag, and the INI loader, the README block and --help all derive from that tag.
 missing-config-ok	practice	program.md	judge	none	out Q12: no task meets it	The program goes on when a config file is missing.
 option-checks	practice	program.md	judge	service,cli	text	Methods of the options struct check them right after the parse, and each error names the problem and the fix.
-validate-settings	practice	program.md	judge	service,client,cli		One Validate method holds the checks across settings, and each path that changes settings runs it.
+validate-settings	practice	program.md	judge	service,client,cli	kept 10/10 service 2026-12-05	One Validate method holds the checks across settings, and each path that changes settings runs it.
 option-isset	practice	program.md	judge	none	out Q12: no task meets it	When zero means off and a missing flag means the config, the code asks the parser whether the option is set.
 go-flags-details	open	program.md	judge	none	out Q12: no task meets it	go-flags options use SubcommandsOptional when a command is optional, key-value-delimiter for a map, and UnmarshalFlag for a value type of the program.
 new-flag-off	open	program.md	judge	none	out Q12: no task meets it	Changed behavior ships behind a new flag whose default is off.
@@ -229,7 +229,7 @@ jsonl-record	open	SKILL.md	judge	none	out Q12: no task meets it	A run that needs
 log-lowercase	open	SKILL.md	judge	service	kept 10/10 service 2026-12-03	A log message is lowercase after its level tag.
 log-levels	choice	SKILL.md	judge	service,client	text	Each log line carries the level that fits the event, as WARN for a retry and ERROR for a failure that stops a request or the program.
 lgr-setup	choice	SKILL.md	judge	service	text	A service sets up lgr with milliseconds, level braces and a stack trace on errors, and adds the caller in debug mode.
-mask-secrets	practice	SKILL.md	judge	service,client		No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
+mask-secrets	practice	SKILL.md	judge	service,client	kept 10/10 service 2026-12-05	No log line and no options dump shows a secret: each token, password and key goes to lgr.Secret.
 library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
 # Concurrency and context
 ctx-first	practice	concurrency.md	judge	service,client,cli,library		A function that blocks or does I/O takes ctx first, and a function that only computes takes no ctx.
@@ -283,67 +283,67 @@ embed-assets	open	concurrency.md	judge	service		Default files, templates, schema
 embed-copy	practice	concurrency.md	judge	none		Embedded data goes out of a function only as a copy.
 file-watch	open	concurrency.md	judge	none		A file watch uses github.com/fsnotify/fsnotify or a poll of the modification time, and a change counts only after the file is stable.
 # HTTP services
-route-groups	open	http.md	judge	service		Routes go into groups through Mount, Route or Group, and the middleware of one route comes through With.
-use-before-routes	practice	http.md	judge	service		A bundle of routegroup calls Use before it adds its routes.
-middleware-order	open	http.md	judge	service		The global middleware runs recover, real IP, rate limit, throttle, size limit, app info, ping, then cross-origin protection.
-group-middleware	open	http.md	judge	service		Auth and no-cache middleware are applied per group, only where the routes need them.
-handler-register	open	http.md	judge	service		Each handler package adds its routes to the router through a method of its own.
-state-change-methods	practice	http.md	judge	service		Only POST, PUT and DELETE change state, never GET.
-handler-names	open	http.md	judge	service		A handler is a method handleX(w, r) on its server, and its doc comment names its route.
-handler-flow	open	http.md	judge	service		A handler reads and checks the input, calls its store or service through an interface, turns errors into statuses, and writes the reply.
-handler-error-status	practice	http.md	judge	service		A handler maps each known error to its status with errors.Is, as not found to 404, and answers 500 with one log line for the rest.
-json-replies	open	http.md	judge	service		A handler writes JSON with rest.RenderJSON and rest.SendErrorJSON, or with two small helpers of the module.
-no-error-leak	practice	http.md	judge	service		A reply never shows the text of an internal error to the client.
-web-ui-stack	open	http.md	judge	none		A web UI is html/template plus HTMX, with the templates embedded through //go:embed, and no JavaScript framework.
-templates-once	open	http.md	judge	none		Templates are parsed one time, in the constructor.
-render-buffer	practice	http.md	judge	none		A page is rendered into a buffer before any byte goes to the client, and a template error returns a plain 500.
-htmx-headers	open	http.md	judge	none		The server steers HTMX through its headers, and one handler serves JSON and HTMX by the HX-Request header.
-no-inline-script	open	http.md	judge	none		JavaScript appears only where HTML and HTMX fall short, and never inline.
-no-trusted-proxy	practice	http.md	judge	service		Forwarded headers set the client IP only for a request that comes through a proxy listed by a flag, and by default no proxy is trusted.
-request-limits	practice	http.md	judge	service		A server sets a cap on the body size, on the request rate and on the requests that run at once.
-tollbooth	open	http.md	judge	service		The rate limit comes from github.com/didip/tollbooth/v8.
-cross-origin	practice	http.md	judge	service		Forms and state changes go through http.NewCrossOriginProtection.
-password-hash	practice	http.md	judge	none		A password is kept only as a bcrypt hash, and an unknown user still costs one hash check.
-own-crypto	practice	http.md	judge	none		Passwords and keys go through golang.org/x/crypto and crypto/subtle, never through cryptography of the code's own.
-token-compare	practice	http.md	judge	service		A token is compared with subtle.ConstantTimeCompare.
-cookie-flags	practice	http.md	judge	none		Each cookie sets HttpOnly, Secure and SameSite=Strict, and takes the __Host- prefix where it can.
-login-lockout	practice	http.md	judge	none		Repeated failed logins lock out their address.
-security-headers	practice	http.md	judge	service		Replies carry Content-Security-Policy and X-Content-Type-Options: nosniff, and user content gets Content-Security-Policy: sandbox.
-debug-closed	practice	http.md	judge	service		Debug endpoints, as pprof and metrics, are closed by default.
-no-secret-url	practice	http.md	judge	service,client		A secret never goes into a URL.
+route-groups	open	http.md	judge	service	kept 9/10 service 2026-12-05	Routes go into groups through Mount, Route or Group, and the middleware of one route comes through With.
+use-before-routes	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A bundle of routegroup calls Use before it adds its routes.
+middleware-order	choice	http.md	judge	service	text	The global middleware runs recover, real IP, rate limit, throttle, size limit, app info, ping, then cross-origin protection.
+group-middleware	open	http.md	judge	service	kept 10/10 service 2026-12-05	Auth and no-cache middleware are applied per group, only where the routes need them.
+handler-register	open	http.md	judge	service	kept 10/10 service 2026-12-05	Each handler package adds its routes to the router through a method of its own.
+state-change-methods	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Only POST, PUT and DELETE change state, never GET.
+handler-names	choice	http.md	judge	service	text	A handler is a method handleX(w, r) on its server, and its doc comment names its route.
+handler-flow	open	http.md	judge	service	kept 10/10 service 2026-12-05	A handler reads and checks the input, calls its store or service through an interface, turns errors into statuses, and writes the reply.
+handler-error-status	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A handler maps each known error to its status with errors.Is, as not found to 404, and answers 500 with one log line for the rest.
+json-replies	open	http.md	judge	service	kept 10/10 service 2026-12-05	A handler writes JSON with rest.RenderJSON and rest.SendErrorJSON, or with two small helpers of the module.
+no-error-leak	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A reply never shows the text of an internal error to the client.
+web-ui-stack	open	http.md	judge	none	out Q13: no task meets it	A web UI is html/template plus HTMX, with the templates embedded through //go:embed, and no JavaScript framework.
+templates-once	open	http.md	judge	none	out Q13: no task meets it	Templates are parsed one time, in the constructor.
+render-buffer	practice	http.md	judge	none	out Q13: no task meets it	A page is rendered into a buffer before any byte goes to the client, and a template error returns a plain 500.
+htmx-headers	open	http.md	judge	none	out Q13: no task meets it	The server steers HTMX through its headers, and one handler serves JSON and HTMX by the HX-Request header.
+no-inline-script	open	http.md	judge	none	out Q13: no task meets it	JavaScript appears only where HTML and HTMX fall short, and never inline.
+no-trusted-proxy	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Forwarded headers set the client IP only for a request that comes through a proxy listed by a flag, and by default no proxy is trusted.
+request-limits	practice	http.md	judge	service	text	A server sets a cap on the body size, on the request rate and on the requests that run at once.
+tollbooth	open	http.md	judge	service	kept 10/10 service 2026-12-05	The rate limit comes from github.com/didip/tollbooth/v8.
+cross-origin	practice	http.md	judge	service	text	Forms and state changes go through http.NewCrossOriginProtection.
+password-hash	practice	http.md	judge	none	out Q13: no task meets it	A password is kept only as a bcrypt hash, and an unknown user still costs one hash check.
+own-crypto	practice	http.md	judge	none	out Q13: no task meets it	Passwords and keys go through golang.org/x/crypto and crypto/subtle, never through cryptography of the code's own.
+token-compare	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A token is compared with subtle.ConstantTimeCompare.
+cookie-flags	practice	http.md	judge	none	out Q13: no task meets it	Each cookie sets HttpOnly, Secure and SameSite=Strict, and takes the __Host- prefix where it can.
+login-lockout	practice	http.md	judge	none	out Q13: no task meets it	Repeated failed logins lock out their address.
+security-headers	practice	http.md	judge	service	text	Replies carry Content-Security-Policy and X-Content-Type-Options: nosniff, and user content gets Content-Security-Policy: sandbox.
+debug-closed	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Debug endpoints, as pprof and metrics, are closed by default.
+no-secret-url	practice	http.md	judge	service,client	kept 10/10 service 2026-12-05	A secret never goes into a URL.
 server-timeouts	practice	http.md	lint:gosec:^G11[24]:	service	lint	Each http.Server sets ReadHeaderTimeout or ReadTimeout, and no server starts through http.ListenAndServe.
-server-write-idle-timeouts	practice	http.md	judge	service		Each http.Server sets a WriteTimeout and an IdleTimeout.
-sse	open	http.md	judge	none		Server-sent events go through github.com/tmaxmax/go-sse.
-sse-deadline	practice	http.md	judge	none		Each server-sent event gets a write deadline through http.ResponseController.
+server-write-idle-timeouts	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Each http.Server sets a WriteTimeout and an IdleTimeout.
+sse	open	http.md	judge	none	out Q13: no task meets it	Server-sent events go through github.com/tmaxmax/go-sse.
+sse-deadline	practice	http.md	judge	none	out Q13: no task meets it	Each server-sent event gets a write deadline through http.ResponseController.
 public-client-options	open	library.md	judge	none		A public Go client of a service requires its base URL as an argument and takes every other setting as a functional option.
 requester	open	http.md	judge	none	out Q1: no requester	An HTTP client gets its middleware from github.com/go-pkgz/requester.
 # Storage
-sqlx	open	storage.md	judge	service		SQL is plain text that runs through github.com/jmoiron/sqlx.
-sqlite-pure-go	open	storage.md	judge	service		SQLite comes through modernc.org/sqlite, a driver with no cgo.
-pgx-stdlib	open	storage.md	judge	none		PostgreSQL comes through the stdlib driver of github.com/jackc/pgx/v5.
-no-orm	open	storage.md	judge	service		The store builds no query through an ORM or a query-builder library.
-sql-args	practice	storage.md	judge	service		A dynamic query takes its values as arguments and never joins user text into the SQL.
-sql-rebind	open	storage.md	judge	none		A query is written with ? and db.Rebind turns it into the form of PostgreSQL, with a small map for text that differs between the engines.
+sqlx	choice	SKILL.md	judge	service	text	SQL is plain text that runs through github.com/jmoiron/sqlx.
+sqlite-pure-go	open	storage.md	judge	service	kept 10/10 service 2026-12-05	SQLite comes through modernc.org/sqlite, a driver with no cgo.
+pgx-stdlib	open	storage.md	judge	none	out Q13: no task meets it	PostgreSQL comes through the stdlib driver of github.com/jackc/pgx/v5.
+no-orm	open	storage.md	judge	service	kept 10/10 service 2026-12-05	The store builds no query through an ORM or a query-builder library.
+sql-args	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	A dynamic query takes its values as arguments and never joins user text into the SQL.
+sql-rebind	open	storage.md	judge	none	out Q13: no task meets it	A query is written with ? and db.Rebind turns it into the form of PostgreSQL, with a small map for text that differs between the engines.
 sql-context-methods	practice	storage.md	lint:noctx:^\(\*database/sql\.	service	lint	Code outside tests calls the context form of a database/sql method, as QueryContext or ExecContext.
-sqlx-context-methods	practice	storage.md	judge	service		Store code calls the context forms of sqlx, as GetContext, SelectContext and NamedExecContext, not Get, Select or NamedExec.
-schema-on-open	open	storage.md	judge	service		On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
-idempotent-migrations	practice	storage.md	judge	service		The migration runs on each start and is safe to repeat.
-catalog-not-probe	practice	storage.md	judge	none		A migration reads the catalog to find what is missing, and never probes with a query that can fail inside a transaction.
-schema-one-tx	practice	storage.md	judge	service		The schema, its migrations and its indexes go through one transaction when they are more than one statement.
-sqlite-one-conn	practice	storage.md	judge	service		A SQLite store has one open connection and a sync.RWMutex.
-sqlite-wal-busy	practice	storage.md	judge	service		The SQLite DSN turns on WAL and a busy timeout.
-sqlite-locked-retry	practice	storage.md	judge	service		The store retries a database is locked error after a short backoff.
-pg-pool	open	storage.md	judge	none		A PostgreSQL store limits its connection pool and takes no application-level lock.
-tenant-filter	practice	storage.md	judge	none		In a multi-tenant store, each table holds a tenant column, and no query runs without a filter on it.
-row-structs	open	storage.md	judge	service		The store keeps its row structs with db tags unexported, and a toDomain method makes the domain value.
-not-found-sentinel	practice	storage.md	judge	service		The store maps sql.ErrNoRows, and an update of zero rows, to its ErrNotFound.
-tx-multi-statement	open	storage.md	judge	service		A single statement runs with no transaction.
-tx-rollback-defer	practice	storage.md	judge	service		A transaction defers its Rollback right after it begins.
-optimistic-lock	practice	storage.md	judge	service		An edit updates only the row whose version it read, and no affected row means a conflict.
-cache-decorator	practice	storage.md	judge	none		A cache wraps the store behind the same interface, and each write through it drops the cached keys.
-store-constructor	open	storage.md	judge	service		A store constructor returns (*Store, error), refuses a nil database, and cleans up its own resources when a later step fails.
-files-as-store	open	storage.md	judge	none		Small data can live in plain files, with atomic writes, os.Root and JSONL for a log of events.
-sqlite-over-kv	open	storage.md	judge	none		SQLite is the default over an embedded key-value store.
+sqlx-context-methods	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	Store code calls the context forms of sqlx, as GetContext, SelectContext and NamedExecContext, not Get, Select or NamedExec.
+schema-on-open	open	storage.md	judge	service	kept 10/10 service 2026-12-05	On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
+idempotent-migrations	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The migration runs on each start and is safe to repeat.
+catalog-not-probe	practice	storage.md	judge	none	out Q13: no task meets it	A migration reads the catalog to find what is missing, and never probes with a query that can fail inside a transaction.
+schema-one-tx	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The schema, its migrations and its indexes go through one transaction when they are more than one statement.
+sqlite-one-conn	practice	storage.md	judge	service	text	A SQLite store has one open connection and a sync.RWMutex.
+sqlite-wal-busy	practice	storage.md	judge	service	kept 8/10 service 2026-12-05	The SQLite DSN turns on WAL and a busy timeout.
+sqlite-locked-retry	practice	storage.md	judge	service	text	The store retries a database is locked error after a short backoff.
+pg-pool	open	storage.md	judge	none	out Q13: no task meets it	A PostgreSQL store limits its connection pool and takes no application-level lock.
+tenant-filter	practice	storage.md	judge	none	out Q13: no task meets it	In a multi-tenant store, each table holds a tenant column, and no query runs without a filter on it.
+row-structs	choice	storage.md	judge	service	text	The store keeps its row structs with db tags unexported, and a toDomain method makes the domain value.
+not-found-sentinel	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The store maps sql.ErrNoRows, and an update of zero rows, to its ErrNotFound.
+tx-multi-statement	open	storage.md	judge	service	kept 10/10 service 2026-12-05	A single statement runs with no transaction.
+tx-rollback-defer	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	A transaction defers its Rollback right after it begins.
+optimistic-lock	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	An edit updates only the row whose version it read, and no affected row means a conflict.
+cache-decorator	practice	storage.md	judge	none	out Q13: no task meets it	A cache wraps the store behind the same interface, and each write through it drops the cached keys.
+store-constructor	open	storage.md	judge	service	kept 10/10 service 2026-12-05	A store constructor returns (*Store, error), refuses a nil database, and cleans up its own resources when a later step fails.
+files-as-store	open	storage.md	judge	none	out Q13: no task meets it	Small data can live in plain files, with atomic writes, os.Root and JSONL for a log of events.
+sqlite-over-kv	open	storage.md	judge	none	out Q13: no task meets it	SQLite is the default over an embedded key-value store.
 # Terminal UI
 tui-bubbletea	open	program.md	judge	none	out Q12: no task meets it	A terminal UI uses github.com/charmbracelet/bubbletea, bubbles and lipgloss.
 tui-one-model	open	program.md	judge	none	out Q12: no task meets it	A terminal UI has one Model, with its state grouped in sub-structs and a short comment on each field.
@@ -356,11 +356,11 @@ tui-component	open	program.md	judge	none	out Q12: no task meets it	A component g
 tui-view-pure	practice	program.md	judge	none	out Q12: no task meets it	View does not change the state of the Model.
 tui-no-os	open	program.md	judge	none	out Q12: no task meets it	The UI package imports no os/exec, net or io/fs, and gets its collaborators from main.
 tui-error-hint	practice	program.md	judge	none	out Q12: no task meets it	An error leaves the UI running, with a short hint on the screen and a warning in the log.
-tui-test	open	tests.md	judge	none		A test of a terminal UI drives Update with messages and checks View with the colors removed.
+tui-test	open	tests.md	judge	none	out Q13: no task meets it	A test of a terminal UI drives Update with messages and checks View with the colors removed.
 # Comments
 comment-why	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A comment states a reason that the code cannot show, and never repeats what the code does.
 no-todo	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	The code holds no TODO or FIXME, and the item goes to an issue.
-doc-exported	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	An exported name gets a doc comment of one or more full sentences, with a period at the end.
+doc-exported	open	SKILL.md	judge	service,client,cli,library	kept 7/10 client 2026-12-05	An exported name gets a doc comment of one or more full sentences, with a period at the end; a method that only implements a standard interface, as Error, String or Unwrap, needs none.
 doc-starts-with-name	choice	SKILL.md	lint:godoclint:^godoc should start with symbol name	service,client,cli,library	lint	The doc comment of an exported name starts with that name.
 doc-unexported	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A comment on an unexported name appears only when the name and the signature leave something unclear.
 doc-contract	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A doc comment states the present contract, what the item does, returns and fails on, with no history.
@@ -385,7 +385,7 @@ modern-as-type	open	SKILL.md	judge	none	out Q12: a style with no defect; errorli
 modern-once-func	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code takes sync.OnceFunc or sync.OnceValue, not a struct with a sync.Once field.
 modern-wg-go	choice	SKILL.md	lint:modernize:^waitgroupgo:	service,client,cli	lint	A goroutine of a WaitGroup starts through wg.Go, not wg.Add(1) and a deferred wg.Done.
 wg-go-fan-out	open	SKILL.md	judge	service,client,cli	kept 10/10 service 2026-12-03	A fan-out starts each goroutine through wg.Go, not one wg.Add for the whole count and a Done in each goroutine.
-modern-response-controller	open	http.md	judge	none		A handler flushes through http.NewResponseController, not a type assertion to http.Flusher.
+modern-response-controller	open	http.md	judge	none	out Q13: no task meets it	A handler flushes through http.NewResponseController, not a type assertion to http.Flusher.
 modern-reflect	choice	SKILL.md	lint:modernize:^reflecttypefor:	service,client,cli,library	lint	Code takes reflect.TypeFor, not reflect.TypeOf of a nil pointer.
 modern-new-value	choice	SKILL.md	lint:modernize:^newexpr:	service,client,cli,library	lint	A pointer to a value comes from new(value), not a helper of its own.
 modern-omitzero	choice	SKILL.md	lint:modernize:^omitzero:	service,client,cli,library	lint	A struct or time.Time field takes omitzero in its JSON tag, not omitempty.
@@ -399,35 +399,35 @@ no-goto	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-1
 # Tests
 testify	choice	SKILL.md	script:testify	service,client,cli,library	text	Tests use github.com/stretchr/testify, with require where a failure must end the test, as an error or a precondition, and assert for values.
 testifylint-forms	choice	SKILL.md	lint:testifylint	service,client,cli,library	lint	Assertions keep the forms that testifylint checks, as require for an error and the expected value first.
-internal-test-package	open	tests.md	judge	service,client,cli,library		Tests use the package under test as their package, and an _test package only to break a cycle.
-test-names	open	tests.md	judge	service,client,cli,library		Test names follow TestType_Method or TestType_Method_case, and a subtest is named by a lowercase sentence about the behavior.
-test-tables	open	tests.md	judge	service,client,cli,library		The cases of one behavior go into a table, one case on a line when it fits.
-assert-message	open	tests.md	judge	service,client,cli,library		When the values alone do not explain a failure, the assertion carries a message with the expectation.
-testing-t-helpers	open	tests.md	judge	service,client,cli,library		A test takes t.TempDir, t.Setenv, t.Cleanup, t.Context, t.Chdir and t.Helper, and b.Loop in a benchmark.
-no-fixed-tmp	practice	tests.md	judge	service,client,cli,library		A test writes only under t.TempDir(), never to a fixed /tmp path.
-no-sleep-test	practice	tests.md	judge	service,client,cli,library		A test does not wait for time to pass: it injects a clock or runs in synctest.Test, and require.Eventually only waits for a real outside process.
-no-default-parallel	open	tests.md	judge	service,client,cli,library		t.Parallel appears only in a slow table of independent cases.
-bug-fix-test	open	tests.md	judge	none		Each bug fix comes with a test that fails on the code before the fix.
+internal-test-package	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	Tests use the package under test as their package, and an _test package only to break a cycle.
+test-names	choice	tests.md	judge	service,client,cli,library	text	Test names follow TestType_Method or TestType_Method_case, and a subtest is named by a lowercase sentence about the behavior.
+test-tables	choice	tests.md	judge	service,client,cli,library	text	The cases of one behavior go into a table, one case on a line when it fits.
+assert-message	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	When the values alone do not explain a failure, the assertion carries a message with the expectation.
+testing-t-helpers	choice	tests.md	judge	service,client,cli,library	text	A test takes t.TempDir, t.Setenv, t.Cleanup, t.Context, t.Chdir and t.Helper, and b.Loop in a benchmark.
+no-fixed-tmp	practice	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	A test writes only under t.TempDir(), never to a fixed /tmp path.
+no-sleep-test	practice	tests.md	judge	service,client,cli,library	text	A test does not wait for time to pass: it injects a clock or runs in synctest.Test, and require.Eventually only waits for a real outside process.
+no-default-parallel	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	t.Parallel appears only in a slow table of independent cases.
+bug-fix-test	open	tests.md	judge	none	out Q13: no task meets it	Each bug fix comes with a test that fails on the code before the fix.
 moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
-mocks-folder	open	tests.md	judge	service,client,cli		Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
-mock-in-package	open	tests.md	judge	service,client,cli		A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
-generated-mocks-fresh	open	tests.md	judge	service,client,cli		A generated mock is never edited by hand, and go generate runs after each change of its interface.
-mock-usage	open	tests.md	judge	service,client,cli		A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
+mocks-folder	choice	SKILL.md	judge	service,client,cli	text	Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
+mock-in-package	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A mock of an interface whose methods use unexported types sits in the package itself, in a _test.go file.
+generated-mocks-fresh	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A generated mock is never edited by hand, and go generate runs after each change of its interface.
+mock-usage	open	tests.md	judge	service,client,cli	kept 9/10 cli 2026-12-05	A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.
-real-cli-test	open	tests.md	judge	cli		A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
-helper-process	open	tests.md	judge	cli		A test of a supervised child runs the test binary itself in the role of the child.
-recorded-payloads	practice	tests.md	judge	client		A test of a tool or an API reads recorded payloads from testdata/, never invented ones.
-testdata-readme	open	tests.md	judge	none		testdata/README.md says how each capture was made.
-container-tests	open	tests.md	judge	none		A test of PostgreSQL or another server runs a real container, skips under -short, and one storage suite runs against each engine.
-handler-test	open	tests.md	judge	service		Handler tests invoke the handler directly with an httptest.NewRecorder and mocks of its interfaces.
-daemon-test	open	tests.md	judge	service		A test starts the service on a free port of 127.0.0.1, waits for /ping, and stops it with a cancel.
+real-cli-test	choice	tests.md	judge	cli	text	A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
+helper-process	open	tests.md	judge	cli	kept 9/10 cli 2026-12-05	A test of a supervised child runs the test binary itself in the role of the child.
+recorded-payloads	practice	tests.md	judge	client	text	A test of a tool or an API reads recorded payloads from testdata/, never invented ones.
+testdata-readme	open	tests.md	judge	none	out Q13: no task meets it	testdata/README.md says how each capture was made.
+container-tests	open	tests.md	judge	none	out Q13: no task meets it	A test of PostgreSQL or another server runs a real container, skips under -short, and one storage suite runs against each engine.
+handler-test	choice	tests.md	judge	service	text	Handler tests invoke the handler directly with an httptest.NewRecorder and mocks of its interfaces.
+daemon-test	choice	tests.md	judge	service	text	A test starts the service on a free port of 127.0.0.1, waits for /ping, and stops it with a cancel.
 binary-version-test	open	tests.md	judge	release		A test builds the binary and runs it with --version.
-browser-e2e	open	tests.md	judge	none		A browser test uses playwright-go behind //go:build e2e, and make e2e runs it.
-test-timeout	open	tests.md	judge	service,cli,library,release		go test runs with -race and a -timeout, in make test and in CI.
-coverage	open	tests.md	judge	none		Coverage leaves out the mocks and stays at 80% or more.
-benchmark	open	tests.md	judge	none		A benchmark exists only where speed is a requirement, and it reports allocations.
-golden-file	open	tests.md	judge	none		Golden files are only for large outputs, and an -update flag rewrites them.
-branch-test	open	tests.md	judge	service,client,cli,library		New code paths come with tests that reach them.
+browser-e2e	open	tests.md	judge	none	out Q13: no task meets it	A browser test uses playwright-go behind //go:build e2e, and make e2e runs it.
+test-timeout	choice	SKILL.md	judge	service,cli,library,release	text	go test runs with -race and a -timeout, in make test and in CI.
+coverage	open	tests.md	judge	none	out Q13: no task meets it	Coverage leaves out the mocks and stays at 80% or more.
+benchmark	open	tests.md	judge	none	out Q13: no task meets it	A benchmark exists only where speed is a requirement, and it reports allocations.
+golden-file	open	tests.md	judge	none	out Q13: no task meets it	Golden files are only for large outputs, and an -update flag rewrites them.
+branch-test	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	New code paths come with tests that reach them.
 # Lint and format
 lint-show-all	open	SKILL.md	judge	service,cli,library,release	kept 10/10 service 2026-12-03	The lint run passes --max-issues-per-linter=0 and --max-same-issues=0.
 fix-before-nolint	choice	SKILL.md	judge	service,client,cli,library	text	A lint issue is fixed in the code, and only a false finding goes out, by its narrowest exclusion in the config.
@@ -513,10 +513,10 @@ library-examples	open	library.md	judge	library		The main calls of a library have
 worker-pool	open	concurrency.md	judge	none		A pool of workers or batches uses github.com/go-pkgz/pool.
 cache-lib	open	SKILL.md	judge	none	out Q12: no task meets it	A cache uses github.com/go-pkgz/expirable-cache/v3 or github.com/go-pkgz/lcw/v2.
 notify-lib	open	SKILL.md	judge	none	out Q12: no task meets it	Notifications and email go through github.com/go-pkgz/notify and github.com/go-pkgz/email.
-auth-lib	open	http.md	judge	none		OAuth and JWT login go through github.com/go-pkgz/auth/v2.
+auth-lib	open	http.md	judge	none	out Q13: no task meets it	OAuth and JWT login go through github.com/go-pkgz/auth/v2.
 yaml-lib	open	SKILL.md	judge	none	out Q12: no task meets it	YAML goes through gopkg.in/yaml.v3.
 json-schema-lib	open	SKILL.md	judge	none	out Q12: no task meets it	A JSON Schema is made with github.com/invopop/jsonschema and checked with github.com/santhosh-tekuri/jsonschema/v6.
 markdown-lib	open	SKILL.md	judge	none	out Q12: no task meets it	Markdown and highlighting go through github.com/yuin/goldmark and github.com/alecthomas/chroma/v2.
-html-sanitize	practice	http.md	judge	none		User HTML is sanitized with github.com/microcosm-cc/bluemonday.
+html-sanitize	practice	http.md	judge	none	out Q13: no task meets it	User HTML is sanitized with github.com/microcosm-cc/bluemonday.
 uuid-lib	open	SKILL.md	judge	none	out Q12: no task meets it	IDs come from github.com/google/uuid.
 pty-lib	open	concurrency.md	judge	none		A pseudo-terminal comes from github.com/creack/pty.
