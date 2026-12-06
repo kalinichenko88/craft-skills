@@ -54,7 +54,7 @@ check() {
     function wrote(s,   t, out) {
       if ($1 ~ /^(sub)?(Write|Edit)$/) {
         if (s !~ /(^|\/)docs\//) return ""
-        sub(/.*\/docs\//, "docs/", s); sub(/^docs\//, "docs/", s); files[s] = 1; return " " s
+        sub(/.*\/docs\//, "docs/", s); files[s] = 1; return " " s
       }
       if ($1 !~ /^(sub)?Bash$/) return ""
       while (match(s, to)) {
