@@ -62,8 +62,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github and scenarios put first on
-  `PATH`, so a change to it changes the three; what differs from one eval
+  tracker that the evals of rules, github, review-loop and scenarios put
+  first on `PATH`, so a change to it changes the four; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/skill_load_ts_checks.sh` and `tests/scenarios_take_in.sh` — the
@@ -117,7 +117,7 @@ module too: the text that the flows are checked against.
 | rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
 | github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
 | roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/fixtures/roadmap/`, `docs/roadmap/` |
-| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/` |
+| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/superpowers_eval.sh`, which runs the spec check with the superpowers plugin of the machine (#471), `tests/superpowers_checks_test.sh`, the test of its count, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/` |
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/fixtures/product/` |

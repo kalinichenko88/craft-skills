@@ -43,6 +43,8 @@ a change, run the eval of each part that the change touches:
 | --- | --- |
 | `rules.md`, the description of a skill, or the text of a conventions skill | `tests/skill_load_eval.sh` |
 | `skills/review-loop/`, or its section in `rules.md` | `tests/review_loop_eval.sh` |
+| The spec check of `skills/review-loop/`, or its trigger in `rules.md`; an update of superpowers | `tests/superpowers_eval.sh` and `CASE=approved tests/superpowers_eval.sh` |
+| *The pull request* of `skills/review-loop/summary.md`, or *Pull requests* of `skills/github/SKILL.md` | `tests/review_loop_pr_eval.sh` |
 | The definition of a defect in the text of a skill in `skills/review-loop/SKILL.md`, or `docs-lens.md` | `tests/review_loop_text_eval.sh`, each of its four cases |
 | `skills/review-loop/architecture-lens.md`, `skills/architecture/invariants.md`, `skills/architecture/adrs.md`, or the parts of `skills/architecture/SKILL.md` that it reads | `tests/review_loop_lens_eval.sh` |
 | A lens file of the code review or the security review | `tests/review_loop_reader_eval.sh`, alone, before and after the change; write the new counts into `tests/fixtures/review_loop_reader/cases.tsv` |
