@@ -11,6 +11,9 @@ A codebase that consistently does otherwise wins — match it and say so.
 | --- | --- | --- |
 | Each write or edit of a `.go` file | The code keeps the house choices: the libraries, the tests, the interfaces, the layout, the files, the types and the errors | *The house choices* below |
 | Each write or edit of a `main` package | `main` follows the steps of `program.md` | `program.md` in this skill's base directory |
+| Each write or edit of a `_test.go` file | The test follows the steps of `tests.md` | `tests.md` in this skill's base directory |
+| Each write or edit of a file that imports `net/http` | A server follows the steps of `http.md` | `http.md` in this skill's base directory |
+| Each write or edit of a file that imports `database/sql`, `github.com/jmoiron/sqlx` or a SQL driver | The store follows the steps of `storage.md` | `storage.md` in this skill's base directory |
 | `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices
@@ -36,12 +39,15 @@ the first option of its question. Each library comes in with
 - **A service with routes** registers them with
   `github.com/go-pkgz/routegroup`, not on a bare `http.ServeMux`, and takes
   its middleware, the access log too, from `github.com/go-pkgz/rest`.
+- **A store with SQL** runs its plain SQL through `github.com/jmoiron/sqlx`.
 - **A retry** gets no library.
 - **A test** uses `github.com/stretchr/testify`: `require` where a failure
   ends the test, as an error or a precondition, and `assert` for values. A
   mock comes from `github.com/matryer/moq`, a tool of the module
   (`go get -tool github.com/matryer/moq@latest`), through a
-  `//go:generate go tool moq ...` line above the interface. Only a trivial
+  `//go:generate go tool moq -out mocks/<name>.go -pkg mocks ...` line above
+  the interface: one file for each interface, its name in snake case, in a
+  `mocks/` folder beside the package of the interface. Only a trivial
   collaborator gets a fake by hand.
 - **No test** starts a real model, a paid API or a service that the test
   does not own.
@@ -127,9 +133,9 @@ each reason that a step puts in a comment goes in the commit message.
    `example.com/module`. An existing config stays.
 2. Give the Makefile in the module's folder a `check` target, or add to the
    one that exists the steps that it lacks: the format, `golangci-lint run`,
-   `go test -race -count=1 ./...`, and `go generate ./...` with a check that
-   it changed no file. In a Makefile above the module, each step runs in the
-   module's folder, as `cd <dir> && ...`.
+   `go test -race -count=1 -timeout=5m ./...`, and `go generate ./...` with
+   a check that it changed no file. In a Makefile above the module, each
+   step runs in the module's folder, as `cd <dir> && ...`.
 3. Pin one release of golangci-lint, as `vX.Y.Z`, the same in the Makefile
    and in CI when the module has CI, never `latest` or `vX.Y`. Where none is
    pinned, or the pin is of v1, look up its latest release. For a pin of v2
@@ -189,7 +195,7 @@ check:
 	  { echo "golangci-lint on PATH is not $(GOLANGCI_LINT_VERSION): run make lint-install, with $(GOLANGCI_LINT_DIR) first on PATH"; exit 1; }
 	golangci-lint fmt --diff
 	golangci-lint run --max-issues-per-linter=0 --max-same-issues=0
-	go test -race -count=1 ./...
+	go test -race -count=1 -timeout=5m ./...
 	@before=$$($(GO_SUMS)); go generate ./... || exit 1; \
 	  [ "$$($(GO_SUMS))" = "$$before" ] || { echo "go generate changed files: commit what it writes"; exit 1; }
 

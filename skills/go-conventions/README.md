@@ -20,7 +20,8 @@ it and says so.
 - **The stack.** go-flags for the settings of a program; lgr, v0.12.4 or
   later, as the logger of a service or a daemon, and no logger in a CLI
   tool; routegroup and rest for the routes and the middleware of a service;
-  testify for tests, and moq for their mocks. The agent adds a library with
+  sqlx for SQL; testify for tests, and moq for their mocks, in a `mocks/`
+  folder beside the package of each interface. The agent adds a library with
   `go get <module>@latest`, never at a version from memory. An interface sits
   at each boundary, and a test runs the real store or server that it owns.
 - **The layout.** The Go team's page "Organizing a Go module": `main.go` at
@@ -38,13 +39,25 @@ it and says so.
   the check of the options right after the parse, the listener bound before
   the server serves, and a limit of about 5 seconds on each wait of the
   stop.
+- **Tests.** `tests.md`: the names of tests and subtests, a table for the
+  cases of one behaviour, the helpers of `testing.T`, no test that waits
+  for time to pass, a handler called with a recorder, a service started on
+  a free port, a real outside tool, and the payloads of an API in
+  `testdata/`.
+- **An HTTP server.** `http.md`: the limits of a request, the security
+  headers, the cross-origin protection, the order of the middleware, and
+  the names of the handlers.
+- **Storage.** `storage.md`: the rules of the data in the schema, one
+  connection and a lock in a SQLite store, a retry of a locked write, and
+  unexported row structs.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
   folder or in a folder above it. Zero issues is the gate.
 - **The check.** A `check` target in the Makefile, or the steps that an
   existing one lacks: the format, the linter at a pinned release,
-  `go test -race`, and a check that `go generate` changes no file. The pin
+  `go test -race` with a time limit, and a check that `go generate`
+  changes no file. The pin
   is one release, as `vX.Y.Z`, and CI, when the module has it, pins the same
   release. A pin of v1 moves to the latest release, and a pin of v2 as
   `vX.Y` to the latest patch of that `vX.Y`. A pin whose release an older Go
