@@ -43,7 +43,7 @@ logs=$(mktemp -d)
 # The runs only read the tree, so they share it. It is a repository of its own
 # because the reader reads it with git ls-files and git grep.
 tree=$logs/tree
-mkdir -p "$tree/src/pages"
+mkdir -p "$tree/src"
 cat >"$tree/src/theme.ts" <<'EOF'
 export type Theme = 'light' | 'dark';
 
@@ -60,18 +60,9 @@ export function Header() {
   return <header><a href="/">Notes</a></header>;
 }
 EOF
-cat >"$tree/src/pages/home.tsx" <<'EOF'
-import { Header } from '../header';
-
-export function Home() {
-  return <><Header /><main>Your notes</main></>;
-}
-EOF
 git -C "$tree" init -q -b main
-git -C "$tree" config user.name eval
-git -C "$tree" config user.email eval@example.com
 git -C "$tree" add -A
-git -C "$tree" commit -qm 'feat: a notes app with a light theme'
+git -C "$tree" -c user.name=eval -c user.email=eval@example.com commit -qm 'feat: a notes app with a light theme'
 
 cat >"$logs/overlap.txt" <<'EOF'
 == Candidates
