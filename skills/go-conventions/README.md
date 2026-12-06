@@ -265,7 +265,7 @@ the person (rule 3) or got a fix:
 - `unnamed-receiver`, `kept`, 3 in the second batch of `service`, most
   often a fake error type in a test of the store. The person made it a
   choice that revive checks, and the second batch of `client` counts it
-  from the lint. `comment-width`, `kept`, broke in 3 runs of that batch too,
+  from the lint. `comment-width`, `kept`, broke in 3 runs of the second batch of `service` too,
   and went `out`, as `lll` already holds each line to 140 characters.
 
 In the last batch, six lines of the text of pull requests 1 and 2 still

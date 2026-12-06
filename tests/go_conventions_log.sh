@@ -45,7 +45,7 @@ cost() {
 # variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
 # with sed -i, perl -i or python each .go file that it names. A path that is
 # not in <tree> from its root, as one from the folder of a cd, names the one
-# .go file of <tree> whose path ends with it.
+# .go file of <tree> whose path ends with it, with no ./ or ../ in front.
 reads() {
   jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
     | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage)\\.md$")? | "read \(.f)")
@@ -56,6 +56,7 @@ reads() {
       else empty end' "$1" | GO_FILES=$(cd "$2" 2>/dev/null && find . -name '*.go' | sed 's|^\./||') awk -v tree="$2" '
     BEGIN { n = split(ENVIRON["GO_FILES"], list, "\n"); for (k = 1; k <= n; k++) if (list[k] != "") have[list[k]] = 1 }
     function locate(p,   k, hit, c) {
+      sub(/^(\.\.?\/)+/, "", p)
       if (p in have) return p
       for (k in have) if (substr(k, length(k) - length(p)) == "/" p) { hit = k; c++ }
       return c == 1 ? hit : p

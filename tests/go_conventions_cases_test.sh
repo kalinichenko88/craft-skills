@@ -222,16 +222,20 @@ got=$(reads "$tmp/reads.jsonl" "$run")
   fail 'reads gives other reads of the side files' "$got"
 
 # reads: a Python edit of a store by a path from the folder that a cd went to,
-# as a run of client made one on 2026-12-06, after a Read of storage.md.
+# as a run of client made one on 2026-12-06, after a Read of storage.md, then
+# a write of a server through ../, as a run of service made one, before a read
+# of http.md.
 run=$tmp/reads/client-2
-mkdir -p "$run/internal/sqlite"
+mkdir -p "$run/internal/sqlite" "$run/internal/api"
 printf 'package sqlite\n\nimport "database/sql"\n' >"$run/internal/sqlite/store.go"
+printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
 {
   use Read "{\"file_path\": \"$skill/storage.md\"}"
   use Bash '{"command": "cd /work/client-2/internal/sqlite && python3 - <<'"'EOF'"'\np = '"'store.go'"'\nEOF"}'
+  use Bash '{"command": "cat > ../api/api.go <<EOF"}'
 } >"$tmp/reads-cd.jsonl"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md -, storage.md yes' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
 
 echo 'go_conventions_cases_test: ok'

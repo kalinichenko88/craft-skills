@@ -400,30 +400,30 @@ no-goto	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-1
 testify	choice	SKILL.md	script:testify	service,client,cli,library	text	Tests use github.com/stretchr/testify, with require where a failure must end the test, as an error or a precondition, and assert for values.
 testifylint-forms	choice	SKILL.md	lint:testifylint	service,client,cli,library	lint	Assertions keep the forms that testifylint checks, as require for an error and the expected value first.
 internal-test-package	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	Tests use the package under test as their package, and an _test package only to break a cycle.
-test-names	choice	tests.md	judge	service,client,cli,library	text	A test is named TestType_Method, TestFunc or Test_func, with _case for a case of its own, and a subtest by a lowercase sentence about the behavior.
+test-names	choice	tests.md	judge	service,client,cli,library	text	A test is named TestType_Method for a method, TestFunc for an exported function and Test_func for an unexported one, with _case for a case of its own, and a subtest by a lowercase sentence about the behavior.
 test-tables	choice	tests.md	judge	service,client,cli,library	text	The cases of one behavior go into a table, one case on a line when it fits.
 assert-message	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	When the values alone do not explain a failure, the assertion carries a message with the expectation.
 testing-t-helpers	choice	tests.md	judge	service,client,cli,library	text	A test takes t.TempDir, t.Setenv, t.Cleanup, t.Context, t.Chdir and t.Helper, and b.Loop in a benchmark.
 no-fixed-tmp	practice	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	A test writes only under t.TempDir(), never to a fixed /tmp path.
-no-sleep-test	practice	tests.md	judge	service,client,cli,library	text	A test does not wait for time to pass: code that waits is tested in synctest.Test, and require.Eventually waits only for a real server or tool.
+no-sleep-test	practice	tests.md	judge	service,client,cli,library	text	A test does not wait for time to pass: code that waits is tested in synctest.Test, and require.Eventually waits only in a test of a service on a port or of a real outside tool.
 no-default-parallel	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	t.Parallel appears only in a slow table of independent cases.
 bug-fix-test	open	tests.md	judge	none	out Q13: no task meets it	Each bug fix comes with a test that fails on the code before the fix.
 moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.
-mocks-folder	choice	SKILL.md	judge	service,client,cli	text	Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case.
-mock-in-package	open	SKILL.md	judge	service,client,cli	text	A mock that a test inside the package of its interface uses, of an interface whose methods use a type of that package, sits in a _test.go file of that package.
+mocks-folder	choice	SKILL.md	judge	service,client,cli	text	Generated mocks go into a mocks/ folder beside the package of the interface, one file per interface in snake case, but for the mocks of mock-in-package.
+mock-in-package	open	SKILL.md	judge	service,client,cli	text	A mock that a test of the package of its interface uses, not a test of its _test package, sits in a _test.go file of that package when the methods of the interface use a type of that package.
 generated-mocks-fresh	open	tests.md	judge	service,client,cli	kept 10/10 service 2026-12-05	A generated mock is never edited by hand, and go generate runs after each change of its interface.
 mock-usage	open	tests.md	judge	service,client,cli	kept 9/10 cli 2026-12-05	A test sets the behavior of a mock through its Func fields, checks the calls through its Calls methods, and aliases two mock packages that meet.
 test-no-outside-service	choice	SKILL.md	judge	service,client,cli,library	text	Tests start no real model, no paid API and no service that they do not own.
 real-cli-test	choice	tests.md	judge	cli	text	A test of code that runs an easy-to-install tool runs the real tool in t.TempDir(), and each such test skips when exec.LookPath does not find its tool.
 helper-process	open	tests.md	judge	cli	kept 9/10 cli 2026-12-05	A test of a supervised child runs the test binary itself in the role of the child.
-recorded-payloads	practice	tests.md	judge	client	text	A test of a tool or an API reads its payloads from testdata/: a recorded answer or the example of its docs, never one made up in the test.
+recorded-payloads	practice	tests.md	judge	client	text	A test that fakes an outside API or tool answers with payloads from the testdata/ folder of its own package: a recorded answer, or the example of the docs when the real API cannot be called, never one made up in the test.
 testdata-readme	open	tests.md	judge	none	out Q13: no task meets it	testdata/README.md says how each capture was made.
 container-tests	open	tests.md	judge	none	out Q13: no task meets it	A test of PostgreSQL or another server runs a real container, skips under -short, and one storage suite runs against each engine.
 handler-test	choice	tests.md	judge	service	text	Handler tests invoke the handler directly with an httptest.NewRecorder and mocks of its interfaces.
 daemon-test	choice	tests.md	judge	service	text	A test starts the service on a free port of 127.0.0.1, waits for /ping, and stops it with a cancel.
 binary-version-test	open	tests.md	judge	release		A test builds the binary and runs it with --version.
 browser-e2e	open	tests.md	judge	none	out Q13: no task meets it	A browser test uses playwright-go behind //go:build e2e, and make e2e runs it.
-test-timeout	choice	SKILL.md	judge	service,cli,library,release	text	go test runs with -race and a -timeout, in the check target and in CI.
+test-timeout	choice	SKILL.md	judge	service,cli,library,release	text	go test runs with -race, -count=1 and a -timeout, in the check target and in CI.
 coverage	open	tests.md	judge	none	out Q13: no task meets it	Coverage leaves out the mocks and stays at 80% or more.
 benchmark	open	tests.md	judge	none	out Q13: no task meets it	A benchmark exists only where speed is a requirement, and it reports allocations.
 golden-file	open	tests.md	judge	none	out Q13: no task meets it	Golden files are only for large outputs, and an -update flag rewrites them.
