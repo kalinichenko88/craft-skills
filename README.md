@@ -4,9 +4,9 @@ With no rules, a coding agent often writes code before it reads the project,
 ships a fix with no test, calls its own change done with no review, and
 leaves the issue tracker out of date.
 
-`craft` is a plugin for Claude Code and Codex. It gives the agent working
-rules and skills, so that it works on your project as a careful engineer
-does:
+`craft` is a plugin for three supported hosts: Claude Code, Codex and
+ZCode. It gives the agent working rules and skills, so that it works on your
+project as a careful engineer does:
 
 - **From an issue to a pull request.** Start a session with `#91`: the
   agent checks that nobody works on the issue, makes a branch for it, does
@@ -17,8 +17,8 @@ does:
   done.
 - **A review that ends.** The first round reads the whole branch, and each
   later round reads only the last fixes. The loop stops at the first clean
-  round or after round 3, and Codex can read risky changes as a second
-  model.
+  round or after round 3, and in Claude Code, Codex reads each code change
+  as a second model.
 - **A tracker that stays true.** A problem outside the task is fixed in the
   change or filed as an issue, and an open issue is corrected when a
   decision makes it false.
@@ -35,7 +35,7 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 
 ## Install
 
-The repository is its own marketplace for both tools.
+The repository is its own marketplace for each of the three tools.
 
 Claude Code:
 
@@ -55,6 +55,21 @@ Then run `codex`, open `/hooks` and trust the plugin's hooks. Codex skips
 plugin hooks until you do, so without that the skills load but the rules do
 not.
 
+ZCode: add the marketplace `kalinichenko88/craft-skills` in Settings →
+Plugins and install `craft`, or with its CLI. The app does not put the CLI
+on `PATH`; on macOS, name it first:
+
+```sh
+alias zcode='node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs'
+zcode plugins marketplace add kalinichenko88/craft-skills
+zcode plugins install craft@kalinichenko
+```
+
+ZCode has no step to trust the hooks. Three gaps on GLM-5.4 are open:
+[#548](https://github.com/kalinichenko88/craft-skills/issues/548),
+[#549](https://github.com/kalinichenko88/craft-skills/issues/549) and
+[#550](https://github.com/kalinichenko88/craft-skills/issues/550).
+
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
 
@@ -62,9 +77,10 @@ Then start a session in your repository with an issue number alone, as
 
 **The rules.** [`rules.md`](rules.md) loads at the start of every session and
 every subagent, except an `Explore` subagent of Claude Code, which only
-reads. It holds the working habits, as the project's own check before work
-is done and a test with each bug fix, and tells the agent which skill to
-load at which moment.
+reads. ZCode has no hook at the start of a subagent, so there a hook sends
+each subagent but `Explore` to read `rules.md`. It holds the working habits,
+as the project's own check before work is done and a test with each bug fix,
+and tells the agent which skill to load at which moment.
 
 **The skills.** Each one loads when its moment comes. Its README says when it
 starts and what you get.
@@ -80,7 +96,7 @@ starts and what you get.
   ![The roadmap skill: plan the roadmap, pick the next task, close a milestone](docs/roadmap/00-overview.webp)
 - [`craft:review-loop`](skills/review-loop/README.md) — a review that ends:
   a walk through a changed screen in the app, rounds that read only the last
-  fixes, a second model for risky changes, a security review, and a summary
+  fixes, a second model for each code change, a security review, and a summary
   of what was decided and fixed.
 - [`craft:product`](skills/product/README.md) — a skeptical analyst before
   the work: is the task worth doing, and is there a simpler way.
@@ -120,7 +136,7 @@ starts and what you get.
 - **ponytail**: `craft:review-loop` runs its over-engineering review before
   the first round, and `craft:debt` adds its audit to the debt map.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
-  reviewer: it reads risky changes, specs and the text of skills.
+  reviewer: it reads each code change, specs and the text of skills.
 - **Playwright and Claude in Chrome**: `craft:review-loop` walks a changed
   screen with them before the first round. The
   [review-loop README](skills/review-loop/README.md#the-browser-step) says how
@@ -158,8 +174,8 @@ starts and what you get.
   says how to install them.
 - **Git for Windows**, on native Windows: Claude Code runs the hooks in Git
   Bash. Without it, Claude Code runs them in PowerShell, and the rules do not
-  load. Codex on native Windows is not tested: run it in WSL. `clones.sh` is
-  not tested on native Windows with either tool.
+  load. Codex and ZCode on native Windows are not tested: run Codex in WSL.
+  `clones.sh` is not tested on native Windows with any of the three tools.
 
 ## Update
 
@@ -183,6 +199,14 @@ codex plugin marketplace upgrade kalinichenko
 Then open `/hooks` and trust the hooks again. Codex 0.164.0 and later binds
 the trust to every file of the plugin, and each release changes files of the
 plugin, so Codex skips the hooks until you do.
+
+ZCode: refresh the marketplace and check for updates in Settings → Plugins,
+or with its CLI, named as in *Install*:
+
+```sh
+zcode plugins marketplace update kalinichenko
+zcode plugins update craft@kalinichenko
+```
 
 ## Contributing
 

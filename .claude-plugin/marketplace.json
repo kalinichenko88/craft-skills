@@ -12,5 +12,5 @@
       "description": "Engineering rules as an always-on base prompt, plus the github, roadmap, review-loop, debt, architecture, product, docker, writing, readme, typescript-conventions, react-conventions and go-conventions skills."
     }
   ],
-  "description": "Ivan Kalinichenko's engineering rules and skills for Claude Code and Codex."
+  "description": "Ivan Kalinichenko's engineering rules and skills for Claude Code, Codex and ZCode."
 }
