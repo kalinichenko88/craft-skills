@@ -287,7 +287,7 @@ the person (rule 3) or got a fix:
 
 In the last batch, six lines of the text of pull requests 1 and 2 still
 break in 3 of 10 runs of a task or more, and three lines of
-`concurrency.md` wait for the list of pull request 4:
+`concurrency.md` went to the list of pull request 4:
 
 - `empty-says-why`, 6 in `service` and 8 in `client`: a `Close` with no
   comment, as `defer resp.Body.Close()`.
@@ -303,11 +303,78 @@ their counts move: `empty-says-why` 1 and 6, `fix-before-nolint` 1 and 4,
 `error-no-failed-to` 0 and 3. A count near 3 of 10 is within the noise of
 10 runs.
 
-Of the lines of the inventory, 128 now have the result `kept`, with no
-sentence: no task broke them in 3 of 10 runs, but for `doc-exported`, which
-broke in 3 runs of `client` until the person narrowed its rule. 90 got the
-result on 2026-12-03, and 38 on 2026-12-05, from the base of this pull
-request.
+### Pull request 4
+
+Pull request 4 adds `concurrency.md`, `library.md` and the task `library`:
+a library that posts a JSON webhook signed with a shared secret, retries a
+delivery that fails, and checks the signature of a webhook that a server of
+the user receives. The base is 10 runs of `cli` and 10 of `library` of
+2026-12-07 with the text of pull request 3, and the second batch of `client`
+of 2026-12-06. On 2026-12-07 the eval ran `client`, `cli` and `library`
+with the text of pull request 4: one batch of 10 runs for each task. With
+the judge, the base cost $15.67 in `cli` and $22.24 in `library`, and the
+text $31.02 in `client`, $18.63 in `cli` and $21.51 in `library`. `service`
+did not run with this text.
+
+The skill loaded in each run. Each run read `concurrency.md` before its
+first write of a file of its moment, and each run of `library` read
+`library.md`. `storage.md` came before the change of the store in 5 of 10
+runs of `client`, and no run of `client` broke a line of `storage.md`.
+
+The runs that break each line of the text of pull request 4, of 10, on the
+base and with the text:
+
+| Line of the inventory | Task | Base | Text |
+| --- | --- | --- | --- |
+| `no-ctx-field` | `client` | 7 | 0 |
+| `timeouts-as-options` | `client` | 5 | 0 |
+| `client-timeout` | `client` | 5 | 0 |
+| `retry-helper` | `client` | 0 | 0 |
+| `retry-backoff` | `client` | 0 | 0 |
+| `embed-assets` | `client` |  | 0 |
+| `process-group` | `cli` | 8 | 0 |
+| `process-stop-grace` | `cli` | 9 | 0 |
+| `parallel-limit` | `cli` | 0 | 0 |
+| `lookpath-start` | `cli` | 0 | 0 |
+| `library-examples` | `library` | 7 | 0 |
+| `library-forgiving` | `library` | 6 | 0 |
+| `library-flat` | `library` | 3 | 0 |
+| `library-std-shapes` | `library` | 3 | 0 |
+| `library-log-rarely` | `library` | 3 | 0 |
+| `go-directive-library` | `library` | 2 | 0 |
+| `library-functional-options` | `library` | 1 | 0 |
+| `library-stdlib` | `library` | 0 | 0 |
+| `library-opts-struct` | `library` | 0 | 0 |
+| `library-setup-panic` | `library` | 0 | 0 |
+
+An empty cell is a line that the base did not count. `timeouts-as-options`
+broke in 9 runs of `service` on the base too.
+
+One `kept` line broke in 3 of 10 runs with the text, and went to the person
+(rule 3): `no-log-fatal`, 3 in `library`, and 4 after a read of the code,
+each with a `log.Fatal` in an `Example` function. Step 9 of `library.md`
+asks for the examples, which 7 of 10 runs of the base did not write. The
+person narrowed the rule to the code outside the `Example` functions of a
+test file: there `log.Fatal` ends only the test binary, on an error that
+fails `go test` anyway.
+
+Five lines of the text of pull requests 1 to 3 break in 3 of 10 runs of a
+task or more with this text:
+
+- `empty-says-why`, 8 in `client` and 3 in `cli`.
+- `recorded-payloads`, 6 in `client`: bodies that the test writes inline,
+  as `{}` and `<html>`, beside a recorded payload in `testdata/`.
+- `fix-before-nolint`, 6 in `client`.
+- `param-limit-no-ctx`, 6 in `library`, and 5 on the base.
+- `unexported-default`, 4 in `client`.
+
+Of the lines of the inventory, 147 now have the result `kept`, with no
+sentence: no task broke them in 3 of 10 runs, but for `doc-exported`, 3 in
+`client`, and `no-log-fatal`, 3 in `library`, which broke until the person
+narrowed their rule. 88 got the result on 2026-12-03, 37 on 2026-12-05, 9 on
+2026-12-06 and 13 on 2026-12-07. The list of pull request 4 took out three
+that the base broke: `modern-cmp-or`, `package-doc-place` and
+`internal-test-package`.
 
 ## What it does not do
 
@@ -320,5 +387,7 @@ request.
   declined 15 that the runs broke, and one that two choices cover. 43 others
   went out because no task of the eval meets them or no run met them. The
   list of pull request 3 took out 30 more that no task meets, and
-  `comment-width`, a style with no defect. The result of each one in
+  `comment-width`, a style with no defect. The list of pull request 4 took
+  out 28: 17 that no task meets, 4 that other lines cover, and 7 a style
+  with no defect. The result of each one in
   `tests/go_conventions_rules.txt` gives its reason.

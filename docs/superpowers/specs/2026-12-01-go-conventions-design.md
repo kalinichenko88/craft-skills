@@ -415,6 +415,12 @@ help with practices that a model does not know, and cost about 20% more).
     `package-doc-place`, which `library` broke in 4, with a `doc.go` in a
     library of one package; and `internal-test-package`, which `cli` broke
     in 3, with tests in a package `_test`.
+  - With the text, `no-log-fatal`, `kept`, broke in 3 of 10 runs of
+    `library` (rule 3), each with a `log.Fatal` in an `Example` function of
+    `example_test.go`, which step 9 of `library.md` asks for. The person
+    narrowed the rule to the code outside the `Example` functions of a test
+    file: there `log.Fatal` ends only the test binary, on an error that fails
+    `go test` anyway.
   - `library-forgiving` and the rule of the input in `SKILL.md` conflict:
     one run of `library` returned an error for a negative number that
     `library-forgiving` clamps. Step 6 of `library.md` holds for the

@@ -217,7 +217,7 @@ no-nil-nil-var	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 ser
 log-or-return	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code below the edge returns an error and does not log it, and the edge logs it once.
 best-effort-warn	open	SKILL.md	judge	service,client	kept 10/10 service 2026-12-03	A failure in an optional step, as a cache write or a notification, gives a warning in the log and does not stop the work.
 no-panic-input	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A panic marks only a programmer error, never bad input or a failed I/O.
-no-log-fatal	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code never calls log.Fatal, and main prints the error that run returns and exits.
+no-log-fatal	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code outside the Example functions of test files never calls log.Fatal, and main prints the error that run returns and exits.
 # Logging and output streams
 stdout-result-only	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-03	The stdout of a CLI tool carries only its result, and everything else goes to stderr.
 daemon-log-stdout	open	SKILL.md	judge	service	kept 10/10 service 2026-12-03	A service writes its log to stdout.
