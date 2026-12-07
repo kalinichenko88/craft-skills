@@ -427,11 +427,10 @@ help with practices that a model does not know, and cost about 20% more).
     meets a first error that stops the rest. Step 7 of `concurrency.md` got
     a file for the systems other than Unix, as one run of `cli` with the
     text built for Unix alone. The judge lines `retry-helper`,
-    `process-group` and seven more took the words of the text, and three
+    `process-group` and eight more took the words of the text, and four
     lines of `concurrency.md` that the library meets got the task `library`
-    (my call). `client-timeout` and `timeouts-as-options` did not get it:
-    the positive sample of `library` takes the client of its user as it
-    is, and keeps its retry pauses as constants.
+    (my call). `client-timeout` did not get it: the library takes the
+    client of its user as it is.
   - `library-forgiving` and the rule of the input in `SKILL.md` conflict:
     one run of `library` returned an error for a negative number that
     `library-forgiving` clamps. Step 6 of `library.md` holds for the

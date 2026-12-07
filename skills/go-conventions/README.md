@@ -356,17 +356,15 @@ the text puts both through one package, `internal/retry`. After the runs,
 step 7 of `concurrency.md` and the judge line `process-group` got a file for
 the systems other than Unix, beside the file of `Setpgid`: one run of `cli`
 with the text has the file for Unix alone, and does not build for Windows.
-Three lines of `concurrency.md` got the task `library` after the runs too,
-as the library meets them: `retry-backoff`, `cancel-sleep` and
-`wait-select-ctx`. The batch of `library` did not count them. Two lines
-that the library meets stay without it, as its positive sample keeps them
-apart from the text: `client-timeout`, as the library takes the
-`*http.Client` of its user as it is, and `timeouts-as-options`, as the
-sample keeps its retry pauses as constants. After the runs, the review also
-gave seven judge lines the words of the text: `timeouts-as-options`,
-`process-stop-grace`, `lookpath-start`, `embed-assets`, `library-flat`,
-`library-forgiving` and `library-examples`. Their counts above come from
-the old words.
+Four lines of `concurrency.md` got the task `library` after the runs too,
+as the library meets them: `retry-backoff`, `timeouts-as-options`,
+`cancel-sleep` and `wait-select-ctx`. The batch of `library` did not count
+them. `client-timeout`, which the library meets too, stays without it, as
+the library takes the `*http.Client` of its user as it is. After the runs,
+the review also gave eight judge lines the words of the text:
+`retry-backoff`, `timeouts-as-options`, `process-stop-grace`,
+`lookpath-start`, `embed-assets`, `library-flat`, `library-forgiving` and
+`library-examples`. Their counts above come from the old words.
 
 One `kept` line broke in 3 of 10 runs with the text, and went to the person
 (rule 3): `no-log-fatal`, 3 in `library`, and 4 after a read of the code,

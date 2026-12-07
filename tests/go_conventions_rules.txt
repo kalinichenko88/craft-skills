@@ -258,7 +258,7 @@ repeater	open	concurrency.md	judge	none	out Q11: no library for retries while re
 retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper of the module, not a loop that each caller copies.
 retry-backoff	choice	concurrency.md	judge	client,library	text	A retry doubles its pause up to a limit, and in a loop that runs for the life of the program the pause goes back to its first value after a period with no failure.
 peer-heal	practice	concurrency.md	judge	none	out Q14: no task meets it	The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
-timeouts-as-options	choice	concurrency.md	judge	service,client	text	Each time limit is an option or a setting with a safe default value.
+timeouts-as-options	choice	concurrency.md	judge	service,client,library	text	Each time limit is an option or a setting with a safe default value.
 client-timeout	practice	concurrency.md	judge	client	text	Each http.Client has a timeout.
 # External processes and files
 process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, set up in a file with //go:build unix beside a file with //go:build !unix that gives the other systems the same functions, and the end of the context stops the whole group.
