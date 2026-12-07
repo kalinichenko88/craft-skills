@@ -139,7 +139,7 @@ func TestStore_SetTitle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, ids, "a bookmark with a title is not listed")
 
-	require.NoError(t, st.SetTitle(t.Context(), b.ID+1, "Gone"), "a bookmark that is gone gives no error")
+	require.ErrorIs(t, st.SetTitle(t.Context(), b.ID+1, "Gone"), bookmark.ErrNotFound)
 	require.ErrorContains(t, closedStore(t).SetTitle(t.Context(), 1, "Example"), "set the title of bookmark 1")
 }
 

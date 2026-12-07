@@ -145,17 +145,22 @@ func (s *Store) Untitled(ctx context.Context) ([]bookmark.ID, error) {
 	return ids, nil
 }
 
-// SetTitle sets the title of the bookmark with the id. A bookmark that is gone takes no title, and
-// gives no error.
+// SetTitle sets the title of the bookmark with the id, or returns bookmark.ErrNotFound.
 func (s *Store) SetTitle(ctx context.Context, id bookmark.ID, title string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.retry(ctx, func() error {
-		if _, err := s.db.ExecContext(ctx, "UPDATE bookmarks SET title = ? WHERE id = ?", title, id); err != nil {
-			return fmt.Errorf("set the title of bookmark %d: %w", id, err)
-		}
-		return nil
+	var updated bookmark.ID
+	err := s.retry(ctx, func() error {
+		// with no row of the id, RETURNING gives sql.ErrNoRows
+		return s.db.GetContext(ctx, &updated, "UPDATE bookmarks SET title = ? WHERE id = ? RETURNING id", title, id)
 	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return bookmark.ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("set the title of bookmark %d: %w", id, err)
+	}
+	return nil
 }
 
 // Close closes the database.
