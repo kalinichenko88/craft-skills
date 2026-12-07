@@ -119,9 +119,9 @@ eight `reads:` lines, which `checks_test.sh:151` compares); create
   `library.md -`.
 - [ ] `reads <log> <tree>`: the Read capture and the Bash scan take
   `concurrency` and `library` too. The moment `concurrency`: a line of the
-  written file that matches `^[[:space:]]*go [[:alpha:]_]`, `\.Go\(`, a
-  `chan` word, `"sync"`, `"sync/atomic"`, `x/sync/errgroup`, `"os/exec"`,
-  or `os\.(WriteFile|Create|CreateTemp|OpenFile)\(`. The moment `library`:
+  written file that matches `^[[:space:]]*go [[:alpha:]_]`, a `chan` word,
+  `"context"`, `"net/http"`, `"sync"`, `x/sync/errgroup` or `"os/exec"`,
+  as the row of `SKILL.md` names. The moment `library`:
   the first write of any `.go` file, and `-` at the end when a `.go` file of
   `<tree>`, outside a folder whose name starts with `_` and outside
   `testdata/`, has `func main()`. The comment of `reads` names both.

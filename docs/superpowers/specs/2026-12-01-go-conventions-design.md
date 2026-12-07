@@ -427,7 +427,7 @@ help with practices that a model does not know, and cost about 20% more).
     meets a first error that stops the rest. Step 7 of `concurrency.md` got
     a file for the systems other than Unix, as one run of `cli` with the
     text built for Unix alone. The judge lines `retry-helper` and
-    `process-group` took the words of the text, and six lines of
+    `process-group` took the words of the text, and five lines of
     `concurrency.md` that the library meets got the task `library` (my
     call).
   - `library-forgiving` and the rule of the input in `SKILL.md` conflict:

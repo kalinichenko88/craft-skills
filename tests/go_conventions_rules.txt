@@ -255,13 +255,13 @@ close-once	practice	concurrency.md	judge	service,client,cli	kept 10/10 service 2
 not-concurrent-doc	open	concurrency.md	judge	none	out Q14: doc-contract covers it	The doc comment of a type that is unsafe for concurrent use warns of it.
 no-work-after-shutdown	practice	concurrency.md	judge	service,client	kept 10/10 service 2026-12-06	Each tracked run registers itself, and the shutdown stops taking new runs before it waits for them.
 repeater	open	concurrency.md	judge	none	out Q11: no library for retries while repeater has no licence	Retries go through github.com/go-pkgz/repeater/v2.
-retry-helper	choice	concurrency.md	judge	client,library	text	Retries go through one helper of the module, not a loop that each caller copies.
-retry-backoff	choice	concurrency.md	judge	client,library	text	A retry doubles its delay up to a limit, and the delay resets after a healthy period.
+retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper of the module, not a loop that each caller copies.
+retry-backoff	choice	concurrency.md	judge	client,library	text	A retry doubles its pause up to a limit, and in a loop that runs for the life of the program the pause goes back to its first value after a period with no failure.
 peer-heal	practice	concurrency.md	judge	none	out Q14: no task meets it	The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
 timeouts-as-options	choice	concurrency.md	judge	service,client,library	text	Each time limit is an option with a safe default value.
 client-timeout	practice	concurrency.md	judge	client,library	text	Each http.Client has a timeout.
 # External processes and files
-process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, in a file for unix beside a file that gives the other systems the same functions, and the end of the context stops the whole group.
+process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, set up in a file with //go:build unix beside a file with //go:build !unix that gives the other systems the same functions, and the end of the context stops the whole group.
 process-stop-grace	practice	concurrency.md	judge	cli	text	The program stops a process group with SIGTERM, waits a grace period, then sends SIGKILL.
 exit-code-typed	open	concurrency.md	judge	none	out Q14: errors-is covers it	The exit code of a child comes from the typed *exec.ExitError.
 drain-stderr	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A separate goroutine reads the stderr of a child until it closes.

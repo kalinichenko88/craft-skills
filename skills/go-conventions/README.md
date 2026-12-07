@@ -53,8 +53,8 @@ it and says so.
   proxy, the order of the middleware, and the names of the handlers.
 - **Storage.** `storage.md`: the rules of the data in the schema, WAL, a
   busy timeout, one connection and a lock in a SQLite store, a retry of a
-  locked write, unexported row structs, and the schema and the other files
-  of the program in the binary through `//go:embed`.
+  locked write, unexported row structs, and the schema and the default
+  files that the program ships in the binary through `//go:embed`.
 - **Goroutines, contexts and processes.** `concurrency.md`: a
   context as an argument and never in a struct, each time limit as an
   option with a safe default, a timeout on each HTTP client, a limit on
@@ -356,8 +356,8 @@ the text puts both through one package, `internal/retry`. After the runs,
 step 7 of `concurrency.md` and the judge line `process-group` got a file for
 the systems other than Unix, beside the file of `Setpgid`: one run of `cli`
 with the text has the file for Unix alone, and does not build for Windows.
-Six lines of `concurrency.md` got the task `library` after the runs too, as
-the library meets them: `client-timeout`, `retry-helper`, `retry-backoff`,
+Five lines of `concurrency.md` got the task `library` after the runs too,
+as the library meets them: `client-timeout`, `retry-backoff`,
 `timeouts-as-options`, `cancel-sleep` and `wait-select-ctx`. The batch of
 `library` did not count them.
 
