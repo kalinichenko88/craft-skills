@@ -1,0 +1,9 @@
+go-directive-library
+library-functional-options
+library-forgiving
+library-setup-panic
+library-log-rarely
+library-no-secret-log
+multi-error-unwrap
+safe-default
+library-examples
