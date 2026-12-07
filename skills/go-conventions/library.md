@@ -21,10 +21,11 @@ package, for other modules to import.
    defaults are set. A config with many fields, or with dependencies as a
    store, goes in as one `Opts` struct, and the comment of each field gives
    its default.
-6. The constructor and the options forgive a bad value: a nil gets the
-   default, and a number out of range goes to the nearest end of the range.
-   An option panics, as step 7 says, only on a value that would corrupt
-   the state. This step holds in place of *Input* in `SKILL.md`.
+6. The constructor and the options forgive a bad value: a nil, and a zero
+   field of `Opts`, get the default, and a number out of range goes to the
+   nearest end of the range. An option panics, as step 7 says, only on a
+   value that would corrupt the state. This step holds in place of *Input*
+   in `SKILL.md`.
 7. The library panics only on misuse at setup, as a required value that is
    empty, and never on an input at run time. The message names the package
    and the fix, as `store: Open got an empty path: pass the path of the
