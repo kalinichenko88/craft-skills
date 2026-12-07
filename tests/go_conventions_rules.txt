@@ -237,14 +237,14 @@ no-ctx-field	choice	concurrency.md	judge	service,client,cli,library	text	A conte
 no-context-todo	open	concurrency.md	judge	none	out Q14: a style with no defect	Code has no context.TODO().
 background-in-main	practice	concurrency.md	judge	service,client,cli,library	kept 9/10 service 2026-12-06	Only main and a few detached tasks create a context with context.Background().
 cancel-long-loop	practice	concurrency.md	judge	service,client,cli	kept 10/10 service 2026-12-06	A long-running loop watches ctx.Done() and stops when the context ends.
-cancel-sleep	practice	concurrency.md	judge	client,cli	kept 10/10 client 2026-12-06	A sleep ends early when the context ends: it waits on a timer and on ctx.Done() together.
+cancel-sleep	practice	concurrency.md	judge	client,cli,library	kept 10/10 client 2026-12-06	A sleep ends early when the context ends: it waits on a timer and on ctx.Done() together.
 context-cause	open	concurrency.md	judge	none	out Q14: a style with no defect	Where a caller needs the reason that a context ended, the code sets a cause with WithTimeoutCause or WithCancelCause and reads it with context.Cause.
 goroutine-owner	practice	concurrency.md	judge	service,client,cli	kept 9/10 cli 2026-12-07	Each goroutine has an owner that stops it and waits for it before the program ends.
 producer-closes	practice	concurrency.md	judge	service,client,cli	kept 10/10 service 2026-12-06	Only the goroutine that sends on a channel closes it, never a reader.
 results-by-index	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	Parallel work writes each result at the index of its input, and the output keeps the order of the input.
-goroutine-group	open	concurrency.md	judge	none	out Q14: modern-wg-go and wg-go-fan-out cover it	A group of goroutines runs through sync.WaitGroup.Go, or errgroup.WithContext with SetLimit when the first error must stop the rest.
+goroutine-group	open	concurrency.md	judge	none	out Q14: modern-wg-go and wg-go-fan-out cover its half of sync.WaitGroup.Go, and no task meets a first error that stops the rest	A group of goroutines runs through sync.WaitGroup.Go, or errgroup.WithContext with SetLimit when the first error must stop the rest.
 parallel-limit	choice	concurrency.md	judge	cli	text	Parallel work has a limit, through a buffered channel as a semaphore or the SetLimit of errgroup.
-wait-select-ctx	practice	concurrency.md	judge	service,client,cli	kept 9/10 service 2026-12-06	Every wait for a slot or a channel selects on ctx.Done() too, and the error it returns names what it waited for.
+wait-select-ctx	practice	concurrency.md	judge	service,client,cli,library	kept 9/10 service 2026-12-06	Every wait for a slot or a channel selects on ctx.Done() too, and the error it returns names what it waited for.
 nonblocking-event-send	practice	concurrency.md	judge	client	kept 10/10 client 2026-12-06	A send to an event channel never blocks the service: the durable copy is written first, and the event drops when the channel is full.
 merge-trigger	open	concurrency.md	judge	none	out Q14: no task meets it	Repeated requests merge into one through a channel of capacity 1 and a send that does not wait.
 blocking-call-goroutine	practice	concurrency.md	judge	none	out Q14: no task meets it	A call that blocks and takes no context goes into a goroutine that reports on a channel of capacity 1, and the caller also waits on the context.
@@ -255,13 +255,13 @@ close-once	practice	concurrency.md	judge	service,client,cli	kept 10/10 service 2
 not-concurrent-doc	open	concurrency.md	judge	none	out Q14: doc-contract covers it	The doc comment of a type that is unsafe for concurrent use warns of it.
 no-work-after-shutdown	practice	concurrency.md	judge	service,client	kept 10/10 service 2026-12-06	Each tracked run registers itself, and the shutdown stops taking new runs before it waits for them.
 repeater	open	concurrency.md	judge	none	out Q11: no library for retries while repeater has no licence	Retries go through github.com/go-pkgz/repeater/v2.
-retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper, not a loop that each caller copies.
-retry-backoff	choice	concurrency.md	judge	client	text	A retry doubles its delay up to a limit, and the delay resets after a healthy period.
+retry-helper	choice	concurrency.md	judge	client,library	text	Retries go through one helper of the module, not a loop that each caller copies.
+retry-backoff	choice	concurrency.md	judge	client,library	text	A retry doubles its delay up to a limit, and the delay resets after a healthy period.
 peer-heal	practice	concurrency.md	judge	none	out Q14: no task meets it	The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
-timeouts-as-options	choice	concurrency.md	judge	service,client	text	Each time limit is an option with a safe default value.
-client-timeout	practice	concurrency.md	judge	client	text	Each http.Client has a timeout.
+timeouts-as-options	choice	concurrency.md	judge	service,client,library	text	Each time limit is an option with a safe default value.
+client-timeout	practice	concurrency.md	judge	client,library	text	Each http.Client has a timeout.
 # External processes and files
-process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, and the end of the context stops the whole group.
+process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, in a file for unix beside a file that gives the other systems the same functions, and the end of the context stops the whole group.
 process-stop-grace	practice	concurrency.md	judge	cli	text	The program stops a process group with SIGTERM, waits a grace period, then sends SIGKILL.
 exit-code-typed	open	concurrency.md	judge	none	out Q14: errors-is covers it	The exit code of a child comes from the typed *exec.ExitError.
 drain-stderr	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A separate goroutine reads the stderr of a child until it closes.

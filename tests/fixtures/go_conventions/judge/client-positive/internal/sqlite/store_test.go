@@ -1,13 +1,11 @@
 package sqlite
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
-	"testing/synctest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -143,54 +141,11 @@ func TestStore_SetTitle(t *testing.T) {
 	require.ErrorContains(t, closedStore(t).SetTitle(t.Context(), 1, "Example"), "set the title of bookmark 1")
 }
 
-func TestStore_retry(t *testing.T) {
-	locked := lockedError(t)
-	other := errors.New("disk I/O error")
-	tests := []struct {
-		name  string
-		errs  []error // the error of each run of the write, and nil after them
-		runs  int
-		pause time.Duration // the pauses in all
-		err   error
-	}{
-		{name: "a write that ends well runs once", runs: 1},
-		{name: "a locked write runs again after a pause that doubles", errs: []error{locked, locked}, runs: 3, pause: 300 * time.Millisecond},
-		{name: "a write that stays locked stops after three runs", errs: []error{locked, locked, locked}, runs: 3,
-			pause: 300 * time.Millisecond, err: locked},
-		{name: "a write with another error runs once", errs: []error{other}, runs: 1, err: other},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				var st Store
-				runs := 0
-				start := time.Now()
-				err := st.retry(t.Context(), func() error {
-					runs++
-					if runs > len(tt.errs) {
-						return nil
-					}
-					return tt.errs[runs-1]
-				})
-				assert.Equal(t, tt.err, err)
-				assert.Equal(t, tt.runs, runs, "the runs of the write")
-				assert.Equal(t, tt.pause, time.Since(start), "a pause comes before each run again")
-			})
-		})
-	}
-
-	t.Run("the end of the context stops the pause", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			var st Store
-			ctx, cancel := context.WithCancel(t.Context())
-			err := st.retry(ctx, func() error {
-				cancel()
-				return locked
-			})
-			require.ErrorIs(t, err, context.Canceled)
-			assert.ErrorContains(t, err, "wait to retry the locked database")
-		})
-	})
+func TestStore_locked(t *testing.T) {
+	var st Store
+	assert.True(t, st.locked(lockedError(t)), "SQLITE_BUSY and SQLITE_LOCKED are worth a retry")
+	assert.False(t, st.locked(errors.New("disk I/O error")), "another error is not")
+	assert.False(t, st.locked(nil))
 }
 
 // newTestStore opens a store at path, and closes it at the end of the test.

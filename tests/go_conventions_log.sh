@@ -41,8 +41,8 @@ cost() {
 # with no such write. The moment of a .go file, by the file as it is in
 # <tree> at the end of the run: one with a func main(), a _test.go file, one
 # that imports net/http, one that imports database/sql, sqlx or a SQL driver,
-# and one with a go statement, a wg.Go or g.Go call, a chan, or an import of
-# context, net/http, sync, sync/atomic, errgroup or os/exec. The moment of
+# and one with a go statement, a chan, or an import of context, net/http,
+# sync, errgroup or os/exec, as the row of SKILL.md names. The moment of
 # library.md is the first write of any .go file, in a tree with no func
 # main() outside testdata/ and a folder whose name starts with _, as
 # _example/, which the go tool leaves out. A read is a Read of the file in
@@ -88,8 +88,8 @@ reads() {
         if (line ~ /^func main\(\)/) moment("program")
         if (line ~ /"net\/http"/) moment("http")
         if (line ~ /"database\/sql"|jmoiron\/sqlx|modernc\.org\/sqlite|mattn\/go-sqlite3|jackc\/pgx|lib\/pq|go-sql-driver\/mysql/) moment("storage")
-        if (line ~ /^[[:space:]]*go [[:alpha:]_]|\.Go\(|(^|[^[:alnum:]_])chan([^[:alnum:]_]|$)/ ||
-          line ~ /"context"|"net\/http"|"sync"|"sync\/atomic"|x\/sync\/errgroup|"os\/exec"/) moment("concurrency")
+        if (line ~ /^[[:space:]]*go [[:alpha:]_]|(^|[^[:alnum:]_])chan([^[:alnum:]_]|$)/ ||
+          line ~ /"context"|"net\/http"|"sync"|x\/sync\/errgroup|"os\/exec"/) moment("concurrency")
       }
       close(f)
     }

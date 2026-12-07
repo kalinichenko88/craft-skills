@@ -8,10 +8,10 @@ Read this before you write or change a file that imports `database/sql`,
    key, which SQLite checks only when the DSN turns it on, as
    `_pragma=foreign_keys(1)` of `modernc.org/sqlite`. A write that skips
    the checks of the code then still cannot keep bad data.
-2. The schema, a file of SQL, and each other file that the program reads at
-   run time, as a template or a default config, go into the binary through
-   `//go:embed`. The binary then runs from any folder, with no file
-   beside it.
+2. The schema, a file of SQL, and each default file that the program ships
+   and reads at run time, as a template or a default config, go into the
+   binary through `//go:embed`. The binary then runs from any folder, with
+   no file beside it.
 3. A SQLite store opens its file with WAL and a busy timeout in the DSN, as
    `_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)`, and with one
    connection, `db.SetMaxOpenConns(1)`. It holds a `sync.RWMutex`: each

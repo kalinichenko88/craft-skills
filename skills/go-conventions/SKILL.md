@@ -43,8 +43,8 @@ the first option of its question. Each library comes in with
   its middleware, the access log too, from `github.com/go-pkgz/rest`, and
   its rate limit from `github.com/didip/tollbooth/v8`.
 - **A store with SQL** runs its plain SQL through `github.com/jmoiron/sqlx`.
-- **Parallel work** whose first error must stop the rest runs through
-  `golang.org/x/sync/errgroup`.
+- **Parallel work** takes its limit from the `SetLimit` of
+  `golang.org/x/sync/errgroup`, or from a buffered channel.
 - **A retry** gets no library.
 - **A test** uses `github.com/stretchr/testify`: `require` where a failure
   ends the test, as an error or a precondition, and `assert` for values. A

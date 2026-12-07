@@ -14,23 +14,22 @@ Read this before you write or change a file that imports `context`,
    `http.DefaultClient`, waits for an answer with no limit: the docs of
    `net/http` say "A Timeout of zero means no timeout."
 4. Parallel work has a limit: a buffered channel as a semaphore, or the
-   `SetLimit` of a group of `golang.org/x/sync/errgroup`. When the first
-   error must stop the rest, the group comes from `errgroup.WithContext`:
-   its context ends at the first error, and each function returns when
-   that context ends. With no limit, the work starts a goroutine, a process or
-   a connection for each item of its input at once.
+   `SetLimit` of a group of `golang.org/x/sync/errgroup`. With no limit,
+   the work starts a goroutine, a process or a connection for each item of
+   its input at once.
 5. Retries go through one helper of the module, not a loop that each
    caller copies. The pause before each try doubles up to a limit. In a
-   loop that runs for the life of the
-   program, as a reconnect, the pause goes back to its first value after a
-   period with no failure.
+   loop that runs for the life of the program, as a reconnect, the pause
+   goes back to its first value after a period with no failure.
 6. At start, the program finds each outside tool that it runs with
    `exec.LookPath`. A missing tool that the program needs stops the start
    with an error that names the tool. A missing optional tool turns its
    feature off with one warning, not with an error at each use.
 7. A child process runs in a process group of its own, with `Setpgid` in
-   its `SysProcAttr`, in a file with `//go:build unix`, and the end of the context stops the whole group,
-   through a `cmd.Cancel` that signals the group, as
+   its `SysProcAttr`, in a file with `//go:build unix`. A file with
+   `//go:build !unix` gives the other systems the same functions, so that
+   the program still builds there. The end of the context stops the whole
+   group, as a `cmd.Cancel` that runs
    `syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)`. A child that is a
    shell or a tool starts children of its own, and a signal to the child
    alone leaves them running.

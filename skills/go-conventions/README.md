@@ -20,8 +20,8 @@ it and says so.
 - **The stack.** go-flags for the settings of a program; lgr, v0.12.4 or
   later, as the logger of a service or a daemon, and no logger in a CLI
   tool; routegroup, rest and tollbooth for the routes, the middleware and
-  the rate limit of a service; sqlx for SQL; errgroup for parallel work
-  that the first error stops; testify for tests, and moq for
+  the rate limit of a service; sqlx for SQL; errgroup for the limit of
+  parallel work; testify for tests, and moq for
   their mocks, in a `mocks/` folder beside the package of each interface,
   or in a `_test.go` file of that package where `mocks/` gives an import
   cycle.
@@ -309,8 +309,8 @@ Pull request 4 adds `concurrency.md`, `library.md` and the task `library`:
 a library that posts a JSON webhook signed with a shared secret, retries a
 delivery that fails, and checks the signature of a webhook that a server of
 the user receives. The base is 10 runs of `cli` and 10 of `library` of
-2026-12-07 with the text of pull request 3, and the second batch of `client`
-of 2026-12-06. On 2026-12-07 the eval ran `client`, `cli` and `library`
+2026-12-07 with the text of pull request 3, and the second batches of
+`service` and `client` of 2026-12-06. On 2026-12-07 the eval ran `client`, `cli` and `library`
 with the text of pull request 4: one batch of 10 runs for each task. With
 the judge, the base cost $15.67 in `cli` and $22.24 in `library`, and the
 text $31.02 in `client`, $18.63 in `cli` and $21.51 in `library`. `service`
@@ -329,10 +329,10 @@ base and with the text:
 | `no-ctx-field` | `client` | 7 | 0 |
 | `timeouts-as-options` | `client` | 5 | 0 |
 | `client-timeout` | `client` | 5 | 0 |
-| `retry-helper` | `client` | 0 | 0 |
+| `retry-helper` | `client` | 0 (10) | 0 |
 | `retry-backoff` | `client` | 0 | 0 |
 | `embed-assets` | `client` |  | 0 |
-| `process-group` | `cli` | 8 | 0 |
+| `process-group` | `cli` | 8 | 0 (1) |
 | `process-stop-grace` | `cli` | 9 | 0 |
 | `parallel-limit` | `cli` | 0 | 0 |
 | `lookpath-start` | `cli` | 0 | 0 |
@@ -348,7 +348,18 @@ base and with the text:
 | `library-setup-panic` | `library` | 0 | 0 |
 
 An empty cell is a line that the base did not count. `timeouts-as-options`
-broke in 9 runs of `service` on the base too.
+broke in 9 runs of `service` on the base too. A number in brackets is the
+count after a read of the code: the judge read `retry-helper` without the
+words "of the module", which the text has. Each run of the base has a retry
+loop in the store and another in the fetcher of titles, and each run with
+the text puts both through one package, `internal/retry`. After the runs,
+step 7 of `concurrency.md` and the judge line `process-group` got a file for
+the systems other than Unix, beside the file of `Setpgid`: one run of `cli`
+with the text has the file for Unix alone, and does not build for Windows.
+Six lines of `concurrency.md` got the task `library` after the runs too, as
+the library meets them: `client-timeout`, `retry-helper`, `retry-backoff`,
+`timeouts-as-options`, `cancel-sleep` and `wait-select-ctx`. The batch of
+`library` did not count them.
 
 One `kept` line broke in 3 of 10 runs with the text, and went to the person
 (rule 3): `no-log-fatal`, 3 in `library`, and 4 after a read of the code,

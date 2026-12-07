@@ -421,6 +421,15 @@ help with practices that a model does not know, and cost about 20% more).
     narrowed the rule to the code outside the `Example` functions of a test
     file: there `log.Fatal` ends only the test binary, on an error that fails
     `go test` anyway.
+  - The review of the branch took `errgroup.WithContext` out of the text:
+    `goroutine-group`, which holds it, stays `out`, as `modern-wg-go` and
+    `wg-go-fan-out` cover only its half of `sync.WaitGroup.Go`, and no task
+    meets a first error that stops the rest. Step 7 of `concurrency.md` got
+    a file for the systems other than Unix, as one run of `cli` with the
+    text built for Unix alone. The judge lines `retry-helper` and
+    `process-group` took the words of the text, and six lines of
+    `concurrency.md` that the library meets got the task `library` (my
+    call).
   - `library-forgiving` and the rule of the input in `SKILL.md` conflict:
     one run of `library` returned an error for a negative number that
     `library-forgiving` clamps. Step 6 of `library.md` holds for the
