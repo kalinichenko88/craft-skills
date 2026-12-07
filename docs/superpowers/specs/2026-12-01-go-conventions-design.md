@@ -391,6 +391,11 @@ help with practices that a model does not know, and cost about 20% more).
     operator's config, a watch of a file, a pool of workers, a
     pseudo-terminal, the big examples of a library, and a public client of a
     service.
+  - 8 practices with the tasks `none` went `out` too, as no task meets
+    them (rule 4): a blocking call with no context, a link to a restarting
+    peer, the environment of a child, a name claimed with `O_EXCL`, a
+    symlink in the place of a file, a copy of embedded data, an
+    `XxxContext` variant and a signature kept within a major version.
   - `library-release`, `library-v2`, `library-ci-stable` and
     `library-readme` are about the release and the documents of a
     repository: they move to `release.md`, and to the list of pull request 5.

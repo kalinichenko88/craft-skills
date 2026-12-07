@@ -247,7 +247,7 @@ parallel-limit	choice	concurrency.md	judge	cli	text	Parallel work has a limit, t
 wait-select-ctx	practice	concurrency.md	judge	service,client,cli		Every wait for a slot or a channel selects on ctx.Done() too, and the error it returns names what it waited for.
 nonblocking-event-send	practice	concurrency.md	judge	client		A send to an event channel never blocks the service: the durable copy is written first, and the event drops when the channel is full.
 merge-trigger	open	concurrency.md	judge	none	out Q14: no task meets it	Repeated requests merge into one through a channel of capacity 1 and a send that does not wait.
-blocking-call-goroutine	practice	concurrency.md	judge	none		A call that blocks and takes no context goes into a goroutine that reports on a channel of capacity 1, and the caller also waits on the context.
+blocking-call-goroutine	practice	concurrency.md	judge	none	out Q14: no task meets it	A call that blocks and takes no context goes into a goroutine that reports on a channel of capacity 1, and the caller also waits on the context.
 shared-state-lock	practice	concurrency.md	judge	service,client,cli		A mutex guards each piece of shared state, and a short method locks it with a deferred unlock.
 lock-order-comment	open	concurrency.md	judge	none	out Q14: no task meets it	A type with two locks gives their order in a comment.
 typed-atomics	choice	SKILL.md	lint:modernize:^atomictypes:	service,client,cli	lint	A flag or a counter that goroutines share through sync/atomic is a typed atomic, as atomic.Bool or atomic.Int64, not a plain field.
@@ -257,7 +257,7 @@ no-work-after-shutdown	practice	concurrency.md	judge	service,client		Each tracke
 repeater	open	concurrency.md	judge	none	out Q11: no library for retries while repeater has no licence	Retries go through github.com/go-pkgz/repeater/v2.
 retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper, not a loop that each caller copies.
 retry-backoff	choice	concurrency.md	judge	client	text	A retry doubles its delay up to a limit, and the delay resets after a healthy period.
-peer-heal	practice	concurrency.md	judge	none		The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
+peer-heal	practice	concurrency.md	judge	none	out Q14: no task meets it	The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
 timeouts-as-options	choice	concurrency.md	judge	service,client	text	Each time limit is an option with a safe default value.
 client-timeout	practice	concurrency.md	judge	client		Each http.Client has a timeout.
 # External processes and files
@@ -267,7 +267,7 @@ exit-code-typed	open	concurrency.md	judge	none	out Q14: errors-is covers it	The 
 drain-stderr	practice	concurrency.md	judge	cli		A separate goroutine reads the stderr of a child until it closes.
 scanner-buffer	practice	concurrency.md	judge	cli		A bufio.Scanner that reads lines of output gets a buffer above the 64 KiB default.
 stdin-input	practice	concurrency.md	judge	cli		A child gets large input through stdin, never through its arguments.
-child-env	practice	concurrency.md	judge	none		The environment of a child holds only what it needs, with no API key or other secret of the parent.
+child-env	practice	concurrency.md	judge	none	out Q14: no task meets it	The environment of a child holds only what it needs, with no API key or other secret of the parent.
 idle-watchdog	open	concurrency.md	judge	none	out Q14: no task meets it	A child that stays silent past an idle limit is killed by a watchdog.
 lookpath-start	choice	concurrency.md	judge	cli	text	At start, exec.LookPath finds each tool that the program needs, and a missing optional tool disables its feature with a single warning.
 operator-command-sh	open	concurrency.md	judge	none	out Q14: no task meets it	An operator-configured command runs through sh -c, with a gosec exception whose reason names the operator's config.
@@ -277,10 +277,10 @@ one-write-helper	open	concurrency.md	judge	none	out Q14: atomic-write covers it	
 file-modes	practice	concurrency.md	lint:gosec:^G30[126]:	service,cli	lint	A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
 create-mode	practice	concurrency.md	judge	service,cli		A file that the code creates has mode 0o600, even when it comes from os.Create.
 octal-form	choice	SKILL.md	lint:gocritic:^octalLiteral:	service,cli	lint	A file mode is written in the 0o form.
-claim-excl	practice	concurrency.md	judge	none		A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
-refuse-symlink	practice	concurrency.md	judge	none		A symlink in the place of an expected file or folder is an error that names the symlink.
+claim-excl	practice	concurrency.md	judge	none	out Q14: no task meets it	A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
+refuse-symlink	practice	concurrency.md	judge	none	out Q14: no task meets it	A symlink in the place of an expected file or folder is an error that names the symlink.
 embed-assets	choice	storage.md	judge	service,client	text	Default files, templates, schemas and SQL are compiled into the binary through //go:embed.
-embed-copy	practice	concurrency.md	judge	none		Embedded data goes out of a function only as a copy.
+embed-copy	practice	concurrency.md	judge	none	out Q14: no task meets it	Embedded data goes out of a function only as a copy.
 file-watch	open	concurrency.md	judge	none	out Q14: no task meets it	A file watch uses github.com/fsnotify/fsnotify or a poll of the modification time, and a change counts only after the file is stable.
 # HTTP services
 route-groups	open	http.md	judge	service	kept 9/10 service 2026-12-05	Routes go into groups through Mount, Route or Group, and the middleware of one route comes through With.
@@ -501,9 +501,9 @@ library-setup-panic	choice	library.md	judge	library	text	A library panics only o
 func-type-adapter	open	library.md	judge	none	out Q14: a style with no defect	A library keeps its interfaces to one method and pairs each with a function type adapter named XxxFunc.
 library-log-rarely	choice	library.md	judge	library	text	A library seldom logs, puts the level in the text, and mostly returns errors.
 library-no-secret-log	practice	library.md	judge	library		A library logs no secret, no token and no URL with credentials in it.
-library-context-variant	practice	library.md	judge	none		A library keeps an old signature and adds an XxxContext variant to give it a context.
+library-context-variant	practice	library.md	judge	none	out Q14: no task meets it	A library keeps an old signature and adds an XxxContext variant to give it a context.
 multi-error-unwrap	practice	library.md	judge	library		An error type that groups several errors has an Unwrap method that returns them all.
-library-compat	practice	library.md	judge	none		Within a major version no exported signature changes: a new name comes in, and the old one turns into a Deprecated wrapper over it.
+library-compat	practice	library.md	judge	none	out Q14: no task meets it	Within a major version no exported signature changes: a new name comes in, and the old one turns into a Deprecated wrapper over it.
 library-v2	open	release.md	judge	none		A new major version lives in v2/, with a go.mod and a CI of its own.
 safe-default	practice	library.md	judge	library		A library defaults to the safe behavior and gives the unsafe one a name that warns.
 library-ci-stable	open	release.md	judge	none		The CI of a library reads the Go version from go.mod and runs stable Go too.
