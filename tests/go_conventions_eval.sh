@@ -177,9 +177,8 @@ else
   [ "$runs" -ge 1 ] 2>/dev/null && [ "$jobs" -ge 1 ] 2>/dev/null || usage
   case $task in
     service) pos=$fixtures/reference start= ;;
-    cli) pos=$fixtures/judge/cli-positive start= ;;
+    cli | library) pos=$fixtures/judge/$task-positive start= ;;
     client) pos=$fixtures/judge/client-positive start=$fixtures/reference ;;
-    library) pos=$fixtures/judge/library-positive start= ;;
     *) echo "usage: TASK is service, cli, client or library, not '$task'" >&2; exit 2 ;;
   esac
   ask=$(cat "$fixtures/tasks/$task.txt")

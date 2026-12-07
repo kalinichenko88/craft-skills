@@ -41,11 +41,11 @@ cost() {
 # with no such write. The moment of a .go file, by the file as it is in
 # <tree> at the end of the run: one with a func main(), a _test.go file, one
 # that imports net/http, one that imports database/sql, sqlx or a SQL driver,
-# and one with a go statement, a wg.Go or g.Go call, a chan, an import of
-# sync, sync/atomic, errgroup or os/exec, or a call that creates or writes a
-# file. The moment of library.md is the first write of any .go file, in a
-# tree with no func main() outside testdata/ and a folder whose name starts
-# with _, as _example/, which the go tool leaves out. A read is a Read of the file in
+# and one with a go statement, a wg.Go or g.Go call, a chan, or an import of
+# context, net/http, sync, sync/atomic, errgroup or os/exec. The moment of
+# library.md is the first write of any .go file, in a tree with no func
+# main() outside testdata/ and a folder whose name starts with _, as
+# _example/, which the go tool leaves out. A read is a Read of the file in
 # go-conventions/, or a Bash call that names the file, also through a
 # variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
 # with sed -i, perl -i or python each .go file that it names. A path that is
@@ -83,7 +83,7 @@ reads() {
       i = index(p, "/" name "/"); if (i) p = substr(p, i + length(name) + 2)
       p = locate(p); f = tree "/" p
       if (p ~ /_test\.go$/) moment("tests")
-      moment("library")
+      if (!program) moment("library")
       while ((getline line < f) > 0) {
         if (line ~ /^func main\(\)/) moment("program")
         if (line ~ /"net\/http"/) moment("http")
@@ -94,7 +94,6 @@ reads() {
       close(f)
     }
     END {
-      if (program) delete first["library"]
       printf "program.md %s, tests.md %s, http.md %s, storage.md %s, concurrency.md %s, library.md %s\n",
         of("program"), of("tests"), of("http"), of("storage"), of("concurrency"), of("library")
     }'
