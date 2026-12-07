@@ -198,7 +198,8 @@ got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-instal
 # read it, before a Python edit of main.go, as the pilot of client made one,
 # a _test.go file before the
 # Read of tests.md, a Read of http.md before an Edit of a file that imports
-# net/http, and a Bash write of a store, by a path in the run's folder, with
+# net/http, which is the moment of concurrency.md too, with no read of it,
+# and a Bash write of a store, by a path in the run's folder, with
 # no read of storage.md before it.
 use() { jq -cn --arg n "$1" --argjson i "$2" '{type: "assistant", message: {content: [{type: "tool_use", name: $n, input: $i}]}}'; }
 run=$tmp/reads/client-1
@@ -218,13 +219,13 @@ skill=/plugin/skills/go-conventions
   use Bash '{"command": "cat > store.go <<EOF"}'
 } >"$tmp/reads.jsonl"
 got=$(reads "$tmp/reads.jsonl" "$run")
-[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md -, library.md -' ] ||
+[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md no, library.md -' ] ||
   fail 'reads gives other reads of the side files' "$got"
 
 # reads: a Python edit of a store by a path from the folder that a cd went to,
 # as a run of client made one on 2026-12-06, after a Read of storage.md, then
 # a write of a server through ../, as a run of service made one, before a read
-# of http.md.
+# of http.md and of concurrency.md.
 run=$tmp/reads/client-2
 mkdir -p "$run/internal/sqlite" "$run/internal/api"
 printf 'package sqlite\n\nimport "database/sql"\n' >"$run/internal/sqlite/store.go"
@@ -235,7 +236,7 @@ printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
   use Bash '{"command": "cat > ../api/api.go <<EOF"}'
 } >"$tmp/reads-cd.jsonl"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md -, library.md no' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md no, library.md no' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
 
 # reads: the first write of a moment decides it, also when a write after the
@@ -258,7 +259,7 @@ printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
   use Write '{"file_path": "/work/client-3/x_test.go"}'
 } >"$tmp/reads-first.jsonl"
 got=$(reads "$tmp/reads-first.jsonl" "$run")
-[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md -, library.md -' ] ||
+[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md no, library.md -' ] ||
   fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
 
 # reads: a Read of concurrency.md before a write of a goroutine and an edit of

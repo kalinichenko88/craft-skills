@@ -1,8 +1,8 @@
-# Goroutines, contexts, processes and files
+# Goroutines, contexts and processes
 
-Read this before you write or change a file with a `go` statement, a
-channel or a type of `sync`, or a file that imports `os/exec` or writes
-files.
+Read this before you write or change a file that imports `context`,
+`net/http`, `os/exec`, `sync` or `golang.org/x/sync/errgroup`, or that has a
+`go` statement or a channel.
 
 1. A context goes into each call as an argument, and no struct keeps one.
    A struct with a context ties each of its calls to the life of one
@@ -14,12 +14,14 @@ files.
    `http.DefaultClient`, waits for an answer with no limit: the docs of
    `net/http` say "A Timeout of zero means no timeout."
 4. Parallel work has a limit: a buffered channel as a semaphore, or the
-   `SetLimit` of `golang.org/x/sync/errgroup` when the first error must
-   stop the rest. With no limit, the work starts a goroutine, a process or
+   `SetLimit` of a group of `golang.org/x/sync/errgroup`. When the first
+   error must stop the rest, the group comes from `errgroup.WithContext`:
+   its context ends at the first error, and each function returns when
+   that context ends. With no limit, the work starts a goroutine, a process or
    a connection for each item of its input at once.
 5. Retries go through one helper of the module, not a loop that each
-   caller copies. The pause before each try doubles up to a limit, and the
-   wait ends with the context. In a loop that runs for the life of the
+   caller copies. The pause before each try doubles up to a limit. In a
+   loop that runs for the life of the
    program, as a reconnect, the pause goes back to its first value after a
    period with no failure.
 6. At start, the program finds each outside tool that it runs with
@@ -27,7 +29,7 @@ files.
    with an error that names the tool. A missing optional tool turns its
    feature off with one warning, not with an error at each use.
 7. A child process runs in a process group of its own, with `Setpgid` in
-   its `SysProcAttr`, and the end of the context stops the whole group,
+   its `SysProcAttr`, in a file with `//go:build unix`, and the end of the context stops the whole group,
    through a `cmd.Cancel` that signals the group, as
    `syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)`. A child that is a
    shell or a tool starts children of its own, and a signal to the child

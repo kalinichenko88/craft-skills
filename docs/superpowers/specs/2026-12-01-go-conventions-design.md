@@ -421,6 +421,13 @@ help with practices that a model does not know, and cost about 20% more).
     constructor and the options of a library in place of the rule of the
     input, which holds for the input from outside the program, as a flag,
     a config or a request (the person's answer).
+  - The review of the text before the runs widened the moment of
+    `concurrency.md` to a file that imports `context` or `net/http`: the
+    client of `client-positive`, where `no-ctx-field` and `client-timeout`
+    hold, has no goroutine, no channel and no `sync`. It dropped the files that the code
+    writes from the moment, as each line of the files is `kept` or `lint`.
+    The moment of `library.md` is a module with no `main` package, the sign
+    that the eval counts (my call).
 
 ## Approaches
 
@@ -475,9 +482,9 @@ and the lens that reads find it the same way (ADR 0009, step 7). The plan:
 | Each write or edit of a `main` package | `program.md` |
 | A file that imports `net/http` | `http.md` |
 | A file that imports `database/sql`, `sqlx` or a SQL driver | `storage.md` |
-| A `go` statement, a channel or a `sync` type; a file that imports `os/exec` or writes files | `concurrency.md` |
+| A file that imports `context`, `net/http`, `os/exec`, `sync` or `golang.org/x/sync/errgroup`, or has a `go` statement or a channel | `concurrency.md` |
 | A `_test.go` file | `tests.md` |
-| A module that other modules import | `library.md` |
+| A library: a module with no `main` package | `library.md` |
 | A Makefile, a workflow, a Dockerfile, a GoReleaser config or a tag | `release.md` |
 
 A row comes in the pull request that adds its side file.

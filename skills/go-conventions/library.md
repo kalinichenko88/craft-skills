@@ -1,6 +1,7 @@
 # A library
 
-Read this before you write or change a module that other modules import.
+Read this before you write or change a library: a module with no `main`
+package, for other modules to import.
 
 1. The `go` line of `go.mod` names the release before the newest one, as
    `go 1.26.0` while Go 1.27 is the newest, and goes up only when a
@@ -22,10 +23,8 @@ Read this before you write or change a module that other modules import.
    its default.
 6. The constructor and the options forgive a bad value: a nil gets the
    default, and a number out of range goes to the nearest end of the range.
-   An option fails only on a value that would corrupt the state. This rule
-   holds for the constructor and the options of a library in place of the
-   rule of *Input* in `SKILL.md`, which holds for the input from outside
-   the program, as a flag, a config or a request.
+   An option panics, as step 7 says, only on a value that would corrupt
+   the state. This step holds in place of *Input* in `SKILL.md`.
 7. The library panics only on misuse at setup, as a required value that is
    empty, and never on an input at run time. The message names the package
    and the fix, as `store: Open got an empty path: pass the path of the

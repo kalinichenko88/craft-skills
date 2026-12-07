@@ -20,7 +20,8 @@ it and says so.
 - **The stack.** go-flags for the settings of a program; lgr, v0.12.4 or
   later, as the logger of a service or a daemon, and no logger in a CLI
   tool; routegroup, rest and tollbooth for the routes, the middleware and
-  the rate limit of a service; sqlx for SQL; testify for tests, and moq for
+  the rate limit of a service; sqlx for SQL; errgroup for parallel work
+  that the first error stops; testify for tests, and moq for
   their mocks, in a `mocks/` folder beside the package of each interface,
   or in a `_test.go` file of that package where `mocks/` gives an import
   cycle.
@@ -54,7 +55,7 @@ it and says so.
   busy timeout, one connection and a lock in a SQLite store, a retry of a
   locked write, unexported row structs, and the schema and the other files
   of the program in the binary through `//go:embed`.
-- **Goroutines, contexts, processes and files.** `concurrency.md`: a
+- **Goroutines, contexts and processes.** `concurrency.md`: a
   context as an argument and never in a struct, each time limit as an
   option with a safe default, a timeout on each HTTP client, a limit on
   parallel work, one retry helper with a pause that doubles, the outside

@@ -28,12 +28,12 @@
 11693 skills/github/SKILL.md
 15846 skills/github/take-in.md
 6468 skills/github/tracker.md
-2283 skills/go-conventions/concurrency.md
+2450 skills/go-conventions/concurrency.md
 2254 skills/go-conventions/http.md
-2337 skills/go-conventions/library.md
+2239 skills/go-conventions/library.md
 1017 skills/go-conventions/program.md
-13694 skills/go-conventions/SKILL.md
-1600 skills/go-conventions/storage.md
+13859 skills/go-conventions/SKILL.md
+1591 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md
 4717 skills/product/reader.md
 12008 skills/product/SKILL.md

@@ -89,7 +89,7 @@ reads() {
         if (line ~ /"net\/http"/) moment("http")
         if (line ~ /"database\/sql"|jmoiron\/sqlx|modernc\.org\/sqlite|mattn\/go-sqlite3|jackc\/pgx|lib\/pq|go-sql-driver\/mysql/) moment("storage")
         if (line ~ /^[[:space:]]*go [[:alpha:]_]|\.Go\(|(^|[^[:alnum:]_])chan([^[:alnum:]_]|$)/ ||
-          line ~ /"sync"|"sync\/atomic"|x\/sync\/errgroup|"os\/exec"|os\.(WriteFile|Create|CreateTemp|OpenFile)\(/) moment("concurrency")
+          line ~ /"context"|"net\/http"|"sync"|"sync\/atomic"|x\/sync\/errgroup|"os\/exec"/) moment("concurrency")
       }
       close(f)
     }
