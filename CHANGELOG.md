@@ -6,6 +6,16 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.11.0 - 2026-12-07
+
+### Added
+
+- (go-conventions) add the side files of tests, HTTP and storage, and the eval task client (#578)
+
+### Changed
+
+- (evals) run an eval on GLM-5.4 through claude -p on Z.ai and in the ZCode CLI (#577)
+
 ## 2.10.1 - 2026-12-06
 
 ### Changed
