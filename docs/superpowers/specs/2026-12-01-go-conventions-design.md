@@ -427,9 +427,11 @@ help with practices that a model does not know, and cost about 20% more).
     meets a first error that stops the rest. Step 7 of `concurrency.md` got
     a file for the systems other than Unix, as one run of `cli` with the
     text built for Unix alone. The judge lines `retry-helper` and
-    `process-group` took the words of the text, and five lines of
+    `process-group` took the words of the text, and three lines of
     `concurrency.md` that the library meets got the task `library` (my
-    call).
+    call). A child that reads the terminal stays in the group of the
+    program, as a group of its own stops at its first read of the terminal
+    (my call).
   - `library-forgiving` and the rule of the input in `SKILL.md` conflict:
     one run of `library` returned an error for a negative number that
     `library-forgiving` clamps. Step 6 of `library.md` holds for the

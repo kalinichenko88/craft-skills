@@ -85,6 +85,25 @@ func TestStore_Add(t *testing.T) {
 
 	_, err = closedStore(t).Add(t.Context(), bookmark.Link{URL: "https://example.com"})
 	require.ErrorContains(t, err, "insert the bookmark of https://example.com")
+
+	t.Run("a write that finds the database locked runs again when the lock ends", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "bookmarks.db")
+		st, err := New(t.Context(), path, time.Millisecond)
+		require.NoError(t, err)
+		defer func() { assert.NoError(t, st.Close()) }()
+		// a second store on the file, as another process opens it, holds the lock of a write
+		other, err := New(t.Context(), path, time.Millisecond)
+		require.NoError(t, err)
+		defer func() { assert.NoError(t, other.Close()) }()
+		tx, err := other.db.BeginTxx(t.Context(), nil)
+		require.NoError(t, err)
+		_, err = tx.ExecContext(t.Context(), "DELETE FROM bookmarks")
+		require.NoError(t, err)
+		time.AfterFunc(writeRetries.Pause/2, func() { assert.NoError(t, tx.Rollback()) }) // inside the first pause
+
+		_, err = st.Add(t.Context(), bookmark.Link{URL: "https://example.com"})
+		require.NoError(t, err)
+	})
 }
 
 func TestStore_Get(t *testing.T) {

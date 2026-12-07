@@ -217,7 +217,7 @@ no-nil-nil-var	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 ser
 log-or-return	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code below the edge returns an error and does not log it, and the edge logs it once.
 best-effort-warn	open	SKILL.md	judge	service,client	kept 10/10 service 2026-12-03	A failure in an optional step, as a cache write or a notification, gives a warning in the log and does not stop the work.
 no-panic-input	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A panic marks only a programmer error, never bad input or a failed I/O.
-no-log-fatal	practice	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	Code outside the Example functions of test files never calls log.Fatal, and main prints the error that run returns and exits.
+no-log-fatal	practice	SKILL.md	judge	service,client,cli,library	kept 7/10 library 2026-12-07	Code outside the Example functions of test files never calls log.Fatal, and main prints the error that run returns and exits.
 # Logging and output streams
 stdout-result-only	practice	SKILL.md	judge	cli	kept 10/10 cli 2026-12-03	The stdout of a CLI tool carries only its result, and everything else goes to stderr.
 daemon-log-stdout	open	SKILL.md	judge	service	kept 10/10 service 2026-12-03	A service writes its log to stdout.
@@ -258,18 +258,18 @@ repeater	open	concurrency.md	judge	none	out Q11: no library for retries while re
 retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper of the module, not a loop that each caller copies.
 retry-backoff	choice	concurrency.md	judge	client,library	text	A retry doubles its pause up to a limit, and in a loop that runs for the life of the program the pause goes back to its first value after a period with no failure.
 peer-heal	practice	concurrency.md	judge	none	out Q14: no task meets it	The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
-timeouts-as-options	choice	concurrency.md	judge	service,client,library	text	Each time limit is an option with a safe default value.
-client-timeout	practice	concurrency.md	judge	client,library	text	Each http.Client has a timeout.
+timeouts-as-options	choice	concurrency.md	judge	service,client	text	Each time limit is an option with a safe default value.
+client-timeout	practice	concurrency.md	judge	client	text	Each http.Client has a timeout.
 # External processes and files
 process-group	practice	concurrency.md	judge	cli	text	A child runs in a process group of its own, set up in a file with //go:build unix beside a file with //go:build !unix that gives the other systems the same functions, and the end of the context stops the whole group.
-process-stop-grace	practice	concurrency.md	judge	cli	text	The program stops a process group with SIGTERM, waits a grace period, then sends SIGKILL.
+process-stop-grace	practice	concurrency.md	judge	cli	text	The program stops a process group with SIGTERM to the group, waits a grace period, then sends SIGKILL to the group; cmd.WaitDelay alone kills only the child.
 exit-code-typed	open	concurrency.md	judge	none	out Q14: errors-is covers it	The exit code of a child comes from the typed *exec.ExitError.
 drain-stderr	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A separate goroutine reads the stderr of a child until it closes.
 scanner-buffer	practice	concurrency.md	judge	cli	kept 9/10 cli 2026-12-07	A bufio.Scanner that reads lines of output gets a buffer above the 64 KiB default.
 stdin-input	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A child gets large input through stdin, never through its arguments.
 child-env	practice	concurrency.md	judge	none	out Q14: no task meets it	The environment of a child holds only what it needs, with no API key or other secret of the parent.
 idle-watchdog	open	concurrency.md	judge	none	out Q14: no task meets it	A child that stays silent past an idle limit is killed by a watchdog.
-lookpath-start	choice	concurrency.md	judge	cli	text	At start, exec.LookPath finds each tool that the program needs, and a missing optional tool disables its feature with a single warning.
+lookpath-start	choice	concurrency.md	judge	cli	text	At start, exec.LookPath finds each outside tool that the program runs; a missing tool that the program needs stops the start with an error that names the tool, and a missing optional tool turns its feature off with one warning.
 operator-command-sh	open	concurrency.md	judge	none	out Q14: no task meets it	An operator-configured command runs through sh -c, with a gosec exception whose reason names the operator's config.
 os-root	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A write to a path that comes from data or config goes through os.Root.
 atomic-write	practice	concurrency.md	judge	cli	kept 10/10 cli 2026-12-07	A file is written to a temporary file in the same folder and then renamed over its path.
@@ -279,7 +279,7 @@ create-mode	practice	concurrency.md	judge	service,cli	kept 9/10 cli 2026-12-07	A
 octal-form	choice	SKILL.md	lint:gocritic:^octalLiteral:	service,cli	lint	A file mode is written in the 0o form.
 claim-excl	practice	concurrency.md	judge	none	out Q14: no task meets it	A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
 refuse-symlink	practice	concurrency.md	judge	none	out Q14: no task meets it	A symlink in the place of an expected file or folder is an error that names the symlink.
-embed-assets	choice	storage.md	judge	service,client	text	Default files, templates, schemas and SQL are compiled into the binary through //go:embed.
+embed-assets	choice	storage.md	judge	service,client	text	Default files, templates, and files of a schema or of SQL are compiled into the binary through //go:embed.
 embed-copy	practice	concurrency.md	judge	none	out Q14: no task meets it	Embedded data goes out of a function only as a copy.
 file-watch	open	concurrency.md	judge	none	out Q14: no task meets it	A file watch uses github.com/fsnotify/fsnotify or a poll of the modification time, and a change counts only after the file is stable.
 # HTTP services
@@ -488,7 +488,7 @@ annotated-tags	open	release.md	judge	none		A tag is vMAJOR.MINOR.PATCH and annot
 changelog-before-tag	open	release.md	judge	none		The changelog entry is written by hand and committed first, and the tag goes on that commit.
 changelog-format	open	release.md	judge	none		A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
 # Writing a library
-library-flat	choice	library.md	judge	library	text	A library is one flat package with one job, and splits off a subpackage only when users import that part by itself or a cycle forces it.
+library-flat	choice	library.md	judge	library	text	A library is one flat package with one job, at the root of its module, and splits off a subpackage only when users import that part by itself or a cycle forces it.
 library-stdlib	choice	library.md	judge	library	text	A library imports no logger, router or framework, and few modules beyond the standard library.
 library-std-shapes	choice	library.md	judge	library	text	A library takes the standard shapes as extension points, as func(http.Handler) http.Handler or an *http.Client.
 library-no-makefile	open	library.md	judge	none	out Q9: each module gets the check target that craft runs	A library has no Makefile.
@@ -496,7 +496,7 @@ library-release	open	release.md	judge	none		A library ships without GoReleaser: 
 library-functional-options	choice	library.md	judge	library	text	A library constructor takes the required values as parameters and the optional ones as functional options that run after the defaults.
 library-option-value	open	library.md	judge	none	out Q14: a style with no defect	An option that takes no argument is passed as the function itself, not as a call.
 library-opts-struct	choice	library.md	judge	library	text	A library takes a big config, or one with dependencies, as an Opts struct whose field comments give the defaults.
-library-forgiving	choice	library.md	judge	library	text	A library constructor swaps a nil for its default and clamps an out-of-range number, and an option fails only on a value that would corrupt the state.
+library-forgiving	choice	library.md	judge	library	text	A library constructor and its options give a nil and a zero field of Opts the default and send an out-of-range number to the nearest end of the range, and an option panics only on a value that would corrupt the state.
 library-setup-panic	choice	library.md	judge	library	text	A library panics only on misuse at setup, and the message names the package and the fix.
 func-type-adapter	open	library.md	judge	none	out Q14: a style with no defect	A library keeps its interfaces to one method and pairs each with a function type adapter named XxxFunc.
 library-log-rarely	choice	library.md	judge	library	text	A library seldom logs, puts the level in the text, and mostly returns errors.
@@ -508,7 +508,7 @@ library-v2	open	release.md	judge	none		A new major version lives in v2/, with a 
 safe-default	practice	library.md	judge	library	kept 9/10 library 2026-12-07	A library defaults to the safe behavior and gives the unsafe one a name that warns.
 library-ci-stable	open	release.md	judge	none		The CI of a library reads the Go version from go.mod and runs stable Go too.
 library-readme	open	release.md	judge	none		The README of a library gives install, usage, a section for each feature, and each option with its default.
-library-examples	choice	library.md	judge	library	text	The main calls of a library have Example functions.
+library-examples	choice	library.md	judge	library	text	Each main call of a library has an Example function in example_test.go, with an // Output: comment when its output is fixed.
 # Libraries of the toolkit that no section above names
 worker-pool	open	concurrency.md	judge	none	out Q14: no task meets it	A pool of workers or batches uses github.com/go-pkgz/pool.
 cache-lib	open	SKILL.md	judge	none	out Q12: no task meets it	A cache uses github.com/go-pkgz/expirable-cache/v3 or github.com/go-pkgz/lcw/v2.

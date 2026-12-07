@@ -285,4 +285,27 @@ got=$(reads "$tmp/reads-library.jsonl" "$run")
 [ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -' ] ||
   fail 'reads gives a moment of library.md to a program in cmd/tool/' "$got"
 
+# reads: each sign of the row of concurrency.md in SKILL.md sets its moment
+# alone, and a file with none of them sets none; a main package in testdata/
+# leaves the tree a library; and a Bash call that names library.md reads it.
+run=$tmp/reads/sign
+for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import "context"' 'import "net/http"' \
+  'import "sync"' 'import "golang.org/x/sync/errgroup"' 'import "os/exec"' 'import "strings"'; do
+  rm -rf "$run"
+  mkdir -p "$run/testdata/tool"
+  printf 'package hook\n\n%b\n' "$sign" >"$run/hook.go"
+  printf 'package main\n\nfunc main() {}\n' >"$run/testdata/tool/main.go"
+  {
+    use Bash "{\"command\": \"cat $skill/library.md\"}"
+    use Write '{"file_path": "/work/sign/hook.go"}'
+  } >"$tmp/reads-sign.jsonl"
+  want='concurrency.md no, library.md yes'
+  [ "$sign" != 'import "strings"' ] || want='concurrency.md -, library.md yes'
+  got=$(reads "$tmp/reads-sign.jsonl" "$run")
+  case $got in
+    *", $want") ;;
+    *) fail "reads gives another moment of concurrency.md for '$sign', or misses library.md read through Bash in a library with a main package in testdata/" "$got" ;;
+  esac
+done
+
 echo 'go_conventions_cases_test: ok'

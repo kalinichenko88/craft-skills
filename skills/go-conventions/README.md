@@ -356,10 +356,9 @@ the text puts both through one package, `internal/retry`. After the runs,
 step 7 of `concurrency.md` and the judge line `process-group` got a file for
 the systems other than Unix, beside the file of `Setpgid`: one run of `cli`
 with the text has the file for Unix alone, and does not build for Windows.
-Five lines of `concurrency.md` got the task `library` after the runs too,
-as the library meets them: `client-timeout`, `retry-backoff`,
-`timeouts-as-options`, `cancel-sleep` and `wait-select-ctx`. The batch of
-`library` did not count them.
+Three lines of `concurrency.md` got the task `library` after the runs too,
+as the library meets them: `retry-backoff`, `cancel-sleep` and
+`wait-select-ctx`. The batch of `library` did not count them.
 
 One `kept` line broke in 3 of 10 runs with the text, and went to the person
 (rule 3): `no-log-fatal`, 3 in `library`, and 4 after a read of the code,
@@ -382,8 +381,8 @@ task or more with this text:
 Of the lines of the inventory, 147 now have the result `kept`, with no
 sentence: no task broke them in 3 of 10 runs, but for `doc-exported`, 3 in
 `client`, and `no-log-fatal`, 3 in `library`, which broke until the person
-narrowed their rule. 88 got the result on 2026-12-03, 37 on 2026-12-05, 9 on
-2026-12-06 and 13 on 2026-12-07. The list of pull request 4 took out three
+narrowed their rule. 87 got the result on 2026-12-03, 37 on 2026-12-05, 9 on
+2026-12-06 and 14 on 2026-12-07. The list of pull request 4 took out three
 that the base broke: `modern-cmp-or`, `package-doc-place` and
 `internal-test-package`.
 

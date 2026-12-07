@@ -41,8 +41,8 @@ rules of the inventory, and Q14.
 
 1. The agent does not read a new side file at its moment: the logs show the
    read of `concurrency.md` before the first write of a file with a `go`
-   statement, a channel, a `sync` import, `os/exec` or a write of a file,
-   and of `library.md` before the first write of a `.go` file of a module
+   statement, a channel, or an import of `context`, `net/http`, `sync`,
+   errgroup or `os/exec`, and of `library.md` before the first write of a `.go` file of a module
    with no `main` package.
 2. A `library` run that adds an example program in `_example/` still counts
    as a library, and a `service` or `cli` run with `cmd/<name>/main.go`
@@ -183,10 +183,10 @@ PDR records the licence of each library of the stack.
 
 - [ ] Each file: the choices of Q14 and the failing practices of its
   moment, as ordered rules. A file with none is not made.
-- [ ] Two rows of the table of moments, as the spec gives them: `A go
-  statement, a channel or a sync type; a file that imports os/exec or
-  writes files` for `concurrency.md`, and `A module that other modules
-  import` for `library.md`.
+- [ ] Two rows of the table of moments, as the spec gives them: a file
+  that imports `context`, `net/http`, `os/exec`, `sync` or errgroup, or
+  has a `go` statement or a channel, for `concurrency.md`, and a module
+  with no `main` package for `library.md`.
 - [ ] The sizes, and the flow lines `go-concurrency` and `go-library`;
   `make check` passes.
 - [ ] Commit `feat(go-conventions): add the side files of concurrency and of a library`.
