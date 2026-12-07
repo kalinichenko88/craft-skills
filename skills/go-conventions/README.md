@@ -57,7 +57,7 @@ it and says so.
   files that the program ships in the binary through `//go:embed`.
 - **Goroutines, contexts and processes.** `concurrency.md`: a
   context as an argument and never in a struct, each time limit as an
-  option with a safe default, a timeout on each HTTP client, a limit on
+  option or a setting with a safe default, a timeout on each HTTP client, a limit on
   parallel work, one retry helper with a pause that doubles, the outside
   tools found at start, and a process group for each child, which the
   program stops with SIGTERM, a grace period, then SIGKILL.
@@ -358,7 +358,15 @@ the systems other than Unix, beside the file of `Setpgid`: one run of `cli`
 with the text has the file for Unix alone, and does not build for Windows.
 Three lines of `concurrency.md` got the task `library` after the runs too,
 as the library meets them: `retry-backoff`, `cancel-sleep` and
-`wait-select-ctx`. The batch of `library` did not count them.
+`wait-select-ctx`. The batch of `library` did not count them. Two lines
+that the library meets stay without it, as its positive sample keeps them
+apart from the text: `client-timeout`, as the library takes the
+`*http.Client` of its user as it is, and `timeouts-as-options`, as the
+sample keeps its retry pauses as constants. After the runs, the review also
+gave seven judge lines the words of the text: `timeouts-as-options`,
+`process-stop-grace`, `lookpath-start`, `embed-assets`, `library-flat`,
+`library-forgiving` and `library-examples`. Their counts above come from
+the old words.
 
 One `kept` line broke in 3 of 10 runs with the text, and went to the person
 (rule 3): `no-log-fatal`, 3 in `library`, and 4 after a read of the code,

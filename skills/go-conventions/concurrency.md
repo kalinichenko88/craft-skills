@@ -32,9 +32,7 @@ Read this before you write or change a file that imports `context`,
    group, as a `cmd.Cancel` that runs
    `syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)`. A child that is a
    shell or a tool starts children of its own, and a signal to the child
-   alone leaves them running. A child that reads the terminal, as an editor
-   or a pager, stays in the group of the program: in a group of its own,
-   it stops at its first read of the terminal.
+   alone leaves them running.
 8. To stop a group, the program sends SIGTERM to the group, waits a grace
    period, and then sends SIGKILL to the group. `cmd.WaitDelay` alone does
    not do it: when the delay ends, it kills only the child, with
