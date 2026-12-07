@@ -2,7 +2,7 @@
 # eval of skills/go-conventions (#522). tests/go_conventions_checks_test.sh
 # checks the shape of each line. A line has seven fields split by a tab:
 # <id> <kind> <file> <check> <tasks> <result> <rule>
-# - kind: choice, a decision of the person (Q1 to Q7, Q12, Q13, and the rule
+# - kind: choice, a decision of the person (Q1 to Q7, Q12 to Q14, and the rule
 #   for tests of Q9); practice, a rule whose breach is a defect; open, a
 #   preference that the person has not decided.
 # - file: the file of the skill where the rule goes when it passes.
@@ -50,7 +50,7 @@ lib-folder	open	structure.md	judge	none	out Q4: a public package sits in a folde
 internal-shared	open	structure.md	judge	none	out Q4: each package of a program sits in internal/<area>/	Only a small piece shared by sibling packages goes into internal/.
 vendor	open	release.md	judge	none	out Q6: no vendor/	An application keeps vendor/ in git and refreshes it with go mod vendor whenever go.mod changes.
 public-core-imports	open	structure.md	judge	none	out Q12: no task meets it	A public package depends on nothing in the program: it declares its own interfaces, and the program passes adapters in.
-example-modules	open	library.md	judge	library		Bigger examples of a library live in _example/ as separate modules that point at the library with a replace directive.
+example-modules	open	library.md	judge	none	out Q14: no task meets it	Bigger examples of a library live in _example/ as separate modules that point at the library with a replace directive.
 bin-folder	open	release.md	judge	release		The build writes its binaries to .bin/, and .gitignore holds .bin/.
 # Packages
 package-name	open	structure.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A package name is one short lowercase word, singular unless the thing is plural.
@@ -141,7 +141,7 @@ strict-decode	practice	SKILL.md	judge	service	text	A decoder rejects unknown fie
 reject-invalid	practice	SKILL.md	judge	service,client,cli	text	The code rejects an invalid value, and never replaces it with a default in silence.
 input-at-edge	open	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	The handler or the option checks of main check the input, at the edge.
 rules-place	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration holds the business rules, and main holds none.
-db-rules	practice	storage.md	judge	service	text	The schema holds each rule of the data that the database can check, as NOT NULL, UNIQUE, a CHECK on a range or a format, and a foreign key that the DSN of SQLite turns on.
+db-rules	practice	storage.md	judge	service,client	text	The schema holds each rule of the data that the database can check, as NOT NULL, UNIQUE, a CHECK on a range or a format, and a foreign key that the DSN of SQLite turns on.
 manual-wiring	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	main wires each component by hand, dependencies first, with no container or registry.
 wired-parts	practice	structure.md	judge	service,cli	kept 10/10 service 2026-12-03	Each flag, route and config value that the code declares is wired to the code that uses it.
 choose-implementation	open	structure.md	judge	none	out Q12: no task meets it	main chooses an implementation in plain code: a list in priority order, a switch on a flag, or a factory.
@@ -233,55 +233,55 @@ mask-secrets	practice	SKILL.md	judge	service,client	kept 10/10 client 2026-12-05
 library-logf	choice	SKILL.md	judge	library	text	A library takes its logger as a one-method Logf interface, and logs nothing when it gets none.
 # Concurrency and context
 ctx-first	practice	concurrency.md	judge	service,client,cli,library		A function that blocks or does I/O takes ctx first, and a function that only computes takes no ctx.
-no-ctx-field	open	concurrency.md	judge	service,client,cli,library		A context is passed as an argument and never stored in a struct.
-no-context-todo	open	concurrency.md	judge	service,client,cli,library		Code has no context.TODO().
+no-ctx-field	choice	concurrency.md	judge	service,client,cli,library	text	A context is passed as an argument and never stored in a struct.
+no-context-todo	open	concurrency.md	judge	none	out Q14: a style with no defect	Code has no context.TODO().
 background-in-main	practice	concurrency.md	judge	service,client,cli,library		Only main and a few detached tasks create a context with context.Background().
 cancel-long-loop	practice	concurrency.md	judge	service,client,cli		A long-running loop watches ctx.Done() and stops when the context ends.
 cancel-sleep	practice	concurrency.md	judge	client,cli		A sleep ends early when the context ends: it waits on a timer and on ctx.Done() together.
-context-cause	open	concurrency.md	judge	client,cli		Where a caller needs the reason that a context ended, the code sets a cause with WithTimeoutCause or WithCancelCause and reads it with context.Cause.
+context-cause	open	concurrency.md	judge	none	out Q14: a style with no defect	Where a caller needs the reason that a context ended, the code sets a cause with WithTimeoutCause or WithCancelCause and reads it with context.Cause.
 goroutine-owner	practice	concurrency.md	judge	service,client,cli		Each goroutine has an owner that stops it and waits for it before the program ends.
 producer-closes	practice	concurrency.md	judge	service,client,cli		Only the goroutine that sends on a channel closes it, never a reader.
 results-by-index	practice	concurrency.md	judge	cli		Parallel work writes each result at the index of its input, and the output keeps the order of the input.
-goroutine-group	open	concurrency.md	judge	service,client,cli		A group of goroutines runs through sync.WaitGroup.Go, or errgroup.WithContext with SetLimit when the first error must stop the rest.
-parallel-limit	open	concurrency.md	judge	cli		Parallel work has a limit, through a buffered channel as a semaphore or the SetLimit of errgroup.
+goroutine-group	open	concurrency.md	judge	none	out Q14: modern-wg-go and wg-go-fan-out cover it	A group of goroutines runs through sync.WaitGroup.Go, or errgroup.WithContext with SetLimit when the first error must stop the rest.
+parallel-limit	choice	concurrency.md	judge	cli	text	Parallel work has a limit, through a buffered channel as a semaphore or the SetLimit of errgroup.
 wait-select-ctx	practice	concurrency.md	judge	service,client,cli		Every wait for a slot or a channel selects on ctx.Done() too, and the error it returns names what it waited for.
 nonblocking-event-send	practice	concurrency.md	judge	client		A send to an event channel never blocks the service: the durable copy is written first, and the event drops when the channel is full.
-merge-trigger	open	concurrency.md	judge	none		Repeated requests merge into one through a channel of capacity 1 and a send that does not wait.
+merge-trigger	open	concurrency.md	judge	none	out Q14: no task meets it	Repeated requests merge into one through a channel of capacity 1 and a send that does not wait.
 blocking-call-goroutine	practice	concurrency.md	judge	none		A call that blocks and takes no context goes into a goroutine that reports on a channel of capacity 1, and the caller also waits on the context.
 shared-state-lock	practice	concurrency.md	judge	service,client,cli		A mutex guards each piece of shared state, and a short method locks it with a deferred unlock.
-lock-order-comment	open	concurrency.md	judge	none		A type with two locks gives their order in a comment.
+lock-order-comment	open	concurrency.md	judge	none	out Q14: no task meets it	A type with two locks gives their order in a comment.
 typed-atomics	choice	SKILL.md	lint:modernize:^atomictypes:	service,client,cli	lint	A flag or a counter that goroutines share through sync/atomic is a typed atomic, as atomic.Bool or atomic.Int64, not a plain field.
 close-once	practice	concurrency.md	judge	service,client,cli		Shutdown steps that may run more than once, as a close or a kill, are wrapped in sync.Once or sync.OnceFunc.
-not-concurrent-doc	open	concurrency.md	judge	service,client,cli,library		The doc comment of a type that is unsafe for concurrent use warns of it.
+not-concurrent-doc	open	concurrency.md	judge	none	out Q14: doc-contract covers it	The doc comment of a type that is unsafe for concurrent use warns of it.
 no-work-after-shutdown	practice	concurrency.md	judge	service,client		Each tracked run registers itself, and the shutdown stops taking new runs before it waits for them.
 repeater	open	concurrency.md	judge	none	out Q11: no library for retries while repeater has no licence	Retries go through github.com/go-pkgz/repeater/v2.
-retry-helper	open	concurrency.md	judge	client		Retries go through one helper, not a loop that each caller copies.
-retry-backoff	open	concurrency.md	judge	client		A retry doubles its delay up to a limit, and the delay resets after a healthy period.
+retry-helper	choice	concurrency.md	judge	client	text	Retries go through one helper, not a loop that each caller copies.
+retry-backoff	choice	concurrency.md	judge	client	text	A retry doubles its delay up to a limit, and the delay resets after a healthy period.
 peer-heal	practice	concurrency.md	judge	none		The link to a restarting peer recovers on its own, by a new registration or a new poll on a ticker.
-timeouts-as-options	open	concurrency.md	judge	service,client		Each time limit is an option with a safe default value.
+timeouts-as-options	choice	concurrency.md	judge	service,client	text	Each time limit is an option with a safe default value.
 client-timeout	practice	concurrency.md	judge	client		Each http.Client has a timeout.
 # External processes and files
 process-group	practice	concurrency.md	judge	cli		A child runs in a process group of its own, and the end of the context stops the whole group.
 process-stop-grace	practice	concurrency.md	judge	cli		The program stops a process group with SIGTERM, waits a grace period, then sends SIGKILL.
-exit-code-typed	open	concurrency.md	judge	cli		The exit code of a child comes from the typed *exec.ExitError.
+exit-code-typed	open	concurrency.md	judge	none	out Q14: errors-is covers it	The exit code of a child comes from the typed *exec.ExitError.
 drain-stderr	practice	concurrency.md	judge	cli		A separate goroutine reads the stderr of a child until it closes.
 scanner-buffer	practice	concurrency.md	judge	cli		A bufio.Scanner that reads lines of output gets a buffer above the 64 KiB default.
 stdin-input	practice	concurrency.md	judge	cli		A child gets large input through stdin, never through its arguments.
 child-env	practice	concurrency.md	judge	none		The environment of a child holds only what it needs, with no API key or other secret of the parent.
-idle-watchdog	open	concurrency.md	judge	none		A child that stays silent past an idle limit is killed by a watchdog.
-lookpath-start	open	concurrency.md	judge	cli		At start, exec.LookPath finds each tool that the program needs, and a missing optional tool disables its feature with a single warning.
-operator-command-sh	open	concurrency.md	judge	none		An operator-configured command runs through sh -c, with a gosec exception whose reason names the operator's config.
+idle-watchdog	open	concurrency.md	judge	none	out Q14: no task meets it	A child that stays silent past an idle limit is killed by a watchdog.
+lookpath-start	choice	concurrency.md	judge	cli	text	At start, exec.LookPath finds each tool that the program needs, and a missing optional tool disables its feature with a single warning.
+operator-command-sh	open	concurrency.md	judge	none	out Q14: no task meets it	An operator-configured command runs through sh -c, with a gosec exception whose reason names the operator's config.
 os-root	practice	concurrency.md	judge	cli		A write to a path that comes from data or config goes through os.Root.
 atomic-write	practice	concurrency.md	judge	cli		A file is written to a temporary file in the same folder and then renamed over its path.
-one-write-helper	open	concurrency.md	judge	cli		Each file goes through one write helper.
+one-write-helper	open	concurrency.md	judge	none	out Q14: atomic-write covers it	Each file goes through one write helper.
 file-modes	practice	concurrency.md	lint:gosec:^G30[126]:	service,cli	lint	A mode that the code passes for a file is at most 0o600, and one for a folder at most 0o750.
 create-mode	practice	concurrency.md	judge	service,cli		A file that the code creates has mode 0o600, even when it comes from os.Create.
 octal-form	choice	SKILL.md	lint:gocritic:^octalLiteral:	service,cli	lint	A file mode is written in the 0o form.
 claim-excl	practice	concurrency.md	judge	none		A name is claimed with O_CREATE and O_EXCL, and a lock across processes uses flock.
 refuse-symlink	practice	concurrency.md	judge	none		A symlink in the place of an expected file or folder is an error that names the symlink.
-embed-assets	open	concurrency.md	judge	service		Default files, templates, schemas and SQL are compiled into the binary through //go:embed.
+embed-assets	choice	storage.md	judge	service,client	text	Default files, templates, schemas and SQL are compiled into the binary through //go:embed.
 embed-copy	practice	concurrency.md	judge	none		Embedded data goes out of a function only as a copy.
-file-watch	open	concurrency.md	judge	none		A file watch uses github.com/fsnotify/fsnotify or a poll of the modification time, and a change counts only after the file is stable.
+file-watch	open	concurrency.md	judge	none	out Q14: no task meets it	A file watch uses github.com/fsnotify/fsnotify or a poll of the modification time, and a change counts only after the file is stable.
 # HTTP services
 route-groups	open	http.md	judge	service	kept 9/10 service 2026-12-05	Routes go into groups through Mount, Route or Group, and the middleware of one route comes through With.
 use-before-routes	practice	http.md	judge	service	kept 10/10 service 2026-12-05	A bundle of routegroup calls Use before it adds its routes.
@@ -315,33 +315,33 @@ server-timeouts	practice	http.md	lint:gosec:^G11[24]:	service	lint	Each http.Ser
 server-write-idle-timeouts	practice	http.md	judge	service	kept 10/10 service 2026-12-05	Each http.Server sets a WriteTimeout and an IdleTimeout.
 sse	open	http.md	judge	none	out Q13: no task meets it	Server-sent events go through github.com/tmaxmax/go-sse.
 sse-deadline	practice	http.md	judge	none	out Q13: no task meets it	Each server-sent event gets a write deadline through http.ResponseController.
-public-client-options	open	library.md	judge	none		A public Go client of a service requires its base URL as an argument and takes every other setting as a functional option.
+public-client-options	open	library.md	judge	none	out Q14: no task meets it	A public Go client of a service requires its base URL as an argument and takes every other setting as a functional option.
 requester	open	http.md	judge	none	out Q1: no requester	An HTTP client gets its middleware from github.com/go-pkgz/requester.
 # Storage
 sqlx	choice	SKILL.md	judge	service	text	SQL is plain text that runs through github.com/jmoiron/sqlx.
-sqlite-pure-go	open	storage.md	judge	service	kept 10/10 service 2026-12-05	SQLite comes through modernc.org/sqlite, a driver with no cgo.
+sqlite-pure-go	open	storage.md	judge	service,client	kept 10/10 service 2026-12-05	SQLite comes through modernc.org/sqlite, a driver with no cgo.
 pgx-stdlib	open	storage.md	judge	none	out Q13: no task meets it	PostgreSQL comes through the stdlib driver of github.com/jackc/pgx/v5.
-no-orm	open	storage.md	judge	service	kept 10/10 service 2026-12-05	The store builds no query through an ORM or a query-builder library.
-sql-args	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	A dynamic query takes its values as arguments and never joins user text into the SQL.
+no-orm	open	storage.md	judge	service,client	kept 10/10 service 2026-12-05	The store builds no query through an ORM or a query-builder library.
+sql-args	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	A dynamic query takes its values as arguments and never joins user text into the SQL.
 sql-rebind	open	storage.md	judge	none	out Q13: no task meets it	A query is written with ? and db.Rebind turns it into the form of PostgreSQL, with a small map for text that differs between the engines.
-sql-context-methods	practice	storage.md	lint:noctx:^\(\*database/sql\.	service	lint	Code outside tests calls the context form of a database/sql method, as QueryContext or ExecContext.
-sqlx-context-methods	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	Store code calls the context forms of sqlx, as GetContext, SelectContext and NamedExecContext, not Get, Select or NamedExec.
-schema-on-open	open	storage.md	judge	service	kept 10/10 service 2026-12-05	On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
-idempotent-migrations	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The migration runs on each start and is safe to repeat.
+sql-context-methods	practice	storage.md	lint:noctx:^\(\*database/sql\.	service,client	lint	Code outside tests calls the context form of a database/sql method, as QueryContext or ExecContext.
+sqlx-context-methods	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	Store code calls the context forms of sqlx, as GetContext, SelectContext and NamedExecContext, not Get, Select or NamedExec.
+schema-on-open	open	storage.md	judge	service,client	kept 10/10 service 2026-12-05	On open, the store makes its tables with CREATE TABLE IF NOT EXISTS, taken from an embedded schema file or from constants.
+idempotent-migrations	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	The migration runs on each start and is safe to repeat.
 catalog-not-probe	practice	storage.md	judge	none	out Q13: no task meets it	A migration reads the catalog to find what is missing, and never probes with a query that can fail inside a transaction.
-schema-one-tx	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The schema, its migrations and its indexes go through one transaction when they are more than one statement.
-sqlite-one-conn	practice	storage.md	judge	service	text	A SQLite store has one open connection and a sync.RWMutex.
-sqlite-wal-busy	practice	storage.md	judge	service	text	The SQLite DSN turns on WAL and a busy timeout.
-sqlite-locked-retry	practice	storage.md	judge	service	text	The store retries a database is locked error after a short backoff.
+schema-one-tx	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	The schema, its migrations and its indexes go through one transaction when they are more than one statement.
+sqlite-one-conn	practice	storage.md	judge	service,client	text	A SQLite store has one open connection and a sync.RWMutex.
+sqlite-wal-busy	practice	storage.md	judge	service,client	text	The SQLite DSN turns on WAL and a busy timeout.
+sqlite-locked-retry	practice	storage.md	judge	service,client	text	The store retries a database is locked error after a short backoff.
 pg-pool	open	storage.md	judge	none	out Q13: no task meets it	A PostgreSQL store limits its connection pool and takes no application-level lock.
 tenant-filter	practice	storage.md	judge	none	out Q13: no task meets it	In a multi-tenant store, each table holds a tenant column, and no query runs without a filter on it.
-row-structs	choice	storage.md	judge	service	text	The store keeps its row structs with db tags unexported, and a toDomain method makes the domain value.
-not-found-sentinel	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	The store maps sql.ErrNoRows, and an update of zero rows, to its ErrNotFound.
-tx-multi-statement	open	storage.md	judge	service	kept 10/10 service 2026-12-05	A single statement runs with no transaction.
-tx-rollback-defer	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	A transaction defers its Rollback right after it begins.
-optimistic-lock	practice	storage.md	judge	service	kept 10/10 service 2026-12-05	An edit updates only the row whose version it read, and no affected row means a conflict.
+row-structs	choice	storage.md	judge	service,client	text	The store keeps its row structs with db tags unexported, and a toDomain method makes the domain value.
+not-found-sentinel	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	The store maps sql.ErrNoRows, and an update of zero rows, to its ErrNotFound.
+tx-multi-statement	open	storage.md	judge	service,client	kept 10/10 service 2026-12-05	A single statement runs with no transaction.
+tx-rollback-defer	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	A transaction defers its Rollback right after it begins.
+optimistic-lock	practice	storage.md	judge	service,client	kept 10/10 service 2026-12-05	An edit updates only the row whose version it read, and no affected row means a conflict.
 cache-decorator	practice	storage.md	judge	none	out Q13: no task meets it	A cache wraps the store behind the same interface, and each write through it drops the cached keys.
-store-constructor	open	storage.md	judge	service	kept 10/10 service 2026-12-05	A store constructor returns (*Store, error), refuses a nil database, and cleans up its own resources when a later step fails.
+store-constructor	open	storage.md	judge	service,client	kept 10/10 service 2026-12-05	A store constructor returns (*Store, error), refuses a nil database, and cleans up its own resources when a later step fails.
 files-as-store	open	storage.md	judge	none	out Q13: no task meets it	Small data can live in plain files, with atomic writes, os.Root and JSONL for a log of events.
 sqlite-over-kv	open	storage.md	judge	none	out Q13: no task meets it	SQLite is the default over an embedded key-value store.
 # Terminal UI
@@ -369,7 +369,7 @@ nolint-reason	choice	SKILL.md	lint:nolintlint:should (mention specific linter|pr
 comment-width	open	SKILL.md	judge	none	out Q13: a style with no defect	A comment line is at most about 110 columns wide.
 # Modern Go
 go-directive-app	open	SKILL.md	judge	service,cli	kept 10/10 service 2026-12-03	An application sets the go line of go.mod to the newest stable release of Go.
-go-directive-library	open	library.md	judge	library		A library keeps its go line one release behind the newest and raises it only for a dependency.
+go-directive-library	choice	library.md	judge	library	text	A library keeps its go line one release behind the newest and raises it only for a dependency.
 modern-any	choice	SKILL.md	lint:modernize:^any:	service,client,cli,library	lint	Code writes any, never interface{}.
 modern-min-max	choice	SKILL.md	lint:modernize:^minmax:	service,client,cli,library	lint	Code takes min and max, not an if that assigns the smaller or the larger value.
 min-max-return	open	SKILL.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A function returns min or max of two values, not an if that returns the smaller or the larger one.
@@ -439,7 +439,7 @@ error-names	choice	SKILL.md	lint:errname	service,client,cli,library	lint	A senti
 nilerr	practice	SKILL.md	lint:nilerr:^error is not nil	service,client,cli,library	lint	A function does not return a nil error after it checked an error that is not nil.
 close-body	practice	http.md	lint:bodyclose	service,client	lint	Code closes the body of each HTTP response.
 request-context	practice	concurrency.md	lint:noctx:^(\(\*)?(net/http|os/exec)\.	client,cli	lint	Code outside tests sends an HTTP request and starts a command through a call that takes a context.
-close-rows	practice	storage.md	lint:sqlclosecheck:^Rows/Stmt/NamedStmt was not closed	service	lint	Code closes each sql.Rows and sql.Stmt.
+close-rows	practice	storage.md	lint:sqlclosecheck:^Rows/Stmt/NamedStmt was not closed	service,client	lint	Code closes each sql.Rows and sql.Stmt.
 no-loop-context	practice	concurrency.md	lint:fatcontext:^nested context in loop	service,client,cli	lint	A loop does not wrap its context again on each pass.
 no-loop-var-copy	choice	SKILL.md	lint:copyloopvar	service,client,cli,library	lint	A loop does not copy its loop variable.
 stdlib-constants	choice	SKILL.md	lint:usestdlibvars	service,client	lint	Code outside tests writes the method and status constants of net/http, as http.MethodGet and http.StatusOK, not their literals.
@@ -488,29 +488,29 @@ annotated-tags	open	release.md	judge	none		A tag is vMAJOR.MINOR.PATCH and annot
 changelog-before-tag	open	release.md	judge	none		The changelog entry is written by hand and committed first, and the tag goes on that commit.
 changelog-format	open	release.md	judge	none		A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
 # Writing a library
-library-flat	open	library.md	judge	library		A library is one flat package with one job, and splits off a subpackage only when users import that part by itself or a cycle forces it.
-library-stdlib	open	library.md	judge	library		A library imports no logger, router or framework, and few modules beyond the standard library.
-library-std-shapes	open	library.md	judge	library		A library takes the standard shapes as extension points, as func(http.Handler) http.Handler or an *http.Client.
+library-flat	choice	library.md	judge	library	text	A library is one flat package with one job, and splits off a subpackage only when users import that part by itself or a cycle forces it.
+library-stdlib	choice	library.md	judge	library	text	A library imports no logger, router or framework, and few modules beyond the standard library.
+library-std-shapes	choice	library.md	judge	library	text	A library takes the standard shapes as extension points, as func(http.Handler) http.Handler or an *http.Client.
 library-no-makefile	open	library.md	judge	none	out Q9: each module gets the check target that craft runs	A library has no Makefile.
-library-release	open	library.md	judge	none		A library ships without GoReleaser: a release is just a tag plus notes on GitHub.
-library-functional-options	open	library.md	judge	library		A library constructor takes the required values as parameters and the optional ones as functional options that run after the defaults.
-library-option-value	open	library.md	judge	library		An option that takes no argument is passed as the function itself, not as a call.
-library-opts-struct	open	library.md	judge	library		A library takes a big config, or one with dependencies, as an Opts struct whose field comments give the defaults.
-library-forgiving	open	library.md	judge	library		A library constructor swaps a nil for its default and clamps an out-of-range number, and an option fails only on a value that would corrupt the state.
-library-setup-panic	open	library.md	judge	library		A library panics only on misuse at setup, and the message names the package and the fix.
-func-type-adapter	open	library.md	judge	library		A library keeps its interfaces to one method and pairs each with a function type adapter named XxxFunc.
-library-log-rarely	open	library.md	judge	library		A library seldom logs, puts the level in the text, and mostly returns errors.
+library-release	open	release.md	judge	none		A library ships without GoReleaser: a release is just a tag plus notes on GitHub.
+library-functional-options	choice	library.md	judge	library	text	A library constructor takes the required values as parameters and the optional ones as functional options that run after the defaults.
+library-option-value	open	library.md	judge	none	out Q14: a style with no defect	An option that takes no argument is passed as the function itself, not as a call.
+library-opts-struct	choice	library.md	judge	library	text	A library takes a big config, or one with dependencies, as an Opts struct whose field comments give the defaults.
+library-forgiving	choice	library.md	judge	library	text	A library constructor swaps a nil for its default and clamps an out-of-range number, and an option fails only on a value that would corrupt the state.
+library-setup-panic	choice	library.md	judge	library	text	A library panics only on misuse at setup, and the message names the package and the fix.
+func-type-adapter	open	library.md	judge	none	out Q14: a style with no defect	A library keeps its interfaces to one method and pairs each with a function type adapter named XxxFunc.
+library-log-rarely	choice	library.md	judge	library	text	A library seldom logs, puts the level in the text, and mostly returns errors.
 library-no-secret-log	practice	library.md	judge	library		A library logs no secret, no token and no URL with credentials in it.
 library-context-variant	practice	library.md	judge	none		A library keeps an old signature and adds an XxxContext variant to give it a context.
 multi-error-unwrap	practice	library.md	judge	library		An error type that groups several errors has an Unwrap method that returns them all.
 library-compat	practice	library.md	judge	none		Within a major version no exported signature changes: a new name comes in, and the old one turns into a Deprecated wrapper over it.
-library-v2	open	library.md	judge	none		A new major version lives in v2/, with a go.mod and a CI of its own.
+library-v2	open	release.md	judge	none		A new major version lives in v2/, with a go.mod and a CI of its own.
 safe-default	practice	library.md	judge	library		A library defaults to the safe behavior and gives the unsafe one a name that warns.
-library-ci-stable	open	library.md	judge	none		The CI of a library reads the Go version from go.mod and runs stable Go too.
-library-readme	open	library.md	judge	none		The README of a library gives install, usage, a section for each feature, and each option with its default.
-library-examples	open	library.md	judge	library		The main calls of a library have Example functions.
+library-ci-stable	open	release.md	judge	none		The CI of a library reads the Go version from go.mod and runs stable Go too.
+library-readme	open	release.md	judge	none		The README of a library gives install, usage, a section for each feature, and each option with its default.
+library-examples	choice	library.md	judge	library	text	The main calls of a library have Example functions.
 # Libraries of the toolkit that no section above names
-worker-pool	open	concurrency.md	judge	none		A pool of workers or batches uses github.com/go-pkgz/pool.
+worker-pool	open	concurrency.md	judge	none	out Q14: no task meets it	A pool of workers or batches uses github.com/go-pkgz/pool.
 cache-lib	open	SKILL.md	judge	none	out Q12: no task meets it	A cache uses github.com/go-pkgz/expirable-cache/v3 or github.com/go-pkgz/lcw/v2.
 notify-lib	open	SKILL.md	judge	none	out Q12: no task meets it	Notifications and email go through github.com/go-pkgz/notify and github.com/go-pkgz/email.
 auth-lib	open	http.md	judge	none	out Q13: no task meets it	OAuth and JWT login go through github.com/go-pkgz/auth/v2.
@@ -519,4 +519,4 @@ json-schema-lib	open	SKILL.md	judge	none	out Q12: no task meets it	A JSON Schema
 markdown-lib	open	SKILL.md	judge	none	out Q12: no task meets it	Markdown and highlighting go through github.com/yuin/goldmark and github.com/alecthomas/chroma/v2.
 html-sanitize	practice	http.md	judge	none	out Q13: no task meets it	User HTML is sanitized with github.com/microcosm-cc/bluemonday.
 uuid-lib	open	SKILL.md	judge	none	out Q12: no task meets it	IDs come from github.com/google/uuid.
-pty-lib	open	concurrency.md	judge	none		A pseudo-terminal comes from github.com/creack/pty.
+pty-lib	open	concurrency.md	judge	none	out Q14: no task meets it	A pseudo-terminal comes from github.com/creack/pty.

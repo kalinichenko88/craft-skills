@@ -367,6 +367,35 @@ help with practices that a model does not know, and cost about 20% more).
     the text. The lines of `storage.md` count only in `service`: pull
     request 4 gives them the task `client` too, to measure what the missed
     read breaks (the person's answer).
+- **Q14 The list of pull request 4** (2026-12-07). The person decided the 38
+  `open` lines of `concurrency.md` and `library.md` that had no result, with
+  the counts of the runs of 2026-12-06 with the text of pull request 3: 10 of
+  `service` and 10 of `client`.
+  - 17 lines became `choice`. In `concurrency.md`: `no-ctx-field`, which
+    `client` broke in 7 of 10 runs; `timeouts-as-options`, which `service`
+    broke in 9 and `client` in 5; `parallel-limit`, `retry-helper`,
+    `retry-backoff` and `lookpath-start`. `embed-assets` goes into
+    `storage.md`, at the moment of the schema, with the task `client` as the
+    other lines of that file (my call): no row of the table of moments is a
+    file that a program ships. In `library.md`: `go-directive-library`,
+    `library-flat`, `library-stdlib`, `library-std-shapes`,
+    `library-functional-options`, `library-opts-struct`, `library-forgiving`,
+    `library-setup-panic`, `library-log-rarely` and `library-examples`.
+  - 17 lines went `out`. Other lines cover four of them: `modern-wg-go` and
+    `wg-go-fan-out` cover `goroutine-group`, `errors-is` covers
+    `exit-code-typed`, `atomic-write` covers `one-write-helper`, and
+    `doc-contract` covers `not-concurrent-doc`. Four are a style with no
+    defect: `no-context-todo`, `context-cause`, `library-option-value` and
+    `func-type-adapter`. No task meets nine: a merge of repeated requests,
+    two locks in one type, a watchdog of a silent child, a command from the
+    operator's config, a watch of a file, a pool of workers, a
+    pseudo-terminal, the big examples of a library, and a public client of a
+    service.
+  - `library-release`, `library-v2`, `library-ci-stable` and
+    `library-readme` are about the release and the documents of a
+    repository: they move to `release.md`, and to the list of pull request 5.
+  - The base of `cli` is 10 new runs, as `SKILL.md` changed and `tests.md`
+    came after the runs of 2026-12-05 (*The stages*).
 
 ## Approaches
 
@@ -596,7 +625,7 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12, Q13, and the rule
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12 to Q14, and the rule
   for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
@@ -617,7 +646,7 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7, Q12 and Q13 do not decide
+rule of shape, name, order or structure that Q1 to Q7 and Q12 to Q14 do not decide
 is `open`, as a `run` function in `main` (my call). The builder sets the kind
 of each line, and the person can change it (rule 5).
 
@@ -805,7 +834,7 @@ file that its task reads changed since.
 | 1 | the machine part and the house choices: `SKILL.md` with the table, the house choices and the check of a module; `golangci.yml`; the README; the lens line and the Go tasks of the load eval; the eval, its checks, the inventory and the reference service; the new PDR and the line in PDR 0009 | the pilot; 10 `service` and 10 `cli` on the base; 10 `service` and 10 `cli` with the text: about 40 |
 | 2 | the practices of each edit in `SKILL.md`, and `program.md` (Q12): each with the practices of its moment that failed in the runs of pull request 1 | 10 `service`, 10 `cli` |
 | 3 | `tests.md`, `http.md`, `storage.md` | 10 `client` on the base; 10 `service` and 10 `client` |
-| 4 | `concurrency.md`, `library.md` | 10 `library` on the base; 10 `client`, 10 `cli` and 10 `library` |
+| 4 | `concurrency.md`, `library.md` | 10 `library` and 10 `cli` on the base; 10 `client`, 10 `cli` and 10 `library` |
 | 5 | `release.md` | 10 `release` on the base; 10 `release` |
 
 About 150 runs when each stage adds its files, and fewer when the counts show
