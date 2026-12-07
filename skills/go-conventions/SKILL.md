@@ -14,6 +14,8 @@ A codebase that consistently does otherwise wins — match it and say so.
 | Each write or edit of a `_test.go` file | The test follows the steps of `tests.md` | `tests.md` in this skill's base directory |
 | Each write or edit of a file that imports `net/http` | A server follows the steps of `http.md` | `http.md` in this skill's base directory |
 | Each write or edit of a file that imports `database/sql`, `github.com/jmoiron/sqlx` or a SQL driver | The store follows the steps of `storage.md` | `storage.md` in this skill's base directory |
+| Each write or edit of a file with a `go` statement, a channel or a `sync` type, or of a file that imports `os/exec` or writes files | The code follows the steps of `concurrency.md` | `concurrency.md` in this skill's base directory |
+| Each write or edit in a module that other modules import | The library follows the steps of `library.md` | `library.md` in this skill's base directory |
 | `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices

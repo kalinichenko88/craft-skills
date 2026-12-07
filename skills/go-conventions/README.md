@@ -52,7 +52,19 @@ it and says so.
   proxy, the order of the middleware, and the names of the handlers.
 - **Storage.** `storage.md`: the rules of the data in the schema, WAL, a
   busy timeout, one connection and a lock in a SQLite store, a retry of a
-  locked write, and unexported row structs.
+  locked write, unexported row structs, and the schema and the other files
+  of the program in the binary through `//go:embed`.
+- **Goroutines, contexts, processes and files.** `concurrency.md`: a
+  context as an argument and never in a struct, each time limit as an
+  option with a safe default, a timeout on each HTTP client, a limit on
+  parallel work, one retry helper with a pause that doubles, the outside
+  tools found at start, and a process group for each child, which the
+  program stops with SIGTERM, a grace period, then SIGKILL.
+- **A library.** `library.md`: the `go` line one release behind the newest,
+  one flat package, few dependencies, the standard shapes as points of
+  extension, functional options or an `Opts` struct, a constructor that
+  forgives a bad value, a panic only on misuse at setup, few logs, and
+  `Example` functions.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its

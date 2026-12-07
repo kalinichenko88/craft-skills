@@ -1,4 +1,4 @@
-# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, testify and moq
+# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, errgroup, testify and moq
 
 - Status: accepted
 - Level: feature
@@ -6,6 +6,7 @@
 
 ## Updates
 
+- 2026-12-07 #522: Decision. Was: "`github.com/jmoiron/sqlx` for SQL, `github.com/stretchr/testify` and `github.com/matryer/moq` for tests."
 - 2026-12-06 #522: Decision. Was: "`github.com/go-pkgz/rest` for middleware, `github.com/stretchr/testify` and `github.com/matryer/moq` for tests."
 
 ## Decision
@@ -15,7 +16,9 @@ We will give `craft:go-conventions` one stack of libraries:
 (v0.12.4 or later) for logs, `github.com/go-pkgz/routegroup` for routes,
 `github.com/go-pkgz/rest` for middleware, `github.com/didip/tollbooth/v8`
 for the rate limit of a server, `github.com/jmoiron/sqlx` for SQL,
-`github.com/stretchr/testify` and `github.com/matryer/moq` for tests. The
+`golang.org/x/sync/errgroup` for a limit of parallel work that the first
+error stops, `github.com/stretchr/testify` and `github.com/matryer/moq` for
+tests. The
 skill names no library for retries while `github.com/go-pkgz/repeater` has no
 licence file.
 
@@ -42,6 +45,12 @@ licence file.
   With a text that named no library for the rate limit, 10 of 10 runs of
   `service` wrote a limiter of their own; the person chose tollbooth on
   2026-12-06.
+- errgroup is a module of the Go project, outside the standard library. It
+  stops the rest of a group at the first error and sets a limit with
+  `SetLimit`; a buffered channel as a semaphore sets a limit only. Its
+  licence is BSD-3-Clause, and its last tag is v0.25.0 of 2026-10-15. The
+  person made `parallel-limit` a choice on 2026-12-07, in the list of pull
+  request 4 of #522.
 
 ## Revisit when
 
