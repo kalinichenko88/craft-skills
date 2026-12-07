@@ -401,6 +401,26 @@ help with practices that a model does not know, and cost about 20% more).
     repository: they move to `release.md`, and to the list of pull request 5.
   - The base of `cli` is 10 new runs, as `SKILL.md` changed and `tests.md`
     came after the runs of 2026-12-05 (*The stages*).
+  - On the base, 10 runs of `library` and 10 of `cli` of 2026-12-07 and the
+    runs of `service` and `client` of 2026-12-06, three practices of
+    `concurrency.md` broke in 3 of 10 runs or more, and go into the text
+    (rule 2): `client-timeout`, which `client` broke in 5; `process-group`,
+    which `cli` broke in 8; and `process-stop-grace`, which `cli` broke in
+    9. `cli-negative` now kills a stopped command at once, the known
+    positive of `process-stop-grace`. Each other practice of the two files
+    broke in 1 of 10 runs at most, and is `kept`.
+  - Three `kept` lines broke in 3 of 10 runs or more (rule 3), and the
+    person took them out as a style with no defect: `modern-cmp-or`, which
+    `library` broke in 7, with an `if` that sets the default;
+    `package-doc-place`, which `library` broke in 4, with a `doc.go` in a
+    library of one package; and `internal-test-package`, which `cli` broke
+    in 3, with tests in a package `_test`.
+  - `library-forgiving` and the rule of the input in `SKILL.md` conflict:
+    one run of `library` returned an error for a negative number that
+    `library-forgiving` clamps. Step 6 of `library.md` holds for the
+    constructor and the options of a library in place of the rule of the
+    input, which holds for the input from outside the program, as a flag,
+    a config or a request (the person's answer).
 
 ## Approaches
 
