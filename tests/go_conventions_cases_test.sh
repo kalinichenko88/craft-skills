@@ -218,7 +218,7 @@ skill=/plugin/skills/go-conventions
   use Bash '{"command": "cat > store.go <<EOF"}'
 } >"$tmp/reads.jsonl"
 got=$(reads "$tmp/reads.jsonl" "$run")
-[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no' ] ||
+[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md -, library.md -' ] ||
   fail 'reads gives other reads of the side files' "$got"
 
 # reads: a Python edit of a store by a path from the folder that a cd went to,
@@ -235,7 +235,7 @@ printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
   use Bash '{"command": "cat > ../api/api.go <<EOF"}'
 } >"$tmp/reads-cd.jsonl"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md -, library.md no' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
 
 # reads: the first write of a moment decides it, also when a write after the
@@ -258,7 +258,30 @@ printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
   use Write '{"file_path": "/work/client-3/x_test.go"}'
 } >"$tmp/reads-first.jsonl"
 got=$(reads "$tmp/reads-first.jsonl" "$run")
-[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -' ] ||
+[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md -, library.md -' ] ||
   fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
+
+# reads: a Read of concurrency.md before a write of a goroutine and an edit of
+# a file that imports os/exec, in a library whose one main package sits in
+# _example/, which the go tool leaves out; the same tree with cmd/tool/main.go
+# is a program, with no moment of library.md.
+run=$tmp/reads/library-1
+mkdir -p "$run/_example"
+printf 'package hook\n\nfunc start() {\n\tgo func() {}()\n}\n' >"$run/worker.go"
+printf 'package hook\n\nimport "os/exec"\n' >"$run/run.go"
+printf 'package main\n\nfunc main() {}\n' >"$run/_example/main.go"
+{
+  use Read "{\"file_path\": \"$skill/concurrency.md\"}"
+  use Write '{"file_path": "/work/library-1/worker.go"}'
+  use Edit '{"file_path": "/work/library-1/run.go"}'
+} >"$tmp/reads-library.jsonl"
+got=$(reads "$tmp/reads-library.jsonl" "$run")
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md no' ] ||
+  fail 'reads misses the moment of concurrency.md, or of library.md in a library with an example program in _example/' "$got"
+mkdir -p "$run/cmd/tool"
+printf 'package main\n\nfunc main() {}\n' >"$run/cmd/tool/main.go"
+got=$(reads "$tmp/reads-library.jsonl" "$run")
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -' ] ||
+  fail 'reads gives a moment of library.md to a program in cmd/tool/' "$got"
 
 echo 'go_conventions_cases_test: ok'

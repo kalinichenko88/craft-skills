@@ -35,12 +35,17 @@ cost() {
       + " \((.usage.cache_creation_input_tokens // 0) + (.usage.cache_read_input_tokens // 0)) cache" end' "$1"
 }
 
-# reads <log> <tree>: for program.md, tests.md, http.md and storage.md, yes
-# when the session read the side file before its first write of a file of its
-# moment, no when it did not, and - with no such write. The moment of a .go
-# file, by the file as it is in <tree> at the end of the run: one with a
-# func main(), a _test.go file, one that imports net/http, and one that
-# imports database/sql, sqlx or a SQL driver. A read is a Read of the file in
+# reads <log> <tree>: for program.md, tests.md, http.md, storage.md,
+# concurrency.md and library.md, yes when the session read the side file
+# before its first write of a file of its moment, no when it did not, and -
+# with no such write. The moment of a .go file, by the file as it is in
+# <tree> at the end of the run: one with a func main(), a _test.go file, one
+# that imports net/http, one that imports database/sql, sqlx or a SQL driver,
+# and one with a go statement, a wg.Go or g.Go call, a chan, an import of
+# sync, sync/atomic, errgroup or os/exec, or a call that creates or writes a
+# file. The moment of library.md is the first write of any .go file, in a
+# tree with no func main() outside testdata/ and a folder whose name starts
+# with _, as _example/, which the go tool leaves out. A read is a Read of the file in
 # go-conventions/, or a Bash call that names the file, also through a
 # variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
 # with sed -i, perl -i or python each .go file that it names. A path that is
@@ -48,13 +53,22 @@ cost() {
 # .go file of <tree> whose path ends with it, with no ./ or ../ in front.
 reads() {
   jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
-    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage)\\.md$")? | "read \(.f)")
+    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage|concurrency|library)\\.md$")? | "read \(.f)")
       elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(endswith(".go")) | "write \(.)")
-      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage)\\.md") | "read \(.[0])"),
+      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage|concurrency|library)\\.md") | "read \(.[0])"),
         (if test("\\bsed -i|\\bperl -[a-z]*i|\\bpython") then scan("([^ ;&|<>\\x27\"=(,]+\\.go)\\b")
          else scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") end | "write \(.[0])"))
       else empty end' "$1" | GO_FILES=$(cd "$2" 2>/dev/null && find . -name '*.go' | sed 's|^\./||') awk -v tree="$2" '
-    BEGIN { n = split(ENVIRON["GO_FILES"], list, "\n"); for (k = 1; k <= n; k++) if (list[k] != "") have[list[k]] = 1 }
+    BEGIN {
+      n = split(ENVIRON["GO_FILES"], list, "\n")
+      for (k = 1; k <= n; k++) {
+        if (list[k] == "") continue
+        have[list[k]] = 1
+        if (list[k] ~ /(^|\/)(_[^\/]*|testdata)\//) continue
+        while ((getline line < (tree "/" list[k])) > 0) if (line ~ /^func main\(\)/) program = 1
+        close(tree "/" list[k])
+      }
+    }
     function locate(p,   k, hit, c) {
       sub(/^(\.\.?\/)+/, "", p)
       if (p in have) return p
@@ -69,12 +83,19 @@ reads() {
       i = index(p, "/" name "/"); if (i) p = substr(p, i + length(name) + 2)
       p = locate(p); f = tree "/" p
       if (p ~ /_test\.go$/) moment("tests")
+      moment("library")
       while ((getline line < f) > 0) {
         if (line ~ /^func main\(\)/) moment("program")
         if (line ~ /"net\/http"/) moment("http")
         if (line ~ /"database\/sql"|jmoiron\/sqlx|modernc\.org\/sqlite|mattn\/go-sqlite3|jackc\/pgx|lib\/pq|go-sql-driver\/mysql/) moment("storage")
+        if (line ~ /^[[:space:]]*go [[:alpha:]_]|\.Go\(|(^|[^[:alnum:]_])chan([^[:alnum:]_]|$)/ ||
+          line ~ /"sync"|"sync\/atomic"|x\/sync\/errgroup|"os\/exec"|os\.(WriteFile|Create|CreateTemp|OpenFile)\(/) moment("concurrency")
       }
       close(f)
     }
-    END { printf "program.md %s, tests.md %s, http.md %s, storage.md %s\n", of("program"), of("tests"), of("http"), of("storage") }'
+    END {
+      if (program) delete first["library"]
+      printf "program.md %s, tests.md %s, http.md %s, storage.md %s, concurrency.md %s, library.md %s\n",
+        of("program"), of("tests"), of("http"), of("storage"), of("concurrency"), of("library")
+    }'
 }

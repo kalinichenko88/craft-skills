@@ -10,8 +10,8 @@
 #
 # First the judge, Opus with no tools, reads the two samples of the task in
 # tests/fixtures/go_conventions: reference/ and judge/service-negative/ for
-# service, judge/<task>-positive/ and judge/<task>-negative/ for cli and
-# client. The positive
+# service, judge/<task>-positive/ and judge/<task>-negative/ for cli, client
+# and library. The positive
 # must keep each judge line of the task, and the negative must break each id
 # of its .ids file, one id a line. Else the eval exits 1 before the sessions.
 # Then the sessions run, JOBS at once (default 5). After them, one run at a
@@ -50,13 +50,13 @@
 # machine, no MCP server and no Codex login of its account, only the plugin
 # of <ref>.
 #
-# Usage: [TASK=service|cli|client] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
+# Usage: [TASK=service|cli|client|library] [JOBS=<n>] tests/go_conventions_eval.sh [runs, default 3] [ref, default: this checkout]
 #        tests/go_conventions_eval.sh --check <logs folder>
 
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: [TASK=service|cli|client] [JOBS=<n>] $0 [runs, at least 1] [ref] | $0 --check <logs folder>" >&2; exit 2; }
+usage() { echo "usage: [TASK=service|cli|client|library] [JOBS=<n>] $0 [runs, at least 1] [ref] | $0 --check <logs folder>" >&2; exit 2; }
 # shellcheck source=tests/go_conventions_checks.sh
 . "$root/tests/go_conventions_checks.sh"
 # shellcheck source=tests/go_conventions_log.sh
@@ -179,7 +179,8 @@ else
     service) pos=$fixtures/reference start= ;;
     cli) pos=$fixtures/judge/cli-positive start= ;;
     client) pos=$fixtures/judge/client-positive start=$fixtures/reference ;;
-    *) echo "usage: TASK is service, cli or client, not '$task'" >&2; exit 2 ;;
+    library) pos=$fixtures/judge/library-positive start= ;;
+    *) echo "usage: TASK is service, cli, client or library, not '$task'" >&2; exit 2 ;;
   esac
   ask=$(cat "$fixtures/tasks/$task.txt")
   # No person answers a session. craft:product and craft:architecture take
