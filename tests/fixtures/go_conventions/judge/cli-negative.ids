@@ -4,3 +4,4 @@ scanner-buffer
 process-group
 real-cli-test
 no-default-parallel
+process-stop-grace
