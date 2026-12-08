@@ -4,6 +4,10 @@
 - Level: project
 - Date: 2026-12-06
 
+## Updates
+
+- 2026-12-08 #550: Rests on. Was: "#547, fixed in #573, and #548, #549 and #550, open".
+
 ## Decision
 
 We will support three hosts: Claude Code, Codex and ZCode. The documents
@@ -22,8 +26,9 @@ new ADR.
   "supported". On 2026-12-05, #542 ran two whole tasks, from the take-in to
   the merge, in ZCode on GLM-5.4 and in Claude Code on Opus, each with craft
   2.9.0 (PR #551). In ZCode, the readers with a lens file named each known
-  defect. The runs gave four gaps: #547, fixed in #573, and #548, #549 and
-  #550, open. The person took these runs as the measure of stage 4. The
+  defect. The runs gave four gaps: #547, fixed in #573; #550, which 1 of
+  10 later runs repeated, closed by step 1 of ADR 0009; and #548 and #549,
+  open. The person took these runs as the measure of stage 4. The
   scenarios of `scenarios/`, which stage 4 names, did not run on a GLM
   model, and rows 12 and 15 of *Measurements to make* have no result: #574
   runs an eval on GLM-5.4.
