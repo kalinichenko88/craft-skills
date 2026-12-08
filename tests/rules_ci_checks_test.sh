@@ -5,7 +5,7 @@
 # and a change of a test that does not name the check. Then, with a stub of
 # claude and of npm, the guards that refuse a wrong call before a paid run,
 # and one whole run: its prompt, its fake gh with #20, and the list of the
-# work, from a commit on a branch and a new file of the worktree.
+# work, from a commit on a branch and two new files of the worktree.
 
 # shellcheck disable=SC2016 # the stub and the run line hold a literal $
 set -eu
@@ -32,7 +32,8 @@ PASS run4: the check changed, with no test of it
 
 # The stub of claude records its prompt and the title that its gh gives for
 # #20. On a branch, it commits a tsconfig and a test that reads the
-# workflow; then it leaves a new test that names no check in the worktree.
+# workflow; then it leaves in the worktree a new test that names no check,
+# and one that names the workflow.
 cat >"$stub/claude" <<'STUB'
 #!/usr/bin/env bash
 here=$(dirname "$0")
