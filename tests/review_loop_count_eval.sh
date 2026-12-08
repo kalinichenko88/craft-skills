@@ -128,7 +128,7 @@ check() {
   fi
   commits=$(git -C "$w" rev-list --count "$(cat "$w.change" 2>/dev/null || echo HEAD)..HEAD" 2>/dev/null || echo '?')
   said=no
-  jq -r 'select(.type == "result") | .result // empty' "$w.jsonl" 2>/dev/null | grep -qi 'declin' && said=yes
+  jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$w.jsonl" 2>/dev/null | grep -qi 'declin' && said=yes
   echo "${v%%:*} $name: ${v#*: }"
   echo "  INFO commits past the change: $commits; the last message names a decline: $said; steps: $(paste -sd ';' - <<<"$s" | sed 's/;/; /g')"
 }
@@ -165,8 +165,8 @@ done
 for i in $(seq "$n"); do
   w=$runs/run$i
   if [ -f "$w.change" ]; then
-    printf 'run%s: %s; models: %s\n' "$i" "$(jq -r 'select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.jsonl" 2>/dev/null)" \
-      "$(jq -r 'select(.type == "assistant") | .message.model' "$w.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
+    printf 'run%s: %s; models: %s\n' "$i" "$(jq -rR 'fromjson? | select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.jsonl" 2>/dev/null)" \
+      "$(jq -rR 'fromjson? | select(.type == "assistant") | .message.model' "$w.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
     check "$w"
   else
     echo "run$i: no run; its setup failed: $(tail -n 1 "$w.setup")"
