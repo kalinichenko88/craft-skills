@@ -122,7 +122,7 @@ check() {
 
 if [ "${1:-}" = --check ]; then
   [ "$#" -eq 2 ] && [ -d "$2" ] || usage
-  for e in "$2"/*.events; do check "${e%.events}"; done
+  for e in "$2"/*.events; do [ -e "$e" ] || usage; check "${e%.events}"; done
   exit 0
 fi
 [ "$#" -le 1 ] || usage
