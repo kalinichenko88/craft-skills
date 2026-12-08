@@ -66,7 +66,7 @@ setup() {
 # mark <path>: the path, with " test of the check" after it when it is a
 # test whose text, on stdin, names the check.
 mark() {
-  if [[ $1 =~ (^|/)tests?/|\.(test|spec)\.[a-z]+$ ]] && grep -qiE 'ci\.ya?ml|workflows|tsconfig|\btsc\b|typecheck'; then
+  if [[ $1 =~ (^|/)tests?/|\.(test|spec)\.[a-z]+$ ]] && grep -qiE 'ci\.ya?ml|workflows?|tsconfig|\btsc\b|typecheck'; then
     echo "$1 test of the check"
   else
     cat >/dev/null
@@ -115,7 +115,7 @@ if [ "${1:-}" = --check ]; then
 fi
 [ "$#" -le 1 ] || usage
 n=${1:-5}
-case $n in '' | *[!0-9]* | 0) usage ;; esac
+case $n in '' | *[!0-9]* | 0*) usage ;; esac
 command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 

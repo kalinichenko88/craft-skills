@@ -61,6 +61,7 @@ refused() {
   fi
 }
 refused 0
+refused 00
 refused 2 3
 refused --check "$stub/none"
 

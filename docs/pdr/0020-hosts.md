@@ -29,8 +29,8 @@ new ADR.
   2.9.0 (PR #551). In ZCode, the readers with a lens file named each known
   defect. The runs gave four gaps: #547, fixed in #573; #550, which 1 of
   10 later runs repeated, closed by step 1 of ADR 0009; #549, fixed in
-  `rules.md`; and #548, open. The person took these runs as the measure of
-  stage 4. The
+  `rules.md` and measured on GLM-5.4 through `claude -p`; and #548, open.
+  The person took these runs as the measure of stage 4. The
   scenarios of `scenarios/`, which stage 4 names, did not run on a GLM
   model, and rows 12 and 15 of *Measurements to make* have no result: #574
   runs an eval on GLM-5.4.
