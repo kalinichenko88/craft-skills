@@ -55,6 +55,7 @@ a change, run the eval of each part that the change touches:
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
 | `skills/product/reader.md`, or *The panel* or *The merge* of `skills/product/SKILL.md` | `tests/product_constraint_eval.sh 10` and `CASE=panel tests/product_constraint_eval.sh 10` |
+| The description of `craft:product`, *Worth before work* in `rules.md`, or the start of the work in `skills/github/take-in.md` | `HOST=zcode tests/product_takein_eval.sh 10` |
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
 | *Docs move with the change* or *GitHub* in `rules.md`, *Filing one next to an existing issue* in `skills/github/filing.md`, or what `skills/github/tracker.md` calls busy | `tests/rules_decision_eval.sh` |

@@ -1,0 +1,7 @@
+{
+  "name": "Riverside Dental",
+  "phone": "+1 555 0100",
+  "email": "desk@riverside.example",
+  "reminders": [72, 48, 24, 4, 1],
+  "channel": "sms"
+}
