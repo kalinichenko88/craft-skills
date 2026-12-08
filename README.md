@@ -65,8 +65,7 @@ zcode plugins marketplace add kalinichenko88/craft-skills
 zcode plugins install craft@kalinichenko
 ```
 
-ZCode has no step to trust the hooks. One gap on GLM-5.4 is open:
-[#548](https://github.com/kalinichenko88/craft-skills/issues/548).
+ZCode has no step to trust the hooks.
 
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
