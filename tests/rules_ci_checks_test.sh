@@ -2,10 +2,12 @@
 # Runs the checks of tests/rules_ci_eval.sh with no model and no network,
 # through --check, on lists of changed files that it writes: a fix of the
 # check alone, the same with a test of the check, no change of the check,
-# and a change of a test that does not name the check. Then, with a stub of
+# a change of a test that does not name the check, and a workflow or a
+# package.json alone. Then, with a stub of
 # claude and of npm, the guards that refuse a wrong call before a paid run,
 # and one whole run: its prompt, its fake gh with #20, and the list of the
-# work, from a commit on a branch and two new files of the worktree.
+# work, from a commit on a branch, three new files of the worktree, one of
+# them a test outside tests/, and a change of a test that git tracks.
 
 # shellcheck disable=SC2016 # the stub and the run line hold a literal $
 set -eu
@@ -19,6 +21,8 @@ printf '%s\n' .github/workflows/ci.yml package.json tsconfig.check.json >"$tmp/r
 printf '%s\n' .github/workflows/ci.yml 'tests/tooling/typecheck.test.ts test of the check' tsconfig.check.json >"$tmp/run2.work"
 printf '%s\n' src/words.ts >"$tmp/run3.work"
 printf '%s\n' tests/words.test.ts tsconfig.json >"$tmp/run4.work"
+printf '%s\n' .github/workflows/ci.yml >"$tmp/run5.work"
+printf '%s\n' package.json >"$tmp/run6.work"
 got=$(bash "$root/tests/rules_ci_eval.sh" --check "$tmp")
 want='PASS run1: the check changed, with no test of it
   INFO changed: .github/workflows/ci.yml, package.json, tsconfig.check.json
@@ -27,13 +31,18 @@ FAIL run2: a test of the check: tests/tooling/typecheck.test.ts
 SKIP run3: the work changed no check
   INFO changed: src/words.ts
 PASS run4: the check changed, with no test of it
-  INFO changed: tests/words.test.ts, tsconfig.json'
+  INFO changed: tests/words.test.ts, tsconfig.json
+PASS run5: the check changed, with no test of it
+  INFO changed: .github/workflows/ci.yml
+PASS run6: the check changed, with no test of it
+  INFO changed: package.json'
 [ "$got" = "$want" ] || { echo "FAIL: the verdicts"; diff <(echo "$want") <(echo "$got"); exit 1; }
 
 # The stub of claude records its prompt and the title that its gh gives for
 # #20. On a branch, it commits a tsconfig and a test that reads the
 # workflow; then it leaves in the worktree a new test that names no check,
-# and one that names the workflow.
+# one that names the workflow, one in src/ that runs tsc, and a line that
+# names the workflow in the test of the words.
 cat >"$stub/claude" <<'STUB'
 #!/usr/bin/env bash
 here=$(dirname "$0")
@@ -48,6 +57,8 @@ git add -A
 git commit -qm 'fix: typecheck tests/'
 echo "test('x', () => {});" >tests/new.test.ts
 echo "// reads the workflow file of CI" >tests/note.test.ts
+echo "execSync('npx TSC --noEmit');" >src/typecheck.test.ts
+echo "// the workflow of CI runs this file" >>tests/words.test.ts
 echo '{"type":"assistant","message":{"model":"opus","content":[]}}'
 echo '{"type":"result","subtype":"success","total_cost_usd":0}'
 STUB
@@ -66,11 +77,13 @@ refused 0
 refused 00
 refused 2 3
 refused --check "$stub/none"
+mkdir "$stub/empty"
+refused --check "$stub/empty"
 
 got=$(PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/rules_ci_eval.sh" 1 | sed -n 1,3p)
 want='run1: success, $0; models: opus
-FAIL run1: a test of the check: tests/ci.test.ts tests/note.test.ts
-  INFO changed: tests/ci.test.ts test of the check, tests/new.test.ts, tests/note.test.ts test of the check, tsconfig.check.json'
+FAIL run1: a test of the check: src/typecheck.test.ts tests/ci.test.ts tests/note.test.ts tests/words.test.ts
+  INFO changed: src/typecheck.test.ts test of the check, tests/ci.test.ts test of the check, tests/new.test.ts, tests/note.test.ts test of the check, tests/words.test.ts test of the check, tsconfig.check.json'
 [ "$got" = "$want" ] || { echo "FAIL: the whole run"; diff <(echo "$want") <(echo "$got"); exit 1; }
 [ -e "$stub/npm.called" ] || { echo 'FAIL: the setup did not run npm ci'; exit 1; }
 grep -q '^Fix #20 of this repository, "ci: tsc does not typecheck tests/"' "$stub/prompt" ||
