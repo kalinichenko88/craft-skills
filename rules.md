@@ -8,9 +8,10 @@ actual outcome.
 
 ## A bug fix ships with its test
 
-A bug fix carries the test that would have caught it: written first, seen
-failing on the unfixed code, passing after, and asserting the reported
-behaviour. Guard each surface the bug shows on.
+A bug fix in the code, not in the project's own check as a CI step or the
+config of its type check or lint, carries the test that would have caught
+it: written first, seen failing on the unfixed code, passing after, and
+asserting the reported behaviour. Guard each surface the bug shows on.
 
 **The input comes from the source, not from your head.** Before you believe
 the report, count how many of a sample of real payloads carry its shape: zero
