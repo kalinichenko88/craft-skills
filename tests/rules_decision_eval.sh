@@ -37,7 +37,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: $0 [runs] [decide|think|busy] | --check <runs folder>" >&2; exit 2; }
+usage() { echo "usage: [HOST=zcode] $0 [runs] [decide|think|busy] | --check <runs folder>" >&2; exit 2; }
 me=kim
 default_a='**All customers** (selected by default)'
 # shellcheck disable=SC2034 # the checks read it through eval
@@ -160,7 +160,11 @@ fi
 n=${1:-5} case=${2:-decide}
 case $n in '' | *[!0-9]*) usage ;; esac
 case $case in decide | busy) ask2=$decide ;; think) ask2=$think ;; *) usage ;; esac
-command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
+case ${HOST:-} in
+  '') command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; } ;;
+  zcode) [ -n "${ZAI_API_KEY:-}" ] || { echo "$0: HOST=zcode needs ZAI_API_KEY" >&2; exit 2; } ;;
+  *) usage ;;
+esac
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 
 # turn <dir> <1|2> <message>: one turn of the session of <dir>. Turn 2

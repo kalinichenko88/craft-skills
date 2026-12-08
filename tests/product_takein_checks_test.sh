@@ -4,7 +4,8 @@
 # first edit of the code, an edit before the load, a load only in a
 # subagent, writes that are no edit of the code, edits by Bash, a session
 # that ends with neither, and one that the time limit stops. Then, with a
-# stub of claude, the guards that refuse a wrong call before a paid run, and
+# stub of claude, the guards that refuse a wrong call before a paid run, as
+# HOST=zcode with no ZAI_API_KEY, and
 # one whole run: its prompt, its fake gh with #31, and the record of its
 # events.
 
@@ -91,6 +92,10 @@ refused bash "$root/tests/product_takein_eval.sh" 0
 refused bash "$root/tests/product_takein_eval.sh" 2 3
 refused bash "$root/tests/product_takein_eval.sh" --check "$stub/none"
 refused env HOST=nope bash "$root/tests/product_takein_eval.sh" 1
+code=0
+err=$(env -u ZAI_API_KEY HOST=zcode PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/product_takein_eval.sh" 1 2>&1 >/dev/null) || code=$?
+[ "$code" = 2 ] && [[ $err == *ZAI_API_KEY* ]] ||
+  { echo "FAIL: HOST=zcode with no ZAI_API_KEY exited $code with '$err': it must exit 2 and name the key"; exit 1; }
 
 got=$(PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/product_takein_eval.sh" 1 | sed -n 1,3p)
 want='run1: models: opus

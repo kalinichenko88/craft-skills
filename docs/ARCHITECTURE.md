@@ -64,8 +64,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github, review-loop and scenarios put
-  first on `PATH`, so a change to it changes the four; what differs from one eval
+  tracker that the evals of rules, github, review-loop, product and
+  scenarios put first on `PATH`, so a change to it changes the five; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
   `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
   model (#574): the first runs a whole eval through `claude -p` on the

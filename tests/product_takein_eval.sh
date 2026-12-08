@@ -128,8 +128,11 @@ fi
 [ "$#" -le 1 ] || usage
 n=${1:-5}
 case $n in '' | *[!0-9]* | 0) usage ;; esac
-case ${HOST:-} in '' | zcode) ;; *) usage ;; esac
-command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
+case ${HOST:-} in
+  '') command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; } ;;
+  zcode) [ -n "${ZAI_API_KEY:-}" ] || { echo "$0: HOST=zcode needs ZAI_API_KEY" >&2; exit 2; } ;;
+  *) usage ;;
+esac
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 
 # run <i>: one session in its own workspace, stopped after $limit seconds. A
