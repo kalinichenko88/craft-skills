@@ -38,8 +38,9 @@ builtin=${ZCODE_BUILTIN_PROVIDER_CONFIG_FILE:-$(ls -t "$HOME"/.zcode/v2/runtime/
 
 db=$store/cli/db/db.sqlite
 zcode() { ZCODE_STORAGE_DIR=$store ZCODE_SESSION_DB_PATH=$db node "$cli" "$@"; }
-# immutable: no CLI writes the database between two runs.
-sql() { sqlite3 "file:$db?immutable=1" "$1"; }
+# A plain open reads the WAL too: a CLI that a signal stops leaves its turn
+# there, and immutable=1 reads none of it.
+sql() { sqlite3 "$db" "$1"; }
 if [ ! -f "$store/cli/plugins/installed_plugins.json" ]; then
   zcode plugins marketplace add "$root" >/dev/null
   zcode plugins install craft@kalinichenko >/dev/null

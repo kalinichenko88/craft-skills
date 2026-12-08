@@ -10,7 +10,8 @@
 # CLI. The stub installs no plugin, writes a session database with a main
 # session and a subagent, and records what the run gives it. The test checks
 # the stream-json of each turn, the resume of turn 2 with only its own
-# parts, the result of a failed run, the newest provider config that the
+# parts, the result of a failed run, the parts of a stopped run that its
+# CLI left in the WAL, the newest provider config that the
 # desktop downloads, the model of the profile, and the key: only in the
 # profile, never in the CLI's environment, and gone at the end. Without
 # sqlite3, it skips tests/zcode.sh and says so.
@@ -70,7 +71,10 @@ jq -r '.config | .providerConfigRules.providerRules[0] as $r
 echo "$*" >>"$s/args.log"
 case $2 in fail*) exit 3 ;; esac
 mkdir -p "$s/cli/db"
-q() { sqlite3 "$ZCODE_SESSION_DB_PATH" "$1"; }
+# A stopped turn, as one that SIGINT ends, leaves its rows in the WAL.
+wal=
+[ "$2" != stopped ] || wal=1
+q() { sqlite3 "$ZCODE_SESSION_DB_PATH" ${wal:+'.dbconfig no_ckpt_on_close on' 'pragma journal_mode=wal'} "$1" >/dev/null; }
 part() { q "insert into part values ('$1', '$2', '$3', $4, '$5', 0)"; }
 if [[ $* != *'--resume s1' ]]; then
   q "create table session (id text, parent_id text);
@@ -88,6 +92,7 @@ if [[ $* != *'--resume s1' ]]; then
   part p2 m2 s1 1001 '{"type":"tool","tool":"Bash","state":{"status":"completed","input":{"command":"gh issue list"}}}'
   part p3 m3 s2 1002 '{"type":"tool","tool":"Read","state":{"input":{"file_path":"a.md"}}}'
   part p4 m2 s1 1003 '{"type":"reasoning","text":"hidden"}'
+  [ -z "$wal" ] || exit 130
   echo '{"sessionId":"s1","response":"first"}'
 else
   q "insert into message values ('m4', 's1', 2000, '{\"role\":\"assistant\",\"modelId\":\"GLM-5.4\"}')"; q "insert into model_usage values ('m4', 'GLM-5.4', 3)"
@@ -124,6 +129,13 @@ out=$(zc "$store" "$tmp/work" 'turn two' "$(jq -r 'select(.session_id) | .sessio
 out=$(GLM_MODEL=glm-y zc "$tmp/failed" "$tmp/work" 'fail')
 [ "$out" = '{"type":"result","subtype":"error","is_error":true,"result":"","session_id":null,"total_cost_usd":null}' ] ||
   fail 'a failed run gives no error result' "$out"
+
+out=$(zc "$tmp/stopped" "$tmp/work" 'stopped' 2>/dev/null) || true
+[ "$out" = '{"type":"assistant","parent_tool_use_id":null,"message":{"model":"GLM-5.4","content":[{"type":"tool_use","name":"Bash","input":{"command":"gh issue list"}}]}}
+{"type":"assistant","parent_tool_use_id":"s1","message":{"model":"glm-5.3","content":[{"type":"tool_use","name":"Read","input":{"file_path":"a.md"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"model":"GLM-5.4","content":[{"type":"text","text":"first"}]}}
+{"type":"result","subtype":"error","is_error":true,"result":"","session_id":null,"total_cost_usd":null}' ] ||
+  fail 'a stopped turn loses the parts that its CLI left in the WAL' "$out"
 
 faults=$(cat "$tmp"/*/faults 2>/dev/null || true)
 [ -z "$faults" ] || fail 'the CLI got a wrong environment' "$faults"
