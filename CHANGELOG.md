@@ -6,6 +6,22 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.12.0 - 2026-12-09
+
+### Added
+
+- (go-conventions) add the side files of concurrency and of a library, and the eval task library (#585)
+
+### Changed
+
+- (review-loop) measure whether a finding of a lost check is declined on a count of zero on GLM-5.4 (#588)
+- (product) measure whether a take-in of a bug fix loads craft:product in ZCode on GLM-5.4 (#586)
+- (plugin) record that a new user learns craft from a page and a post on the blog, with PDR 0021 (#582)
+
+### Fixed
+
+- (rules) give a fix that only widens or narrows the project's own check no test of that check (#587)
+
 ## 2.11.0 - 2026-12-07
 
 ### Added
