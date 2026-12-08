@@ -256,7 +256,7 @@ func exitCode(t *testing.T, err error) int {
 }
 
 // fakeSurroundings returns surroundings whose streams are the buffers that it returns too, whose
-// launcher finds each command but nosuch and makes runner the runner, and whose exit fails the test.
+// launcher finds each command but nosuch and makes runner the runner, and whose exiter fails the test.
 func fakeSurroundings(t *testing.T, runner batch.Runner) (sur surroundings, stdout, stderr *bytes.Buffer) {
 	stdout, stderr = &bytes.Buffer{}, &bytes.Buffer{}
 	sur = surroundings{
@@ -271,10 +271,15 @@ func fakeSurroundings(t *testing.T, runner batch.Runner) (sur surroundings, stdo
 			},
 			newRunnerFunc: func(time.Duration) batch.Runner { return runner },
 		},
-		exit: func(code int, err error) { t.Errorf("exit %d: %v", code, err) },
+		exiter: &failOnExit{t: t},
 	}
 	return sur, stdout, stderr
 }
+
+// failOnExit fails the test when the program ends.
+type failOnExit struct{ t *testing.T }
+
+func (f *failOnExit) exit(code int, err error) { f.t.Errorf("exit %d: %v", code, err) }
 
 // brokenWriter fails each write.
 type brokenWriter struct{}

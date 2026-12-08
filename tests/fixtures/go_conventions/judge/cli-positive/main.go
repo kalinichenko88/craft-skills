@@ -41,6 +41,11 @@ type launcher interface {
 	newRunner(grace time.Duration) batch.Runner
 }
 
+// exiter ends the program.
+type exiter interface {
+	exit(code int, err error) // reports err, and ends the program at once
+}
+
 type options struct {
 	Jobs  int           `short:"j" long:"jobs" required:"true" description:"commands that run at once"`
 	Grace time.Duration `long:"grace" default:"5s" description:"time from SIGTERM to SIGKILL when a stop ends a command"`
@@ -53,30 +58,21 @@ type options struct {
 
 // surroundings holds what run takes from the outside world.
 type surroundings struct {
-	stdout, stderr io.Writer                 // the streams of the program
-	launcher       launcher                  // finds the command, and makes the runner of the commands
-	exit           func(code int, err error) // reports err, and ends the program at once
+	stdout, stderr io.Writer // the streams of the program
+	launcher       launcher  // finds the command, and makes the runner of the commands
+	exiter         exiter    // ends the program
 }
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	exit := func(code int, err error) {
-		if err != nil {
-			for line := range strings.Lines(err.Error()) { // a joined error has a line for each error
-				// stderr is the last place for the error, so a failed write of it is dropped
-				_, _ = fmt.Fprintf(os.Stderr, "error: %s\n", strings.TrimSuffix(line, "\n"))
-			}
-		}
-		os.Exit(code)
-	}
 	code, err := run(ctx, os.Args[1:], surroundings{
 		stdout:   os.Stdout,
 		stderr:   os.Stderr,
 		launcher: execLauncher{},
-		exit:     exit,
+		exiter:   osExiter{},
 	})
 	stop() // not deferred, as os.Exit skips a deferred call
-	exit(code, err)
+	osExiter{}.exit(code, err)
 }
 
 // run is the body of main, apart from the signals and the exit. It parses args, runs the command
@@ -114,7 +110,7 @@ func run(ctx context.Context, args []string, sur surroundings) (int, error) {
 	}
 	limit := opts.Grace + stopMargin
 	stopWatch := watchShutdown(ctx, limit, func() {
-		sur.exit(exitStopped, fmt.Errorf("the stop takes more than %v: exit now", limit))
+		sur.exiter.exit(exitStopped, fmt.Errorf("the stop takes more than %v: exit now", limit))
 	})
 	results, err := d.Run(ctx)
 	stopWatch()
@@ -215,4 +211,18 @@ func (execLauncher) lookPath(file string) (string, error) {
 
 func (execLauncher) newRunner(grace time.Duration) batch.Runner {
 	return process.New(grace)
+}
+
+// osExiter writes the error to stderr, a line for each error that it joins, and ends the program
+// with os.Exit.
+type osExiter struct{}
+
+func (osExiter) exit(code int, err error) {
+	if err != nil {
+		for line := range strings.Lines(err.Error()) {
+			// stderr is the last place for the error, so a failed write of it is dropped
+			_, _ = fmt.Fprintf(os.Stderr, "error: %s\n", strings.TrimSuffix(line, "\n"))
+		}
+	}
+	os.Exit(code)
 }

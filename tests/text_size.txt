@@ -28,10 +28,12 @@
 11693 skills/github/SKILL.md
 15846 skills/github/take-in.md
 6468 skills/github/tracker.md
+2363 skills/go-conventions/concurrency.md
 2254 skills/go-conventions/http.md
+2270 skills/go-conventions/library.md
 1017 skills/go-conventions/program.md
-13304 skills/go-conventions/SKILL.md
-1358 skills/go-conventions/storage.md
+13876 skills/go-conventions/SKILL.md
+1603 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md
 4717 skills/product/reader.md
 12008 skills/product/SKILL.md
@@ -65,3 +67,5 @@ flow go-program 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventi
 flow go-tests 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/tests.md
 flow go-http 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/http.md
 flow go-storage 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/storage.md
+flow go-concurrency 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/concurrency.md
+flow go-library 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/library.md

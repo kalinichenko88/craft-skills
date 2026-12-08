@@ -128,14 +128,14 @@ faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a 
 # An id of a .ids file that is no judge line of the task costs two judge calls
 # before the eval fails on it. The config of a sample is the config of the
 # skill, with the module path of the sample in the place of example.com/module.
-for task in service cli client; do
+for task in service cli client library; do
   ids=$fixtures/judge/$task-negative.ids
   [ -s "$ids" ] || fail "judge/$task-negative.ids is missing or empty" 'It names the judge lines that the negative sample breaks.'
   bad=$(awk -F '\t' -v task="$task" 'FNR == NR { if (!/^#/ && $4 == "judge" && index("," $5 ",", "," task ",")) ok[$1] = 1; next }
     !($0 in ok) { print FNR ": " $0 }' "$rules" "$ids")
   [ -z "$bad" ] || fail "judge/$task-negative.ids names a line that is no judge line of $task" "$bad"
 done
-for dir in reference judge/service-negative judge/cli-positive judge/cli-negative judge/client-positive judge/client-negative; do
+for dir in reference judge/service-negative judge/cli-positive judge/cli-negative judge/client-positive judge/client-negative judge/library-positive judge/library-negative; do
   module=$(sed -n 's/^module //p' "$fixtures/$dir/go.mod" 2>/dev/null || true)
   want=$(sed "s#example.com/module#$module#" "$root/skills/go-conventions/golangci.yml")
   got=$(cat "$fixtures/$dir/.golangci.yml" 2>/dev/null || true)
@@ -319,12 +319,12 @@ live TASK=client -- 1
   fail 'the judge of a client run reads other files than the one that the run changed' "$(grep -x '== .*' "$stub/prompt")"
 rm -rf "$logs"
 
-# The check of client reads judge/client-positive: with NEGATIVE in it, the
-# judge breaks the lines of the positive sample, and the eval stops there.
-echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/client-positive/NEGATIVE"
-live TASK=client -- 1
-[ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
-  fail 'the check of client does not read judge/client-positive' "$out"
-rm -rf "$logs" "$checkout/tests/fixtures/go_conventions/judge/client-positive/NEGATIVE"
+for task in client library; do # the check stops at judge/<task>-positive with NEGATIVE in it
+  echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
+  live TASK="$task" -- 1
+  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
+    fail "the check of $task does not read judge/$task-positive" "$out"
+  rm -rf "$logs" "$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
+done
 
 echo 'go_conventions_checks_test: ok'

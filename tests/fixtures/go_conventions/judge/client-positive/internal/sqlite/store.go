@@ -18,12 +18,13 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 
 	"example.com/bookmarks/internal/bookmark"
+	"example.com/bookmarks/internal/retry"
 )
 
-const (
-	maxTries   = 3                      // runs of a write that finds the database locked
-	retryPause = 100 * time.Millisecond // the pause before the second run, doubled before each next one
-)
+// writeRetries sets the runs of a write that finds the database locked: three in all, with a pause
+// from 100ms that doubles. In WAL mode a read does not wait for a write, so only the writes retry.
+var writeRetries = retry.Policy{Action: "the write to the locked database", Tries: 3, Pause: 100 * time.Millisecond,
+	MaxPause: time.Second}
 
 //go:embed schema.sql
 var schema string
@@ -91,7 +92,7 @@ func (s *Store) Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	b.Added = s.now().UTC()
-	err := s.retry(ctx, func() error {
+	err := retry.Do(ctx, writeRetries, s.locked, func() error {
 		return s.db.GetContext(ctx, &b.ID, "INSERT INTO bookmarks (url, title, added) VALUES (?, ?, ?) RETURNING id",
 			b.URL, b.Title, b.Added)
 	})
@@ -121,7 +122,7 @@ func (s *Store) Delete(ctx context.Context, id bookmark.ID) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var deleted bookmark.ID
-	err := s.retry(ctx, func() error {
+	err := retry.Do(ctx, writeRetries, s.locked, func() error {
 		// with no row of the id, RETURNING gives sql.ErrNoRows
 		return s.db.GetContext(ctx, &deleted, "DELETE FROM bookmarks WHERE id = ? RETURNING id", id)
 	})
@@ -145,17 +146,22 @@ func (s *Store) Untitled(ctx context.Context) ([]bookmark.ID, error) {
 	return ids, nil
 }
 
-// SetTitle sets the title of the bookmark with the id. A bookmark that is gone takes no title, and
-// gives no error.
+// SetTitle sets the title of the bookmark with the id, or returns bookmark.ErrNotFound.
 func (s *Store) SetTitle(ctx context.Context, id bookmark.ID, title string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.retry(ctx, func() error {
-		if _, err := s.db.ExecContext(ctx, "UPDATE bookmarks SET title = ? WHERE id = ?", title, id); err != nil {
-			return fmt.Errorf("set the title of bookmark %d: %w", id, err)
-		}
-		return nil
+	var updated bookmark.ID
+	err := retry.Do(ctx, writeRetries, s.locked, func() error {
+		// with no row of the id, RETURNING gives sql.ErrNoRows
+		return s.db.GetContext(ctx, &updated, "UPDATE bookmarks SET title = ? WHERE id = ? RETURNING id", title, id)
 	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return bookmark.ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("set the title of bookmark %d: %w", id, err)
+	}
+	return nil
 }
 
 // Close closes the database.
@@ -165,25 +171,6 @@ func (s *Store) Close() error {
 		return fmt.Errorf("close the database: %w", err)
 	}
 	return nil
-}
-
-// retry runs write, and runs it again after a pause while it finds the database locked, up to
-// maxTries runs in all. The pause starts at retryPause and doubles. In WAL mode a read does not wait
-// for a write, so only the writes retry.
-func (s *Store) retry(ctx context.Context, write func() error) error {
-	pause := retryPause // each call starts from the first pause
-	for try := 1; ; try++ {
-		writeErr := write()
-		if try == maxTries || !s.locked(writeErr) {
-			return writeErr
-		}
-		select {
-		case <-ctx.Done():
-			return fmt.Errorf("wait to retry the locked database: %w", errors.Join(writeErr, context.Cause(ctx)))
-		case <-time.After(pause): // the pause is over: run it again
-		}
-		pause *= 2
-	}
 }
 
 // locked reports whether err is SQLITE_BUSY or SQLITE_LOCKED, which SQLite gives when another

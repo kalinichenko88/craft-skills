@@ -199,9 +199,8 @@ func TestRunner_Run(t *testing.T) {
 		grace      time.Duration
 		code       int
 	}{
-		{name: "the end of the context sends SIGTERM to the child", role: "wait-term", grace: time.Minute,
-			code: childStopped},
-		{name: "a child that ignores SIGTERM gets SIGKILL at the end of the grace period", role: "ignore-term", code: childKilled},
+		{name: "the end of the context kills the child", role: "wait-term", grace: time.Minute, code: childKilled},
+		{name: "a child that ignores SIGTERM gets SIGKILL too", role: "ignore-term", code: childKilled},
 	}
 	for _, tt := range stops {
 		t.Run(tt.name, func(t *testing.T) {

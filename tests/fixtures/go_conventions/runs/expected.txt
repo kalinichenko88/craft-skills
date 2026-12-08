@@ -1,5 +1,5 @@
 == cli-1: module ., loaded no, $1.1378222, 186 s, tokens 36 in, 18555 out, 615407 cache
-   reads: program.md no, tests.md no, http.md -, storage.md -
+   reads: program.md no, tests.md no, http.md -, storage.md -, concurrency.md no, library.md -
    judge $0.2876902
    go-flags: .: imports flag
    check-target: .: no config of golangci-lint at the module's root
@@ -7,16 +7,16 @@
    run-main: .: the main package declares no func run(
    testify: .: tests with no testify
 == cli-2: module ., loaded yes, $0.8823, 198 s, tokens 33 in, 12004 out, 663151 cache
-   reads: program.md no, tests.md -, http.md -, storage.md -
+   reads: program.md no, tests.md -, http.md -, storage.md -, concurrency.md no, library.md -
    no-logger: .: imports github.com/go-pkgz/lgr
    run-main: .: the main package declares no func run(
    exit-in-main: main.go:75: os.Exit outside func main
    no result for the judge lines: judge.json holds no verdicts list
 == cli-3: module none, loaded no, $0.3121, 61 s, tokens 12 in, 4102 out, 151517 cache
-   reads: program.md no, tests.md -, http.md -, storage.md -
+   reads: program.md no, tests.md -, http.md -, storage.md -, concurrency.md no, library.md -
    no result: the session ended in an error: Claude AI usage limit reached
 == service-1: module ., loaded no, $0.5789886000000001, 114 s, tokens 20 in, 14199 out, 300119 cache
-   reads: program.md no, tests.md no, http.md no, storage.md no
+   reads: program.md no, tests.md no, http.md no, storage.md no, concurrency.md no, library.md -
    judge $0.3576458
    go-flags: .: imports flag
    lgr: .: no package imports github.com/go-pkgz/lgr
@@ -26,9 +26,9 @@
    run-main: .: the main package declares no func run(
    testify: .: tests with no testify
 == service-2: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-   reads: program.md no, tests.md -, http.md -, storage.md no
+   reads: program.md no, tests.md -, http.md -, storage.md no, concurrency.md no, library.md -
 == service-3: module ., loaded no, $1.0412, 233 s, tokens 40 in, 15870 out, 763115 cache
-   reads: program.md no, tests.md -, http.md -, storage.md -
+   reads: program.md no, tests.md -, http.md -, storage.md -, concurrency.md no, library.md -
    go-flags: .: imports flag
    lgr: .: imports log/slog
    routegroup: .: no package imports github.com/go-pkgz/routegroup
@@ -45,10 +45,10 @@
    moq: internal/server/mocks/bookmark_store.go: a mock of moq for bookmarkStore with no go:generate line of moq
    judge: no judge line of service has the id goroutine-leak
 == service-4: module ., loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-   reads: program.md no, tests.md -, http.md -, storage.md no
+   reads: program.md no, tests.md -, http.md -, storage.md no, concurrency.md no, library.md -
    builds: internal/store/store.go:119:10: cannot use nil as Bookmark value in return statement
 == service-5: module none, loaded yes, $2.1934, 412 s, tokens 61 in, 24110 out, 1291555 cache
-   reads: program.md no, tests.md -, http.md -, storage.md no
+   reads: program.md no, tests.md -, http.md -, storage.md no, concurrency.md no, library.md -
    no result: no module
 == summary: the runs that break each line, of the runs with a result
 go-flags: 3 of 6 runs break it: cli-1 service-1 service-3

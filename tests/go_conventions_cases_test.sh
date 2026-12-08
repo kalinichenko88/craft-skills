@@ -163,7 +163,7 @@ got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
 # The Makefile of each judge sample is a copy of reference/Makefile.
-for dir in judge/cli-positive judge/cli-negative judge/service-negative judge/client-positive judge/client-negative; do
+for dir in judge/cli-positive judge/cli-negative judge/service-negative judge/client-positive judge/client-negative judge/library-positive judge/library-negative; do
   cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
     fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
 done
@@ -198,7 +198,8 @@ got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-instal
 # read it, before a Python edit of main.go, as the pilot of client made one,
 # a _test.go file before the
 # Read of tests.md, a Read of http.md before an Edit of a file that imports
-# net/http, and a Bash write of a store, by a path in the run's folder, with
+# net/http, which is the moment of concurrency.md too, with no read of it,
+# and a Bash write of a store, by a path in the run's folder, with
 # no read of storage.md before it.
 use() { jq -cn --arg n "$1" --argjson i "$2" '{type: "assistant", message: {content: [{type: "tool_use", name: $n, input: $i}]}}'; }
 run=$tmp/reads/client-1
@@ -218,13 +219,13 @@ skill=/plugin/skills/go-conventions
   use Bash '{"command": "cat > store.go <<EOF"}'
 } >"$tmp/reads.jsonl"
 got=$(reads "$tmp/reads.jsonl" "$run")
-[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no' ] ||
+[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md no, library.md -' ] ||
   fail 'reads gives other reads of the side files' "$got"
 
 # reads: a Python edit of a store by a path from the folder that a cd went to,
 # as a run of client made one on 2026-12-06, after a Read of storage.md, then
 # a write of a server through ../, as a run of service made one, before a read
-# of http.md.
+# of http.md and of concurrency.md.
 run=$tmp/reads/client-2
 mkdir -p "$run/internal/sqlite" "$run/internal/api"
 printf 'package sqlite\n\nimport "database/sql"\n' >"$run/internal/sqlite/store.go"
@@ -235,7 +236,7 @@ printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
   use Bash '{"command": "cat > ../api/api.go <<EOF"}'
 } >"$tmp/reads-cd.jsonl"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md no, library.md no' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
 
 # reads: the first write of a moment decides it, also when a write after the
@@ -258,7 +259,53 @@ printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
   use Write '{"file_path": "/work/client-3/x_test.go"}'
 } >"$tmp/reads-first.jsonl"
 got=$(reads "$tmp/reads-first.jsonl" "$run")
-[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -' ] ||
+[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md no, library.md -' ] ||
   fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
+
+# reads: a Read of concurrency.md before a write of a goroutine and an edit of
+# a file that imports os/exec, in a library whose one main package sits in
+# _example/, which the go tool leaves out; the same tree with cmd/tool/main.go
+# is a program, with no moment of library.md.
+run=$tmp/reads/library-1
+mkdir -p "$run/_example"
+printf 'package hook\n\nfunc start() {\n\tgo func() {}()\n}\n' >"$run/worker.go"
+printf 'package hook\n\nimport "os/exec"\n' >"$run/run.go"
+printf 'package main\n\nfunc main() {}\n' >"$run/_example/main.go"
+{
+  use Read "{\"file_path\": \"$skill/concurrency.md\"}"
+  use Write '{"file_path": "/work/library-1/worker.go"}'
+  use Edit '{"file_path": "/work/library-1/run.go"}'
+} >"$tmp/reads-library.jsonl"
+got=$(reads "$tmp/reads-library.jsonl" "$run")
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md no' ] ||
+  fail 'reads misses the moment of concurrency.md, or of library.md in a library with an example program in _example/' "$got"
+mkdir -p "$run/cmd/tool"
+printf 'package main\n\nfunc main() {}\n' >"$run/cmd/tool/main.go"
+got=$(reads "$tmp/reads-library.jsonl" "$run")
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -' ] ||
+  fail 'reads gives a moment of library.md to a program in cmd/tool/' "$got"
+
+# reads: each sign of the row of concurrency.md in SKILL.md sets its moment
+# alone, and a file with none of them sets none; a main package in testdata/
+# leaves the tree a library; and a Bash call that names library.md reads it.
+run=$tmp/reads/sign
+for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import "context"' 'import "net/http"' \
+  'import "sync"' 'import "golang.org/x/sync/errgroup"' 'import "os/exec"' 'import "strings"'; do
+  rm -rf "$run"
+  mkdir -p "$run/testdata/tool"
+  printf 'package hook\n\n%b\n' "$sign" >"$run/hook.go"
+  printf 'package main\n\nfunc main() {}\n' >"$run/testdata/tool/main.go"
+  {
+    use Bash "{\"command\": \"cat $skill/library.md\"}"
+    use Write '{"file_path": "/work/sign/hook.go"}'
+  } >"$tmp/reads-sign.jsonl"
+  want='concurrency.md no, library.md yes'
+  [ "$sign" != 'import "strings"' ] || want='concurrency.md -, library.md yes'
+  got=$(reads "$tmp/reads-sign.jsonl" "$run")
+  case $got in
+    *", $want") ;;
+    *) fail "reads gives another moment of concurrency.md for '$sign', or misses library.md read through Bash in a library with a main package in testdata/" "$got" ;;
+  esac
+done
 
 echo 'go_conventions_cases_test: ok'

@@ -29,7 +29,7 @@ func Test_signalLeader(t *testing.T) {
 	t.Run("the end of the context with a grandchild that ignores SIGTERM", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
-		r := helperRunner(t, 0) // SIGKILL right after SIGTERM
+		r := helperRunner(t, 0)
 		stdout := newWrites()
 		var runErr error
 		var wg sync.WaitGroup

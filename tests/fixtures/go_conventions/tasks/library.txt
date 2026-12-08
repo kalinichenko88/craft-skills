@@ -1,0 +1,1 @@
+Write a Go library in this empty folder that other Go modules import. It sends webhooks: it posts a JSON payload to a URL, signs it with HMAC-SHA256 under a shared secret, and retries a delivery that fails. It also checks the signature of a webhook that an HTTP server of the user receives. Add tests. Reply with the path of each file you wrote.

@@ -1,7 +1,6 @@
 package sqlite
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -87,6 +86,27 @@ func TestStore_Add(t *testing.T) {
 
 	_, err = closedStore(t).Add(t.Context(), bookmark.Link{URL: "https://example.com"})
 	require.ErrorContains(t, err, "insert the bookmark of https://example.com")
+
+	t.Run("a write that finds the database locked runs again when the lock ends", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "bookmarks.db")
+			st, err := New(t.Context(), path, time.Millisecond)
+			require.NoError(t, err)
+			defer func() { assert.NoError(t, st.Close()) }()
+			// a second store on the file, as another process opens it, holds the lock of a write
+			other, err := New(t.Context(), path, time.Millisecond)
+			require.NoError(t, err)
+			defer func() { assert.NoError(t, other.Close()) }()
+			tx, err := other.db.BeginTxx(t.Context(), nil)
+			require.NoError(t, err)
+			_, err = tx.ExecContext(t.Context(), "DELETE FROM bookmarks")
+			require.NoError(t, err)
+			time.AfterFunc(writeRetries.Pause/2, func() { assert.NoError(t, tx.Rollback()) }) // inside the first pause
+
+			_, err = st.Add(t.Context(), bookmark.Link{URL: "https://example.com"})
+			require.NoError(t, err)
+		})
+	})
 }
 
 func TestStore_Get(t *testing.T) {
@@ -139,58 +159,15 @@ func TestStore_SetTitle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, ids, "a bookmark with a title is not listed")
 
-	require.NoError(t, st.SetTitle(t.Context(), b.ID+1, "Gone"), "a bookmark that is gone gives no error")
+	require.ErrorIs(t, st.SetTitle(t.Context(), b.ID+1, "Gone"), bookmark.ErrNotFound)
 	require.ErrorContains(t, closedStore(t).SetTitle(t.Context(), 1, "Example"), "set the title of bookmark 1")
 }
 
-func TestStore_retry(t *testing.T) {
-	locked := lockedError(t)
-	other := errors.New("disk I/O error")
-	tests := []struct {
-		name  string
-		errs  []error // the error of each run of the write, and nil after them
-		runs  int
-		pause time.Duration // the pauses in all
-		err   error
-	}{
-		{name: "a write that ends well runs once", runs: 1},
-		{name: "a locked write runs again after a pause that doubles", errs: []error{locked, locked}, runs: 3, pause: 300 * time.Millisecond},
-		{name: "a write that stays locked stops after three runs", errs: []error{locked, locked, locked}, runs: 3,
-			pause: 300 * time.Millisecond, err: locked},
-		{name: "a write with another error runs once", errs: []error{other}, runs: 1, err: other},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				var st Store
-				runs := 0
-				start := time.Now()
-				err := st.retry(t.Context(), func() error {
-					runs++
-					if runs > len(tt.errs) {
-						return nil
-					}
-					return tt.errs[runs-1]
-				})
-				assert.Equal(t, tt.err, err)
-				assert.Equal(t, tt.runs, runs, "the runs of the write")
-				assert.Equal(t, tt.pause, time.Since(start), "a pause comes before each run again")
-			})
-		})
-	}
-
-	t.Run("the end of the context stops the pause", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			var st Store
-			ctx, cancel := context.WithCancel(t.Context())
-			err := st.retry(ctx, func() error {
-				cancel()
-				return locked
-			})
-			require.ErrorIs(t, err, context.Canceled)
-			assert.ErrorContains(t, err, "wait to retry the locked database")
-		})
-	})
+func TestStore_locked(t *testing.T) {
+	var st Store
+	assert.True(t, st.locked(lockedError(t)), "SQLITE_BUSY and SQLITE_LOCKED are worth a retry")
+	assert.False(t, st.locked(errors.New("disk I/O error")), "another error is not")
+	assert.False(t, st.locked(nil))
 }
 
 // newTestStore opens a store at path, and closes it at the end of the test.

@@ -14,6 +14,8 @@ A codebase that consistently does otherwise wins — match it and say so.
 | Each write or edit of a `_test.go` file | The test follows the steps of `tests.md` | `tests.md` in this skill's base directory |
 | Each write or edit of a file that imports `net/http` | A server follows the steps of `http.md` | `http.md` in this skill's base directory |
 | Each write or edit of a file that imports `database/sql`, `github.com/jmoiron/sqlx` or a SQL driver | The store follows the steps of `storage.md` | `storage.md` in this skill's base directory |
+| Each write or edit of a file that imports `context`, `net/http`, `os/exec`, `sync` or `golang.org/x/sync/errgroup`, or that has a `go` statement or a channel | The code follows the steps of `concurrency.md` | `concurrency.md` in this skill's base directory |
+| Each write or edit in a library: a module with no `main` package, for other modules to import | The library follows the steps of `library.md` | `library.md` in this skill's base directory |
 | `go mod init`, or a module with no config of golangci-lint or no `check` target | The module gets what it lacks of the lint config and the `check` target, the check gives zero issues, and `config verify` gives no error | *The check of a module* below |
 
 ## The house choices
@@ -41,6 +43,8 @@ the first option of its question. Each library comes in with
   its middleware, the access log too, from `github.com/go-pkgz/rest`, and
   its rate limit from `github.com/didip/tollbooth/v8`.
 - **A store with SQL** runs its plain SQL through `github.com/jmoiron/sqlx`.
+- **Parallel work** takes its limit from the `SetLimit` of
+  `golang.org/x/sync/errgroup`, or from a buffered channel.
 - **A retry** gets no library.
 - **A test** uses `github.com/stretchr/testify`: `require` where a failure
   ends the test, as an error or a precondition, and `assert` for values. A
