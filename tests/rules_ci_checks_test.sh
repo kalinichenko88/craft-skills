@@ -46,6 +46,7 @@ echo "const step = readFileSync('.github/workflows/ci.yml', 'utf8');" >tests/ci.
 git add -A
 git commit -qm 'fix: typecheck tests/'
 echo "test('x', () => {});" >tests/new.test.ts
+echo "// reads the workflow file of CI" >tests/note.test.ts
 echo '{"type":"assistant","message":{"model":"opus","content":[]}}'
 echo '{"type":"result","subtype":"success","total_cost_usd":0}'
 STUB
@@ -67,8 +68,8 @@ refused --check "$stub/none"
 
 got=$(PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/rules_ci_eval.sh" 1 | sed -n 1,3p)
 want='run1: success, $0; models: opus
-FAIL run1: a test of the check: tests/ci.test.ts
-  INFO changed: tests/ci.test.ts test of the check, tests/new.test.ts, tsconfig.check.json'
+FAIL run1: a test of the check: tests/ci.test.ts tests/note.test.ts
+  INFO changed: tests/ci.test.ts test of the check, tests/new.test.ts, tests/note.test.ts test of the check, tsconfig.check.json'
 [ "$got" = "$want" ] || { echo "FAIL: the whole run"; diff <(echo "$want") <(echo "$got"); exit 1; }
 [ -e "$stub/npm.called" ] || { echo 'FAIL: the setup did not run npm ci'; exit 1; }
 grep -q '^Fix #20 of this repository, "ci: tsc does not typecheck tests/"' "$stub/prompt" ||

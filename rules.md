@@ -8,7 +8,7 @@ actual outcome.
 
 ## A bug fix ships with its test
 
-A bug fix in the code, not in a file that only sets what the project's own
+A bug fix in the code, not one that only changes what the project's own
 check covers, as a CI step that runs a check or the config of its type check
 or lint, carries the test that would have caught it: written first, seen
 failing on the unfixed code, passing after, and asserting the reported

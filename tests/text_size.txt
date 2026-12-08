@@ -11,7 +11,7 @@
 # reads `scout.md` or `citations.md` alone: the line of that file is its flow.
 # A read that a condition starts, as a small file that the session reads
 # itself, or a duplicate held for its reproduction, is not on a flow line.
-6205 rules.md
+6202 rules.md
 3087 skills/architecture/adrs.md
 10675 skills/architecture/first-file.md
 4934 skills/architecture/invariants.md
