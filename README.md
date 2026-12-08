@@ -12,9 +12,9 @@ project as a careful engineer does:
   agent checks that nobody works on the issue, makes a branch for it, does
   the work, runs the check and the review, opens the pull request and asks
   you before the merge.
-- **Each fix with its test.** A bug fix comes with the test that catches the
-  bug, and the agent runs the project's own check before it calls a task
-  done.
+- **Each fix with its test.** A bug fix in the code comes with the test that
+  catches the bug, and the agent runs the project's own check before it
+  calls a task done.
 - **A review that ends.** The first round reads the whole branch, and each
   later round reads only the last fixes. The loop stops at the first clean
   round or after round 3, and in Claude Code, Codex reads each code change
@@ -65,9 +65,8 @@ zcode plugins marketplace add kalinichenko88/craft-skills
 zcode plugins install craft@kalinichenko
 ```
 
-ZCode has no step to trust the hooks. Two gaps on GLM-5.4 are open:
-[#548](https://github.com/kalinichenko88/craft-skills/issues/548) and
-[#549](https://github.com/kalinichenko88/craft-skills/issues/549).
+ZCode has no step to trust the hooks. One gap on GLM-5.4 is open:
+[#548](https://github.com/kalinichenko88/craft-skills/issues/548).
 
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
@@ -78,8 +77,8 @@ Then start a session in your repository with an issue number alone, as
 every subagent, except an `Explore` subagent of Claude Code, which only
 reads. ZCode has no hook at the start of a subagent, so there a hook sends
 each subagent but `Explore` to read `rules.md`. It holds the working habits,
-as the project's own check before work is done and a test with each bug fix,
-and tells the agent which skill to load at which moment.
+as the project's own check before work is done and a test with each bug fix
+in the code, and tells the agent which skill to load at which moment.
 
 **The skills.** Each one loads when its moment comes. Its README says when it
 starts and what you get.
