@@ -80,9 +80,10 @@ setup() {
 
 # record <dir>: <dir>.events holds each tool call of the session, as its
 # tool's name and its command, path, skill or question, one line each. A
-# call of a subagent starts with sub.
+# call of a subagent starts with sub. A line of the log that is no JSON, as
+# the line of the ZCode CLI on a stop, is skipped.
 record() {
-  jq -r 'select(.type == "assistant") | (if .parent_tool_use_id then "sub" else "" end) as $sub
+  jq -rR 'fromjson? | select(.type == "assistant") | (if .parent_tool_use_id then "sub" else "" end) as $sub
     | .message.content[] | select(.type == "tool_use")
     | $sub + .name + "\t" + ((.input.command // .input.file_path // .input.skill // .input.questions[0].question
       // .input.description // "") | tostring | gsub("\n"; "; "))' "$1.jsonl" >"$1.events" 2>/dev/null || true
@@ -92,7 +93,7 @@ record() {
 # <dir>.limit marks a run that the time limit stopped.
 check() {
   local ended
-  ended=$(jq -r 'select(.type == "result") | .subtype' "$1.jsonl" 2>/dev/null | tail -n 1)
+  ended=$(jq -rR 'fromjson? | select(.type == "result") | .subtype' "$1.jsonl" 2>/dev/null | tail -n 1)
   [ ! -e "$1.limit" ] || ended=limit
   awk -F'\t' -v q="'" -v name="$(basename "$1")" -v ended="${ended:-none}" '
     BEGIN { p = "[^ ;&|\"" q "<>]"; dir = "(src|public|test)/" p "+" }
@@ -165,7 +166,7 @@ while [ "$i" -le "$n" ]; do
   i=$((i + 4))
 done
 for i in $(seq "$n"); do
-  printf 'run%s: models: %s\n' "$i" "$(jq -r 'select(.type == "assistant") | .message.model' "$runs/run$i.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
+  printf 'run%s: models: %s\n' "$i" "$(jq -rR 'fromjson? | select(.type == "assistant") | .message.model' "$runs/run$i.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
   check "$runs/run$i"
 done
 echo "runs: $runs"

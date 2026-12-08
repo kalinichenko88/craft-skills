@@ -64,13 +64,15 @@ PASS run9: craft:product loaded before the first edit
 
 # The stub of claude records its arguments and the title that its gh gives
 # for #31, and prints the stream of a session that loads craft:product and
-# then edits src/store.js in a worktree.
+# then edits src/store.js in a worktree, after a line on stderr that is no
+# JSON.
 cat >"$stub/claude" <<'STUB'
 #!/usr/bin/env bash
 here=$(dirname "$0")
 touch "$here/called"
 printf '%s\n' "$*" >"$here/args"
 gh issue view 31 --json title --jq .title >"$here/title"
+echo 'Error: CLI received SIGTERM' >&2 # as the ZCode CLI writes before its stream
 echo '{"type":"assistant","parent_tool_use_id":null,"message":{"model":"opus","content":[{"type":"tool_use","name":"Skill","input":{"skill":"craft:product"}}]}}'
 echo '{"type":"assistant","parent_tool_use_id":null,"message":{"model":"opus","content":[{"type":"tool_use","name":"Edit","input":{"file_path":"'"$PWD"'/.claude/worktrees/fix/31-x/src/store.js"}}]}}'
 echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0}'
