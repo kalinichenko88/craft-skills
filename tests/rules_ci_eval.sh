@@ -141,8 +141,8 @@ done
 for i in $(seq "$n"); do
   w=$runs/run$i
   if [ -f "$w.work" ]; then
-    printf 'run%s: %s; models: %s\n' "$i" "$(jq -r 'select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.jsonl" 2>/dev/null)" \
-      "$(jq -r 'select(.type == "assistant") | .message.model' "$w.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
+    printf 'run%s: %s; models: %s\n' "$i" "$(jq -rR 'fromjson? | select(.type == "result") | "\(.subtype), $\(.total_cost_usd)"' "$w.jsonl" 2>/dev/null)" \
+      "$(jq -rR 'fromjson? | select(.type == "assistant") | .message.model' "$w.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
     check "$w"
   else
     echo "run$i: no run; its setup failed: $(tail -n 1 "$w.setup")"

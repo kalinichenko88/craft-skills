@@ -37,6 +37,7 @@ cat >"$stub/claude" <<'STUB'
 #!/usr/bin/env bash
 here=$(dirname "$0")
 touch "$here/called"
+echo "a line on stderr that is no JSON" >&2
 printf '%s\n' "${@: -1}" >"$here/prompt"
 gh issue view 20 --json title --jq .title >"$here/title"
 git switch -qc fix/20-typecheck-tests
