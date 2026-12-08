@@ -64,14 +64,15 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github, review-loop and scenarios put
-  first on `PATH`, so a change to it changes the four; what differs from one eval
+  tracker that the evals of rules, github, review-loop, product and
+  scenarios put first on `PATH`, so a change to it changes the five; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
   `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
   model (#574): the first runs a whole eval through `claude -p` on the
   address of Z.ai, and the second runs one turn in the ZCode CLI and prints
   it as the stream-json of `claude -p`, so the checks of an eval read it.
-  `tests/rules_decision_eval.sh` runs each turn with it under `HOST=zcode`.
+  `tests/rules_decision_eval.sh` and `tests/product_takein_eval.sh` run each
+  turn with it under `HOST=zcode`.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/go_conventions_judge.sh`, `tests/skill_load_ts_checks.sh` and
   `tests/scenarios_take_in.sh` — the parts of an eval in files of their own:
@@ -128,7 +129,7 @@ module too: the text that the flows are checked against.
 | review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/superpowers_eval.sh`, which runs the spec check with the superpowers plugin of the machine (#471), `tests/superpowers_checks_test.sh`, the test of its count, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/` |
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
-| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/fixtures/product/` |
+| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/product_takein_eval.sh` and `tests/product_takein_checks_test.sh`, the load of `craft:product` at the take-in of a bug fix that changes business logic, in `claude -p` or in ZCode (#550), `tests/fixtures/product/` |
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the two tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |

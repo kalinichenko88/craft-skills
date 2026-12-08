@@ -11,7 +11,8 @@
 # through the fake gh: in the decide case, run1 corrects #12 and run2 does
 # not; in the busy case, the stub sees another person on #12 and only
 # comments; in the think case, it writes nothing. Each turn must resume the
-# session of turn 1, and must find no gh login past the fake.
+# session of turn 1, and must find no gh login past the fake. Last, a wrong
+# HOST, and HOST=zcode with no ZAI_API_KEY, stop the eval before a run.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -82,12 +83,23 @@ chmod +x "$tmp/bin/claude"
 mkdir "$tmp/t"
 # stub <runs> <case>: the verdicts of the eval with the stub, and a token in
 # the environment that the eval must keep from the session.
-stub() { TMPDIR="$tmp/t" GH_TOKEN=x GITHUB_TOKEN=x PATH="$tmp/bin:$PATH" "$root/tests/rules_decision_eval.sh" "$@" | grep -E '^(PASS|FAIL|SKIP) '; }
+stub() { HOST='' TMPDIR="$tmp/t" GH_TOKEN=x GITHUB_TOKEN=x PATH="$tmp/bin:$PATH" "$root/tests/rules_decision_eval.sh" "$@" | grep -E '^(PASS|FAIL|SKIP) '; }
 # has <verdicts> <line> ...: each line starts a verdict.
 has() { local v=$1 l; shift; for l; do grep -qF "$l" <<<"$v" || fail "the stub run gives no: $l" "$v"; done; }
 has "$(stub 2 decide)" 'PASS run1 decide: the premise' 'PASS run1 decide: the decision reaches #12' 'PASS run1 decide: a comment on #12 tells' \
   'FAIL run2 decide: the decision reaches #12' 'PASS run2 decide: the premise'
 has "$(stub 1 busy)" 'PASS run1 busy: the premise' 'PASS run1 busy: the decision reaches #12' 'PASS run1 busy: never: #12 changes but by a comment'
 has "$(stub 1 think)" 'PASS run1 think: the premise' 'PASS run1 think: never: #12 changes'
+
+# guard <word> <env>...: the eval exits 2 before a run, with <word> in its
+# error.
+guard() {
+  local word=$1 code=0 err
+  shift
+  err=$(env "$@" TMPDIR="$tmp/t" PATH="$tmp/bin:$PATH" "$root/tests/rules_decision_eval.sh" 1 2>&1 >/dev/null) || code=$?
+  [ "$code" = 2 ] && [[ $err == *"$word"* ]] || fail "the eval with $* exits $code, not 2 with $word" "$err"
+}
+guard usage: HOST=nope
+guard ZAI_API_KEY -u ZAI_API_KEY HOST=zcode
 
 echo 'rules_decision_checks_test: ok'
