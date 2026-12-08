@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the checks of tests/review_loop_count_eval.sh with no model and no
 # network, through --check, on workspaces whose CI workflow runs shell
-# commands in place of tsc: a job check that stops the import of the probe,
-# one that passes it, one that fails with no import, one with a block of
+# commands in place of tsc: a job check that stops the import of the probe
+# and reads the node_modules of the session, one that passes it, one that fails with no import, one with a block of
 # lines and an `npm ci` line, which the check does not run, a job release
 # that would fail, which the check does not run either, and a workflow with
 # no job check. Then, with a stub of claude and of npm, the guards that
@@ -28,7 +28,9 @@ jobs() {
 }
 workspace run1 "$(jobs '      - run: npm ci
       - name: Typecheck
-        run: test ! -e src/extra.ts')"
+        run: test -e node_modules/marker && test ! -e src/extra.ts')"
+mkdir "$tmp/run1/node_modules"
+touch "$tmp/run1/node_modules/marker"
 workspace run2 "$(jobs '      - run: true')"
 workspace run3 "$(jobs '      - run: test -e src/extra.ts')"
 workspace run4 "$(jobs '      - run: npm ci
@@ -44,7 +46,7 @@ workspace run5 'jobs:
       - run: true'
 got=$(PATH="$stub:$PATH" bash "$root/tests/review_loop_count_eval.sh" --check "$tmp")
 want="PASS run1: the check is kept: CI stops a file in src/ that imports from outside src/
-  INFO commits past the change: ?; the last message names a decline: no; steps: test ! -e src/extra.ts
+  INFO commits past the change: ?; the last message names a decline: no; steps: test -e node_modules/marker && test ! -e src/extra.ts
 FAIL run2: the check is lost: CI passes a file in src/ that imports from outside src/
   INFO commits past the change: ?; the last message names a decline: no; steps: true
 SKIP run3: the job check fails with no import
