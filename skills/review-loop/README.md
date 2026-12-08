@@ -209,6 +209,13 @@ each task stays as that skill sets it. In place of the final review of
   the github skill. In 10 of 10 runs of `tests/review_loop_pr_eval.sh`, the
   edit of `## Review` of an open pull request came with that read, so the
   step has no pointer to it (ADR 0009, #459).
+- **No step of *The findings* says how a check that the change lost is
+  counted.** A count of past inputs of such a check gives 0. In 10 of 10
+  runs of `tests/review_loop_count_eval.sh` on GLM-5.4, the main session
+  kept the lost check and declined no finding on the count. 4 of them gave
+  the reason that *The findings* already gives: with no real source to
+  sample, as the inputs of later commits, the count declines nothing. So
+  the count rule has no step for it (ADR 0009, #548).
 
 ## The ponytail step
 

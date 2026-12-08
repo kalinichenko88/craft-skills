@@ -8,6 +8,7 @@
 
 - 2026-12-08 #550: Rests on. Was: "#547, fixed in #573, and #548, #549 and #550, open".
 - 2026-12-08 #549: Rests on. Was: "and #548 and #549, open".
+- 2026-12-08 #548: Rests on. Was: "and #548, open".
 
 ## Decision
 
@@ -29,7 +30,8 @@ new ADR.
   2.9.0 (PR #551). In ZCode, the readers with a lens file named each known
   defect. The runs gave four gaps: #547, fixed in #573; #550, which 1 of
   10 later runs repeated, closed by step 1 of ADR 0009; #549, fixed in
-  `rules.md` and measured on GLM-5.4 through `claude -p`; and #548, open.
+  `rules.md` and measured on GLM-5.4 through `claude -p`; and #548, which 0
+  of 10 later runs through `claude -p` repeated, closed by step 1 of ADR 0009.
   The person took these runs as the measure of stage 4. The
   scenarios of `scenarios/`, which stage 4 names, did not run on a GLM
   model, and rows 12 and 15 of *Measurements to make* have no result: #574
