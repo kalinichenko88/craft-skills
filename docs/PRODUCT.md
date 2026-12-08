@@ -49,9 +49,8 @@ The first user is the author.
   person trusts them. ZCode has no hook at the start of a subagent, so a
   hook sends each subagent but `Explore` to read `rules.md` (ADR 0012); it
   shows no line with the number and the title of an issue (PDR 0014); and a
-  ZCode session runs no Codex. On GLM-5.4, two gaps of ZCode are open:
-  #548, a review that declines a check that the change lost, and #549, a
-  test that runs a CI step.
+  ZCode session runs no Codex. On GLM-5.4, one gap of ZCode is open:
+  #548, a review that declines a check that the change lost.
 - **Money:** the plugin is free and earns nothing. Its cost is the user's
   tokens: the panel, the second reviewer, the walk of a screen and the evals
   call models.
