@@ -67,7 +67,7 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   tree has no code file at all, and the check waits for the first code
   file of the tree. `I-<n> signal` is none either: a `lines` or `files`
   check never fails, and a change into a path that it prints goes as
-  *Decomposition* in `SKILL.md` says.
+  *Decomposition* in `SKILL.md` says. Do not report a signal to the person.
 - **Exit 1:** one fails. A hit of the change is a defect: fix the code, or
   end it by the gate. On a branch, run the script with `--new-since <base>`:
   the paragraphs above tell which hits are the branch's. An ADR never excuses
