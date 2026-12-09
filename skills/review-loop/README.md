@@ -73,7 +73,8 @@ each task stays as that skill sets it. In place of the final review of
   Claude Code and in ZCode, and you can read and change each rule of it. The
   code lens reads the diff four times, each time with one question, and the
   level says which of the readings it makes. Its report ends with a count of
-  its findings, which `scripts/report-check.sh` compares with its lines. A
+  its findings: `scripts/report-check.sh` takes a report with no count line,
+  or one that says it read nothing, as a read that failed. A
   session in Codex reviews with `/review` until its own run (#498).
 - **Rounds that read less.** The first round reads the whole branch, with the
   docs that the change made false already fixed. Each round of fixes is one

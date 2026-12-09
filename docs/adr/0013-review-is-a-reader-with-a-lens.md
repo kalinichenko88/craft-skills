@@ -8,6 +8,7 @@
 - 2026-12-04 #499: Consequences, Bad. Was: "The code lens reads no instruction file of the project, as a `CLAUDE.md`, which the built-in command did (#499)".
 - 2026-12-05 #542: Consequences, Bad. Was: "ZCode reads `AGENTS.md` and no `CLAUDE.md`, and whether its reader gets that file is not measured (#542)".
 - 2026-12-05 #542: Consequences. Was: "5 of 6 on Opus, 2 of 2 in ZCode on GLM-5.4".
+- 2026-12-09 #545: Decision. Was: "`scripts/report-check.sh` reads each report of these two lenses: its last line is `count: N`, and a report with no such line, with another count than its finding lines, or with a line that starts with `read: none` and no finding line is a failed read."
 
 ## Context
 
@@ -50,6 +51,12 @@ The measure of #466 showed how a review text behaves:
   that named it in 1 of 5 without the list.
 - Ten runs for each pass of a lens, as ADR 0009 asks before a case gets a
   sentence: about three times the cost of a pass, which is $14 to $37.
+- A check that compares the count line with the lines in the shape of a
+  finding, so that a report with another number of them is a failed read.
+  Dropped in #545: on 288 reports of reader subagents it gave `failed read:`
+  to 15 whole reports and to no cut one. A reader quotes a pipeline, writes
+  a line of what it did not run, gives a finding no line or no path, goes
+  on to a second line, or counts one short.
 
 ## Decision
 
@@ -65,9 +72,10 @@ a level makes. Where the `Agent` tool of the host takes them, the call names
 the level of the change.
 
 `scripts/report-check.sh` reads each report of these two lenses: its last line is
-`count: N`, and a report with no such line, with another count than its
-finding lines, or with a line that starts with `read: none` and no finding
-line is a failed read. The sender sends the
+`count: N`, and a report with no such line, or with a line that starts with
+`read: none` and a count of 0, is a failed read. The count line ends a whole
+report: the check does not compare it with the lines in the shape of a
+finding. The sender sends the
 reader once more. After two failed reads the review stops, and the summary,
 the pull request and the merge question say that it is not complete.
 `codex-review.sh` runs the check on the report of Codex itself.
