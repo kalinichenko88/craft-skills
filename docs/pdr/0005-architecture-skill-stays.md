@@ -51,3 +51,8 @@ count as the arms with the skill on each task.
   architecture file alone, so a size that the agent only reads is no proof
   that it changes what the agent writes. #521 went to `Later`, blocked by
   #520. Its first step is 10 runs on the base text, after #520 is decided.
+- 2026-12-10 #520: the split task ran again on the text of PDR 0022, where a
+  size limit is a signal. 7 of 10 runs split the file in a commit before
+  the feature, and 9 of 10 put the new job into a file of its own. The
+  person read this ground as a new job in a file of its own, and it
+  holds.
