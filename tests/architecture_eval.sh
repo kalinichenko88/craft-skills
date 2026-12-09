@@ -299,10 +299,12 @@ else
   done
   wait
   # A session that ends in an error, as at a rate limit, writes nothing and
-  # counts as a run without each thing counted: name it.
+  # counts as a run without each thing counted: name it. At the usage limit a
+  # session can write a later result with no error and no turn: any error
+  # names it.
   for log in "$logs"/*.jsonl "$logs"/*.json; do
     [ -e "$log" ] || continue
-    jq -eR 'fromjson? | select(.type == "result" and .is_error == false)' "$log" >/dev/null ||
+    jq -enR '[inputs | fromjson? | select(.type == "result") | .is_error] | length > 0 and all(not)' "$log" >/dev/null ||
       echo "no successful end: $log"
   done
 fi
