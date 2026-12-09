@@ -39,7 +39,7 @@ one. Make no offer when the project's `CLAUDE.md` says "This project keeps no
      code files of its own that 90% of the folders stay under, each rounded
      up. Count with `git grep -I -c -e '' -- <path>`, and leave out the data
      files that `<skills>/debt/scripts/data.ere` matches. So about a tenth of
-     them start on the `debt` list; a person who wants a shorter list picks a
+     them start past it, as a signal; a person who wants fewer picks a
      larger limit;
    - the moves. A passage of an instruction file that holds what a part of
      the file holds (*The parts of the file*) moves into the draft, and
@@ -154,9 +154,9 @@ the fence hides could hold a check.
 - `grep`: the pattern must find nothing. It is an extended regular
   expression, as `git grep -E` reads it: write `[0-9]`, not `\d`; `\b` does
   not work on macOS.
-- `lines`: no code file has more than `<N>` lines.
-- `files`: no folder holds more than `<N>` code files of its own, not
-  counting its subfolders.
+- `lines` counts the lines of each code file, and `files` the code files of
+  each folder, not those of its subfolders. A path past `<N>` is a hit: a
+  signal, which fails nothing.
 - Each pattern and path is in backticks, so it can hold spaces but not a
   backtick. Items are separated by spaces, and a comma may follow an item. A
   `.` may end the line.
@@ -167,7 +167,7 @@ the fence hides could hold a check.
   with or without a trailing `/`. A path P is under an entry E when P is E,
   or P starts with E and `/`. In a `files` check, a folder is under a
   `debt` entry only when it is that entry: a subfolder of the entry past the
-  limit fails, and joins the list only by its own path.
+  limit is a hit of its own, and joins the list only by its own path.
 - `except` paths are out of the check, by design: a hit under one is never
   printed. `debt` paths are known debt: a hit under one is printed, and does
   not fail the check.

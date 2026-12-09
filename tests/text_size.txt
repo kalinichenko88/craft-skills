@@ -13,11 +13,11 @@
 # itself, or a duplicate held for its reproduction, is not on a flow line.
 6215 rules.md
 3087 skills/architecture/adrs.md
-10675 skills/architecture/first-file.md
-4934 skills/architecture/invariants.md
-16886 skills/architecture/SKILL.md
+10715 skills/architecture/first-file.md
+5192 skills/architecture/invariants.md
+17116 skills/architecture/SKILL.md
 3238 skills/debt/instructions-lens.md
-17757 skills/debt/SKILL.md
+17784 skills/debt/SKILL.md
 8291 skills/docker/SKILL.md
 5808 skills/github/citations.md
 2868 skills/github/continue.md
@@ -41,7 +41,7 @@
 12737 skills/react-conventions/SKILL.md
 5999 skills/readme/SKILL.md
 3293 skills/review-loop/architecture-and-tests.md
-7578 skills/review-loop/architecture-lens.md
+7708 skills/review-loop/architecture-lens.md
 2788 skills/review-loop/code-lens.md
 2115 skills/review-loop/codex.md
 4742 skills/review-loop/docs-lens.md

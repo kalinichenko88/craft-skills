@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the Check: lines of a project's architecture file, docs/ARCHITECTURE.md
 # or ARCHITECTURE.md at the root, and prints one line per invariant: PASS,
-# FAIL, review only or no code yet, with what each check found under it.
+# FAIL, signal, review only or no code yet, with what each check found under
+# it. A lines or files check gives signal, not FAIL: it fails nothing.
 #
 #   invariants.sh [--new-since <base>] [ref]
 #
@@ -202,8 +203,8 @@ base_hits() {
 
 # report: prints the block of one invariant: the hits, the known debt, and the
 # debt entries with no hit. Its input is $was, a line \035, the hits at the
-# base, a line \035, then the sorted hits. It exits 1 when it fails, that is
-# when a hit is not under a debt entry.
+# base, a line \035, then the sorted hits. It exits 1 when a grep check fails,
+# that is when a hit is not under a debt entry.
 report() {
   ID=$id KIND=$kind DEBT=$debt_ BDEBT=$bdebt SINCE=$base awk -F'\t' "$lib"'
     # In a files check, a debt entry is one folder, not its subfolders.
@@ -233,11 +234,11 @@ report() {
       if (known) debt[++k] = mark "debt " h; else hit[++n] = mark h
     }
     END {
-      print ENVIRON["ID"] " " (n ? "FAIL" : "PASS")
+      print ENVIRON["ID"] " " (!n ? "PASS" : grep ? "FAIL" : "signal")
       for (i = 1; i <= n; i++) print "  " hit[i]
       for (i = 1; i <= k; i++) print "  " debt[i]
       for (i = 1; i <= nd; i++) if (!held[i]) { e = entry[i]; sub(/\/+$/, "", e); print "  no longer debt " e }
-      exit n ? 1 : 0
+      exit n && grep
     }'
 }
 

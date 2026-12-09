@@ -100,8 +100,10 @@ Report:
   says. Code that
   breaks a rule does not make the rule false: only a change of the fact,
   or an ADR that amends the rule, does.
-- **Size.** A `new` `debt` hit of a `lines` or `files` check, when its split
+- **Size.** A new job that the range adds to a path that a `lines` or
+  `files` check prints, as a `new` hit or a `new` `debt` hit, when its split
   only moves code: *When to split* puts that split into this pull request.
+  More of the job that the file already does is no finding.
 - **Copy.** A copy of existing code that the three conditions of *Shared code
   or a copy* say to extract.
 - **Wrong abstraction.** A shared helper with a flag or a branch for each

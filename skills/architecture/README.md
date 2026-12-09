@@ -37,14 +37,19 @@ checks, and an ADR for each decision that needs one.
   limit for a file, or a size limit for a folder. `scripts/invariants.sh`
   runs the checks and prints PASS or FAIL for each, `review only` for an
   invariant with no check, and `no code yet` for a check in a project that
-  has no code file yet. A file or folder already past its limit is known
-  debt, listed in the check, so the check passes now and the list shrinks
-  over time. With `--new-since <base>`, it marks the hits that a branch adds.
+  has no code file yet. A size limit is a signal, not a gate: its check
+  prints `signal` with the files and folders past the limit, and fails
+  nothing. A known breach is debt, listed in the check, so the check passes
+  now and the list shrinks over time. With `--new-since <base>`, it marks
+  the hits that a branch adds.
   It needs only bash, git, awk and the debt skill beside it.
-- **Splits before growth.** A change into a file past its limit names the
-  split first. A split that only moves code goes into the same pull request,
-  as its own commit before the feature; one that needs decisions of its own
-  becomes a debt issue.
+- **Splits by job, not by number.** A change that adds a new job to a file
+  past its limit names the split first. A change that continues the job of
+  the file goes in as it is, with no split and no word of the limit: an
+  agent that cuts a file back to the number splits nothing by role (#520).
+  A split that only moves code goes into the same pull request, as its own
+  commit before the feature; one that needs decisions of its own becomes a
+  debt issue.
 - **Shared code only when it pays.** Duplicated code becomes shared code only
   when the copies do one job, need no flag for each caller, and tie no two
   unrelated modules together. Otherwise the copy stays.

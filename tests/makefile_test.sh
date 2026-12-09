@@ -59,14 +59,15 @@ grep -qx 'bash skills/architecture/scripts/invariants.sh' "$tmp/out" ||
   fail 'make check does not run invariants.sh' "$(cat "$tmp/out")"
 # make -n prints a recipe without its - prefix, so the line above passes a
 # recipe that ignores the exit code. The target must fail on a broken
-# invariant: here a file of the skill past a limit of 0 lines. A script that
-# stops before its check fails too, so the output must hold the FAIL.
+# invariant: here a grep that finds a line of the skill's script, since a size
+# check fails nothing (#520). A script that stops before its check fails too,
+# so the output must hold the FAIL.
 inv=$tmp/inv
 mkdir -p "$inv/skills/architecture/scripts" "$inv/skills/debt/scripts" "$inv/docs"
 cp "$root/skills/architecture/scripts/"* "$inv/skills/architecture/scripts/"
 cp "$root/skills/debt/scripts/data.ere" "$inv/skills/debt/scripts/"
 # shellcheck disable=SC2016 # Markdown backticks, not shell
-printf '%s\n' '- **I-1.** No code file has a line.' '  Check: lines 0 in `skills/`.' >"$inv/docs/ARCHITECTURE.md"
+printf '%s\n' '- **I-1.** No script sets pipefail.' '  Check: grep `pipefail` in `skills/`.' >"$inv/docs/ARCHITECTURE.md"
 git -C "$inv" init -q
 make -s -C "$inv" -f "$root/Makefile" invariants >"$tmp/out" 2>&1 &&
   fail 'make invariants passes a broken invariant' "$(cat "$tmp/out")"

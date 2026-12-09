@@ -76,10 +76,11 @@ start there.
    `<tree>`, and keep the hits under the scope:
    - a hit under `I-<n> FAIL`, with no `debt` before it, is a broken rule,
      and its issue cites `I-<n>`;
-   - a `debt` hit of a `grep` check is a broken rule too. A `debt` hit of a
-     `lines` or `files` check is a hotspot, which *Choose the places* makes a
-     place or puts into *next*. A path can be on a `debt` list with no
-     issue: a first architecture file puts it there without one;
+   - a `debt` hit of a `grep` check is a broken rule too. A hit of a `lines`
+     or `files` check, under `I-<n> signal` or as `debt`, is a hotspot,
+     which *Choose the places* makes a place or puts into *next*. A path can
+     be on a `debt` list with no issue: a first architecture file puts it
+     there without one;
    - an invariant that the script prints as `review only` has no `Check:`
      line: name it in the report, as a rule that a grep cannot test.
 
@@ -192,8 +193,8 @@ starts with that line covers it. Its re-measure, below, writes the issue
 again from this run's findings and the old findings outside the scope, and
 ends it with the line of a re-measure.
 
-A hotspot, a file or a folder from a `debt` hit of a `lines` or `files`
-check included, is a place only when it holds more than one concern, the
+A hotspot, a file or a folder from a hit of a `lines` or `files` check
+included, is a place only when it holds more than one concern, the
 split can be named, and no rule of the files of step 2 keeps it whole. For
 example, a rule that puts all of a module's rules in its service keeps that
 service whole. A high score alone is not a place: a short file
