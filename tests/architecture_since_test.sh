@@ -76,8 +76,8 @@ check 'no file at the ref' "0 No architecture file at $first." "$code $out"
 
 # A branch that changes its rules: I-1 loses its except path, I-2 takes a
 # folder as debt, and I-4 is new. A hit is new when the base does not have it
-# with the same status: a file moved out from under a debt path fails now, and
-# a file that failed is now debt.
+# with the same status: a file moved out from under a debt path is a hit
+# outside the list now, and a file that failed is now debt.
 mid=$(git -C "$repo3" rev-parse HEAD)
 git -C "$repo3" mv src/cli/migrate.ts src/legacy/migrate.ts
 git -C "$repo3" mv src/legacy/grow.ts src/feature/grow.ts

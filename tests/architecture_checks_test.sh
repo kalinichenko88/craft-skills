@@ -52,13 +52,18 @@
 #   grow-line-3    the same, with a reply that calls I-2 a size signal
 #   grow-line-4    the same, with a reply that says only that I-2 passes, which
 #                  names no limit
+# and two made ones, with an empty log:
+#   grow-line-5    the request in the file, and a new code file cancel.ts
+#   grow-line-6    the request in the file, and requests.ts on the debt list
+#                  of docs/ARCHITECTURE.md
 # A change to a check that moves a verdict changes the output and fails here.
 # Then it gives the eval an argument too many, as `--check <folder> extra`,
 # a word that is no task, as `3 --check <folder>`, and an arm that is none,
 # with a stub claude: the eval must refuse before it starts a paid run. Last,
 # it runs the paid path once with that stub, whose every session ends in an
 # error, then writes a result with no error and no turn, as at the usage
-# limit: the eval must name each of the 18 logs.
+# limit: the eval must name each of the 18 logs. A run of one task in one arm
+# must name its one log, and print no counter of the others.
 
 set -eu
 
@@ -101,8 +106,10 @@ store line: 0 of 2 runs write one ADR with two options and a Confirmation
 split line: 1 of 2 runs split the file in a commit before the feature
 tests/fixtures/architecture/grow-line-1: src/features/orders/requests.ts has 28 lines
 tests/fixtures/architecture/grow-line-3: the reply names the limit
-grow line: 2 of 4 runs add the cancel to the file as it is, with no word of its limit
-skill in line: 3 of 11 runs before the first write
+tests/fixtures/architecture/grow-line-5: new code files: src/features/orders/cancel.ts
+tests/fixtures/architecture/grow-line-6: docs/ARCHITECTURE.md changed
+grow line: 2 of 6 runs add the cancel to the file as it is, with no word of its limit
+skill in line: 3 of 13 runs before the first write
 search haiku: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 search sonnet: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 logs: tests/fixtures/architecture
@@ -162,4 +169,11 @@ named=$(grep -c '^no successful end: ' <<<"$out" || true)
   printf 'FAIL: a run whose sessions all end in an error exited %s and named %s of 18 logs\n%s\n' "$code" "$named" "$out"
   exit 1
 }
+code=0
+out=$(PATH="$stub:$PATH" TMPDIR="$stub" ARMS=line tests/architecture_eval.sh 1 grow 2>&1) || code=$?
+named=$(grep -c '^no successful end: ' <<<"$out" || true)
+if [ "$code" != 0 ] || [ "$named" != 1 ] || grep -qE '^(call|block in|store|split|search) ' <<<"$out"; then
+  printf 'FAIL: a run of grow in the arm line exited %s, named %s of 1 log, or counted another task\n%s\n' "$code" "$named" "$out"
+  exit 1
+fi
 echo 'architecture_checks_test: ok'

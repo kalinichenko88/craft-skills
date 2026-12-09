@@ -6,13 +6,12 @@
 ## Context
 
 PDR 0022 makes a `lines` or `files` check of `craft:architecture` a signal:
-`invariants.sh` prints each path past the limit under `I-<n> signal`, and
-fails nothing. A new job in such a file goes into a file of its own; more of
-the same job goes in as it is. I-8 and I-9 said "MUST", so the architecture
-lens would still report a file of 331 lines as a breach of the statement that
-the check does not find. On 2026-12-09, five code files of this repository
-have exactly 330 lines, the limit of I-8, and `invariants.sh` had 329 before
-#520.
+`invariants.sh` prints each path past the limit, under `I-<n> signal` or as
+a `debt` hit, and fails nothing. A new job in such a file goes into a file
+of its own; more of the same job goes in as it is. I-8 and I-9 said "MUST",
+a gate that the check no longer keeps. On 2026-12-09, five code files of
+this repository have exactly 330 lines, the limit of I-8, and
+`invariants.sh` had 329 before #520.
 
 ## Options considered
 

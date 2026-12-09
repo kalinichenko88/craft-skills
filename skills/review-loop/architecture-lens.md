@@ -83,8 +83,8 @@ Report:
   against the direction, or in a cycle.
 - **Invariant.** Each `new` hit that fails, and each `new` `debt` hit of a
   `grep` check, as a second `fetch(` call in a path of the `debt` list. Also
-  each breach of an invariant's statement that its `Check:` line does not
-  find, as for an invariant that is review only: each breach that the range
+  each breach of an invariant's statement that `invariants.sh` does not
+  print, as for an invariant that is review only: each breach that the range
   adds, outside the `except` paths of the invariant. Put its `I-n` in the
   claim. No ADR excuses a FAIL: an ADR that amends an invariant changes its
   `Check:` line in the same change.
@@ -103,7 +103,7 @@ Report:
 - **Size.** A new job that the range adds to a path that a `lines` or
   `files` check prints, as a `new` hit or a `new` `debt` hit, when its split
   only moves code: *When to split* puts that split into this pull request.
-  More of the job that the file already does is no finding.
+  More of the one job of the file is no finding.
 - **Copy.** A copy of existing code that the three conditions of *Shared code
   or a copy* say to extract.
 - **Wrong abstraction.** A shared helper with a flag or a branch for each

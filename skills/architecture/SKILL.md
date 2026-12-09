@@ -227,7 +227,8 @@ wins in that project, and it names the convention that it replaces.
 - **The limits are the project's**: invariants with a `lines` check for a
   file and a `files` check for a folder. The skill keeps no number of its
   own. A limit is a signal, not a gate: the check prints each file and
-  folder past it under `I-<n> signal`, and fails nothing. The number says
+  folder past it, under `I-<n> signal` or as a `debt` hit, and fails
+  nothing. The number says
   where to count the jobs of a file, not where to cut it. A new number
   needs an ADR.
 - **The `debt` list** of a size check holds the paths past the limit whose
