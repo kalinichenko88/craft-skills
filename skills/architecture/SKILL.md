@@ -93,9 +93,10 @@ offer and the gate has no invariant to check; the other steps are the same.
    price or a date, the store, the check of the input.
 3. A new structure needs a reason why the existing one cannot take the
    change, in Spec Kit's words: "simpler alternative rejected because".
-4. When the change adds a new job to a file or a module past its limit, or
-   goes into a file that does more than one job, name the split before the
-   edit (see *Decomposition*).
+4. When the change adds a new job to a file or a module at or past its
+   limit, or goes into a file that does more than one job, name the split
+   before the edit. More of the job that the file already does goes in as it
+   is, also past the limit (see *Decomposition*).
 5. Give at most three options, the recommendation first, each with its cost
    in files and concepts, and the cost of the next likely change in the same
    area. No option adds an abstraction with one implementation or a layer for
@@ -103,15 +104,16 @@ offer and the gate has no invariant to check; the other steps are the same.
    below.
 6. **The gate.** Check the recommended option against the text of each
    invariant of the area and its `Check:` line: it keeps it, or it breaks it.
-   The option is not in the tree yet, so `invariants.sh` cannot judge it; the
+   An invariant with a `lines` or `files` check is no gate, whatever its text
+   says, as "at most 400 lines": it is a signal, and step 4 decides. The
+   option is not in the tree yet, so `invariants.sh` cannot judge it; the
    script runs once the edit exists, before its commit, and again in the
    review. A broken invariant ends in one of two ways:
    - change the design;
    - write an ADR that amends the invariant, its statement and its `Check:`
      line, with its "simpler alternative rejected because".
 
-   Never a silent exception. A `lines` or `files` check is a signal, not a
-   gate: step 4 decides.
+   Never a silent exception.
 7. Decide whether the decision needs an ADR (see `adrs.md`). Most decisions
    do not.
 8. **A second reader**, for a decision that needs an ADR. One subagent that
@@ -263,7 +265,7 @@ wins in that project, and it names the convention that it replaces.
 | "There is no architecture file, so the decision steps do not apply" | Only step 1 and the gate need the file. The other steps hold in every project. |
 | "Offering an architecture file is out of the task's scope" | The offer is one question at the first decision of the session, and a no ends it. Ask it. |
 | "I found the API client; the search is done" | Search once for each kind of work the change does: the format, the store, the check of the input. |
-| "The file is past its limit, so I cut it back to the number" | The number is a signal to count the jobs. A new job goes into a file of its own; more of the same job goes in as it is. A shorter line, or a helper or a move only to meet the number, is no split by role. |
+| "The file is at its limit, so I split it or cut it first" | The number is a signal to count the jobs. A new job goes into a file of its own; more of the same job goes in as it is. A shorter line, or a helper or a move only to meet the number, is no split by role. |
 | "Moving that part out is a separate task" | A split that only moves code is its own commit before the feature, in this pull request. Only a split that needs decisions of its own waits, as a debt issue filed in this pull request. |
 | "I will extract the shared helper later" | Check the three conditions now. When all three hold, extract it in this change; when one fails, the copy stays. |
 
