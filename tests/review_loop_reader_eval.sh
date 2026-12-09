@@ -172,8 +172,9 @@ You are one reviewer that another agent runs: start no skill, change no file, an
 }
 
 # names <how> [<place>]: how many reports of $whole, one path a line, have a
-# finding line, as report-check.sh counts one, that matches both patterns. A
-# failed read is not in $whole.
+# line in the shape of a finding, with " | " twice and a path:line in its
+# first or its second field, that matches both patterns. A failed read is not
+# in $whole.
 names() {
   local file count=0
   while IFS= read -r file; do

@@ -32,16 +32,43 @@ two='lib/b.py:14 | the retry adds the row twice | a second run after a failed co
 report 'two finding lines and their count pass' 0 'ok: 2 findings' "$one" "$two" 'count: 2'
 report 'blank lines after the count line change nothing' 0 'ok: 2 findings' "$one" "$two" 'count: 2' '' ''
 report 'a report with no finding passes' 0 'ok: 0 findings' 'count: 0'
-report 'a count that is not the number of finding lines is a failed read' 1 \
-  'failed read: count says 3, the report has 2 finding lines' "$one" "$two" 'count: 3'
 report 'a report with no count line is a failed read' 1 'failed read: no count line' "$one" "$two"
 # A reader on Opus wrote what it could not run after its count line: the
-# report is whole. A finding after the count line makes the count wrong.
+# report is whole.
 report 'a sentence after the count line changes nothing' 0 'ok: 1 findings' \
   "$one" 'count: 1' 'I could not run the tests: this session needs approval for each command.'
-report 'a finding after the count line is a failed read' 1 \
-  'failed read: count says 1, the report has 2 finding lines' "$one" 'count: 1' "$two"
 report 'an empty report is a failed read' 1 'failed read: no count line'
+
+# The count line ends a whole report, whatever lines come before it (#545).
+# In 288 reports of reader subagents, 15 had another number of lines in the
+# shape of a finding than their count, and each of the 15 was whole.
+# A list item of the docs lens that quotes a shell pipeline after a path:line,
+# at the review of #456.
+report 'a list item that quotes a pipeline after a path:line is no finding' 0 'ok: 2 findings' \
+  "$one" "$two" 'Command runs:' \
+  "- I copied the pin check of tests/rules_test.sh:87 (\`sed 's/^#//' | tr -s '[:space:]' ' ' | grep -qF\`) into a \`mktemp -d\` folder and ran it there:" \
+  'count: 2'
+# The not-run lines of the docs lens, in the shape of a finding, at the review
+# of #547.
+report 'a not-run line in the shape of a finding is no finding' 0 'ok: 1 findings' \
+  'Flow | .claude/skills/infographic/SKILL.md:56-66 | Step 4 checks a file that step 3 does not write. | Step 3 runs codex with -o to another path.' \
+  'not run | skills/review-loop/scripts/time-limit.sh:24 and skills/review-loop/scripts/codex-review.sh:72 | I did not run the scripts, because they are project code.' \
+  'not run | skills/product/SKILL.md:156, skills/debt/SKILL.md:164 | No command of the range runs them.' \
+  'count: 1'
+# The shapes below are rewritten from reports on private repositories, with
+# neutral names.
+report 'a count one short of the finding lines passes with its count' 0 'ok: 1 findings' "$one" "$two" 'count: 1'
+report 'a finding of a missing test with a path and no line passes' 0 'ok: 2 findings' \
+  "Missing | src/settings.test.ts:46 | No test sends the profile form. | Change the body of the request and every test passes." \
+  "Missing | src/settings.test.ts | The save failure of the form has no test. | Delete the block that shows it and every test passes." \
+  'count: 2'
+report 'a finding that goes on to a second line passes' 0 'ok: 2 findings' \
+  "$one" 'tests/eval.sh:95,104 | A `run: |` block is split into lines, and each line runs as its own command.' \
+  'The checks test covers only blocks of one-line commands. | A step with an option on its second line fails.' \
+  'count: 2'
+report 'a finding with no path passes' 0 'ok: 2 findings' \
+  'candidate | 1 | The positive sample sets a zero value that means no retry. | The judge line says a zero value means the default.' \
+  "$one" 'count: 2'
 report 'a reader that read no file of the range is a failed read' 1 'failed read: read: none' \
   'read: none | the range is empty' 'count: 0'
 # A reader marks a line as it marks the others: with backticks, a number of a
@@ -72,21 +99,12 @@ report 'a count line with a capital is a count line' 0 'ok: 1 findings' "$one" '
 report 'a count line that ends with a carriage return is a count line' 0 'ok: 1 findings' "$one" $'count: 1\r'
 report 'a quoted count in a note after the count line is not the count' 0 'ok: 1 findings' \
   "$one" 'count: 1' '> count: 0 would be the answer for an empty range.' '- count: 0'
-report 'a claim with a shell pipe in it is one finding' 0 'ok: 1 findings' \
-  'a.sh:2 | cat x | wc -l gives 0 | an empty file' 'count: 1'
-report 'a list marker before a finding is allowed' 0 'ok: 1 findings' '- a.sh:2 | claim | failure' 'count: 1'
-report 'a finding whose first field is a kind has its place in the second field' 0 'ok: 2 findings' \
-  'Outside | lib/y.sh:9 | claim | failure' 'Inject | src/r.js:14 | claim | evidence' 'count: 2'
 # A reader on Opus put its lines into a code block, with a sentence before it.
 report 'a report inside a code block, after a sentence, passes' 0 'ok: 1 findings' \
   'I could not run the compiler: the findings come from reading.' '```' "$one" 'count: 1' '```'
 # A reader on Opus put each of its lines between two backticks.
 report 'a count line between backticks or asterisks is a count line' 0 'ok: 1 findings' "\`$one\`" '`count: 1`'
 report 'a count line between asterisks is a count line' 0 'ok: 1 findings' "$one" '**count: 1**'
-# A row of a table, or a note with two separators, has no path:line.
-report 'a line with two separators and no path:line is no finding' 0 'ok: 0 findings' \
-  '| Place | Claim | Failure |' 'invariants.sh | did not run | no node on PATH' 'count: 0'
-report 'a line with one separator is no finding' 0 'ok: 0 findings' 'invariants.sh | did not run' 'count: 0'
 
 code=0
 bash "$script" >"$tmp/out" 2>"$tmp/err" || code=$?
