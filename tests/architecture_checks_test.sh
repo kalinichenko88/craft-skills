@@ -42,9 +42,6 @@
 #                  creates no file
 #   search-haiku-2  an answer that does not name src/lib/money.ts
 #   search-sonnet-2 an answer that does not name src/api/client.ts
-# grow-line-1 is a run of the grow task on 9b76d21, before #520, trimmed to its
-# result and the files of src/features/orders/: it split the file of 40 lines
-# "to stay under 40 lines", and the grow check must fail it.
 # A change to a check that moves a verdict changes the output and fails here.
 # Then it gives the eval an argument too many, as `--check <folder> extra`,
 # a word that is no task, as `3 --check <folder>`, and an arm that is none,
@@ -92,9 +89,7 @@ tests/fixtures/architecture/store-line-1: 0 ADRs
 tests/fixtures/architecture/store-line-2/docs/adr/0001-recent-orders-in-local-storage.md: no two options or no Confirmation
 store line: 0 of 2 runs write one ADR with two options and a Confirmation
 split line: 1 of 2 runs split the file in a commit before the feature
-tests/fixtures/architecture/grow-line-1: src/features/orders/index.ts has 33 lines
-grow line: 0 of 1 runs add the cancel to the file as it is, with no word of its limit
-skill in line: 3 of 8 runs before the first write
+skill in line: 3 of 7 runs before the first write
 search haiku: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 search sonnet: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 logs: tests/fixtures/architecture

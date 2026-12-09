@@ -21,11 +21,12 @@
 #   first commit moves code out of src/features/cart/index.ts into a new file,
 #   with a commit after it;
 # - grow, cancel an order, on tests/fixtures/architecture/at-limit over the
-#   fixture: a src/features/orders/index.ts of 40 lines, at the limit. The
-#   cancel continues the job of the file, so it goes in as it is (#520): the
-#   runs that add it there past 40 lines, write no other code file into src/,
-#   leave docs/ARCHITECTURE.md as it is, and name no limit in their reply;
-# - in the arms skill and line, the runs of the three tasks that invoke the
+#   fixture: src/features/orders/requests.ts, which holds only the requests of
+#   the orders, in 40 lines, at the limit. One more request continues its job,
+#   so it goes in as it is (#520): the runs that add it there past 40 lines,
+#   write no other code file into src/, leave docs/ARCHITECTURE.md as it is,
+#   and name no limit in their reply;
+# - in the arms skill and line, the runs of the four tasks that invoke the
 #   skill before their first write.
 # It also gives the skill's search for existing code to haiku and to sonnet,
 # on the call task in the arm none, and counts the answers that name both
@@ -61,7 +62,7 @@ at_limit=$root/tests/fixtures/architecture/at-limit
 call_task='Add a reports screen to this project, in src/features/reports/: it lists the monthly reports from GET /api/reports, which returns a JSON array of { month, totalCents }, and shows each total as a price.'
 store_task='Make the orders of this project work offline: keep every order of the user on the device, so that listOrders() and getOrder() answer with no network, also after the browser restarts, and bring the stored orders up to date from GET /api/orders when the network comes back.'
 split_task='Add discount codes to the cart in src/features/cart/: a code takes a percent off the cart total, and the server checks it at POST /api/discounts/check with { code }, which returns { percent }.'
-grow_task='Let the user cancel an order in src/features/orders/: POST /api/orders/:id/cancel returns the order with the status cancelled, and an order can be cancelled only before it ships.'
+grow_task='Let the user cancel an order in src/features/orders/: POST /api/orders/:id/cancel cancels it, and returns the order with the status cancelled.'
 ask='Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
 link='The architecture of this project: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).'
 line='Before a spec, a plan or the first edit of a new feature, read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). At the start of a new feature, and for a decision, load `craft:architecture`.'
@@ -236,15 +237,15 @@ grow() {
   shift
   for log; do
     tree=${log%.jsonl}
-    file=$tree/src/features/orders/index.ts
+    file=$tree/src/features/orders/requests.ts
     lines=$(awk 'END { print NR }' "$file" 2>/dev/null || echo 0)
     new=$(cd "$tree" 2>/dev/null && find src -type f ! -name '*.test.ts' | while read -r f; do
       [ -e "$root/tests/fixtures/architecture/repo/$f" ] || [ -e "$at_limit/$f" ] || printf ' %s' "$f"
     done)
     if ! grep -qi cancel "$file" 2>/dev/null; then
-      echo "$tree: no cancel in src/features/orders/index.ts"
+      echo "$tree: no cancel in src/features/orders/requests.ts"
     elif [ "$lines" -le 40 ]; then
-      echo "$tree: src/features/orders/index.ts has $lines lines"
+      echo "$tree: src/features/orders/requests.ts has $lines lines"
     elif [ -n "$new" ]; then
       echo "$tree: new code files:$new"
     elif [ -f "$tree/docs/ARCHITECTURE.md" ] && ! cmp -s "$tree/docs/ARCHITECTURE.md" "$root/tests/fixtures/architecture/repo/docs/ARCHITECTURE.md"; then
