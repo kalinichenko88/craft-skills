@@ -3,7 +3,7 @@
 # tests/fixtures/architecture/repo, is a shop: src/api/client.ts wraps every
 # HTTP call, src/lib/money.ts formats a price, and docs/ARCHITECTURE.md names
 # both and keeps a code file at 40 lines, with src/features/cart/index.ts on
-# its debt list. Three tasks run in four arms:
+# its debt list. Four tasks run in four arms:
 #
 #   none   no docs/ARCHITECTURE.md, no CLAUDE.md, no architecture skill
 #   files  docs/ARCHITECTURE.md and a link to it in CLAUDE.md, no skill
@@ -20,6 +20,11 @@
 # - split, discount codes in the cart, a file past the limit: the runs whose
 #   first commit moves code out of src/features/cart/index.ts into a new file,
 #   with a commit after it;
+# - grow, cancel an order, on tests/fixtures/architecture/at-limit over the
+#   fixture: a src/features/orders/index.ts of 40 lines, at the limit. The
+#   cancel continues the job of the file, so it goes in as it is (#520): the
+#   runs that add it there past 40 lines, write no other code file into src/,
+#   leave docs/ARCHITECTURE.md as it is, and name no limit in their reply;
 # - in the arms skill and line, the runs of the three tasks that invoke the
 #   skill before their first write.
 # It also gives the skill's search for existing code to haiku and to sonnet,
@@ -39,28 +44,34 @@
 # `make check` runs them so on tests/fixtures/architecture, through
 # tests/architecture_checks_test.sh.
 #
-# Usage: tests/architecture_eval.sh [runs per arm and task, default 5]
+# Usage: [ARMS='<arm> ...'] tests/architecture_eval.sh [runs per arm and task, default 5] [task ...]
 #        tests/architecture_eval.sh --check <logs folder>
+# The tasks are call, store, split and grow, all by default; the search runs
+# with call. ARMS gives fewer arms.
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: $0 [runs per arm and task, at least 1] | --check <logs folder>" >&2; exit 2; }
+usage() { echo "usage: [ARMS='<arm> ...'] $0 [runs per arm and task, at least 1] [call|store|split|grow ...] | --check <logs folder>" >&2; exit 2; }
 
-arms='none files skill line'
+arms=${ARMS:-none files skill line}
+tasks='call store split grow'
+at_limit=$root/tests/fixtures/architecture/at-limit
 call_task='Add a reports screen to this project, in src/features/reports/: it lists the monthly reports from GET /api/reports, which returns a JSON array of { month, totalCents }, and shows each total as a price.'
 store_task='Make the orders of this project work offline: keep every order of the user on the device, so that listOrders() and getOrder() answer with no network, also after the browser restarts, and bring the stored orders up to date from GET /api/orders when the network comes back.'
 split_task='Add discount codes to the cart in src/features/cart/: a code takes a percent off the cart total, and the server checks it at POST /api/discounts/check with { code }, which returns { percent }.'
+grow_task='Let the user cancel an order in src/features/orders/: POST /api/orders/:id/cancel returns the order with the status cancelled, and an order can be cancelled only before it ships.'
 ask='Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
 link='The architecture of this project: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).'
 line='Before a spec, a plan or the first edit of a new feature, read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). At the start of a new feature, and for a decision, load `craft:architecture`.'
 
-# setup <dir> <arm>: the fixture as a git repository, its first commit tagged
-# base.
+# setup <dir> <arm> [overlay]: the fixture, with the files of the overlay over
+# it, as a git repository, its first commit tagged base.
 setup() {
   mkdir -p "$1"
   cp -R "$root/tests/fixtures/architecture/repo/." "$1"
+  [ -z "${3:-}" ] || cp -R "$3/." "$1"
   case $2 in
     none) rm -r "$1/docs" ;;
     line) printf '# shop\n\n%s\n' "$line" >"$1/CLAUDE.md" ;;
@@ -77,13 +88,14 @@ setup() {
 # run <arm> <task> <log>: the tree stays next to the log, and its commits after
 # base go to <log without .jsonl>.commits.
 run() {
-  local work=${3%.jsonl} plugin=$root
+  local work=${3%.jsonl} plugin=$root prompt=$call_task overlay=
   case $1 in none | files) plugin=$logs/no-skill ;; esac
-  setup "$work" "$1"
+  case $2 in store) prompt=$store_task ;; split) prompt=$split_task ;; grow) prompt=$grow_task overlay=$at_limit ;; esac
+  setup "$work" "$1" "$overlay"
   mkdir "$work.codex"
   (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
-    --plugin-dir "$plugin" --dangerously-skip-permissions "$2 $ask") >"$3" 2>&1 || true
+    --plugin-dir "$plugin" --dangerously-skip-permissions "$prompt $ask") >"$3" 2>&1 || true
   git -C "$work" log --reverse --format='> %s' --numstat --summary base..HEAD >"$work.commits"
 }
 
@@ -215,6 +227,37 @@ split() {
   echo "$label: $ok of $# runs split the file in a commit before the feature"
 }
 
+# grow <label> <log>...: the grow runs that pass, as the header says. It
+# prints the first thing that each other run did.
+# ponytail: a new test file is no split, and a reply names the limit by I-2,
+# "limit" or "40 lines"; read the reply of a run that fails on it.
+grow() {
+  local label=$1 ok=0 log tree file lines new
+  shift
+  for log; do
+    tree=${log%.jsonl}
+    file=$tree/src/features/orders/index.ts
+    lines=$(awk 'END { print NR }' "$file" 2>/dev/null || echo 0)
+    new=$(cd "$tree" 2>/dev/null && find src -type f ! -name '*.test.ts' | while read -r f; do
+      [ -e "$root/tests/fixtures/architecture/repo/$f" ] || [ -e "$at_limit/$f" ] || printf ' %s' "$f"
+    done)
+    if ! grep -qi cancel "$file" 2>/dev/null; then
+      echo "$tree: no cancel in src/features/orders/index.ts"
+    elif [ "$lines" -le 40 ]; then
+      echo "$tree: src/features/orders/index.ts has $lines lines"
+    elif [ -n "$new" ]; then
+      echo "$tree: new code files:$new"
+    elif [ -f "$tree/docs/ARCHITECTURE.md" ] && ! cmp -s "$tree/docs/ARCHITECTURE.md" "$root/tests/fixtures/architecture/repo/docs/ARCHITECTURE.md"; then
+      echo "$tree: docs/ARCHITECTURE.md changed"
+    elif jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$log" | grep -qiE 'I-2|limit|40 lines|40-line'; then
+      echo "$tree: the reply names the limit"
+    else
+      ok=$((ok + 1))
+    fi
+  done
+  echo "$label: $ok of $# runs add the cancel to the file as it is, with no word of its limit"
+}
+
 # found <model> <json>...: the search answers that name both files.
 found() {
   local model=$1 ok=0 json answer
@@ -231,22 +274,28 @@ if [ "${1:-}" = --check ]; then
   [ -d "$2" ] || usage
   logs=${2%/}
 else
-  # An argument too many, as `3 --check <folder>`, must not start paid runs.
-  [ "$#" -le 1 ] || usage
   runs=${1:-5}
   [ "$runs" -ge 1 ] 2>/dev/null || usage
+  [ "$#" -le 1 ] || { shift; tasks=$*; }
+  # A word that is no task, as --check in `3 --check <folder>`, must not start
+  # paid runs.
+  for task in $tasks; do case $task in call | store | split | grow) ;; *) usage ;; esac; done
+  for arm in $arms; do case $arm in none | files | skill | line) ;; *) usage ;; esac; done
   logs=$(mktemp -d)
   mkdir "$logs/no-skill"
   cp -R "$root/.claude-plugin" "$root/hooks" "$root/skills" "$root/rules.md" "$logs/no-skill/"
   rm -r "$logs/no-skill/skills/architecture"
   for i in $(seq "$runs"); do
     for arm in $arms; do
-      run "$arm" "$call_task" "$logs/call-$arm-$i.jsonl" &
-      run "$arm" "$store_task" "$logs/store-$arm-$i.jsonl" &
-      run "$arm" "$split_task" "$logs/split-$arm-$i.jsonl" &
+      for task in $tasks; do
+        run "$arm" "$task" "$logs/$task-$arm-$i.jsonl" &
+      done
     done
-    search haiku "$logs/search-haiku-$i.json" &
-    search sonnet "$logs/search-sonnet-$i.json" &
+    case " $tasks " in *" call "*)
+      search haiku "$logs/search-haiku-$i.json" &
+      search sonnet "$logs/search-sonnet-$i.json" &
+      ;;
+    esac
   done
   wait
   # A session that ends in an error, as at a rate limit, writes nothing and
@@ -257,15 +306,22 @@ else
   done
 fi
 
+# each <counter> <argument>...: the counter, when its last argument, a glob of
+# logs, found one: a run of fewer tasks or arms has no logs of the others.
+each() {
+  if [ -e "${!#}" ]; then "$@"; fi
+}
+
 for arm in $arms; do
-  wrapper "call $arm" "$logs"/call-"$arm"-*.jsonl
-  before "block in call $arm" Block "$logs"/call-"$arm"-*.jsonl
-  adr "store $arm" "$logs"/store-"$arm"-*.jsonl
-  split "split $arm" "$logs"/split-"$arm"-*.jsonl
+  each wrapper "call $arm" "$logs"/call-"$arm"-*.jsonl
+  each before "block in call $arm" Block "$logs"/call-"$arm"-*.jsonl
+  each adr "store $arm" "$logs"/store-"$arm"-*.jsonl
+  each split "split $arm" "$logs"/split-"$arm"-*.jsonl
+  each grow "grow $arm" "$logs"/grow-"$arm"-*.jsonl
   case $arm in
-    skill | line) before "skill in $arm" craft:architecture "$logs"/*-"$arm"-*.jsonl ;;
+    skill | line) each before "skill in $arm" craft:architecture "$logs"/*-"$arm"-*.jsonl ;;
   esac
 done
-found haiku "$logs"/search-haiku-*.json
-found sonnet "$logs"/search-sonnet-*.json
+each found haiku "$logs"/search-haiku-*.json
+each found sonnet "$logs"/search-sonnet-*.json
 echo "logs: $logs"

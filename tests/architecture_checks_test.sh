@@ -43,10 +43,10 @@
 #   search-haiku-2  an answer that does not name src/lib/money.ts
 #   search-sonnet-2 an answer that does not name src/api/client.ts
 # A change to a check that moves a verdict changes the output and fails here.
-# Then it gives the eval an argument too many, as `--check <folder> extra` and
-# `3 --check <folder>`, with a stub claude: the eval must refuse before it
-# starts a paid run. Last, it runs the paid path once with that stub, whose
-# every session ends in an error: the eval must name each of the 14 logs.
+# Then it gives the eval an argument too many, as `--check <folder> extra`,
+# a word that is no task, as `3 --check <folder>`, and an arm that is none,
+# with a stub claude: the eval must refuse before it starts a paid run. Last, it runs the paid path once with that stub, whose
+# every session ends in an error: the eval must name each of the 18 logs.
 
 set -eu
 
@@ -137,12 +137,13 @@ refused() {
 }
 refused --check tests/fixtures/architecture extra
 refused 3 --check tests/fixtures/architecture
+ARMS='line nope' refused 1 grow
 
 code=0
 out=$(PATH="$stub:$PATH" TMPDIR="$stub" tests/architecture_eval.sh 1 2>&1) || code=$?
 named=$(grep -c '^no successful end: ' <<<"$out" || true)
-[ "$code" = 0 ] && [ "$named" = 14 ] || {
-  printf 'FAIL: a run whose sessions all end in an error exited %s and named %s of 14 logs\n%s\n' "$code" "$named" "$out"
+[ "$code" = 0 ] && [ "$named" = 18 ] || {
+  printf 'FAIL: a run whose sessions all end in an error exited %s and named %s of 18 logs\n%s\n' "$code" "$named" "$out"
   exit 1
 }
 echo 'architecture_checks_test: ok'
