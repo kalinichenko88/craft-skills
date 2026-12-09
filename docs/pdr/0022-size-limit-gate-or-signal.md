@@ -7,8 +7,8 @@
 ## Decision
 
 We will make a `lines` or `files` check of `craft:architecture` a signal,
-not a gate. `invariants.sh` prints each file and folder past the limit under
-`I-<n> signal`, and the check fails nothing. A change that adds a new job to
+not a gate. `invariants.sh` prints each file and folder past the limit,
+under `I-<n> signal` or as a `debt` hit, and the check fails nothing. A change that adds a new job to
 such a file puts the new job into a file of its own. A change that continues
 the job of the file goes in as it is: no split, no debt issue and no word of
 the limit. The review gives a Size finding only for a new job. The number

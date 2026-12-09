@@ -41,7 +41,7 @@
 12737 skills/react-conventions/SKILL.md
 5999 skills/readme/SKILL.md
 3293 skills/review-loop/architecture-and-tests.md
-7696 skills/review-loop/architecture-lens.md
+7708 skills/review-loop/architecture-lens.md
 2788 skills/review-loop/code-lens.md
 2115 skills/review-loop/codex.md
 4742 skills/review-loop/docs-lens.md
