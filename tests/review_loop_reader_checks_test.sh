@@ -90,8 +90,8 @@ counted below 1
 # A case whose reads all failed has no mean of findings to divide.
 counted failed 0
 # A security case counts the things that are no hole and that a run reports.
-# A note with two separators and no path:line names no defect, as the check
-# of a report counts no finding for it.
+# A note with two separators and no path:line names no defect: names() takes
+# no such line as a finding.
 counted noise 0
 
 # Two real reports of each public case, with the cases.tsv of the eval: its

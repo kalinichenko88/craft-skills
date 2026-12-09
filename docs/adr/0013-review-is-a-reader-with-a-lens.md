@@ -8,7 +8,7 @@
 - 2026-12-04 #499: Consequences, Bad. Was: "The code lens reads no instruction file of the project, as a `CLAUDE.md`, which the built-in command did (#499)".
 - 2026-12-05 #542: Consequences, Bad. Was: "ZCode reads `AGENTS.md` and no `CLAUDE.md`, and whether its reader gets that file is not measured (#542)".
 - 2026-12-05 #542: Consequences. Was: "5 of 6 on Opus, 2 of 2 in ZCode on GLM-5.4".
-- 2026-12-09 #545: Decision. Was: "`count: N`, and a report with no such line, with another count than its finding lines, or with a line that starts with `read: none` and no finding line is a failed read."
+- 2026-12-09 #545: Decision. Was: "`scripts/report-check.sh` reads each report of these two lenses: its last line is `count: N`, and a report with no such line, with another count than its finding lines, or with a line that starts with `read: none` and no finding line is a failed read."
 
 ## Context
 
