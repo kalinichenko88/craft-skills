@@ -8,11 +8,10 @@
 # and exits 0. For a report that the reader cut or did not make, it prints
 # "failed read: <reason>" and exits 1: no count line, or a line that starts
 # with "read: none" in a report whose count is 0. The count line ends a whole
-# report, whatever lines come before it: in 288 reports of reader subagents,
-# the 15 whose lines in the shape of a finding were not as many as their count
-# were each whole (#545). The last count line is the count: a sentence before
-# the lines or after it, and the fence of a code block around them, change
-# nothing. It exits 2 for a wrong call, as a file that does not exist.
+# report, whatever lines come before it (#545). The last count line is the
+# count: a sentence before the lines or after it, and the fence of a code
+# block around them, change nothing. It exits 2 for a wrong call, as a file
+# that does not exist.
 #
 # Needs bash and awk.
 
@@ -35,7 +34,6 @@ awk '
   line ~ /^[ -@[-`{-~\t]*read: none/ { none = 1 }
   line ~ /^[`*]*count: [0-9]+[`*]*[[:space:]]*$/ {
     sub(/^.*count: /, "", line)
-    gsub(/[^0-9]/, "", line)
     count = line + 0
     counted = 1
   }
