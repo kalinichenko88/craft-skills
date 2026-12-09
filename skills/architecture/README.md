@@ -44,9 +44,10 @@ checks, and an ADR for each decision that needs one.
   the hits that a branch adds.
   It needs only bash, git, awk and the debt skill beside it.
 - **Splits by job, not by number.** A change that adds a new job to a file
-  past its limit names the split first. A change that continues the job of
-  the file goes in as it is, with no split and no word of the limit: an
-  agent that cuts a file back to the number splits nothing by role (#520).
+  at or past its limit names the split first. A change that continues the
+  one job of the file goes in as it is, with no split and no word of the
+  limit: an agent that cuts a file back to the number splits nothing by role
+  (#520).
   A split that only moves code goes into the same pull request, as its own
   commit before the feature; one that needs decisions of its own becomes a
   debt issue.

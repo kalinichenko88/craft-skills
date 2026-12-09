@@ -15,9 +15,9 @@
 3087 skills/architecture/adrs.md
 10715 skills/architecture/first-file.md
 5243 skills/architecture/invariants.md
-17311 skills/architecture/SKILL.md
+17322 skills/architecture/SKILL.md
 3238 skills/debt/instructions-lens.md
-17781 skills/debt/SKILL.md
+17780 skills/debt/SKILL.md
 8291 skills/docker/SKILL.md
 5808 skills/github/citations.md
 2868 skills/github/continue.md

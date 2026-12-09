@@ -79,7 +79,7 @@ start there.
    - a `debt` hit of a `grep` check is a broken rule too. A hit of a `lines`
      or `files` check, under `I-<n> signal` or as `debt`, is a hotspot,
      which *Choose the places* makes a place or puts into *next*. A path can
-     be on a `debt` list with no issue, as one that an older architecture
+     be on a `debt` list with no issue, as one that a first architecture
      file put there;
    - an invariant that the script prints as `review only` has no `Check:`
      line: name it in the report, as a rule that a grep cannot test.

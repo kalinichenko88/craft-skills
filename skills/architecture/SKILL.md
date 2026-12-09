@@ -265,7 +265,7 @@ wins in that project, and it names the convention that it replaces.
 | "There is no architecture file, so the decision steps do not apply" | Only step 1 and the gate need the file. The other steps hold in every project. |
 | "Offering an architecture file is out of the task's scope" | The offer is one question at the first decision of the session, and a no ends it. Ask it. |
 | "I found the API client; the search is done" | Search once for each kind of work the change does: the format, the store, the check of the input. |
-| "The file is at its limit, so I split it or cut it first" | The number is a signal to count the jobs. A new job goes into a file of its own; more of the same job goes in as it is. A shorter line, or a helper or a move only to meet the number, is no split by role. |
+| "The file is at its limit, so I split it or cut it first" | The number is a signal to count the jobs. A new job goes into a file of its own; more of the one job of the file goes in as it is. A shorter line, or a helper or a move only to meet the number, is no split by role. |
 | "Moving that part out is a separate task" | A split that only moves code is its own commit before the feature, in this pull request. Only a split that needs decisions of its own waits, as a debt issue filed in this pull request. |
 | "I will extract the shared helper later" | Check the three conditions now. When all three hold, extract it in this change; when one fails, the copy stays. |
 
