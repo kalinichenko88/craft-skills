@@ -10,13 +10,14 @@
 # does not ignore; with one, that commit. It runs from any directory of the
 # checkout. With --new-since, it also runs the checks of the base's own
 # architecture file on the base, and puts the word new before each hit that the
-# base does not have with the same status, a hit that fails or a debt hit: a
-# grep line that the base has fewer times in the file, by its path before a
-# rename that git sees; a file with no such hit at the base, or a smaller one;
-# a folder the same, by its path. An invariant is compared with the one of the
-# same id and kind of check at the base; with none there, each of its hits is
-# new. So it is when the script does not read that one whole in the base's
-# file, or its check cannot run there: stderr says so, after "at <base>:".
+# base does not have with the same status, a hit outside the debt list or a
+# debt hit: a grep line that the base has fewer times in the file, by its path
+# before a rename that git sees; a file with no such hit at the base, or a
+# smaller one; a folder the same, by its path. An invariant is compared with
+# the one of the same id and kind of check at the base; with none there, each
+# of its hits is new. So it is when the script does not read that one whole in
+# the base's file, or its check cannot run there: stderr says so, after
+# "at <base>:".
 # The syntax of a Check: line is in the skill's first-file.md. No text of the
 # file runs as a command: a pattern and each path go to git grep as their own
 # arguments, after -e and --, as literal pathspecs. Documents and other data

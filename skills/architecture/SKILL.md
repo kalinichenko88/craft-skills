@@ -95,8 +95,8 @@ offer and the gate has no invariant to check; the other steps are the same.
    change, in Spec Kit's words: "simpler alternative rejected because".
 4. When the change adds a new job to a file or a module at or past its
    limit, or goes into a file that does more than one job, name the split
-   before the edit. More of the job that the file already does goes in as it
-   is, also past the limit (see *Decomposition*).
+   before the edit. More of the one job that the file already does goes in
+   as it is, also past the limit (see *Decomposition*).
 5. Give at most three options, the recommendation first, each with its cost
    in files and concepts, and the cost of the next likely change in the same
    area. No option adds an abstraction with one implementation or a layer for
@@ -235,12 +235,12 @@ wins in that project, and it names the convention that it replaces.
   folder is under an entry only when it is that entry. A path that is no
   longer past the limit leaves the list.
 - **At the decision**, when the change adds a new job to a file or a module
-  past its limit, or goes into a file that does more than one job, name the
+  at or past its limit, or goes into a file that does more than one job, name the
   split before the edit: the new files, what goes into each, and by which
   role. A new job is code for a thing that the file does not do yet, as the
-  export of a report in the file of its screen. More of the same job, as
-  one more field of the same form or one more case in a test file, goes in
-  as it is: no split, no debt issue and no word of the limit.
+  export of a report in the file of its screen. More of the same job in a
+  file of one job, as one more field of the same form or one more case in a
+  test file, goes in as it is: no split, no debt issue and no word of the limit.
 - **When to split.** A split that only moves code, with no change of
   behaviour, goes into the same pull request, as its own commit before the
   feature: make the change easy, then make the easy change (Kent Beck). A

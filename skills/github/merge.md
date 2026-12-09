@@ -107,8 +107,8 @@ them from the PR description with its `## Review`, and from each ADR or PDR
 that it adds or changes. Count again each number that the merged code holds:
 a description can be older than the last fix. When a check sets its limit,
 count it as that check counts it. For each changed file with a size limit of
-its own, as a cap on its characters that a test sets, or on the `debt` list
-of a size check, add a decision with its new size and the check's limit, also
+its own, as a cap on its characters that a test sets, or past the limit of
+a size check, on its `debt` list or not, add a decision with its new size and the check's limit, also
 when the description does not give them.
 
 Check each citation that moved or is gone, and each sentence that the scout

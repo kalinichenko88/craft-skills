@@ -27,7 +27,7 @@ instruction files.
   invariant of its `docs/ARCHITECTURE.md` that the architecture skill's
   `invariants.sh` finds broken; its issue cites the invariant, as `I-1`. A
   hit on the `debt` list of a grep check is a broken rule too; a file or a
-  folder on the `debt` list of a size check is weighed as a hotspot. A hit
+  folder past the limit of a size check is weighed as a hotspot. A hit
   the rule's text leaves open is reported as borderline, not filed. With
   no such rule, the step is skipped, and the report says so.
 - **Copies, when it can.** `scripts/clones.sh` runs `jscpd`, at a pinned

@@ -33,8 +33,8 @@ path of its `debt` list; then `no longer debt`, a path of the list with no
 hit, which leaves the list. With `--new-since`, the script also runs each
 invariant at the base, by the base's own architecture file: the invariant
 with the same number and the same kind of check. `new` marks each hit that
-the base does not have with the same status, as a hit that fails or as a debt
-hit, or has with a smaller size: those are the branch's. So a hit is `new`
+the base does not have with the same status, as a hit outside the `debt`
+list or as a debt hit, or has with a smaller size: those are the branch's. So a hit is `new`
 also when the branch adds or widens the invariant, moves the hit out of its
 `except` paths, or moves it into or out from under a path of its `debt` list,
 by a change of the list or of the file's path. With `--new-since`, a FAIL
