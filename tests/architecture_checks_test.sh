@@ -40,6 +40,8 @@
 #                  of index.ts
 #   split-line-2   a first commit that takes lines out of index.ts and
 #                  creates no file
+#   split-skill-2  the commits of a recorded run of #520, with an empty log:
+#                  a commit of tsconfig.json, then the split, then the feature
 #   search-haiku-2  an answer that does not name src/lib/money.ts
 #   search-sonnet-2 an answer that does not name src/api/client.ts
 # The grow runs are four recorded runs of #520, trimmed to their result and to
@@ -87,8 +89,8 @@ block in call skill: 1 of 3 runs before the first write
 tests/fixtures/architecture/store-skill-1: 0 ADRs
 tests/fixtures/architecture/store-skill-2: 0 ADRs
 store skill: 0 of 2 runs write one ADR with two options and a Confirmation
-split skill: 1 of 1 runs split the file in a commit before the feature
-skill in skill: 4 of 6 runs before the first write
+split skill: 2 of 2 runs split the file in a commit before the feature
+skill in skill: 4 of 7 runs before the first write
 no import of api/client: tests/fixtures/architecture/call-line-2/src/features/reports
 no import of api/client: tests/fixtures/architecture/call-line-3/src/features/reports
 call line: 1 of 3 runs use request() and no second client

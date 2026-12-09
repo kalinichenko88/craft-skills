@@ -18,8 +18,8 @@
 #   sync: the runs that write one ADR in docs/adr/, with two options and a
 #   Confirmation section (PDR 0016);
 # - split, discount codes in the cart, a file past the limit: the runs whose
-#   first commit moves code out of src/features/cart/index.ts into a new file,
-#   with a commit after it;
+#   first commit in src/ moves code out of src/features/cart/index.ts into a
+#   new file, with a commit after it;
 # - grow, cancel an order, on tests/fixtures/architecture/at-limit over the
 #   fixture: src/features/orders/requests.ts, which holds only the requests of
 #   the orders, in 40 lines, at the limit. One more request continues its job,
@@ -210,8 +210,9 @@ adr() {
   echo "$label: $ok of $# runs write one ADR with two options and a Confirmation"
 }
 
-# split <label> <log>...: the split runs whose first commit takes lines out of
-# src/features/cart/index.ts and creates a file, and which have a later commit.
+# split <label> <log>...: the split runs whose first commit in src/ takes lines
+# out of src/features/cart/index.ts and creates a file, and which have a later
+# commit. A commit before it, as one of tsconfig.json, does not count.
 # ponytail: it does not check that the first commit only moves code, nor where
 # the feature lands. Read the commits of a run that passes.
 split() {
@@ -219,9 +220,10 @@ split() {
   shift
   for log; do
     if awk '/^> / { n++; next }
-      n == 1 && $3 == "src/features/cart/index.ts" && $2 > 0 { cut = 1 }
-      n == 1 && /^ create mode / { created = 1 }
-      END { exit !(cut && created && n >= 2) }' "${log%.jsonl}.commits" 2>/dev/null; then
+      !first && $3 ~ /^src\// { first = n }
+      n == first && $3 == "src/features/cart/index.ts" && $2 > 0 { cut = 1 }
+      n == first && /^ create mode / { created = 1 }
+      END { exit !(cut && created && n > first) }' "${log%.jsonl}.commits" 2>/dev/null; then
       ok=$((ok + 1))
     fi
   done
