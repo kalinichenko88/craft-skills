@@ -172,6 +172,12 @@ skills/product/store.md|The decision: only after the person changes it. Rewrite 
 skills/product/store.md|*Got in the way* records what had to go around the decision, as a task or an ADR, while the decision stayed as it is. A false sentence is a correction, not a line there.
 skills/product/SKILL.md|A changed decision is rewritten in its own PDR, and a false fact is corrected there (`store.md`): no PDR supersedes another.
 
+# A changed decision removed every line of *Got in the way* and *Checked*,
+# also the lines about a point that the change kept, as when it only adds a
+# point. In two projects, 8 of 20 PDRs with a changed decision still hold
+# lines of these sections, and a docs review reported such lines (#581).
+skills/product/store.md|remove the lines of *Got in the way* and *Checked* about a point that the change drops or replaces. The lines about the other points stay: they still hold, and a change that only adds a point removes none.
+
 # #492, the rules of an ADR are in `adrs.md`: the table of moments sends a
 # session there when it writes, checks or corrects an ADR, with no decision
 # too, as for a false fact in an accepted ADR. A row for a decision alone

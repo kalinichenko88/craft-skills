@@ -119,7 +119,9 @@ ADR 0021, #45
   - The decision: only after the person changes it. Rewrite the title and
     each section that the decision changes, put the old choice into
     *Options considered* with the reason that it was dropped, and remove the
-    lines of *Got in the way* and *Checked*: they are about the old decision.
+    lines of *Got in the way* and *Checked* about a point that the change
+    drops or replaces. The lines about the other points stay: they still
+    hold, and a change that only adds a point removes none.
 - Each correction adds a line under `## Updates`, right after the Status,
   Level and Date lines: `- YYYY-MM-DD <source>: <section>. Was: "<the old
   words>".` For a changed decision, the section is *Decision*, and the old
