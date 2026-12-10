@@ -174,8 +174,8 @@ skills/product/SKILL.md|A changed decision is rewritten in its own PDR, and a fa
 
 # A changed decision removed every line of *Got in the way* and *Checked*,
 # also the lines about a point that the change kept, as when it only adds a
-# point. In two projects, 8 of 20 PDRs with a changed decision still hold
-# lines of these sections, and a docs review reported such lines (#581).
+# point. An agent kept such lines, and a docs review reported them as a
+# conflict with the rule (#581).
 skills/product/store.md|remove the lines of *Got in the way* and *Checked* about a point that the change drops or replaces. The lines about the other points stay: they still hold, and a change that only adds a point removes none.
 
 # #492, the rules of an ADR are in `adrs.md`: the table of moments sends a
