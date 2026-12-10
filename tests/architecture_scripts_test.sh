@@ -231,7 +231,7 @@ $out"
 : >"$empty/src/b.ts"
 printf '%s\n' '- **I-1.** One code file in `src/`.' '  Check: files 1 in `src/`.' >"$empty/docs/ARCHITECTURE.md"
 run "$empty"
-check 'an empty code file' "1 $(printf '%s\n' 'I-1 FAIL' '  src 2')" "$code $out"
+check 'an empty code file' "0 $(printf '%s\n' 'I-1 signal' '  src 2')" "$code $out"
 rm "$empty/src/b.ts"
 
 # Without the debt skill beside it, the script cannot tell code from data.
@@ -250,7 +250,7 @@ out=$(cd "$empty" && bash "$tmp/half/architecture/scripts/invariants.sh" 2>"$tmp
 check 'no checks.awk beside it' '2 invariants.sh: checks.awk is not beside this script' "$code $(cat "$tmp/err")"
 
 # The lines and files checks, and debt lists: a file and a folder past their
-# limits, a file and a folder that are known debt, a debt path that no longer
+# limits, which are a signal and fail nothing (#520), a file and a folder that are known debt, a debt path that no longer
 # breaks its check, a document, recorded data, a log, a JSONC config and
 # license files past the limits that are not code, a subfolder whose files do
 # not count for the folder above it, and then a subfolder of a debt folder past
@@ -278,21 +278,21 @@ cat >"$repo2/docs/ARCHITECTURE.md" <<'EOF'
 EOF
 commit "$repo2" 'add the tree'
 run "$repo2"
-check 'lines, files and debt' "1 $(printf '%s\n' 'I-1 FAIL' '  src/feature/big.ts 11' \
+check 'lines, files and debt' "0 $(printf '%s\n' 'I-1 signal' '  src/feature/big.ts 11' \
   '  debt src/legacy/report.ts 12' '  no longer debt src/legacy/old.ts' \
-  'I-2 FAIL' '  src/many 4' \
+  'I-2 signal' '  src/many 4' \
   'I-3 PASS' '  debt src/many 4' \
   'I-4 PASS' '  debt src/legacy/report.ts:12:fetch(x);')" "$code $out"
 
 # In a files check, a debt folder is that folder only: a subfolder of it past
-# the limit fails, and does not keep the folder on the list.
+# the limit is a hit of its own, and does not keep the folder on the list.
 rm "$repo2/src/many/m4.ts"
 for f in s3 s4; do echo 1 >"$repo2/src/many/sub/$f.ts"; done
 run "$repo2"
-check 'a subfolder of a debt folder' "1 $(printf '%s\n' 'I-1 FAIL' '  src/feature/big.ts 11' \
+check 'a subfolder of a debt folder' "0 $(printf '%s\n' 'I-1 signal' '  src/feature/big.ts 11' \
   '  debt src/legacy/report.ts 12' '  no longer debt src/legacy/old.ts' \
-  'I-2 FAIL' '  src/many/sub 4' \
-  'I-3 FAIL' '  src/many/sub 4' '  no longer debt src/many' \
+  'I-2 signal' '  src/many/sub 4' \
+  'I-3 signal' '  src/many/sub 4' '  no longer debt src/many' \
   'I-4 PASS' '  debt src/legacy/report.ts:12:fetch(x);')" "$code $out"
 
 run "$repo" nosuchref

@@ -22,16 +22,19 @@ I-1 FAIL
 I-2 PASS
   new debt src/legacy/grow.ts 14
   no longer debt src/legacy/old.ts
+I-3 signal
+  new src/orders/api.ts 412
 I-4 review only
 ```
 
-Under each invariant: the hits that break it; then `debt`, the hits under a
+Under each invariant: the hits that break it, or of a `lines` or `files`
+check, the paths past its limit; then `debt`, the hits under a
 path of its `debt` list; then `no longer debt`, a path of the list with no
 hit, which leaves the list. With `--new-since`, the script also runs each
 invariant at the base, by the base's own architecture file: the invariant
 with the same number and the same kind of check. `new` marks each hit that
-the base does not have with the same status, as a hit that fails or as a debt
-hit, or has with a smaller size: those are the branch's. So a hit is `new`
+the base does not have with the same status, as a hit outside the `debt`
+list or as a debt hit, or has with a smaller size: those are the branch's. So a hit is `new`
 also when the branch adds or widens the invariant, moves the hit out of its
 `except` paths, or moves it into or out from under a path of its `debt` list,
 by a change of the list or of the file's path. With `--new-since`, a FAIL
@@ -62,7 +65,9 @@ In the last two cases, lines on stderr after `at <base>:` say so.
 
 - **Exit 0:** no invariant fails. `I-<n> no code yet` is no failure: the
   tree has no code file at all, and the check waits for the first code
-  file of the tree.
+  file of the tree. `I-<n> signal` is none either: a `lines` or `files`
+  check never fails, and a change into a path that it prints goes as
+  *Decomposition* in `SKILL.md` says. Do not report a signal to the person.
 - **Exit 1:** one fails. A hit of the change is a defect: fix the code, or
   end it by the gate. On a branch, run the script with `--new-since <base>`:
   the paragraphs above tell which hits are the branch's. An ADR never excuses

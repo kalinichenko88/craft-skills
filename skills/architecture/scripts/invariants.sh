@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the Check: lines of a project's architecture file, docs/ARCHITECTURE.md
 # or ARCHITECTURE.md at the root, and prints one line per invariant: PASS,
-# FAIL, review only or no code yet, with what each check found under it.
+# FAIL, signal, review only or no code yet, with what each check found under
+# it. A lines or files check gives signal, not FAIL: it fails nothing.
 #
 #   invariants.sh [--new-since <base>] [ref]
 #
@@ -9,13 +10,14 @@
 # does not ignore; with one, that commit. It runs from any directory of the
 # checkout. With --new-since, it also runs the checks of the base's own
 # architecture file on the base, and puts the word new before each hit that the
-# base does not have with the same status, a hit that fails or a debt hit: a
-# grep line that the base has fewer times in the file, by its path before a
-# rename that git sees; a file with no such hit at the base, or a smaller one;
-# a folder the same, by its path. An invariant is compared with the one of the
-# same id and kind of check at the base; with none there, each of its hits is
-# new. So it is when the script does not read that one whole in the base's
-# file, or its check cannot run there: stderr says so, after "at <base>:".
+# base does not have with the same status, a hit outside the debt list or a
+# debt hit: a grep line that the base has fewer times in the file, by its path
+# before a rename that git sees; a file with no such hit at the base, or a
+# smaller one; a folder the same, by its path. An invariant is compared with
+# the one of the same id and kind of check at the base; with none there, each
+# of its hits is new. So it is when the script does not read that one whole in
+# the base's file, or its check cannot run there: stderr says so, after
+# "at <base>:".
 # The syntax of a Check: line is in the skill's first-file.md. No text of the
 # file runs as a command: a pattern and each path go to git grep as their own
 # arguments, after -e and --, as literal pathspecs. Documents and other data
@@ -202,8 +204,8 @@ base_hits() {
 
 # report: prints the block of one invariant: the hits, the known debt, and the
 # debt entries with no hit. Its input is $was, a line \035, the hits at the
-# base, a line \035, then the sorted hits. It exits 1 when it fails, that is
-# when a hit is not under a debt entry.
+# base, a line \035, then the sorted hits. It exits 1 when a grep check fails,
+# that is when a hit is not under a debt entry.
 report() {
   ID=$id KIND=$kind DEBT=$debt_ BDEBT=$bdebt SINCE=$base awk -F'\t' "$lib"'
     # In a files check, a debt entry is one folder, not its subfolders.
@@ -233,11 +235,11 @@ report() {
       if (known) debt[++k] = mark "debt " h; else hit[++n] = mark h
     }
     END {
-      print ENVIRON["ID"] " " (n ? "FAIL" : "PASS")
+      print ENVIRON["ID"] " " (!n ? "PASS" : grep ? "FAIL" : "signal")
       for (i = 1; i <= n; i++) print "  " hit[i]
       for (i = 1; i <= k; i++) print "  " debt[i]
       for (i = 1; i <= nd; i++) if (!held[i]) { e = entry[i]; sub(/\/+$/, "", e); print "  no longer debt " e }
-      exit n ? 1 : 0
+      exit n && grep
     }'
 }
 

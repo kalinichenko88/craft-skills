@@ -60,7 +60,7 @@ want=$(printf '%s\n' 'I-1 FAIL' \
   '  new src/feature/a.ts:3:fetch(u);' \
   '  new src/feature/b.ts:1:fetch(v);' \
   '  debt src/legacy/summary.ts:12:fetch(x);' \
-  'I-2 FAIL' '  new src/cli/migrate.ts 15' \
+  'I-2 signal' '  new src/cli/migrate.ts 15' \
   '  new debt src/legacy/grow.ts 14' '  debt src/legacy/summary.ts 12' \
   'I-3 PASS' '  new debt src/many 5')
 run "$repo3" --new-since "$base" HEAD
@@ -76,8 +76,8 @@ check 'no file at the ref' "0 No architecture file at $first." "$code $out"
 
 # A branch that changes its rules: I-1 loses its except path, I-2 takes a
 # folder as debt, and I-4 is new. A hit is new when the base does not have it
-# with the same status: a file moved out from under a debt path fails now, and
-# a file that failed is now debt.
+# with the same status: a file moved out from under a debt path is a hit
+# outside the list now, and a file that failed is now debt.
 mid=$(git -C "$repo3" rev-parse HEAD)
 git -C "$repo3" mv src/cli/migrate.ts src/legacy/migrate.ts
 git -C "$repo3" mv src/legacy/grow.ts src/feature/grow.ts
@@ -97,7 +97,7 @@ check 'changed rules' "1 $(printf '%s\n' 'I-1 FAIL' \
   '  new src/api/client.ts:1:export const get = (u) => fetch(u);' \
   '  src/feature/a.ts:2:fetch(u);' '  src/feature/a.ts:3:fetch(u);' '  src/feature/b.ts:1:fetch(v);' \
   '  debt src/legacy/summary.ts:12:fetch(x);' \
-  'I-2 FAIL' '  new src/feature/grow.ts 14' '  new debt src/legacy/migrate.ts 15' \
+  'I-2 signal' '  new src/feature/grow.ts 14' '  new debt src/legacy/migrate.ts 15' \
   '  debt src/legacy/summary.ts 12' 'I-3 PASS' '  debt src/many 5' \
   'I-4 FAIL' '  new src/api/client.ts:1:export const get = (u) => fetch(u);' \
   '  new src/feature/a.ts:1:const x = 1;')" "$code $out"
@@ -142,7 +142,7 @@ run "$repo3" --new-since nosuchref
 check 'a base that is not a commit' '2 invariants.sh: not a commit: nosuchref' "$code $err"
 
 # In a files check, a debt folder is that folder only, at the base too: a
-# subfolder of it past the limit fails at the base and stays old, and one
+# subfolder of it past the limit is a hit at the base and stays old, and one
 # that the branch adds is new.
 repo4=$tmp/repo4
 new_repo "$repo4"
@@ -152,7 +152,7 @@ printf '%s\n' '- **I-1.** No folder holds more than 3 code files.' '  Check: fil
 commit "$repo4" 'add the tree'
 for f in n1 n2 n3 n4; do echo 1 >"$repo4/src/a/new/$f.ts"; done
 run "$repo4" --new-since HEAD
-check 'a subfolder of a debt folder' "1 $(printf '%s\n' 'I-1 FAIL' \
+check 'a subfolder of a debt folder' "0 $(printf '%s\n' 'I-1 signal' \
   '  new src/a/new 4' '  src/a/old 4' '  debt src/a 4')" "$code $out"
 
 # A lines check whose path at the base is narrower: a hit outside the base's
@@ -166,7 +166,7 @@ printf '%s\n' '- **I-1.** a' '  Check: lines 2 in `src/a/`.' >"$repo5/docs/ARCHI
 commit "$repo5" 'check src/a'
 printf '%s\n' '- **I-1.** a' '  Check: lines 2 in `src/`.' >"$repo5/docs/ARCHITECTURE.md"
 run "$repo5" --new-since HEAD
-check 'a path that the base does not check' "1 $(printf '%s\n' 'I-1 FAIL' '  src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
+check 'a path that the base does not check' "0 $(printf '%s\n' 'I-1 signal' '  src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
 
 # A corrupt blob: git grep fails on that commit, so each of its invariants
 # stops, and against it as the base each hit is new. A lost blob does not do
@@ -184,7 +184,7 @@ run "$repo5" "$lost"
 check 'a commit that git cannot list' "2 " "$code $out"
 grep -qxF 'invariants.sh: git grep failed' <<<"$err" || fail 'no line on stderr for the listing' "$err"
 run "$repo5" --new-since "$lost" HEAD
-check 'a base that git cannot list' "1 $(printf '%s\n' 'I-1 FAIL' '  new src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
+check 'a base that git cannot list' "0 $(printf '%s\n' 'I-1 signal' '  new src/a/x.ts 3' '  new src/b/y.ts 3')" "$code $out"
 grep -qxF "invariants.sh: at $lost: each hit of I-1 is new" <<<"$err" || fail 'no line on stderr for the base' "$err"
 
 echo 'architecture_since_test: ok'

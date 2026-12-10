@@ -284,12 +284,13 @@ From the sizes on 2026-10-26: 34 code files, and the 31st smallest (90%)
 has 330 lines; 8 folders hold code files of their own, and the largest two
 hold 10. A new number needs an ADR.
 
-- **I-8.** A code file MUST have at most 330 lines.
+- **I-8.** A code file past 330 lines is a signal: a new job in it goes into
+  a file of its own (ADR 0016).
   Check: lines 330 in `.`.
-- **I-9.** A folder MUST hold at most 10 code files of its own. `tests/` and
-  its folders are out of the check: its test scripts stay at its top,
-  because the Makefile finds a test only as `tests/<name>_test.sh`, and
-  `tests/scenarios_take_in/` holds one file for each case of the eval.
+- **I-9.** A folder past 10 code files of its own is a signal, as for I-8.
+  `tests/` and its folders are out of the check: its test scripts stay at
+  its top, because the Makefile finds a test only as `tests/<name>_test.sh`,
+  and `tests/scenarios_take_in/` holds one file for each case of the eval.
   Check: files 10 in `.` except `tests`.
 
 ## Cross-cutting concerns
@@ -372,3 +373,4 @@ status of an ADR that is not accepted.
   threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)
+- [0016 The size limits I-8 and I-9 are signals, not gates](adr/0016-size-limits-gate-or-signal.md)

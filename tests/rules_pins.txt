@@ -89,7 +89,7 @@ skills/github/merge.md|When the branch has no linked worktree, `gh` deletes the 
 # tests/github_scout_eval.sh tests the scout, not these lines.
 skills/github/merge.md|and a number that it changed, as a count or a size that an issue can quote.
 skills/github/merge.md|Count again each number that the merged code holds: a description can be older than the last fix. When a check sets its limit, count it as that check counts it.
-skills/github/merge.md|For each changed file with a size limit of its own, as a cap on its characters that a test sets, or on the `debt` list of a size check, add a decision with its new size and the check's limit, also when the description does not give them.
+skills/github/merge.md|For each changed file with a size limit of its own, as a cap on its characters that a test sets, or past the limit of a size check, on its `debt` list or not, add a decision with its new size and the check's limit, also when the description does not give them.
 skills/github/merge.md|*Finishing* reads the merged code in a new checkout, outside every checkout. The branch's worktree is not the merged code when the default branch moved after the branch's last push.
 skills/github/merge.md|git worktree add --detach <the mktemp path> origin/<the default branch>
 skills/github/merge.md|Remove it when *Finishing* ends or stops, with `git worktree remove --force <the mktemp path>`.
