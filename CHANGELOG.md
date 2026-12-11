@@ -6,6 +6,14 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.12.1 - 2026-12-11
+
+### Fixed
+
+- (product) keep the Checked and Got in the way lines of the points that a changed decision keeps (#595)
+- (architecture) make a size check a signal, and split a file only for a new job (#593)
+- (review-loop) take a report that ends with its count line as whole, with no count of its finding lines (#590)
+
 ## 2.12.0 - 2026-12-09
 
 ### Added
