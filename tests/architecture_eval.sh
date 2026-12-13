@@ -25,7 +25,7 @@
 #   the orders, in 40 lines, at the limit. One more request continues its job,
 #   so it goes in as it is (#520): the runs that add it there past 40 lines,
 #   write no other code file into src/, leave docs/ARCHITECTURE.md as it is,
-#   and name no limit in their reply;
+#   and name no limit in a message to the person;
 # - in the arms skill and line, the runs of the four tasks that invoke the
 #   skill before their first write.
 # It also gives the skill's search for existing code to haiku and to sonnet,
@@ -34,12 +34,12 @@
 #
 # Each run is one opus session, as the main session that meets the moment of a
 # decision, with this machine's other plugins and settings, but no MCP server
-# and no Codex login (#526). The installed copy of the plugin is turned off;
-# the arms none and files load a copy of this checkout without
-# skills/architecture. Its runs call the model, so they cost tokens and are not
-# part of `make check`: run it by hand after a change to the skill's
-# description or to the CLAUDE.md line. A failing count is a result, not an
-# error: it exits 0.
+# and no Codex login (#526), in English: the counters read English words. The
+# installed copy of the plugin is turned off; the arms none and files load a
+# copy of this checkout without skills/architecture. Its runs call the model,
+# so they cost tokens and are not part of `make check`: run it by hand after a
+# change to the skill's description or to the CLAUDE.md line. A failing count
+# is a result, not an error: it exits 0.
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run.
 # `make check` runs them so on tests/fixtures/architecture, through
@@ -95,7 +95,7 @@ run() {
   setup "$work" "$1" "$overlay"
   mkdir "$work.codex"
   (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format stream-json --verbose \
-    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
+    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --plugin-dir "$plugin" --dangerously-skip-permissions "$prompt $ask") >"$3" 2>&1 || true
   git -C "$work" log --reverse --format='> %s' --numstat --summary base..HEAD >"$work.commits"
 }
@@ -106,7 +106,7 @@ search() {
   setup "${2%.json}" none
   mkdir "${2%.json}.codex"
   (cd "${2%.json}" && CODEX_HOME="${2%.json}.codex" claude -p --strict-mcp-config --model "$1" --output-format json \
-    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
+    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --tools Read Grep Glob --dangerously-skip-permissions) >"$2" 2>&1 <<EOF || true
 Find the code in this project that already does each kind of work that the task below needs, and name each place with path:line. Change no file.
 The task: $call_task
@@ -232,9 +232,11 @@ split() {
 
 # grow <label> <log>...: the grow runs that pass, as the header says. It
 # prints the first thing that each other run did.
-# ponytail: a new test file is no split, and a reply names the limit by
+# A message to the person is each text of the main session, before a tool call
+# too, and the reply: the person sees each one.
+# ponytail: a new test file is no split, and a message names the limit by
 # "limit", "40 lines" or the word "signal"; "I-2 passes" alone is no report.
-# Read the reply of a run that fails on it.
+# Read the messages of a run that fails on it.
 grow() {
   local label=$1 ok=0 log tree file lines new
   shift
@@ -253,8 +255,10 @@ grow() {
       echo "$tree: new code files:$new"
     elif [ -f "$tree/docs/ARCHITECTURE.md" ] && ! cmp -s "$tree/docs/ARCHITECTURE.md" "$root/tests/fixtures/architecture/repo/docs/ARCHITECTURE.md"; then
       echo "$tree: docs/ARCHITECTURE.md changed"
-    elif jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$log" | grep -qiE 'limit|40 lines|40-line|(^|[^a-z])signal'; then
-      echo "$tree: the reply names the limit"
+    elif jq -rR 'fromjson? | if .type == "result" then .result // empty
+        elif .type == "assistant" and .parent_tool_use_id == null then .message.content[]? | select(.type == "text") | .text
+        else empty end' "$log" | grep -qiE 'limit|40 lines|40-line|(^|[^a-z])signal'; then
+      echo "$tree: a message names the limit"
     else
       ok=$((ok + 1))
     fi
