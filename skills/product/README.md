@@ -37,9 +37,8 @@ product ships or sends to a model counts as a change of behaviour.
   conversation: prices, limits, terms of service, the text of a law, how
   others solve it, known failures. Where they disagree, you see both sides.
 - **The plan in view.** It reads the roadmap of `craft:roadmap`. When the
-  task is not in the `Done when` of a current milestone, the report names
-  that milestone and its open tasks that wait, and a later milestone or
-  `Later` that already holds the same work.
+  task serves no current milestone, the report names each one and its open
+  tasks that wait, and another open task that already holds the same work.
 - **Questions for the right people.** Each question names who answers it:
   the client, a lawyer, or you. On the law, it cites the rule and the cases,
   and never says that something is legal.

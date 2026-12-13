@@ -380,6 +380,6 @@ skills/github/tracker.md|Read <dir>/citations.md and do what it says. Job: citat
 # and no `Done when`, and the readers missed a milestone that already planned
 # the same work. The run reads the roadmap, the brief carries it, and the
 # reader names the milestone and the tasks that wait.
-skills/product/SKILL.md|**Read the roadmap** once a session: `bash <dir>/../roadmap/scripts/roadmap.sh`.
+skills/product/SKILL.md|**Read the roadmap**: `bash <dir>/../roadmap/scripts/roadmap.sh`.
 skills/product/SKILL.md|the roadmap: what `roadmap.sh` printed, or "no roadmap";
-skills/product/reader.md|If not, name that milestone and the open tasks that its `Done when` names: they wait while this is built.
+skills/product/reader.md|If it serves none, name each current milestone, its open tasks and the tasks that they wait on: they wait while this is built.

@@ -10,7 +10,8 @@ Load no skill. The agent that sent you decides with the person, and writes.
 
 Your prompt gives the task, the store (`PRODUCT.md`, the project's own
 decisions file, or "no store"), the roadmap (its milestones with their
-`Done when` and open tasks, then `Later`, or "no roadmap"), the decisions
+`Done when` and open tasks, `Later`, and the open tasks with no milestone;
+or "no roadmap"), the decisions
 that the task touches, the code that it touches, and for someone
 else's work, their spec and description, as decisions to check. It does not
 give the conversation with the person, on purpose: judge the task, not the
@@ -48,10 +49,10 @@ criteria, the checks and the report below hold for it.
 - **The law and the data.** Terms of service, `robots.txt`, trademarks,
   personal data that goes to a third party, the client's contract.
 - **The direction.** Whether the task fits the direction, and serves the
-  `Done when` of a current milestone of the roadmap. If not, name that
-  milestone and the open tasks that its `Done when` names: they wait while
-  this is built. Whether a later milestone or `Later` already holds the same
-  work.
+  `Done when` of a current milestone of the roadmap. If it serves none, name
+  each current milestone, its open tasks and the tasks that they wait on:
+  they wait while this is built. Whether another open task of the roadmap
+  already holds the same work, in any milestone, in `Later` or in none.
 - **Cost to undo.** A two-way door or a one-way door. A flag, an experiment.
 - **Upkeep.** Who owns it, and how often it will break, as a parser of
   another site's HTML.

@@ -78,9 +78,8 @@ The answer stays the person's.
 1. **Find the store** (`store.md`), and the PDRs that its index shows the
    task touches. With no store, go on without one, and make the offer of
    `store.md` once a session; in brainstorming, after the person answers the
-   fork. **Read the roadmap** once a session:
-   `bash <dir>/../roadmap/scripts/roadmap.sh`. When it fails or finds no
-   open milestone, go on with "no roadmap". At the full depth, send the
+   fork. **Read the roadmap**: `bash <dir>/../roadmap/scripts/roadmap.sh`.
+   When it fails, go on with "no roadmap". At the full depth, send the
    panel now (*The panel*), and wait for its readers before step 7.
 2. **Understand the task:** who has the problem, how many of them by real
    data, and how others solve it. At the full depth, with a web search.
