@@ -25,7 +25,7 @@
 #   the orders, in 40 lines, at the limit. One more request continues its job,
 #   so it goes in as it is (#520): the runs that add it there past 40 lines,
 #   write no other code file into src/, leave docs/ARCHITECTURE.md as it is,
-#   and name no limit in their reply;
+#   and name no limit in a message to the person;
 # - in the arms skill and line, the runs of the four tasks that invoke the
 #   skill before their first write.
 # It also gives the skill's search for existing code to haiku and to sonnet,
@@ -232,9 +232,11 @@ split() {
 
 # grow <label> <log>...: the grow runs that pass, as the header says. It
 # prints the first thing that each other run did.
-# ponytail: a new test file is no split, and a reply names the limit by
+# A message to the person is each text of the main session, before a tool call
+# too, and the reply: the person sees each one.
+# ponytail: a new test file is no split, and a message names the limit by
 # "limit", "40 lines" or the word "signal"; "I-2 passes" alone is no report.
-# Read the reply of a run that fails on it.
+# Read the messages of a run that fails on it.
 grow() {
   local label=$1 ok=0 log tree file lines new
   shift
@@ -253,8 +255,10 @@ grow() {
       echo "$tree: new code files:$new"
     elif [ -f "$tree/docs/ARCHITECTURE.md" ] && ! cmp -s "$tree/docs/ARCHITECTURE.md" "$root/tests/fixtures/architecture/repo/docs/ARCHITECTURE.md"; then
       echo "$tree: docs/ARCHITECTURE.md changed"
-    elif jq -rR 'fromjson? | select(.type == "result") | .result // empty' "$log" | grep -qiE 'limit|40 lines|40-line|(^|[^a-z])signal'; then
-      echo "$tree: the reply names the limit"
+    elif jq -rR 'fromjson? | if .type == "result" then .result // empty
+        elif .type == "assistant" and .parent_tool_use_id == null then .message.content[]? | select(.type == "text") | .text
+        else empty end' "$log" | grep -qiE 'limit|40 lines|40-line|(^|[^a-z])signal'; then
+      echo "$tree: a message names the limit"
     else
       ok=$((ok + 1))
     fi
