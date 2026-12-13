@@ -91,6 +91,15 @@ time.
   code and against what the PR decided: a moved citation, a question that the
   PR answered, a proposal that it ruled out, a rule or a count that it changed,
   a defect that it removed.
+- **Someone else's pull request shows who reviewed it and whose it is.** When
+  the agent reviews or merges a pull request that someone else opened, it
+  adds you as a reviewer, unless a review request or a review of yours is
+  there already. Before the merge, a pull request with no assignee is
+  assigned to its author, unless the author is a bot: GitHub refuses most of
+  them, as dependabot. Your own pull requests do not change. A refusal of GitHub, as for
+  no write access, stops neither the review nor the merge. This is the
+  person's choice, from the spec
+  `docs/superpowers/specs/2026-12-13-pr-people-design.md` (ADR 0014).
 - **Commits in one shape.** `type(scope): sentence`, at most five bullets
   under it, and no `Co-Authored-By:` trailer. A merge is a squash with one
   list for the whole branch. Its subject and its list are in English, also
@@ -123,7 +132,8 @@ time.
 Scripts in `scripts/` do the steps with one correct result. They read the
 tracker into one file, check an issue before it is taken, set up its
 worktree, add a finding to an issue, keep an issue open when a PR fixes
-only part of it, and after a merge, give the new line of each citation that
+only part of it, add you as a reviewer of someone else's PR and assign its
+author, and after a merge, give the new line of each citation that
 the merge moved. In Claude Code a Haiku subagent reads a tracker file of
 20 KB or more, so the main model gets only the candidates. A Haiku subagent
 also checks the other `path:line` citations in issues against the code, and

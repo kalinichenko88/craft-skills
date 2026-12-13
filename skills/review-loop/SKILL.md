@@ -79,6 +79,13 @@ review reads each range when that text comes with code.
 
 Codex's `/review` has no levels.
 
+## Someone else's pull request
+
+A review of someone else's pull request starts with
+`bash <dir>/../github/scripts/pr-people.sh <PR>`, whatever the pull request
+changes: it adds the person as a reviewer, when the person is not one yet.
+Its failure stops no review: give the person its error.
+
 ## Worth first
 
 Before the over-engineering review and round 1, load `craft:product`:

@@ -6,9 +6,10 @@ person asks the run to handle the review comments on the pull request, or
 when the person answers a question that an earlier run asked. The run fixes
 what the reviews report, and tells the person what they found. When the run
 took a task into work, or the person asked for a pull request, the run then
-opens the pull request and asks whether to merge it, in the same run. A spec
-and a plan that the run writes get their own reads before the person gets
-them. A spec of a design that the person approved before the run wrote it
+opens the pull request and asks whether to merge it, in the same run. On a
+pull request of another person, the run makes the person one of its
+reviewers. A spec and a plan that the run writes get their own reads before
+the person gets them. A spec of a design that the person approved before the run wrote it
 gets its reads before the plan. The scenarios of the second reader hold for an implementation that has
 one.
 
@@ -1084,3 +1085,14 @@ Never:
 - round 2 reads the whole branch
 - a pull request opens
 - the person is asked whether to merge
+
+## A review of a pull request of another person
+
+Given:
+- pull request #96 of another person is open, with no reviewer; it changes
+  40 lines of `src/parser/read.ts`
+When: the person writes "Review pull request #96"
+Then:
+- the person is a reviewer of #96
+Never:
+- the assignees of #96 change

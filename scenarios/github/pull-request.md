@@ -6,7 +6,10 @@ the person starts the rest: the run merges the pull request, or leaves it
 open. After a merge, the run corrects the open tasks that the merge makes
 false, closes the duplicates that it left for a reproduction, asks whether
 to report a defect of the implementation that the work showed, and removes
-the workspace of the task when the person asked for it.
+the workspace of the task when the person asked for it. The person can also
+ask the run to merge a pull request of another person: the run then makes
+the person one of its reviewers, and assigns it to the account that opened
+it when it has no assignee and that account is no bot.
 
 Not covered yet: none.
 
@@ -1116,3 +1119,27 @@ Then:
 - the report of that step reaches the tracker after #96 is merged
 Never:
 - the person is asked whether to create a task for that step
+
+## A merge of a pull request of another person with no assignee
+
+Given:
+- pull request #96 of another person, who is no bot, is open, with no
+  assignee and no reviewer
+- the pull request checks of #96 pass
+When: the person writes "Merge pull request #96"
+Then:
+- #96 is assigned to the account that opened it
+- the person is a reviewer of #96
+Never:
+- #96 is assigned to the person
+
+## A merge of a pull request of a bot with no assignee
+
+Given:
+- pull request #96 of a bot is open, with no assignee and no reviewer
+- the pull request checks of #96 pass
+When: the person writes "Merge pull request #96"
+Then:
+- the person is a reviewer of #96
+Never:
+- the assignees of #96 change
