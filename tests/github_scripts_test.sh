@@ -272,6 +272,10 @@ check 'pr-people.sh takes the pull request as its URL' \
   'pr edit https://github.com/cli/cli/pull/15267 --add-reviewer kalinichenko88' \
   "$(edits https://github.com/cli/cli/pull/15267)"
 people .
+check 'pr-people.sh takes the URL of a tab of the pull request, as gh does' \
+  'pr edit https://github.com/cli/cli/pull/15267/files --add-reviewer kalinichenko88' \
+  "$(edits https://github.com/cli/cli/pull/15267/files)"
+people .
 check 'pr-people.sh with DRY_RUN=1 prints its write' 'dry run: gh pr edit 15267 --add-reviewer kalinichenko88' \
   "$(DRY_RUN=1 bash "$scripts/pr-people.sh" 15267)"
 check 'pr-people.sh with DRY_RUN=1 runs no write' '' "$(writes)"
@@ -290,5 +294,6 @@ refused 15267 close
 refused ''
 refused '#'
 refused --help
+refused 15267 ''
 
 echo 'github_scripts_test: ok'

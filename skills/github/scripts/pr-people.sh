@@ -16,13 +16,14 @@
 set -euo pipefail
 
 # gh takes an empty selector as the pull request of the current branch, and
-# an option as an option: only a number or a pull request's URL passes.
-pull='^([0-9]+|https://[^ ]+/pull/[0-9]+)$'
-[ $# -ge 1 ] && [ $# -le 2 ] && [ "${2:-merge}" = merge ] && [[ ${1#\#} =~ $pull ]] || {
+# an option as an option: the script refuses both.
+pr=${1-}
+pr=${pr#\#}
+[ $# -ge 1 ] && [ $# -le 2 ] && [ "${2-merge}" = merge ] && [ -n "$pr" ] && [ "${pr#-}" = "$pr" ] || {
   sed -n "s/^#   ${0##*/}/usage: ${0##*/}/p" "$0" >&2
   exit 2
 }
-pr=${1#\#} merge=${2:-}
+merge=${2:-}
 
 me=$(gh api user --jq .login)
 # One tab-separated line: the author's login, whether it is a bot, the count
