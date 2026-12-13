@@ -9,7 +9,7 @@
 #
 #   pr-people.sh <pr> [merge]
 #
-# <pr> is a number or the pull request's URL.
+# <pr> is what gh pr view takes: a number, a URL or a branch.
 # DRY_RUN=1 prints the command that would write, and runs none.
 # Needs only bash and gh: every filter is gh's own --jq.
 
