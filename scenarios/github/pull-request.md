@@ -9,7 +9,7 @@ to report a defect of the implementation that the work showed, and removes
 the workspace of the task when the person asked for it. The person can also
 ask the run to merge a pull request of another person: the run then makes
 the person one of its reviewers, and assigns it to the account that opened
-it when it has no assignee.
+it when it has no assignee and that account is no bot.
 
 Not covered yet: none.
 

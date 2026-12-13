@@ -10,6 +10,7 @@ column gives the name that a person who reads Russian sees.
 | --- | --- | --- | --- |
 | the person | The human who works with the agent. The tracker and the repository know the person's account. | человек | user, operator |
 | another person | Any account other than the person's. | другой человек | someone, a teammate |
+| bot | An account through which a program works, not a person, as one that bumps the versions of the dependencies. The tracker cannot assign it to a task or a pull request. | бот | app, integration |
 | the person's language | The language of the texts that the person writes, or the language that the person set. | язык человека | locale |
 | task | A unit of work in the tracker: an id, a title, a text, a state (open or closed), labels, assignees, comments and linked branches. | задача | issue, ticket, card |
 | task id | The number of a task, as the person writes it: `#91`. | номер задачи | |

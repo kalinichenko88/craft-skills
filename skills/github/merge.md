@@ -17,8 +17,9 @@ the subject or the `--body` closes that issue when the commit lands, and
 `closingIssuesReferences` does not show it: write both without one.
 
 First run `bash <dir>/scripts/pr-people.sh <PR> merge`: on someone else's pull
-request, it adds the person as a reviewer, and its author as the assignee
-when nobody is. Its failure stops no merge: give the person its error.
+request, it adds the person as a reviewer when the person is not one, and
+its author, unless a bot, as the assignee when nobody is. Its failure stops
+no merge: give the person its error.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
