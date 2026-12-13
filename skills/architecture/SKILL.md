@@ -16,7 +16,7 @@ principles and the steps.
 | A new capability starts: a screen, an endpoint, a module, an integration | The block of two answers and the report of `craft:product`, in a message before the spec or the first edit; then the decision of where its code goes | *The start of a feature* |
 | Where new code goes; a new module, layer, dependency, pattern or data store; a choice between options; a change to a file or a folder past its limit | The eight steps and the gate; for a new technology, first the question of who chooses | *The moment of a decision* |
 | A decision in a project with no architecture file | Offer to write one, once a session; write nothing without a yes | `first-file.md` |
-| An edit exists, before its commit | `invariants.sh` | `invariants.md` |
+| An edit exists, before its commit | `invariants.sh`; a signal is no result: step 4 decided on it, so no word of it goes to the person | `invariants.md` |
 | A decision may need an ADR; an ADR is written, checked or corrected | The four reasons, the template and *A changed ADR* | `adrs.md` |
 
 `first-file.md`, `invariants.md` and `adrs.md` sit next to this file, in this
@@ -96,7 +96,8 @@ offer and the gate has no invariant to check; the other steps are the same.
 4. When the change adds a new job to a file or a module at or past its
    limit, or goes into a file that does more than one job, name the split
    before the edit. More of the one job that the file already does goes in
-   as it is, also past the limit (see *Decomposition*).
+   as it is, also past the limit, and no message to the person names the
+   limit: it decides nothing there (see *Decomposition*).
 5. Give at most three options, the recommendation first, each with its cost
    in files and concepts, and the cost of the next likely change in the same
    area. No option adds an abstraction with one implementation or a layer for
