@@ -374,3 +374,12 @@ skills/github/SKILL.md|and a text that the person asks you to put there unasked,
 # take-in and 9 of 79 at *Finishing*. The prompt is a block of its own, with
 # each of its lines.
 skills/github/tracker.md|Read <dir>/citations.md and do what it says. Job: citations #91. File: <the path collect.sh printed> Collector: bash <dir>/scripts/collect.sh Tree: <the worktree>
+
+# craft:product judges the direction of a task, but before #579 no step read
+# the plan: 67 of 68 panel briefs in the recorded sessions held no milestone
+# and no `Done when`, and the readers missed a milestone that already planned
+# the same work. The run reads the roadmap, the brief carries it, and the
+# reader names the milestone and the tasks that wait.
+skills/product/SKILL.md|**Read the roadmap** once a session: `bash <dir>/../roadmap/scripts/roadmap.sh`.
+skills/product/SKILL.md|the roadmap: what `roadmap.sh` printed, or "no roadmap";
+skills/product/reader.md|If not, name that milestone and the open tasks that its `Done when` names: they wait while this is built.

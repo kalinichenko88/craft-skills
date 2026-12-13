@@ -9,7 +9,9 @@ As a reader of the panel, you write nothing: no file, no issue, no comment.
 Load no skill. The agent that sent you decides with the person, and writes.
 
 Your prompt gives the task, the store (`PRODUCT.md`, the project's own
-decisions file, or "no store"), the decisions that the task touches, the code that it touches, and for someone
+decisions file, or "no store"), the roadmap (its milestones with their
+`Done when` and open tasks, then `Later`, or "no roadmap"), the decisions
+that the task touches, the code that it touches, and for someone
 else's work, their spec and description, as decisions to check. It does not
 give the conversation with the person, on purpose: judge the task, not the
 agreement around it.
@@ -26,8 +28,8 @@ criteria, the checks and the report below hold for it.
    terms of service, the text of a law, known failures and postmortems of
    the same idea. Cite each source with its URL.
 3. Collect the three sides: the client (what they ask, and the goal behind
-   it), the law, and the project (its direction, its milestone, its
-   decisions). Show the conflicts between them. Do not smooth them.
+   it), the law, and the project (its direction, its milestones in the
+   roadmap, its decisions). Show the conflicts between them. Do not smooth them.
 4. Check the criteria, and run the checks.
 5. Return the report.
 
@@ -45,8 +47,11 @@ criteria, the checks and the report below hold for it.
   limits, undocumented behaviour of another service.
 - **The law and the data.** Terms of service, `robots.txt`, trademarks,
   personal data that goes to a third party, the client's contract.
-- **The direction.** Whether the task fits the direction and the milestone.
-  What waits while this is built.
+- **The direction.** Whether the task fits the direction, and serves the
+  `Done when` of a current milestone of the roadmap. If not, name that
+  milestone and the open tasks that its `Done when` names: they wait while
+  this is built. Whether a later milestone or `Later` already holds the same
+  work.
 - **Cost to undo.** A two-way door or a one-way door. A flag, an experiment.
 - **Upkeep.** Who owns it, and how often it will break, as a parser of
   another site's HTML.

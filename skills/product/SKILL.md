@@ -34,8 +34,8 @@ and for the light depth. Read `store.md` before the first read or write of the
 store.
 
 **Light.** The main session alone, with no web search. It reads the index of
-`PRODUCT.md` and the PDRs that the task touches. The report has the verdict
-and its reason, and another field only when it has content.
+`PRODUCT.md`, the PDRs that the task touches and the roadmap. The report has
+the verdict and its reason, and another field only when it has content.
 
 **Full.** The panel (*The panel*): two readers in parallel, each with a web
 search, and neither sees the other's answer. The main session merges them.
@@ -78,14 +78,16 @@ The answer stays the person's.
 1. **Find the store** (`store.md`), and the PDRs that its index shows the
    task touches. With no store, go on without one, and make the offer of
    `store.md` once a session; in brainstorming, after the person answers the
-   fork. At the full depth, send the panel now (*The panel*), and wait for
-   its readers before step 7.
+   fork. **Read the roadmap** once a session:
+   `bash <dir>/../roadmap/scripts/roadmap.sh`. When it fails or finds no
+   open milestone, go on with "no roadmap". At the full depth, send the
+   panel now (*The panel*), and wait for its readers before step 7.
 2. **Understand the task:** who has the problem, how many of them by real
    data, and how others solve it. At the full depth, with a web search.
 3. **Collect the three sides:** the client (what they ask, and the goal
    behind it), the law (the rules that apply, with the primary source), and
-   the project (its direction in `PRODUCT.md`, its milestone, the decisions
-   that the task touches).
+   the project (its direction in `PRODUCT.md`, its milestones in the
+   roadmap, the decisions that the task touches).
 4. **Show the conflicts** between the three sides. Do not smooth them.
 5. **The criteria and the checks** of `reader.md`.
 6. **Each accepted decision that the task touches** (*Accepted decisions*).
@@ -164,6 +166,7 @@ The prompt of each is the text of `<dir>/reader.md`, then the brief:
   review, also the branch and its range `<base>..HEAD`;
 - the store: `PRODUCT.md`, or the project's own decisions file, or "no
   store";
+- the roadmap: what `roadmap.sh` printed, or "no roadmap";
 - the decisions that the task touches;
 - the **Touches:** line of the block of *The start of a feature*, when there
   is one;

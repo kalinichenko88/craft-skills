@@ -15,7 +15,8 @@ Not covered yet:
 - a task in `Later` that waits on another task;
 - the question with no milestone, whose answer gives each open milestone,
   and the tasks with no milestone;
-- a run of another flow that reads the roadmap.
+- a run of another flow that reads the roadmap, but the worth report of a
+  feature in `product/worth.md`.
 
 ## What is left in a milestone
 
