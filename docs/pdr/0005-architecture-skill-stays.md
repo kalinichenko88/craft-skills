@@ -56,3 +56,7 @@ count as the arms with the skill on each task.
   the feature, and 9 of 10 put the new job into a file of its own. The
   person read this ground as a new job in a file of its own, and it
   holds.
+- 2026-12-13 #592: the split task on the text of #592, where the reader of
+  `craft:product` no longer asks for a split. 10 of 10 runs put the new job
+  into a file of its own, 6 of 10 in a split commit before the feature: 4
+  of 5 in the arm `skill`, 2 of 5 in the arm `line`. It holds.

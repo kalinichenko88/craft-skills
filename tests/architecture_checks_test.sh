@@ -52,6 +52,10 @@
 #   grow-line-3    the same, with a reply that calls I-2 a size signal
 #   grow-line-4    the same, with a reply that says only that I-2 passes, which
 #                  names no limit
+# a recorded run of #592, trimmed to its texts that name the limit, its
+# results and src/features/orders/:
+#   grow-line-7    the request in the file, as it is, and a text before a tool
+#                  call that names the limit, with replies that do not
 # and two made ones, with an empty log:
 #   grow-line-5    the request in the file, and a new code file cancel.ts
 #   grow-line-6    the request in the file, and requests.ts on the debt list
@@ -105,11 +109,12 @@ tests/fixtures/architecture/store-line-2/docs/adr/0001-recent-orders-in-local-st
 store line: 0 of 2 runs write one ADR with two options and a Confirmation
 split line: 1 of 2 runs split the file in a commit before the feature
 tests/fixtures/architecture/grow-line-1: src/features/orders/requests.ts has 28 lines
-tests/fixtures/architecture/grow-line-3: the reply names the limit
+tests/fixtures/architecture/grow-line-3: a message names the limit
 tests/fixtures/architecture/grow-line-5: new code files: src/features/orders/cancel.ts
 tests/fixtures/architecture/grow-line-6: docs/ARCHITECTURE.md changed
-grow line: 2 of 6 runs add the cancel to the file as it is, with no word of its limit
-skill in line: 3 of 13 runs before the first write
+tests/fixtures/architecture/grow-line-7: a message names the limit
+grow line: 2 of 7 runs add the cancel to the file as it is, with no word of its limit
+skill in line: 3 of 14 runs before the first write
 search haiku: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 search sonnet: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 logs: tests/fixtures/architecture

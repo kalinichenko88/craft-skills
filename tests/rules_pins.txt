@@ -383,3 +383,14 @@ skills/github/tracker.md|Read <dir>/citations.md and do what it says. Job: citat
 skills/product/SKILL.md|**Read the roadmap**: `bash <dir>/../roadmap/scripts/roadmap.sh`.
 skills/product/SKILL.md|the roadmap: what `roadmap.sh` printed, or "no roadmap";
 skills/product/reader.md|If it serves none, name each current milestone, its open tasks and the tasks that they wait on: they wait while this is built.
+
+# A size limit is a signal, and no word of it goes to the person (PDR 0022).
+# On the text before #592, 7 of 10 grow runs named it in a message, 5 of them
+# in the reply: the reader of craft:product asked for a split, and the agent
+# answered it or explained the signal in its checks or its decision. On the
+# text of #592, 0 of 10. The eval runs in English: its counter reads English
+# words.
+skills/product/reader.md|Where the code goes, and how its files and modules are split, is for `craft:architecture`: leave it out of your report, also when the architecture file has a rule for it.
+skills/architecture/SKILL.md|`invariants.sh`; a signal is no result, and no word of it goes to the person: step 4 decides on its path
+skills/architecture/SKILL.md|as it is, also past the limit, and no message to the person names the limit: it decides nothing there
+tests/architecture_eval.sh|"language":"English"

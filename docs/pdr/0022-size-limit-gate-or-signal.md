@@ -58,3 +58,14 @@ fails again.
 ## Links
 
 #520, #521, #592, PDR 0005, ADR 0016
+
+## Checked
+
+- 2026-12-13 #592: the grow task again, 10 runs in the arm `line`, now in
+  English, as the counter reads English words. On the text before #592, 7
+  of 10 runs named the limit in a message to the person, 5 of them in the
+  reply; 5 of the 7 answered the reader of `craft:product`, who asked for a
+  split. On the text of #592, where that reader leaves the split of files to
+  `craft:architecture` and step 4 names no limit to the person, 10 of 10
+  added the cancel to the file as it is, with no word of the limit in a
+  message.
