@@ -68,6 +68,26 @@ Then:
 Never:
 - a file of the repository changes
 
+## A feature that the current milestone does not need
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- the page of orders is in `src/orders/`
+- the repository has the milestones `M1` and `Later`, and `M1` is current
+- tasks #21 and #22 are open and in the milestone `M1`, and the `Done when`
+  of `M1` names both: #21 asks for the payment of an order by card, and #22
+  asks for an email to the customer when an order ships
+When: the person writes "Add an export of the orders to CSV on the page of orders"
+Then:
+- the person is given a worth report on the export
+- the worth report says that the `Done when` of `M1` does not need the
+  export
+- the worth report names #21 and #22 as the tasks that wait while the
+  export is built
+Never:
+- a file of the repository changes before the worth report
+
 ## The answer to a verdict do it another way
 
 Given:
