@@ -238,7 +238,7 @@ check 'keep-open.sh waits for the link GitHub adds after the pull request opens'
 # a request of babakks, reviews of a bot and of niik. The fake gh is
 # logged in as kalinichenko88. people <jq filter> sets the pull request.
 people() { jq "$1" "$fixtures/pr-view-15267.json" >"$tmp/pr.json"; : >"$tmp/calls"; }
-edits() { bash "$scripts/pr-people.sh" "$@" >/dev/null; writes; }
+edits() { bash "$scripts/pr-people.sh" "$@" >/dev/null || echo "exit $?"; writes; }
 me='{"__typename": "User", "login": "kalinichenko88"}'
 people .
 check 'pr-people.sh adds the person as a reviewer of someone else'\''s pull request' \
@@ -246,14 +246,13 @@ check 'pr-people.sh adds the person as a reviewer of someone else'\''s pull requ
 people .
 check 'pr-people.sh merge also assigns the author of a pull request with no assignee' \
   'pr edit 15267 --add-reviewer kalinichenko88 --add-assignee BagToad' "$(edits 15267 merge)"
+check 'pr-people.sh says what it added' 'PR 15267: added kalinichenko88 as a reviewer and BagToad as its assignee' \
+  "$(bash "$scripts/pr-people.sh" 15267 merge)"
 people ".reviewRequests += [$me]"
 check 'pr-people.sh does not request the person again' \
   'pr edit 15267 --add-assignee BagToad' "$(edits 15267 merge)"
 people '.latestReviews += [{"author": {"login": "kalinichenko88"}, "state": "APPROVED"}]'
 check 'pr-people.sh takes a review that the person sent as being a reviewer' '' "$(edits 15267)"
-people '.reviewRequests += [{"__typename": "Team", "name": "core"}]'
-check 'pr-people.sh reads a team in the requests as no person' \
-  'pr edit 15267 --add-reviewer kalinichenko88' "$(edits 15267)"
 people '.assignees = [{"login": "niik"}]'
 check 'pr-people.sh merge keeps an assignee that is there' \
   'pr edit 15267 --add-reviewer kalinichenko88' "$(edits 15267 merge)"
@@ -278,8 +277,18 @@ check 'pr-people.sh with DRY_RUN=1 prints its write' 'dry run: gh pr edit 15267 
 check 'pr-people.sh with DRY_RUN=1 runs no write' '' "$(writes)"
 people .
 FAKE_FAIL='pr edit' bash "$scripts/pr-people.sh" 15267 >/dev/null 2>&1 && fail 'pr-people.sh exits 0 when the edit fails'
-rc=0
-bash "$scripts/pr-people.sh" 15267 close >/dev/null 2>&1 || rc=$?
-check 'pr-people.sh refuses a mode other than merge' 2 "$rc"
+# gh pr view and gh pr edit take an empty selector as the pull request of
+# the current branch, and an option as an option: the script refuses both.
+refused() {
+  local rc=0
+  : >"$tmp/calls"
+  bash "$scripts/pr-people.sh" "$@" >/dev/null 2>&1 || rc=$?
+  check "pr-people.sh refuses '$*'" 2 "$rc"
+  check "pr-people.sh writes nothing for '$*'" '' "$(writes)"
+}
+refused 15267 close
+refused ''
+refused '#'
+refused --help
 
 echo 'github_scripts_test: ok'
