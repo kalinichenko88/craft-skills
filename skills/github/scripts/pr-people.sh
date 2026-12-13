@@ -3,7 +3,7 @@
 # person as a reviewer, unless a review request or a review of theirs is
 # there already; with merge, also assigns the pull request's author when
 # nobody is assigned and the author is no bot: GitHub refuses most bots, as
-# dependabot, and the refusal would drop the reviewer of the same edit.
+# dependabot, and the refusal would fail the whole edit.
 # The person's own pull request is left as it is. A failure of gh, as for no
 # write access, exits non-zero with its error.
 #

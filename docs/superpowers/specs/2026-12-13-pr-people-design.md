@@ -140,8 +140,10 @@ URL, in the shape of `keep-open.sh`:
 **The scenarios.** `scenarios/github/pull-request.md` gets the merge of
 someone else's pull request with no assignee, and
 `scenarios/review-loop/review.md` the review of someone else's pull request.
-The cases of a bot, a review already sent and a refusal are inputs of the
-script: they are cases of its test, with no prose (ADR 0009, step 5).
+The cases of a review already sent and a refusal are inputs of the script:
+they are cases of its test, with no prose (ADR 0009, step 5). The case of a
+bot is one too, and it also gets a scenario: the first paragraph of
+`pull-request.md` names its outcome, and `TERMS.md` gets the term bot.
 
 **Calls made after the builder check** (Fable and Codex, 2026-12-13), for the
 person to check:

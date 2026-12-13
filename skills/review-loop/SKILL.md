@@ -81,8 +81,8 @@ Codex's `/review` has no levels.
 
 ## Someone else's pull request
 
-Before its first review of any kind, also of documents only, run
-`bash <dir>/../github/scripts/pr-people.sh <PR>`: it adds the person as a
+Before *Worth first*, and before the review of a change to documents only,
+run `bash <dir>/../github/scripts/pr-people.sh <PR>`: it adds the person as a
 reviewer, when the person is not one yet. Its failure stops no review: give
 the person its error.
 
