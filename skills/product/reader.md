@@ -48,8 +48,8 @@ criteria, the checks and the report below hold for it.
   limits, undocumented behaviour of another service.
 - **The law and the data.** Terms of service, `robots.txt`, trademarks,
   personal data that goes to a third party, the client's contract.
-- **The direction.** Whether the task fits the direction, and serves the
-  `Done when` of a current milestone of the roadmap. If it serves none, name
+- **The direction.** Whether the task fits the direction, and serves a
+  current milestone of the roadmap. If it serves none, name
   each current milestone, its open tasks and the tasks that they wait on:
   they wait while this is built. Whether another open task of the roadmap
   already holds the same work, in any milestone, in `Later` or in none.

@@ -38,7 +38,7 @@ product ships or sends to a model counts as a change of behaviour.
   others solve it, known failures. Where they disagree, you see both sides.
 - **The plan in view.** It reads the roadmap of `craft:roadmap`. When the
   task serves no current milestone, the report names each one and its open
-  tasks that wait, and another open task that already holds the same work.
+  tasks that wait, and any open task that already holds the same work.
 - **Questions for the right people.** Each question names who answers it:
   the client, a lawyer, or you. On the law, it cites the rule and the cases,
   and never says that something is legal.

@@ -75,9 +75,9 @@ Given:
   `docs/pdr/`
 - the page of orders is in `src/orders/`
 - the repository has the milestones `M1` and `Later`, and `M1` is current
-- the `Done when` of `M1` names tasks #21 and #22, both open: #21 asks for
-  the payment of an order by card, and #22 asks for an email to the customer
-  when an order ships
+- tasks #21 and #22 are open and in the milestone `M1`, and the `Done when`
+  of `M1` names both: #21 asks for the payment of an order by card, and #22
+  asks for an email to the customer when an order ships
 When: the person writes "Add an export of the orders to CSV on the page of orders"
 Then:
 - the person is given a worth report on the export
