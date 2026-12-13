@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs add-finding.sh, take-in-check.sh and keep-open.sh of the github skill
-# against the fake gh of tests/github_harness.sh.
+# Runs add-finding.sh, take-in-check.sh, keep-open.sh and pr-people.sh of the
+# github skill against the fake gh of tests/github_harness.sh.
 
 set -eu
 
@@ -233,5 +233,53 @@ jq --arg b "$partof" "$body = \$b | $refs = []" "$fixtures/keep-open-21.json" >"
 jq --arg b "$partof" "$body = \$b" "$fixtures/keep-open-21.json" >"$tmp/graphql.next.json"
 check 'keep-open.sh waits for the link GitHub adds after the pull request opens' 'PR #21 no longer closes #14' \
   "$(KEEP_OPEN_TRIES=2 bash "$scripts/keep-open.sh" 21 14)"
+
+# pr-people.sh on cli/cli#15267 as recorded: opened by BagToad, no assignee,
+# a request of babakks, reviews of a bot and of niik. The fake gh is
+# logged in as kalinichenko88. people <jq filter> sets the pull request.
+people() { jq "$1" "$fixtures/pr-view-15267.json" >"$tmp/pr.json"; : >"$tmp/calls"; }
+edits() { bash "$scripts/pr-people.sh" "$@" >/dev/null; writes; }
+me='{"__typename": "User", "login": "kalinichenko88"}'
+people .
+check 'pr-people.sh adds the person as a reviewer of someone else'\''s pull request' \
+  'pr edit 15267 --add-reviewer kalinichenko88' "$(edits 15267)"
+people .
+check 'pr-people.sh merge also assigns the author of a pull request with no assignee' \
+  'pr edit 15267 --add-reviewer kalinichenko88 --add-assignee BagToad' "$(edits 15267 merge)"
+people ".reviewRequests += [$me]"
+check 'pr-people.sh does not request the person again' \
+  'pr edit 15267 --add-assignee BagToad' "$(edits 15267 merge)"
+people '.latestReviews += [{"author": {"login": "kalinichenko88"}, "state": "APPROVED"}]'
+check 'pr-people.sh takes a review that the person sent as being a reviewer' '' "$(edits 15267)"
+people '.reviewRequests += [{"__typename": "Team", "name": "core"}]'
+check 'pr-people.sh reads a team in the requests as no person' \
+  'pr edit 15267 --add-reviewer kalinichenko88' "$(edits 15267)"
+people '.assignees = [{"login": "niik"}]'
+check 'pr-people.sh merge keeps an assignee that is there' \
+  'pr edit 15267 --add-reviewer kalinichenko88' "$(edits 15267 merge)"
+people '.author = {"is_bot": true, "login": "app/dependabot"}'
+out=$(bash "$scripts/pr-people.sh" 15267 merge)
+check 'pr-people.sh merge assigns no bot' 'pr edit 15267 --add-reviewer kalinichenko88' "$(writes)"
+case $out in *'app/dependabot is a bot'*) ;; *) fail 'pr-people.sh says that a bot gets no assignee' "$out" ;; esac
+people '.author.login = "kalinichenko88"'
+check 'pr-people.sh changes nothing on the person'\''s own pull request' \
+  'PR 15267 is yours: nothing to do' "$(bash "$scripts/pr-people.sh" 15267 merge)"
+check 'pr-people.sh writes nothing on the person'\''s own pull request' '' "$(writes)"
+people ".reviewRequests += [$me] | .assignees = [{\"login\": \"niik\"}]"
+check 'pr-people.sh says when nothing is to do' 'PR 15267: nothing to do' "$(bash "$scripts/pr-people.sh" 15267 merge)"
+check 'pr-people.sh writes nothing when nothing is to do' '' "$(writes)"
+people .
+check 'pr-people.sh takes the pull request as its URL' \
+  'pr edit https://github.com/cli/cli/pull/15267 --add-reviewer kalinichenko88' \
+  "$(edits https://github.com/cli/cli/pull/15267)"
+people .
+check 'pr-people.sh with DRY_RUN=1 prints its write' 'dry run: gh pr edit 15267 --add-reviewer kalinichenko88' \
+  "$(DRY_RUN=1 bash "$scripts/pr-people.sh" 15267)"
+check 'pr-people.sh with DRY_RUN=1 runs no write' '' "$(writes)"
+people .
+FAKE_FAIL='pr edit' bash "$scripts/pr-people.sh" 15267 >/dev/null 2>&1 && fail 'pr-people.sh exits 0 when the edit fails'
+rc=0
+bash "$scripts/pr-people.sh" 15267 close >/dev/null 2>&1 || rc=$?
+check 'pr-people.sh refuses a mode other than merge' 2 "$rc"
 
 echo 'github_scripts_test: ok'

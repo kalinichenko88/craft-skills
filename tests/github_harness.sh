@@ -61,6 +61,7 @@ case "$1 $2" in
     [ ! -f "$FAKE/graphql.next.json" ] || mv "$FAKE/graphql.next.json" "$FAKE/graphql.json" ;;
   'issue list') json open-issues.json | jq -r "$filter" ;; # the open issues: collect.sh lists them with no search
   'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
+  'pr edit') ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;
@@ -87,7 +88,7 @@ check() { [ "$2" = "$3" ] || fail "$1" "$(printf 'want: %s\ngot:  %s' "$2" "$3")
 # Sets the GraphQL answer: issues and PRs #4 to #10 as recorded, with #5, or
 # the path $2, changed by the jq filter $1.
 answer() { jq "${2:-.data.repository.n5} |= ($1)" "$fixtures/${3:-tracker.json}" >"$tmp/graphql.json"; }
-writes() { grep -E '^issue (edit|comment)|^issue develop [0-9]+ --name' "$tmp/calls" || true; }
+writes() { grep -E '^issue (edit|comment)|^issue develop [0-9]+ --name|^pr edit' "$tmp/calls" || true; }
 
 # bash 3.2 runs an EXIT trap with $? at 0 when set -u stops a script. stops
 # <script> <n> <args> copies the scripts, puts a stop after the n-th line that
