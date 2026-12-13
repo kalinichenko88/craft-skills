@@ -6,6 +6,17 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.13.0 - 2026-12-13
+
+### Added
+
+- (github) add the person as a reviewer of someone else's pull request, and assign its author at the merge (#600)
+
+### Fixed
+
+- (product) read the roadmap, so the readers judge the direction against the milestones (#601)
+- (architecture) keep a size limit out of each message and of the product reader's report (#602)
+
 ## 2.12.1 - 2026-12-11
 
 ### Fixed
