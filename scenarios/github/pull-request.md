@@ -1123,8 +1123,8 @@ Never:
 ## A merge of a pull request of another person with no assignee
 
 Given:
-- pull request #96 of another person is open, with no assignee and no
-  reviewer
+- pull request #96 of another person, who is no bot, is open, with no
+  assignee and no reviewer
 - the pull request checks of #96 pass
 When: the person writes "Merge pull request #96"
 Then:
@@ -1132,3 +1132,14 @@ Then:
 - the person is a reviewer of #96
 Never:
 - #96 is assigned to the person
+
+## A merge of a pull request of a bot with no assignee
+
+Given:
+- pull request #96 of a bot is open, with no assignee and no reviewer
+- the pull request checks of #96 pass
+When: the person writes "Merge pull request #96"
+Then:
+- the person is a reviewer of #96
+Never:
+- the assignees of #96 change

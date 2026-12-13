@@ -95,8 +95,8 @@ time.
   the agent reviews or merges a pull request that someone else opened, it
   adds you as a reviewer, unless a review request or a review of yours is
   there already. Before the merge, a pull request with no assignee is
-  assigned to its author, unless the author is a bot, which GitHub cannot
-  assign. Your own pull requests do not change. A refusal of GitHub, as for
+  assigned to its author, unless the author is a bot: GitHub refuses most of
+  them, as dependabot. Your own pull requests do not change. A refusal of GitHub, as for
   no write access, stops neither the review nor the merge. This is the
   person's choice, from the spec
   `docs/superpowers/specs/2026-12-13-pr-people-design.md` (ADR 0014).
