@@ -81,6 +81,10 @@ Codex's `/review` has no levels.
 
 ## Worth first
 
+On someone else's pull request, first run
+`bash <dir>/../github/scripts/pr-people.sh <PR>`: it adds the person as a
+reviewer. Its failure stops no review: give the person its error.
+
 Before the over-engineering review and round 1, load `craft:product`:
 
 - on someone else's branch or pull request that changes code or behaviour,
