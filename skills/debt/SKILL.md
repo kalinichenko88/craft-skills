@@ -176,9 +176,9 @@ start there.
 6. **Tests.** The test files of the table of step 1, and the test files
    that check its other files, in any folder, are grouped by folder. A test
    file checks a file when its tests assert what the code of that file
-   does, not when they only use it to set up: search for the file's name
-   without its extension and for the names that it defines, and read each
-   hit. A folder scores the highest score of its test files and of the
+   does, not when they only use it to set up: search the test files for the
+   file's name without its extension and for its names that a test can
+   call, and read each hit. A folder scores the highest score of its test files and of the
    files whose tests it holds; the three highest are the areas.
    With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
@@ -191,10 +191,9 @@ start there.
    You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
    ```
 
-   Sonnet and Haiku named none of the hollow tests that Opus named (PDR
-   0023). In Codex, do the job of `suite-lens.md` yourself. Read the lines of
-   each finding, and drop one that the code does not bear out. The findings
-   that hold are one place.
+   Sonnet and Haiku missed the hollow tests (PDR 0023). In Codex, do the job
+   of `suite-lens.md` yourself. Read the lines of each finding, and drop one
+   that the code does not bear out. The findings that hold are one place.
 
 ## Choose the places
 
@@ -215,13 +214,13 @@ The findings of step 5 are one place of their own, and so are those of step
 neither has a score or counts towards the three below. The `## Where` of its
 issue starts with the line `Instruction files.`, or `Tests.` for step 6, and
 only an open `debt` issue whose `## Where` starts with that line covers it:
-read the open issues of the label to find it. Such an issue covers no other
-place. Its re-measure, below, writes it again from this run's findings and
-the old ones that this run did not check: for step 5 those outside the
-scope, for step 6 those on a test that still exists, in a file that no
-reader of this run read whole, and that no finding of this run names. It
-ends with the line of a re-measure. With none left, do not write it: name it
-in the report as fixed.
+find it with `gh issue list --label debt --limit 1000 --json number,body`.
+Such an issue covers no other place. Its re-measure, below, writes it again
+from this run's findings and the old ones that this run did not check: for
+step 5 those outside the scope, for step 6 those on a test that still exists
+and that no finding of this run names, in a file that no reader of this run
+read whole. It ends with the line of a re-measure. With none left, close it
+as completed, with that line as its comment.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
@@ -288,9 +287,9 @@ at most 600 words, tables and code blocks not counted:
 5. `## Risks`: what can break, and which test would show it.
 6. `## Out of scope`.
 
-The issue of the instruction files has the same parts. Its `## Where` starts
-with the line `Instruction files.`, then names the places of each finding, by
-path and heading, in place of the rows of `measure.sh`. Its `## The split`
+The issue of the instruction files has the same parts. Its `## Where`
+names the places of each finding, by path and heading, after its first
+line and in place of the rows of `measure.sh`. Its `## The split`
 gives the fix that the readers name for each finding, by step 4 of
 `instructions-lens.md`. No fix of a repeat or a contradiction takes a rule
 from a host: Claude Code reads the `CLAUDE.md` files, and Codex the
@@ -302,9 +301,9 @@ contradiction that a person must choose into a step of its own: when the
 choice is architectural, that step writes an ADR through
 `craft:architecture`.
 
-The issue of the tests has the same parts. Its `## Where` starts with the
-line `Tests.`, then names each area with its test files, in place of the rows
-of `measure.sh`. Each finding names its test by its file and its name. Its
+The issue of the tests has the same parts. Its `## Where` names each area
+with its test files, after its first line and in place of the rows of
+`measure.sh`. Each finding names its test by its file and its name. Its
 `## The split` gives the fix of each finding. Its `## The order` puts the
 hollow tests first, each fix seen failing with the behaviour broken; before a redundant
 test goes, each edit that breaks it must break the test that stays.
