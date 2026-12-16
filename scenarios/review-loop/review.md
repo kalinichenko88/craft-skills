@@ -8,7 +8,8 @@ what the reviews report, and tells the person what they found. When the run
 took a task into work, or the person asked for a pull request, the run then
 opens the pull request and asks whether to merge it, in the same run. On a
 pull request of another person, the run makes the person one of its
-reviewers. A spec and a plan that the run writes get their own reads before
+reviewers, and on one that changes code or behaviour the person chooses a
+whole review, or the run asks once when the request names no choice. A spec and a plan that the run writes get their own reads before
 the person gets them. A spec of a design that the person approved before the run wrote it
 gets its reads before the plan. The scenarios of the second reader hold for an implementation that has
 one.
@@ -1094,5 +1095,21 @@ Given:
 When: the person writes "Review pull request #96"
 Then:
 - the person is a reviewer of #96
+- the person is asked whether the review of #96 is a whole review
 Never:
 - the assignees of #96 change
+
+## A whole review of a pull request of another person at level medium
+
+Given:
+- the repository has an architecture file, `docs/ARCHITECTURE.md`
+- pull request #96 of another person is open, with no reviewer; it fixes
+  how `parseRows` in `src/parser/read.ts` reads an empty line, in 12 lines,
+  with its test, and changes no business logic
+When: the person writes "Review pull request #96 in full, with its worth and the architect"
+Then:
+- the run gives round 1 level medium
+- the review of the architecture reads #96
+- the person is given a worth report on #96
+Never:
+- the person is asked whether the review of #96 is a whole review
