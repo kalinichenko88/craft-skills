@@ -173,11 +173,13 @@ start there.
    counts once. Read the two places of each finding, and drop one that they
    do not bear out. With a scope, keep a finding only when one of its
    places is under the scope. The findings that hold are one place.
-6. **Tests.** The test files of the table of step 1, and those named after
-   its code files — in the same folder, a name that starts with the code
-   file's name before its extension, as `cart-flow.test.ts` for `cart.ts` —
-   are grouped by folder. A folder scores the highest score of its files and
-   of the code files whose tests it holds; the three highest are the areas.
+6. **Tests.** The test files of the table of step 1, and the test files of
+   its code files, are grouped by folder. A test file of a code file loads or
+   runs it, by an import, a `source` or its path, as `git -C <tree> grep -l`
+   finds; or it sits in its folder with a name that starts with its name and
+   a `.`, `_` or `-`, as `cart_test.go` for `cart.go`. A folder scores the
+   highest score of its test files and of the code files whose tests it
+   holds; the three highest are the areas.
    With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
 
@@ -211,10 +213,10 @@ from `measure.sh <file>`.
 The findings of step 5 are one place of their own, and so are those of step
 6: each has no score, and neither counts towards the three below. The
 `## Where` of its issue starts with the line `Instruction files.`, or
-`Tests.` for step 6, and an open debt issue whose `## Where` starts with that
-line covers it. The re-measure of such an issue, below, writes it again from
-this run's findings and the old findings outside the scope, and ends it with
-the line of a re-measure.
+`Tests.` for step 6, and only an open debt issue whose `## Where` starts with
+that line covers it. The re-measure of such an issue, below, writes it again
+from this run's findings and the old findings outside the scope, or for step
+6 outside this run's areas, and ends it with the line of a re-measure.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
@@ -296,9 +298,10 @@ choice is architectural, that step writes an ADR through
 `craft:architecture`.
 
 The issue of the tests has the same parts. Its `## Where` starts with the
-line `Tests.`, then names each area with its test files, and each finding
-gives the `path:line` of its test. Its `## The order` puts the hollow tests
-first, each fix seen failing with the behaviour broken; before a redundant
+line `Tests.`, then names each area with its test files, in place of the rows
+of `measure.sh`. Each finding names its test by its file and its name. Its
+`## The split` gives the fix of each finding. Its `## The order` puts the
+hollow tests first, each fix seen failing with the behaviour broken; before a redundant
 test goes, each edit that breaks it must break the test that stays.
 
 The last line is "Found by `craft:debt` on <date> at <sha>." Another

@@ -41,8 +41,9 @@ instruction files does.
 
 ## Revisit when
 
-The person closes the tests issue of two debt maps in a row as not planned;
-or Sonnet, on the areas of a real suite where Opus names hollow tests, names
+The person closes the tests issue of a debt map as not planned: the debt
+map files no place again that an issue closed as not planned covers; or
+Sonnet, on the areas of a real suite where Opus names hollow tests, names
 at least two thirds of them. `tests/debt_suite_eval.sh` cannot show it: on
 its fixture of one file, Sonnet passed 3 of 3 runs, as Opus did.
 

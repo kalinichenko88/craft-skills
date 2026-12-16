@@ -17,8 +17,8 @@
 5205 skills/architecture/invariants.md
 17508 skills/architecture/SKILL.md
 3238 skills/debt/instructions-lens.md
-19381 skills/debt/SKILL.md
-2321 skills/debt/suite-lens.md
+19636 skills/debt/SKILL.md
+2442 skills/debt/suite-lens.md
 8291 skills/docker/SKILL.md
 5808 skills/github/citations.md
 2868 skills/github/continue.md

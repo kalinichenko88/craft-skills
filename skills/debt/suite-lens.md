@@ -21,9 +21,10 @@ its kinds, with these meanings for a whole suite:
   gives an input that the code no longer gets, a helper in it now does the
   work that the test must prove, or its name says what it no longer checks.
 - **Hollow.** As the file of the kinds says.
-- **Heavy.** As the file of the kinds says. Also a test that repeats an
-  expensive setup or run several times where one would give every
-  assertion.
+- **Heavy.** A test that builds or runs much more than its assertions need,
+  as a whole process, a network or a large fixture, where a smaller way gives
+  the same check. A test that repeats an expensive setup or run several times
+  where one would give every assertion.
 
 Do not report Missing or Brittle. Do not report a test because it is long:
 length is a finding only as Heavy, with the smaller way named.

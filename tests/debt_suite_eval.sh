@@ -18,7 +18,7 @@
 # passed 3 of 3. The gap of PDR 0023 showed on areas of thousands of lines,
 # which a fixture this small does not have. It calls the model, so it costs
 # tokens and is not part of `make check`: run it by hand after a change to
-# suite-lens.md or to step 6.
+# suite-lens.md, to step 6 or to skills/review-loop/tests-lens.md.
 # Claude reads with this machine's other plugins and settings, but no MCP
 # server and no Codex login (#526).
 #

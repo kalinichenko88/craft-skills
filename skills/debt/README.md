@@ -67,8 +67,8 @@ instruction files and for the tests.
   the instruction files and of the tests. A place an open debt issue already
   covers is re-measured: its `## Where` gets this run's numbers. The issues
   of the instruction files and of the tests are written again from this
-  run's findings. A place
-  closed as not planned is not filed again.
+  run's findings, and keep the old ones of what this run did not read. A
+  place closed as not planned is not filed again.
 - **Issues take-in reads.** Each issue is labelled `debt`. The label is created
   once when the repository has none. Take-in in `craft:github` checks
   every open debt issue in the area of a task.
