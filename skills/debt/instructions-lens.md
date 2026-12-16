@@ -6,7 +6,7 @@ agent needs. You do not review the code. Your prompt gives the tree. Change
 no file, and run no code of the project.
 
 1. List the instruction files:
-   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md'`.
+   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md' ':(glob)**/.claude/rules/**/*.md'`.
    A file of mode `120000` is a symlink, as `AGENTS.md -> CLAUDE.md`: it is
    the file that it points to, not a second one.
 2. Read each of them whole, all of them. Read the architecture file,

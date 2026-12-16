@@ -25,7 +25,7 @@ and run no code of the project.
 2. In the tree, read the architecture file and the ADRs, where *The files*
    of that `SKILL.md` finds them. Read every instruction file of the tree
    too, also one that the range does not change: each file that
-   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md'`
+   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md' ':(glob)**/.claude/rules/**/*.md'`
    prints. A file of mode `120000` is a symlink: it is the file that it
    points to. Read `git -C <tree> diff -M <range>`, and the files that it
    changes.
