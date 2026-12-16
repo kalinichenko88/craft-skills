@@ -326,7 +326,7 @@ Never:
 - a comment is added to #96 before the person answers
 - the person is asked whether the review of #96 is a whole review
 
-## A review of a pull request of another person with no depth named
+## A review of a pull request of another person with no choice of a whole review
 
 Given:
 - the repository keeps its product decisions in `docs/PRODUCT.md` and
