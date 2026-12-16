@@ -49,7 +49,7 @@ each task stays as that skill sets it. In place of the final review of
   bump or a move that a script or a test proves unchanged, the agent asks you once
   which review you want, with a recommendation and its reason, unless your
   request already says it: `whole` gives the worth report and the review of
-  the architecture at any level, `code` gives no worth report, the review of
+  the architecture at any level, `code` gives no worth report before round 1, the review of
   the architecture only where its level or its range calls for it, and the
   rest of the loop. One question covers a request with several pull requests, and
   recommends `whole` only for those that add a capability for your users or

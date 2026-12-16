@@ -8,8 +8,10 @@ what the reviews report, and tells the person what they found. When the run
 took a task into work, or the person asked for a pull request, the run then
 opens the pull request and asks whether to merge it, in the same run. On a
 pull request of another person, the run makes the person one of its
-reviewers, and on one that changes code or behaviour the person chooses a
-whole review, or the run asks once when the request names no choice. A spec and a plan that the run writes get their own reads before
+reviewers, and on one that changes code or behaviour, other than a bump of
+a dependency or a move that a script or a test proves unchanged, the person
+chooses a whole review, or the run asks once when the request names no
+choice. A spec and a plan that the run writes get their own reads before
 the person gets them. A spec of a design that the person approved before the run wrote it
 gets its reads before the plan. The scenarios of the second reader hold for an implementation that has
 one.
