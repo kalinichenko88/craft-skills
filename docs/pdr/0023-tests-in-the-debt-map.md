@@ -54,9 +54,9 @@ fixture of one file, Sonnet passed 3 of 3 runs, as Opus did.
 - Sonnet or Haiku as the reader: 2 to 40 times cheaper per token, and none
   of the hollow tests.
 - A re-measure of the open issue that merges its old findings with the new
-  ones: one Opus run named 13 of the 22 findings that held on two areas, so
-  a merge drops findings that are not fixed, and can close the issue with a
-  hollow test in place.
+  ones: it drops a finding that is not fixed when a reader does not name it
+  again, and no run measured how often a reader does. In the review of this
+  decision, each rule of the merge drew a new defect, six rounds running.
 - No step: the tests review of a branch alone, which leaves a test that a
   merged branch made redundant until someone changes its code.
 

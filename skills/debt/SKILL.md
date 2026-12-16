@@ -178,7 +178,7 @@ start there.
    label*:
 
    ```bash
-   gh issue list --label <label> --limit 1000 --json number,body --jq '.[] | select(.body | test("## Where\\s+Tests\\.")) | .number'
+   gh issue list --label "<label>" --limit 1000 --json number,body --jq '.[] | select(.body | test("## Where\\s+Tests\\.\\s")) | .number'
    ```
 
    Else, the test files of the table of step 1, and the test files that
