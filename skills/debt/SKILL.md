@@ -174,11 +174,11 @@ start there.
    do not bear out. With a scope, keep a finding only when one of its
    places is under the scope. The findings that hold are one place.
 6. **Tests.** The test files of the table of step 1, and the test files
-   that check its other files, are grouped by folder; with a scope, only
-   those under it. A test file checks a file when its tests assert what the
-   code of that file does, not when they only use it to set up: find them
-   with `git grep` on the file's name and the names it exports, and read
-   each hit. A folder scores the highest score of its test files and of the
+   that check its other files, in any folder, are grouped by folder. A test
+   file checks a file when its tests assert what the code of that file
+   does, not when they only use it to set up: search for the file's name
+   without its extension and for the names that it defines, and read each
+   hit. A folder scores the highest score of its test files and of the
    files whose tests it holds; the three highest are the areas.
    With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
@@ -211,15 +211,17 @@ finding — the highest of its files. A file outside the table gets its score
 from `measure.sh <file>`.
 
 The findings of step 5 are one place of their own, and so are those of step
-6, also with no finding when an open issue covers that place. Neither has a
-score or counts towards the three below. The
-`## Where` of its issue starts with the line `Instruction files.`, or
-`Tests.` for step 6, and only an open debt issue whose `## Where` starts with
-that line covers it; such an issue covers no other place. The re-measure of
-such an issue, below, writes it again from this run's findings and the old
-ones that this run did not check: for step 5 those outside the scope, for
-step 6 those on a test that still exists, in a file that no reader of this
-run read whole. It ends with the line of a re-measure.
+6. Each is a place also with no finding, when an open issue covers it, and
+neither has a score or counts towards the three below. The `## Where` of its
+issue starts with the line `Instruction files.`, or `Tests.` for step 6, and
+only an open `debt` issue whose `## Where` starts with that line covers it:
+read the open issues of the label to find it. Such an issue covers no other
+place. Its re-measure, below, writes it again from this run's findings and
+the old ones that this run did not check: for step 5 those outside the
+scope, for step 6 those on a test that still exists, in a file that no
+reader of this run read whole, and that no finding of this run names. It
+ends with the line of a re-measure. With none left, do not write it: name it
+in the report as fixed.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
