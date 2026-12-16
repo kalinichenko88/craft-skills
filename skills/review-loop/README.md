@@ -49,12 +49,13 @@ each task stays as that skill sets it. In place of the final review of
   bump or a move that a script or a test proves unchanged, the agent asks you once
   which review you want, with a recommendation and its reason, unless your
   request already says it: `whole` gives the worth report and the review of
-  the architecture at any level, `code` gives neither and keeps the rest of
-  the loop. One question covers a request with several pull requests, and
+  the architecture at any level, `code` gives no worth report, the review of
+  the architecture only where its level or its range calls for it, and the
+  rest of the loop. One question covers a request with several pull requests, and
   recommends `whole` only for those that add a capability for your users or
   change what the product does for them, unless your request says that you
   decided to take them. "Do not weigh it" asks for `code`; the worth or the
-  architect asks for `whole`. With nobody to answer, the review is `code`,
+  architect asks for `whole`. With nobody to answer and no depth in your request, the review is `code`,
   and the summary says what did not run. This is the person's choice, from
   #604 and the spec `docs/superpowers/specs/2026-12-16-review-depth-design.md`
   (ADR 0014, PDR 0024).

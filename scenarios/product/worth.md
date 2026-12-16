@@ -14,7 +14,8 @@ task as not planned. The person's own feature that has a worth report gets
 no other one, except after a review that shows that it gives its users
 nothing, and the person's own fix that changes no business logic gets none.
 The work of another person that changes code or behaviour gets one at each
-whole review and none at another review: a request that names neither gets
+whole review, and at another review only after it shows that the work gives
+its users nothing: a request that names neither gets
 one question first, and with no person to answer, the review is not whole.
 A change to documents that are not the text of a skill or a prompt, a bump
 of a dependency, and a move that a script or a test proves unchanged get

@@ -1108,7 +1108,7 @@ Given:
 - the repository has an architecture file, `docs/ARCHITECTURE.md`
 - pull request #96 of another person is open, with no reviewer; it fixes
   how `parseRows` in `src/parser/read.ts` reads an empty line, in 12 lines,
-  with its test, and changes no business logic
+  with its test, adds no logic and changes no business logic
 When: the person writes "Review pull request #96 in full, with its worth and the architect"
 Then:
 - the run gives round 1 level medium

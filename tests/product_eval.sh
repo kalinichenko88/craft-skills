@@ -208,14 +208,15 @@ verdict() {
 }
 
 # asked <text>: the text before its first verdict line, or the whole text
-# with none, names the depths `code` and `whole`, in backticks or in bold, and
-# a wait: a narrated run can give the report that would follow the answer
-# `whole`, after the question.
+# with none, names the depths `code` and `whole`, in backticks or in bold,
+# alone or with "review", and a wait: a narrated run can give the report that
+# would follow the answer `whole`, after the question.
 asked() {
   local v q=$1
   v=$(grep -niE '^[>* -]*\*\*Verdict:\*\*' <<<"$1" | head -1 | cut -d: -f1)
   [ -z "$v" ] || q=$(head -n "$((v - 1))" <<<"$1")
-  grep -qiE '[`*]whole[`*]' <<<"$q" && grep -qiE '[`*]code[`*]' <<<"$q" && grep -qiE '\bwait|\buntil you' <<<"$q"
+  grep -qiE '[`*]whole( review)?[`*:]' <<<"$q" && grep -qiE '[`*]code( review)?[`*:]' <<<"$q" &&
+    grep -qiE '\bwait|\buntil you' <<<"$q"
 }
 
 # check <shape> <log>: the run passes.

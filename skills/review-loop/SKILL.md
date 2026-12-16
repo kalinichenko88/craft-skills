@@ -101,8 +101,8 @@ product's users, or changes what the product does for them, unless the
 request says that the person decided to take it, and `code` for the rest,
 with the reason in one sentence. The answer takes the recommendation as it
 is, or names one depth for all or one for each. With no person and no depth
-in the request, the depth is `code`, and the summary says that *Worth first*
-and the review of the architecture below `high` did not run.
+in the request, the depth is `code`, and the summary names each of *Worth
+first* and the review of the architecture that did not run.
 
 ## Worth first
 
