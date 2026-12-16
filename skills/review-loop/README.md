@@ -36,14 +36,26 @@ each task stays as that skill sets it. In place of the final review of
   (ADR 0014).
 - **Worth first.** Before any round,
   [`craft:product`](../product/README.md) gives its verdict: on someone
-  else's branch that changes code or behaviour, always (the text of a skill or
-  a prompt that the product ships or sends to a model counts as behaviour); on
-  yours when it adds a capability or changes what the product does, and has no
-  report yet. A capability that is not worth it gets no review until you
+  else's branch that changes code or behaviour, at a `whole` review (the text
+  of a skill or a prompt that the product ships or sends to a model counts as
+  behaviour); on yours when it adds a capability or changes what the product
+  does, and has no report yet. A capability that is not worth it gets no review until you
   decide. A finding that shows the capability gives nothing comes to you too,
   not as a rebuild. On someone else's pull request, the agent first adds you
   as a reviewer, unless you are one already
   ([`craft:github`](../github/README.md)).
+- **A code or a whole review of someone else's pull request.** On someone
+  else's pull request that changes code or behaviour, the agent asks you once
+  which review you want, with a recommendation and its reason, unless your
+  request already says it: `whole` gives the worth report and the review of
+  the architecture at any level, `code` gives neither and keeps the rest of
+  the loop. One question covers a request with several pull requests, and
+  recommends `whole` only for those that add a capability you have not
+  decided to take. "Do not weigh it" asks for `code`; the worth or the
+  architect asks for `whole`. With nobody to answer, the review is `code`,
+  and the summary says what did not run. This is the person's choice, from
+  #604 and the spec `docs/superpowers/specs/2026-12-16-review-depth-design.md`
+  (ADR 0014, PDR 0024).
 - **Less code first.** When the
   [ponytail](https://github.com/DietrichGebert/ponytail) plugin is installed,
   its `ponytail-review` runs once before the first round, and its cuts are one
@@ -141,8 +153,9 @@ each task stays as that skill sets it. In place of the final review of
   the pull request itself that Haiku missed in all 5.
 - **A review of the architecture.** In a project with `docs/ARCHITECTURE.md`
   or ADRs, one Opus subagent, or `/review` in Codex, reads the branch against
-  them once, beside round 1: for `high` and `xhigh` changes, and for any
-  change to that file or an ADR. It runs `invariants.sh --new-since` of
+  them once, beside round 1: for `high` and `xhigh` changes, at a `whole`
+  review of someone else's pull request, and for any change to that file or
+  an ADR. It runs `invariants.sh --new-since` of
   `craft:architecture` and `clones.sh` of `craft:debt`. It finds
   a second structure beside an existing one, a module used past its public
   API, a broken invariant cited as `I-n`, a decision with no ADR or against

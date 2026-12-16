@@ -14,9 +14,14 @@ ADRs.
   for its users.
 - A bug fix changes business logic: a rule, a calculation, a state, a
   permission, the data.
-- A branch is reviewed: someone else's that changes code or behaviour,
-  always; yours when it adds a capability or changes what the product does,
-  and has no report of its worth yet.
+- A branch is reviewed: someone else's that changes code or behaviour, at a
+  `whole` review of [`craft:review-loop`](../review-loop/README.md), which
+  asks you once when your request does not say it, and not at a `code`
+  review; yours when it adds a capability or changes what the product does,
+  and has no report of its worth yet. The choice of the two reviews is the
+  person's, from #604 and the spec
+  `docs/superpowers/specs/2026-12-16-review-depth-design.md` (ADR 0014, PDR
+  0024).
 - Brainstorming asks a question that chooses between ways.
 - A decision concerns the whole project: the licence, open source or not,
   distribution, pricing, the money model, the hosting.
