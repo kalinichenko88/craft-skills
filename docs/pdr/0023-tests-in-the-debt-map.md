@@ -7,8 +7,8 @@
 ## Decision
 
 We will read the tests of the hotspots in the debt map of `craft:debt`. The
-test files of the table of `measure.sh`, and the test files named after its
-code files, are grouped by their folder, and the three folders with the
+test files of the table of `measure.sh`, and the test files that check its
+other files, in any folder, are grouped by their folder, and the three folders with the
 highest score are the areas. One reader on Opus reads each area for tests
 that are hollow, stale, redundant or heavy, by the kinds of the tests review
 of a branch. Each finding that holds against the code goes into one debt
@@ -41,11 +41,10 @@ instruction files does.
 
 ## Revisit when
 
-The person closes the tests issue of a debt map as not planned: the debt
-map files no place again that an issue closed as not planned covers; or
-Sonnet, on the areas of a real suite where Opus names hollow tests, names
-at least two thirds of them. `tests/debt_suite_eval.sh` cannot show it: on
-its fixture of one file, Sonnet passed 3 of 3 runs, as Opus did.
+The person closes the tests issue of a debt map as not planned; or Sonnet,
+on the areas of a real suite where Opus names hollow tests, names at least
+two thirds of them. `tests/debt_suite_eval.sh` cannot show it: on its
+fixture of one file, Sonnet passed 3 of 3 runs, as Opus did.
 
 ## Options considered
 

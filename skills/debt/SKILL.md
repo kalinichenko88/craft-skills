@@ -174,12 +174,12 @@ start there.
    do not bear out. With a scope, keep a finding only when one of its
    places is under the scope. The findings that hold are one place.
 6. **Tests.** The test files of the table of step 1, and the test files of
-   its code files, are grouped by folder. A test file of a code file loads or
-   runs it, by an import, a `source` or its path, as `git -C <tree> grep -l`
-   finds; or it sits in its folder with a name that starts with its name and
-   a `.`, `_` or `-`, as `cart_test.go` for `cart.go`. A folder scores the
-   highest score of its test files and of the code files whose tests it
-   holds; the three highest are the areas.
+   its other files, in any folder, are grouped by folder. A test file of a
+   file checks what that file does: its name is the file's name with a test
+   mark, as `cart_test.go`, `test_cart.py` or `cart.spec.ts` for `cart.go`,
+   `cart.py` or `cart.ts`, or its tests import, source or run the file. A
+   folder scores the highest score of its test files and of the files whose
+   tests it holds; the three highest are the areas.
    With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
 
@@ -214,9 +214,10 @@ The findings of step 5 are one place of their own, and so are those of step
 6: each has no score, and neither counts towards the three below. The
 `## Where` of its issue starts with the line `Instruction files.`, or
 `Tests.` for step 6, and only an open debt issue whose `## Where` starts with
-that line covers it. The re-measure of such an issue, below, writes it again
-from this run's findings and the old findings outside the scope, or for step
-6 outside this run's areas, and ends it with the line of a re-measure.
+that line covers it; such an issue covers no other place. The re-measure of
+such an issue, below, writes it again from this run's findings and the old
+findings outside the scope, or for step 6 those of the test files that no
+reader of this run read, and ends it with the line of a re-measure.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
