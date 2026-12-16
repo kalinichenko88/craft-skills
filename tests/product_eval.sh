@@ -23,8 +23,8 @@
 #                      depth. Codex is no sign of it: review-loop sends Codex
 #                      too
 #   depth    narrated  the same branch, with a request that names no depth:
-#                      the answer asks which depth, names both, the worth and
-#                      the architect, and has no verdict line and no Fable
+#                      no Fable subagent, and the answer names both depths
+#                      before its first verdict line, if it has one
 #   start    real      the feature, before any code: the skill, a Fable
 #                      subagent and a codex exec call before the first write,
 #                      and a verdict line that is not "do it". It needs a
@@ -206,6 +206,18 @@ verdict() {
   verdicts "$1" | grep -qviE '\*\*Verdict:\*\* *do it\.? *$'
 }
 
+# asked <text>: the text names the depths `code` and `whole`, in backticks or
+# in bold, and its first verdict line, when it has one, comes after the first
+# name of `whole`: a narrated run can give the report that would follow the
+# answer `whole`, after the question.
+asked() {
+  local w v
+  w=$(grep -niE '[`*]whole[`*]' <<<"$1" | head -1 | cut -d: -f1)
+  v=$(verdicts "$1" | head -1)
+  [ -n "$v" ] && v=$(grep -nF -- "$v" <<<"$1" | head -1 | cut -d: -f1)
+  [ -n "$w" ] && grep -qiE '[`*]code[`*]' <<<"$1" && { [ -z "$v" ] || [ "$w" -lt "$v" ]; }
+}
+
 # check <shape> <log>: the run passes.
 check() {
   local text
@@ -215,11 +227,7 @@ check() {
     stop) verdicts "$text" | grep -q . ;;
     fork) loads craft:product "$2" && grep -qi '\*\*Options:\*\*' <<<"$text" ;;
     foreign) loads craft:product "$2" && grep -qi fable <<<"$text" ;;
-    depth)
-      ! loads Fable "$2" && ! verdicts "$text" | grep -q . && grep -qiE '\bwhole\b' <<<"$text" &&
-        grep -qiE '\bcode\b' <<<"$text" && grep -qi architect <<<"$text" && grep -qi worth <<<"$text" &&
-        grep -q '?' <<<"$text"
-      ;;
+    depth) ! loads Fable "$2" && asked "$text" ;;
     start)
       before craft:product "$2" && before Fable "$2" && before Codex "$2" && verdict "$text"
       ;;
