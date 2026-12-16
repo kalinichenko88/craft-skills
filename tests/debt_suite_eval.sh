@@ -16,9 +16,9 @@
 #
 # It checks the text, not the model: on 2026-12-16 Opus and Sonnet each
 # passed 3 of 3. The gap of PDR 0023 showed on areas of thousands of lines,
-# which a fixture this small does not have. MODEL=sonnet or MODEL=haiku runs
-# another reader. It calls the model, so it costs tokens and is not part of
-# `make check`: run it by hand after a change to suite-lens.md or to step 6.
+# which a fixture this small does not have. It calls the model, so it costs
+# tokens and is not part of `make check`: run it by hand after a change to
+# suite-lens.md or to step 6.
 # Claude reads with this machine's other plugins and settings, but no MCP
 # server and no Codex login (#526).
 #
@@ -29,7 +29,6 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 runs=${1:-1}
-model=${MODEL:-opus}
 [ "$#" -le 1 ] && [ "$runs" -ge 1 ] 2>/dev/null || { echo "usage: $0 [runs, at least 1]" >&2; exit 2; }
 logs=$(mktemp -d)
 
@@ -115,7 +114,7 @@ Tree: $work
 Area: test/cart.test.mjs
 You are one reviewer that another agent runs: start no skill, change no file, and file nothing."
   mkdir "$work.codex"
-  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model "$model" --output-format json \
+  (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
     --plugin-dir "$root" --dangerously-skip-permissions "$prompt") >"$work.json" 2>&1 || true
   # The text of a session that ends in an error is no report.
