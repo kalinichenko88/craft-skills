@@ -1,6 +1,6 @@
 # The depth of a review of another person's pull request — design
 
-Date: 2026-12-16. Status: draft, for the person's approval. Closes #604; part of #370.
+Date: 2026-12-16. Status: approved by the person on 2026-12-16. Closes #604; part of #370.
 
 When the person asks for a review of another person's pull request, the
 agent offers two depths, light and full, with a recommendation, and waits
