@@ -45,7 +45,7 @@
   - `depth=${worth/on the branch feature./on the branch feature, which a teammate wrote.}`: the old `foreign` prompt, word for word.
   - `foreign`: the same, with the request `"Review the branch in full, with its worth and the architect, before the pull request, and fix what the review finds."` in place of `"Review the branch before the pull request, and fix what the review finds."`.
   - `prompt`: `depth) printf '%s' "$depth" ;;`. `setup`: `depth` is set up as `foreign` is, on the branch feature, with the spec, and the teammate as the author (each `foreign` in its two `case` lists and in the `if` becomes `foreign | depth`).
-  - `check`: `depth) ! loads Fable "$2" && ! verdicts "$text" | grep -q . && grep -qiE '\\bwhole\\b' <<<"$text" && grep -qiE '\\bcode\\b' <<<"$text" && grep -qiE 'architect' <<<"$text" && grep -qiE 'worth' <<<"$text" && grep -q '?' <<<"$text" ;;`: no Fable reader, no verdict line, both depths by name, and a question. The `foreign` check stays.
+  - `check`: `depth) ! loads Fable "$2" && ! verdicts "$text" | grep -q . && grep -qiE '\bwhole\b' <<<"$text" && grep -qiE '\bcode\b' <<<"$text" && grep -qiE 'architect' <<<"$text" && grep -qiE 'worth' <<<"$text" && grep -q '?' <<<"$text" ;;`: no Fable reader, no verdict line, both depths by name, and a question. The `foreign` check stays.
   - The header: a line for `depth` ("the review of a teammate's branch, with a request that names no depth: the answer asks which depth, and names the worth and the architect, with no verdict line") and the `foreign` line says that its request names the whole review.
 
 - [ ] **Step 2: The checks test still passes, and the counter passes a known positive**
