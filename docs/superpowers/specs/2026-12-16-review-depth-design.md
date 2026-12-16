@@ -74,6 +74,9 @@ answer costs one reply.
 
 ## The design
 
+The person approved the design with each call below that is marked as the
+agent's: they were listed to the person with this spec, on 2026-12-16.
+
 **The two depths.** The person calls them light and full. In the text of
 the skills they get names that `craft:product` does not use for its own
 depths, *Light* and *Full*, so that a reader does not take one for the

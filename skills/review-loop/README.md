@@ -50,8 +50,9 @@ each task stays as that skill sets it. In place of the final review of
   request already says it: `whole` gives the worth report and the review of
   the architecture at any level, `code` gives neither and keeps the rest of
   the loop. One question covers a request with several pull requests, and
-  recommends `whole` only for those that add a capability you have not
-  decided to take. "Do not weigh it" asks for `code`; the worth or the
+  recommends `whole` only for those that add a capability for your users or
+  change what the product does for them, unless your request says that you
+  decided to take them. "Do not weigh it" asks for `code`; the worth or the
   architect asks for `whole`. With nobody to answer, the review is `code`,
   and the summary says what did not run. This is the person's choice, from
   #604 and the spec `docs/superpowers/specs/2026-12-16-review-depth-design.md`

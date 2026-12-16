@@ -86,8 +86,8 @@ A review of someone else's pull request starts with
 changes: it adds the person as a reviewer, when the person is not one yet.
 Its failure stops no review: give the person its error.
 
-When it changes code or behaviour, as *Worth first* counts them, the review
-has two depths, a choice of the person (#604):
+A review of someone else's branch or pull request that changes code or
+behaviour, and that *Worth first* does not skip, has two depths:
 
 - `code`: this file with no *Worth first*;
 - `whole`: *Worth first* at the full depth, and *A review of the
@@ -231,8 +231,8 @@ This step needs an architecture file or an ADR folder on the branch, where
 `craft:architecture` finds them: `docs/ARCHITECTURE.md` or
 `ARCHITECTURE.md` at the root, and `docs/adr/`, `doc/adr/` or
 `docs/decisions/`. Then one review subagent reads the range of round 1 once,
-beside round 1: at `high` or `xhigh`, at a `whole` review of someone else's
-pull request, and for any change whose range touches the architecture file
+beside round 1: at `high` or `xhigh`, at a `whole` review (*Someone else's
+pull request*), and for any change whose range touches the architecture file
 or an ADR, also a change to documents only.
 When the text of a skill or a prompt comes with code, use the level of the
 code alone. Skip it for a move that a script or a test proves unchanged,

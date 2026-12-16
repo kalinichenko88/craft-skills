@@ -16,9 +16,10 @@ one.
 
 Not covered yet:
 
-- the question whether a feature is worth it, on a branch of another person,
-  or on the person's own branch when its task holds no worth report:
-  `product/worth.md` holds that question, in its own list;
+- the question whether a feature is worth it, on a branch of another person
+  past the whole review below, or on the person's own branch when its task
+  holds no worth report: `product/worth.md` holds that question, in its own
+  list;
 - an implementation with no review for code that is not necessary, and a
   second reader that cannot run;
 - an app that does not start, and no way to show the app;
