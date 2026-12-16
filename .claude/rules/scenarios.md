@@ -5,10 +5,6 @@ paths:
 
 # The text of a scenario
 
-A file in `scenarios/` says what a flow does, as seen from outside. It is
-the text that craft and each other implementation of the flow are checked
-against (ADR 0008).
-
 1. Before the edit, read `scenarios/README.md`, the shape of a scenario, and
    `scenarios/TERMS.md`, the words for the things.
 2. Give each case one outcome: the paragraph at the top of the file, its

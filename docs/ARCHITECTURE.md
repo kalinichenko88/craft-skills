@@ -48,8 +48,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 ## Codemap
 
 - `rules.md` — the base prompt. `hooks/rules.sh` and `hooks/hooks.json`
-  inject it; in ZCode, `hooks/subagent-rules.sh` sends each subagent to read
-  it. `hooks/session-title.sh` names a Claude Code session after an
+  inject it; in ZCode, `hooks/subagent-rules.sh` sends each subagent but
+  `Explore` to read it. `hooks/session-title.sh` names a Claude Code session after an
   issue, and shows the person its number and title.
 - `skills/<name>/` — one skill: `SKILL.md`, `README.md`, its other `.md`
   files, `scripts/`, and the config that the skill copies into a project,
@@ -109,9 +109,9 @@ size is not its recorded size (ADR 0009, ADR 0010).
   repository, not of the plugin.
 - `.claude/CLAUDE.md`, `AGENTS.md` — the instructions for an agent that
   works in this repository. `.claude/rules/` — the rules for an edit of the
-  text of a skill, of a scenario or of an eval: Claude Code loads one when
-  the agent reads a file that its `paths` match, and `AGENTS.md` sends
-  Codex to them. No host loads them from the installed plugin: its users
+  text of a skill or of a scenario, and for an edit or a run of an eval:
+  Claude Code loads one when the agent reads a file that its `paths` match,
+  and `AGENTS.md` sends Codex and ZCode to them. No host loads them from the installed plugin: its users
   get `rules.md`.
 - `.claude-plugin/`, `.codex-plugin/` — the manifests. `Makefile` — `check:
   lint invariants test`. `.github/workflows/check.yml` — CI.
@@ -367,7 +367,7 @@ status of an ADR that is not accepted.
 - [0009 A case gets a sentence in skill text only after a failing run, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
 - [0010 The recorded size of a text is its exact size, and a flow is a list of files](adr/0010-recorded-size-is-exact.md)
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
-- [0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md](adr/0012-zcode-subagent-reads-rules.md)
+- [0012 In ZCode, a hook puts a line that sends a subagent to rules.md into the prompt of each subagent but Explore](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
 - [0014 A house choice of the person enters the text of a skill with no
   threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)

@@ -4,6 +4,11 @@
 - Level: feature
 - Date: 2026-11-16
 
+## Updates
+
+- 2026-12-16 #610: Rests on. Was: "(`.claude/rules/evals.md`)".
+- 2026-12-16 #610: Decision. Was: "The 10 runs and the 3 of 10 of ADR 0009 stay with each edit of this repository's own texts, inside the loop too".
+
 ## Decision
 
 We will decline, in review-loop, a finding of a review subagent,
@@ -17,9 +22,8 @@ summary with "no failing run" as its reason. The loop makes no run for it.
 A finding with other proof, as a false fact, a conflict between two rules
 or a command that fails, is judged as before. The review of text still
 reports such a case: the loop declines it, and the **Declined** line of
-the pull request records it. The 10 runs
-and the 3 of 10 of ADR 0009 stay with each edit of this repository's own
-texts, inside the loop too.
+the pull request records it. The runs that ADR 0009 asks for stay with
+each edit of this repository's own texts, inside the loop too.
 
 ## Rests on
 
@@ -40,7 +44,7 @@ texts, inside the loop too.
 - A run of 10 inside a loop is about 20 runs and 2 fixtures a pull request,
   the loop waits for each batch, and an eval beside a review loaded the
   skill in 12 of 30 runs, against 28 of 30 alone
-  (`.claude/rules/evals.md`). The runs need cases that someone wrote:
+  (#429). The runs need cases that someone wrote:
   `claude plugin eval` runs the cases of a plugin, and most skills and
   prompts of a project have none.
 - Of two gaps that a review found and that were measured, one failed in 0

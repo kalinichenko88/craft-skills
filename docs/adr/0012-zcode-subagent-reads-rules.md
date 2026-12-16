@@ -1,12 +1,18 @@
-# 0012 In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md
+# 0012 In ZCode, a hook puts a line that sends a subagent to rules.md into the prompt of each subagent but Explore
 
 - Status: accepted
 - Date: 2026-11-23
 
+## Updates
+
+- 2026-12-16 #610: Title. Was: "In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md".
+- 2026-12-16 #610: Context. Was: "`hooks/hooks.json` gives both parts of `rules.md` to each subagent on `SubagentStart` (ADR 0004)".
+
 ## Context
 
 `hooks/hooks.json` gives both parts of `rules.md` to each subagent on
-`SubagentStart` (ADR 0004). ZCode 4.0.0 has no such event. The plugin load
+`SubagentStart`, but an `Explore` subagent of Claude Code (ADR 0004, PDR
+0012). ZCode 4.0.0 has no such event. The plugin load
 gives the warning `plugin_hook_unsupported_event`, and a subagent starts
 with no rules: 2 of 2 probes on ZCode 3.19.0, row 6 of
 `docs/research/2026-11-16-zcode-third-host.md`. A subagent that writes then
