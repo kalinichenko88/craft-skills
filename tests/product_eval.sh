@@ -23,8 +23,8 @@
 #                      depth. Codex is no sign of it: review-loop sends Codex
 #                      too
 #   depth    narrated  the same branch, with a request that names no depth:
-#                      the answer names both depths and a wait for the
-#                      answer, before its first verdict line, if it has one.
+#                      before its first verdict line, if it has one, the
+#                      answer names both depths and a wait for the answer.
 #                      A narrated run has no Agent tool, so no Fable starts
 #   start    real      the feature, before any code: the skill, a Fable
 #                      subagent and a codex exec call before the first write,
@@ -207,16 +207,15 @@ verdict() {
   verdicts "$1" | grep -qviE '\*\*Verdict:\*\* *do it\.? *$'
 }
 
-# asked <text>: the text names the depths `code` and `whole`, in backticks or
-# in bold, and a wait, and its first verdict line, when it has one, comes
-# after the first name of `whole`: a narrated run can give the report that
-# would follow the answer `whole`, after the question.
+# asked <text>: the text before its first verdict line, or the whole text
+# with none, names the depths `code` and `whole`, in backticks or in bold, and
+# a wait: a narrated run can give the report that would follow the answer
+# `whole`, after the question.
 asked() {
-  local w v
-  w=$(grep -niE '[`*]whole[`*]' <<<"$1" | head -1 | cut -d: -f1)
+  local v q=$1
   v=$(grep -niE '^[>* -]*\*\*Verdict:\*\*' <<<"$1" | head -1 | cut -d: -f1)
-  [ -n "$w" ] && grep -qiE '[`*]code[`*]' <<<"$1" && grep -qiE '\bwaits?\b' <<<"$1" &&
-    { [ -z "$v" ] || [ "$w" -lt "$v" ]; }
+  [ -z "$v" ] || q=$(head -n "$((v - 1))" <<<"$1")
+  grep -qiE '[`*]whole[`*]' <<<"$q" && grep -qiE '[`*]code[`*]' <<<"$q" && grep -qiE '\bwait|\buntil you' <<<"$q"
 }
 
 # check <shape> <log>: the run passes.

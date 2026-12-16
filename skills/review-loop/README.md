@@ -44,8 +44,9 @@ each task stays as that skill sets it. In place of the final review of
   not as a rebuild. On someone else's pull request, the agent first adds you
   as a reviewer, unless you are one already
   ([`craft:github`](../github/README.md)).
-- **A code or a whole review of someone else's pull request.** On someone
-  else's pull request that changes code or behaviour, the agent asks you once
+- **A code or a whole review of someone else's work.** On someone else's
+  branch or pull request that changes code or behaviour, but for a dependency
+  bump or a move that a script or a test proves unchanged, the agent asks you once
   which review you want, with a recommendation and its reason, unless your
   request already says it: `whole` gives the worth report and the review of
   the architecture at any level, `code` gives neither and keeps the rest of
@@ -155,8 +156,8 @@ each task stays as that skill sets it. In place of the final review of
 - **A review of the architecture.** In a project with `docs/ARCHITECTURE.md`
   or ADRs, one Opus subagent, or `/review` in Codex, reads the branch against
   them once, beside round 1: for `high` and `xhigh` changes, at a `whole`
-  review of someone else's pull request, and for any change to that file or
-  an ADR. It runs `invariants.sh --new-since` of
+  review of someone else's work, and for any change to that file or an
+  ADR. It runs `invariants.sh --new-since` of
   `craft:architecture` and `clones.sh` of `craft:debt`. It finds
   a second structure beside an existing one, a module used past its public
   API, a broken invariant cited as `I-n`, a decision with no ADR or against

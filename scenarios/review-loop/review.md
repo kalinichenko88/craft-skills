@@ -28,6 +28,8 @@ Not covered yet:
 - review comments on a change to documents only, and review comments
   before the pull request opens;
 - a repository with no architecture file;
+- the choice of a whole review on a branch of another person with no pull
+  request;
 - a move that a script or a test proves unchanged.
 
 ## A review with no defect
