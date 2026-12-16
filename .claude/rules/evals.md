@@ -23,6 +23,7 @@ A result counts only against a control that ran in the same way.
 3. Run a control on the base text with the same number of runs as the
    variant. ADR 0009 asks for 10 runs before a case gets a sentence, and
    for a lens file of the review, `code-lens.md` or `security-lens.md`,
-   three runs of each case of `tests/review_loop_reader_eval.sh`.
+   three runs of each case of `tests/review_loop_reader_eval.sh`, compared
+   by the sums of all passes.
 4. Do not edit a skill while a batch runs: `tests/scenarios_eval.sh` reads
    the text of the checkout in each round.
