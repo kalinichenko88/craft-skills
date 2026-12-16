@@ -213,8 +213,7 @@ verdict() {
 asked() {
   local w v
   w=$(grep -niE '[`*]whole[`*]' <<<"$1" | head -1 | cut -d: -f1)
-  v=$(verdicts "$1" | head -1)
-  [ -n "$v" ] && v=$(grep -nF -- "$v" <<<"$1" | head -1 | cut -d: -f1)
+  v=$(grep -niE '^[>* -]*\*\*Verdict:\*\*' <<<"$1" | head -1 | cut -d: -f1)
   [ -n "$w" ] && grep -qiE '[`*]code[`*]' <<<"$1" && { [ -z "$v" ] || [ "$w" -lt "$v" ]; }
 }
 
