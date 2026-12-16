@@ -134,7 +134,11 @@ each task stays as that skill sets it. In place of the final review of
   another, and brittle or heavy tests. It runs at the end because the fixes of
   later rounds add tests too, and an older test then often repeats a newer
   one. When the rounds stop after the third round with a defect, the last
-  pass and this review are both skipped.
+  pass and this review are both skipped. In Claude Code, it runs on Sonnet:
+  on the tests of a public Hono pull request with seven seeded defects,
+  Sonnet found 33 of 35 in 5 runs, Opus 33 of 35 at twice the cost, and
+  Haiku 30 of 35. Opus and Sonnet also found, in 5 of 5 runs each, a gap of
+  the pull request itself that Haiku missed in all 5.
 - **A review of the architecture.** In a project with `docs/ARCHITECTURE.md`
   or ADRs, one Opus subagent, or `/review` in Codex, reads the branch against
   them once, beside round 1: for `high` and `xhigh` changes, and for any

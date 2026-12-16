@@ -43,7 +43,8 @@ review subagent past 1 of 5.
 This step depends on the level of the change in the table of *The level*.
 When the text of a skill or a prompt comes with code, use the level of the
 code alone. At `high` or `xhigh`, and for a change to tests only, one review
-subagent, or `/review` in Codex, reads the tests of the whole branch once. A
+subagent with `model: "sonnet"`, or `/review` in Codex, reads the tests of
+the whole branch once. A
 change to documents only gets no review of the tests. Start it when the last
 pass starts. When the loop had one round, start it when that round confirms
 no defect and its nits are committed. When step 4 skips the last pass, skip
