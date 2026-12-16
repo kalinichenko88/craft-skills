@@ -16,7 +16,7 @@ whether to build it, and what.
 | --- | --- | --- |
 | A feature starts: a new capability, or a change of what the product does for its users | full; none when a report for it exists (*The trace*) | *The run* |
 | A bug fix that changes business logic: a rule, a calculation, a state, a permission, the data | light | *The run* |
-| A review of someone else's branch or pull request that changes code or behaviour | full, always | *The trace* |
+| A review of someone else's branch or pull request that changes code or behaviour | full at a `whole` review of `craft:review-loop`; none at a `code` review | *The trace* |
 | A review of one's own branch that adds a capability or changes what the product does | none when a report for it exists; else the depth of its start | *The trace* |
 | A review finding that shows the capability gives its users nothing | light, with the finding as its proof, also when a report exists | *The run* |
 | A question in brainstorming that chooses between ways | light; full for a decision about the whole project | *In brainstorming* |
@@ -49,9 +49,10 @@ or rewrites a PDR for this work. The report of a fork in brainstorming is no rep
 feature. The test is the trace, not the author: the person's branch with no
 report at its start gets one at the review.
 
-Someone else's work that changes code or behaviour gets the full depth
-always, with a report or without one, and their spec and description are the
-decisions to check. Someone
+Someone else's work that changes code or behaviour gets the full depth at a
+`whole` review, with a report or without one, and none at a `code` review
+(*Someone else's pull request* of `craft:review-loop`). Their spec and
+description are the decisions to check. Someone
 else's work is a pull request whose author is not the account that `gh` is
 logged in as, or, with no pull request, a branch whose commits have another
 author's email than `git config user.email`.

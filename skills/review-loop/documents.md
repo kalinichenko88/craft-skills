@@ -38,7 +38,9 @@ A change to documents only, as *The level* says, gets one round:
 
 1. **One round.** The review subagent reads the whole branch, as step 1 of
    *The rounds* says. When the range touches the architecture file or an
-   ADR, the review of the architecture runs beside it. The fixes of their
+   ADR, or at a `whole` review of someone else's pull request (*Someone
+   else's pull request* in `SKILL.md`), the review of the architecture runs
+   beside it. The fixes of their
    confirmed findings and their nits are one commit. No round reads that
    commit, except as `architecture-and-tests.md` says, and no last pass
    follows.

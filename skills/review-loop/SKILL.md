@@ -7,8 +7,8 @@ description: Use when a change is reviewed, before or after its pull request ope
 
 A review runs in rounds. Before them, `craft:product` checks whether a
 capability that the branch adds is worth it: on someone else's branch that
-changes code or behaviour, always; on the person's own when no report exists
-for it. An over-engineering review comes next, when its skill is installed.
+changes code or behaviour, at a `whole` review; on the person's own when no
+report exists for it. An over-engineering review comes next, when its skill is installed.
 Then a change to a screen is walked once in the app, and the agent looks at
 each screen. The first round reads the whole branch. Each later round reads
 only the fixes of the round before. The loop stops at the first round that
@@ -22,8 +22,8 @@ the whole branch again, once. In Claude Code, Codex reads the whole branch
 once too. At `high` and `xhigh`, and for a change to tests
 only, one review reads the tests of the whole branch once. In a project with
 an architecture file or ADRs, one review reads the branch against them once,
-beside round 1, at `high` and `xhigh` and for a change to that file or an
-ADR. It reads a TypeScript, React or Go change against the conventions
+beside round 1, at `high` and `xhigh`, at a `whole` review, and for a change
+to that file or an ADR. It reads a TypeScript, React or Go change against the conventions
 skills too. A security review comes last.
 A change to documents only gets one round and no security review. In Claude
 Code, Codex reads it once when it changes the text of a skill, a prompt or a
@@ -86,13 +86,31 @@ A review of someone else's pull request starts with
 changes: it adds the person as a reviewer, when the person is not one yet.
 Its failure stops no review: give the person its error.
 
+When it changes code or behaviour, as *Worth first* counts them, the review
+has two depths, a choice of the person (#604):
+
+- `code`: this file with no *Worth first*;
+- `whole`: *Worth first* at the full depth, and *A review of the
+  architecture* at any level.
+
+A request that names a depth takes it: "do not weigh it" names `code`, and
+the worth or the architect names `whole`. Else, before *Worth first*, ask
+once and wait for the answer, also for a request with several pull
+requests. Recommend `whole` for each one that adds a capability for the
+product's users, or changes what the product does for them, unless the
+request says that the person decided to take it, and `code` for the rest,
+with the reason in one sentence. The answer takes the recommendation as it
+is, or names one depth for all or one for each. With no person and no depth
+in the request, the depth is `code`, and the summary says that *Worth first*
+and the review of the architecture below `high` did not run.
+
 ## Worth first
 
 Before the over-engineering review and round 1, load `craft:product`:
 
 - on someone else's branch or pull request that changes code or behaviour,
-  always, at the full depth. Their spec and description are the decisions to
-  check;
+  at a `whole` review (*Someone else's pull request*), at the full depth.
+  Their spec and description are the decisions to check;
 - on the person's own branch that adds a capability for the product's users,
   or changes what the product does for them, when no report exists for it.
   *The trace* of `craft:product` says where a report is found.
@@ -213,8 +231,9 @@ This step needs an architecture file or an ADR folder on the branch, where
 `craft:architecture` finds them: `docs/ARCHITECTURE.md` or
 `ARCHITECTURE.md` at the root, and `docs/adr/`, `doc/adr/` or
 `docs/decisions/`. Then one review subagent reads the range of round 1 once,
-beside round 1: at `high` or `xhigh`, and for any change whose range touches
-the architecture file or an ADR, also a change to documents only.
+beside round 1: at `high` or `xhigh`, at a `whole` review of someone else's
+pull request, and for any change whose range touches the architecture file
+or an ADR, also a change to documents only.
 When the text of a skill or a prompt comes with code, use the level of the
 code alone. Skip it for a move that a script or a test proves unchanged,
 unless the range touches the architecture file or an ADR.
