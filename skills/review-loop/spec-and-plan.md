@@ -38,8 +38,8 @@ spec, one `Agent` call with `model: "fable"` and the prompt of the builder
 check reads the changed text before the handover.
 
 **The plan.** `superpowers:writing-plans` checks the plan against the spec
-itself. After that check, send one `general-purpose` subagent with no
-`model`. It reads the spec and the plan, and returns each spec requirement
+itself. After that check, send one `general-purpose` subagent with
+`model: "sonnet"`. It reads the spec and the plan, and returns each spec requirement
 with no task, each task that contradicts the spec, and each value that
 differs from the spec, with the spec line and the plan line, or "none". Fix
 the plan before the handoff.
