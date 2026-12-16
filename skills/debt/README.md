@@ -72,3 +72,12 @@ instruction files.
   repository, and none of them runs its code: no hook, no package manager.
   The map changes no file in the working tree and opens no pull request. A
   project with a debt skill of its own keeps using that one.
+
+## What it does not do
+
+- **No cheaper model for the ponytail audit.** In Claude Code, its subagent
+  runs on the model of the session. On 2026-12-16, a public NestJS repository of 5,800
+  lines got eight seeded cases, and each model audited it 5 times. Opus
+  found 32 of 40, Haiku 29 and Sonnet 22. Sonnet missed the two
+  dependencies and the dead export in each run, and Haiku gave a wrong cut
+  in 2 runs. On a fixture of 300 lines, each model found 40 of 40.
