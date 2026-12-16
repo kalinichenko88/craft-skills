@@ -8,11 +8,11 @@
 
 We will read the tests of the hotspots in the debt map of `craft:debt`. The
 test files of the table of `measure.sh`, and the test files that check its
-other files, in any folder, are grouped by their folder, and the three folders with the
-highest score are the areas. One reader on Opus reads each area for tests
-that are hollow, stale, redundant or heavy, by the kinds of the tests review
-of a branch. Each finding that holds against the code goes into one debt
-issue of its own, outside the three places of a run, as the issue of the
+other files, in any folder, are grouped by their folder, and the three
+folders with the highest score are the areas. One reader on Opus reads each
+area for tests that are hollow, stale, redundant or heavy, by the kinds of
+the tests review of a branch. The findings that hold against the code go
+into one debt issue, outside the three places of a run, as the issue of the
 instruction files does.
 
 ## Rests on

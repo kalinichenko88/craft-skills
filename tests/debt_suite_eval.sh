@@ -10,9 +10,10 @@
 #   too, and the guard of the price throws first, so the test passes with the
 #   guard of the percent deleted;
 # - Stale on the test that says the discount rounds down;
-# - Redundant on the test of formatPrice(1999), a row of the loop above it;
+# - Redundant on the test of formatPrice(1999), or on the row of the table
+#   above it that it repeats;
 # - Heavy on the test that builds 100,000 items to sum two;
-# - no finding on the test of an empty cart.
+# - no finding of any kind on the test of an empty cart.
 #
 # It checks the text, not the model: on 2026-12-16 Opus and Sonnet each
 # passed 3 of 3. The gap of PDR 0023 showed on areas of thousands of lines,
@@ -106,13 +107,10 @@ EOF
 # The installed copy of the plugin is turned off, so the text comes from this
 # checkout. run <run>: the report goes to <run>.txt.
 run() {
-  local work=$logs/$1 prompt
+  local work=$logs/$1
   fixture "$work"
-  prompt="Read $root/skills/debt/suite-lens.md and do what it says.
-Kinds: $root/skills/review-loop/tests-lens.md
-Tree: $work
-Area: test/cart.test.mjs
-You are one reviewer that another agent runs: start no skill, change no file, and file nothing."
+  prompt=$(sed -e 's|^Area: .*|Area: test/cart.test.mjs|' -e "s|<dir>|$root/skills/debt|g" \
+    -e "s|<skills>|$root/skills|g" -e "s|<tree>|$work|g" <<<"$step6")
   mkdir "$work.codex"
   (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format json \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
@@ -120,6 +118,11 @@ You are one reviewer that another agent runs: start no skill, change no file, an
   # The text of a session that ends in an error is no report.
   jq -r 'select(.is_error != true) | .result // empty' "$work.json" >"$work.txt" 2>/dev/null || true
 }
+
+# The prompt of step 6, from the code block that follows its heading.
+step6=$(awk '/^6\. \*\*Tests\.\*\*/ { s = 1 } s && /^   ```$/ { if (on) exit; on = 1; next }
+  on { sub(/^   /, ""); print }' "$root/skills/debt/SKILL.md")
+case $step6 in *suite-lens.md*) ;; *) echo "no prompt in step 6 of skills/debt/SKILL.md" >&2; exit 2 ;; esac
 
 for i in $(seq "$runs"); do run "$i" & done
 wait
@@ -131,10 +134,8 @@ lines() {
     on { printf "%s%d", sep, FNR; sep = "|" }
     on && /^ *}\);$/ { on = 0 }' "$logs/1/test/cart.test.mjs"
 }
-# loop: the lines of the loop of the tests of formatPrice, its rows too.
-loop() {
-  awk '/^for \(/ { on = 1 } on { printf "%s%d", sep, FNR; sep = "|" } on && /^}$/ { exit }' "$logs/1/test/cart.test.mjs"
-}
+# row: the line of the row of the table that the last test repeats.
+row() { awk '/^  \[1999, / { print FNR }' "$logs/1/test/cart.test.mjs"; }
 # A finding is a line whose kind comes before the first |, then the path and
 # a line of the test, as the lens returns it, in a list, a table or a code
 # block.
@@ -150,9 +151,9 @@ for i in $(seq "$runs"); do
   want 'hollow' "$(lines 'discount refuses')" 'Hollow'
   want 'stale' "$(lines 'discount rounds')" 'Stale'
   # Either side of the pair: the test that goes, or the row of the loop.
-  want 'redundant' "$(lines 'formatPrice writes')|$(loop)" 'Redundant'
+  want 'redundant' "$(lines 'formatPrice writes')|$(row)" 'Redundant'
   want 'heavy' "$(lines 'the total of a large')" 'Heavy'
-  none 'hollow|stale|redundant|heavy' "$(lines 'the total of an empty')" 'the empty cart'
+  none '[[:alpha:]]+' "$(lines 'the total of an empty')" 'the empty cart'
   if [ -z "$missed" ]; then verdict=pass; else verdict="FAIL${missed}"; failed=1; fi
   echo "== $i: $verdict"
   echo "${report:-no report}"
