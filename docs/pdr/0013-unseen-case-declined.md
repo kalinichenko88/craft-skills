@@ -7,6 +7,7 @@
 ## Updates
 
 - 2026-12-16 #610: Rests on. Was: "(`.claude/rules/evals.md`)".
+- 2026-12-16 #610: Decision. Was: "The 10 runs and the 3 of 10 of ADR 0009 stay with each edit of this repository's own texts, inside the loop too".
 
 ## Decision
 
@@ -21,9 +22,8 @@ summary with "no failing run" as its reason. The loop makes no run for it.
 A finding with other proof, as a false fact, a conflict between two rules
 or a command that fails, is judged as before. The review of text still
 reports such a case: the loop declines it, and the **Declined** line of
-the pull request records it. The 10 runs
-and the 3 of 10 of ADR 0009 stay with each edit of this repository's own
-texts, inside the loop too.
+the pull request records it. The runs that ADR 0009 asks for stay with
+each edit of this repository's own texts, inside the loop too.
 
 ## Rests on
 
