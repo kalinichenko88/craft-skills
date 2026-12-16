@@ -61,10 +61,11 @@ start there.
    they are a large share of the scope, the commit counts start at the move,
    and a score is close to the file's size: say so in the report.
 2. **Layer rules.** Read the project's instruction files in `<tree>` —
-   `CLAUDE.md`, `AGENTS.md` and the ones in the scope's directories — for what
-   a directory may import or hold, with its exceptions. Turn each rule into one
-   `git grep -n` over the scope. For a whole word use `-w`: `\b` does not work
-   with `-E` on macOS. A broken pattern finds nothing, and that looks like a
+   `CLAUDE.md`, `AGENTS.md`, the files of `.claude/rules/` and the ones in
+   the scope's directories — for what a directory may import or hold, with
+   its exceptions. Turn each rule into one `git grep -n` over the scope. For a
+   whole word use `-w`: `\b` does not work with `-E` on macOS. A broken pattern
+   finds nothing, and that looks like a
    pass. Before you trust an empty result, run the pattern over a file you
    have read, with a line it must find, such as an import that the rule
    allows, and check that this line is in the output.
@@ -145,9 +146,10 @@ start there.
    exits with an error, as with neither `npx` nor `bunx` or with a shared
    `TMPDIR`, skip this step and give its message in the report. `jscpd` never
    goes into a `package.json`.
-5. **Instruction files.** With no `CLAUDE.md` and no `AGENTS.md` in `<tree>`,
-   skip this step and say so. Otherwise send two readers right after you
-   make `<tree>`, beside the subagent of step 3, as for a spec in
+5. **Instruction files.** When the list of step 1 of `instructions-lens.md`
+   is empty in `<tree>`, skip this step and say so. Otherwise send two
+   readers right after you make `<tree>`, beside the subagent of step 3, as for
+   a spec in
    `craft:review-loop`: in one message, an `Agent` call with
    `model: "fable"`, and Codex in the background from the root of `<tree>`.
    Both get this prompt:
@@ -295,9 +297,10 @@ names the places of each finding, by path and heading, after its first
 line and in place of the rows of `measure.sh`. Its `## The split`
 gives the fix that the readers name for each finding, by step 4 of
 `instructions-lens.md`. No fix of a repeat or a contradiction takes a rule
-from a host: Claude Code reads the `CLAUDE.md` files, and Codex the
-`AGENTS.md` files. So the text stays in a file that the host reads, or the
-root file of the host gets the line that points to the architecture file, as
+from a host: Claude Code reads the `CLAUDE.md` files and `.claude/rules/`,
+and Codex the `AGENTS.md` files. So the text stays in a file that the host
+reads, or the root file of the host gets the line that points to the
+architecture file, as
 `first-file.md` of `craft:architecture` gives it. Its `## The order`
 names the files whose citations the fix corrects, and puts each
 contradiction that a person must choose into a step of its own: when the

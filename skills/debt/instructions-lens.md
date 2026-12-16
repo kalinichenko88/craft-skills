@@ -6,7 +6,7 @@ agent needs. You do not review the code. Your prompt gives the tree. Change
 no file, and run no code of the project.
 
 1. List the instruction files:
-   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md'`.
+   `git -C <tree> ls-files -s ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md' ':(glob)**/.claude/rules/**/*.md'`.
    A file of mode `120000` is a symlink, as `AGENTS.md -> CLAUDE.md`: it is
    the file that it points to, not a second one.
 2. Read each of them whole, all of them. Read the architecture file,
@@ -17,9 +17,11 @@ no file, and run no code of the project.
      and the architecture file, in either direction, or two instruction
      files. It is a repeat only when the other place holds the same fact. A
      nested file that adds a detail of its folder to a rule of the root
-     repeats nothing. The root `CLAUDE.md` or `.claude/CLAUDE.md` and the
-     root `AGENTS.md`, or the `CLAUDE.md` and the `AGENTS.md` of one folder,
-     repeat nothing between them: two hosts each read one of them. When the
+     repeats nothing. Two files that no one host reads both repeat nothing
+     between them, as the root `CLAUDE.md` or `.claude/CLAUDE.md` and the
+     root `AGENTS.md`, or the `CLAUDE.md` and the `AGENTS.md` of one folder:
+     Claude Code reads the `CLAUDE.md` files and `.claude/rules/`, and Codex
+     the `AGENTS.md` files and each file that they send it to. When the
      other file of such a pair holds the same text, a finding on one of them
      names both.
    - **Contradiction.** Two texts that give different rules or facts for one

@@ -57,8 +57,8 @@ For a busy issue with `files:`, take those files as they are.
 Two entries overlap when they change the same function, or when one's likely
 fix moves into a file that the other changes. Two changes in one file, in
 functions that do not touch, do not overlap. An addition that the project's
-instruction file (`CLAUDE.md`, `AGENTS.md`) says does not count, as a new line
-in a shared registry, does not make an overlap.
+instruction files (`CLAUDE.md`, `AGENTS.md`, `.claude/rules/`) say does not
+count, as a new line in a shared registry, does not make an overlap.
 
 A candidate that waits on a decision outside itself — a choice its body leaves
 open, or a design that another issue or person makes and that is not agreed —

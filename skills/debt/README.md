@@ -12,8 +12,9 @@ instruction files and for the tests.
 
 - You ask where the technical debt is, or for a debt map of a path.
 - You ask to find hotspots, layer or import violations, duplicated code,
-  over-engineering, or rules that `CLAUDE.md`, `AGENTS.md` and
-  `docs/ARCHITECTURE.md` repeat or contradict, and file them for refactoring.
+  over-engineering, or rules that `CLAUDE.md`, `AGENTS.md`, the files of
+  `.claude/rules/` and `docs/ARCHITECTURE.md` repeat or contradict, and file
+  them for refactoring.
 - You ask to re-measure the debt issues that are already open.
 
 ## What you get
@@ -24,9 +25,9 @@ instruction files and for the tests.
   score alone files nothing: the file must hold more than one concern, with a
   split that can be named and that the project's rules allow.
 - **Your rules, not the skill's.** A layer violation is a rule from the
-  project's `CLAUDE.md` or `AGENTS.md` that a `git grep` hit breaks, or an
-  invariant of its `docs/ARCHITECTURE.md` that the architecture skill's
-  `invariants.sh` finds broken; its issue cites the invariant, as `I-1`. A
+  project's `CLAUDE.md`, `AGENTS.md` or `.claude/rules/` that a `git grep`
+  hit breaks, or an invariant of its `docs/ARCHITECTURE.md` that the
+  architecture skill's `invariants.sh` finds broken; its issue cites the invariant, as `I-1`. A
   hit on the `debt` list of a grep check is a broken rule too; a file or a
   folder past the limit of a size check is weighed as a hotspot. A hit
   the rule's text leaves open is reported as borderline, not filed. With
@@ -50,9 +51,10 @@ instruction files and for the tests.
   ponytail the step is skipped; it installs as the
   [review-loop README](../review-loop/README.md#the-ponytail-step) says.
 - **Instruction files that agree.** Two readers, Fable and Codex when it is
-  installed and the session is not in ZCode, read every `CLAUDE.md` and `AGENTS.md` and the architecture
-  file, and find a rule that two of them state, two texts that give
-  different rules for one case, and text that no agent needs: a rule that
+  installed and the session is not in ZCode, read every `CLAUDE.md`,
+  `AGENTS.md` and file of `.claude/rules/` and the architecture file, and
+  find a rule that two of them state, two texts that give different rules
+  for one case, and text that no agent needs: a rule that
   the linter already enforces, or the history of an incident. All of it is
   one issue, outside the three: it names the fix of each finding, and the
   files that cite a section that moves.

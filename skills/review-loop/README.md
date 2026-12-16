@@ -163,10 +163,10 @@ each task stays as that skill sets it. In place of the final review of
   a second structure beside an existing one, a module used past its public
   API, a broken invariant cited as `I-n`, a decision with no ADR or against
   one, a passage of the architecture file, of an accepted ADR or of any
-  `CLAUDE.md` or `AGENTS.md` that the change made false, also one it does
-  not touch, an edit of an ADR at the base with no dated line under
-  `## Updates` that quotes the old words, a new job in a file past its
-  limit, a copy to extract, and in a TypeScript, React or Go
+  `CLAUDE.md`, `AGENTS.md` or file of `.claude/rules/` that the change made
+  false, also one it does not touch, an edit of an ADR at the base with no
+  dated line under `## Updates` that quotes the old words, a new job in a
+  file past its limit, a copy to extract, and in a TypeScript, React or Go
   change, a breach of a rule of `craft:typescript-conventions`,
   `craft:react-conventions` or `craft:go-conventions`. Its fixes join those
   of round 1. With no such

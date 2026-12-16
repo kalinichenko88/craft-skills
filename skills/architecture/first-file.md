@@ -26,7 +26,7 @@ one. Make no offer when the project's `CLAUDE.md` says "This project keeps no
    languages call for, as `craft:react-conventions` for React, so that
    step 5 sees where the code differs from them. It reads every instruction
    file whole: each file that
-   `git ls-files -s ':(top,glob)**/CLAUDE.md' ':(top,glob)**/AGENTS.md'`
+   `git ls-files -s ':(top,glob)**/CLAUDE.md' ':(top,glob)**/AGENTS.md' ':(top,glob)**/.claude/rules/**/*.md'`
    prints. A file of mode `120000` is a symlink, as `AGENTS.md -> CLAUDE.md`:
    it is the file that it points to, not a copy.
 2. It proposes:
@@ -71,11 +71,12 @@ path, as `ARCHITECTURE.md` when it is at the root:
 > `docs/ARCHITECTURE.md`. At the start of a new feature, and for a decision,
 > load `craft:architecture`.
 
-A confirmed move leaves a `CLAUDE.md` only when the root `CLAUDE.md` or
-`.claude/CLAUDE.md` has this line, and an `AGENTS.md` only when the root
-`AGENTS.md` has it: each host reads the root file of its own name. When the
-person says no to the line, or the project has no such root file,
-the passage stays where it is, beside its copy in the draft: tell the person
+A confirmed move leaves a file only when the root file of each host that
+reads it has this line: the root `CLAUDE.md` or `.claude/CLAUDE.md` for a
+`CLAUDE.md` or a file of `.claude/rules/`, and the root `AGENTS.md` for an
+`AGENTS.md` or a file that an `AGENTS.md` sends Codex to. When the person
+says no to the line, or the project has no such root file, the passage
+stays where it is, beside its copy in the draft: tell the person
 that the rule now lives in two places. The moves leave in the commit that
 adds the architecture file, or its missing parts. A symlink gets no line of
 its own: it is the file that it points to. In the same commit, correct each
