@@ -39,6 +39,6 @@ length is a finding only as Heavy, with the smaller way named.
    smaller way.
 
 Return one line per finding, `<kind> | path:line | the claim | the
-evidence`, with paths from the root of the tree. Then a line
-`read: <n> test files of <m> in the area`, then a last line `count: N`. No
-finding is a valid answer.
+evidence`, with paths from the root of the tree. Then a line `read:` with
+the paths of the test files of the area that you read whole, then a last
+line `count: N`. No finding is a valid answer.
