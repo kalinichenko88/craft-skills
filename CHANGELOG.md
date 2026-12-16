@@ -6,6 +6,24 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.14.0 - 2026-12-16
+
+### Added
+
+- (review-loop) ask for a code or a whole review of another person's pull request (#612)
+- (debt) read the tests of the hotspots for hollow, stale, redundant and heavy tests (#606)
+
+### Changed
+
+- (plugin) correct the instruction files where they contradict or repeat other files (#611)
+- (debt) record that the ponytail audit keeps the model of the session, with its measurement (#607)
+
+### Fixed
+
+- (plugin) read the .claude/rules/ files where the skills list the instruction files (#614)
+- (review-loop) run the review of the tests on Sonnet, with its measurement (#608)
+- (review-loop) check a plan against its spec on Sonnet, not on the model of the session (#605)
+
 ## 2.13.0 - 2026-12-13
 
 ### Added
