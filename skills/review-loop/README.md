@@ -199,6 +199,8 @@ each task stays as that skill sets it. In place of the final review of
   that their answers changed. After the self-review of the plan,
   one more subagent checks the plan against the spec: a requirement with no
   task, a task that contradicts the spec, or a value that differs from it.
+  It runs on Sonnet: on a plan with five seeded defects, Sonnet found 24 of
+  25 in 5 runs, Opus 25 of 25 at twice the cost, and Haiku 22 of 25.
 
 ## What it does not do
 
