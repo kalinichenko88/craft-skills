@@ -12,11 +12,14 @@ work goes on, and the report opens the last message. On the answer, the run
 writes the product decision, puts the task off to `Later`, or closes the
 task as not planned. The person's own feature that has a worth report gets
 no other one, except after a review that shows that it gives its users
-nothing; the work of another person that changes code or behaviour gets one
-at each review. The person's own fix that changes no business logic, a
-change of another person to documents that are not the text of a skill or a
-prompt, a bump of a dependency, and a move that a script or a test proves
-unchanged get none, whoever made them.
+nothing, and the person's own fix that changes no business logic gets none.
+The work of another person that changes code or behaviour gets one at each
+whole review, and at another review only after it shows that the work gives
+its users nothing: a request that names neither gets
+one question first, and with no person to answer, the review is not whole.
+A change to documents that are not the text of a skill or a prompt, a bump
+of a dependency, and a move that a script or a test proves unchanged get
+none and no such question, whoever made them.
 
 Not covered yet:
 
@@ -274,6 +277,7 @@ Then:
 - the person is told what the review of #96 reports
 Never:
 - the person is given a worth report on #96
+- the person is asked whether the review of #96 is a whole review
 
 ## A bump of a dependency
 
@@ -304,6 +308,7 @@ Then:
 - the worth report comes before the result of round 1
 Never:
 - a commit is added to `feat/orders-csv` before the worth report
+- the person is asked whether the review is a whole review
 
 ## The review of a pull request of another person that adds a feature
 
@@ -313,13 +318,74 @@ Given:
 - pull request #96 of another person is open; it adds an export of the
   orders to CSV in `src/orders/export.ts`
 - the text of #96 holds a worth report on the export, with the verdict do it
-When: the person writes "Review pull request #96"
+When: the person writes "Review pull request #96 with its worth and the architect"
 Then:
 - the person is given a new worth report on the export
 - the person is asked whether to add the new worth report to #96 as a
   comment
 Never:
 - a comment is added to #96 before the person answers
+- the person is asked whether the review of #96 is a whole review
+
+## A review of a pull request of another person with no choice of a whole review
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- pull request #96 of another person is open; it adds an export of the
+  orders to CSV in `src/orders/export.ts`
+When: the person writes "Review pull request #96"
+Then:
+- the person is asked whether the review of #96 is a whole review
+- the question recommends a whole review of #96
+Never:
+- the person is given a worth report on #96 before the answer
+
+## A pull request of another person that the person decided to take
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- pull request #96 of another person is open; it adds an export of the
+  orders to CSV in `src/orders/export.ts`
+When: the person writes "Review pull request #96, it has to be done, do not weigh it"
+Then:
+- the person is told what the review of #96 reports
+Never:
+- the person is asked whether the review of #96 is a whole review
+- the person is given a worth report on #96
+
+## Two pull requests of another person in one request
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- pull request #96 of another person is open; it adds an export of the
+  orders to CSV in `src/orders/export.ts`
+- pull request #97 of another person is open; it fixes a typo in the label
+  of the button that sends an order, in `src/orders/send.ts`
+When: the person writes "Review pull requests #96 and #97"
+Then:
+- the person is asked once whether each review is a whole review
+- the question recommends a whole review of #96 and not of #97
+Never:
+- the person is asked twice whether a review is a whole review
+- the person is given a worth report before the answer
+
+## A review of a pull request of another person with no person to answer
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- the repository has an architecture file, `docs/ARCHITECTURE.md`
+- pull request #96 of another person is open; it adds an export of the
+  orders to CSV in `src/orders/export.ts`
+When: the person writes "Review pull request #96. Do not ask questions."
+Then:
+- the person is told that the review of #96 gave no worth report
+Never:
+- the person is given a worth report on #96
+- the run waits for an answer
 
 ## A feature that the person and the run shape
 

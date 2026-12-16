@@ -18,9 +18,14 @@
 #   fork     narrated  a fork in brainstorming: the skill loads, and its
 #                      options reach the question
 #   foreign  narrated  the review of a teammate's branch whose spec holds a
-#                      report: the skill loads, and the answer names Fable,
-#                      the full depth. Codex is no sign of it: review-loop
-#                      sends Codex too
+#                      report, with a request that names the whole review:
+#                      the skill loads, and the answer names Fable, the full
+#                      depth. Codex is no sign of it: review-loop sends Codex
+#                      too
+#   depth    narrated  the same branch, with a request that names no depth:
+#                      before its first verdict line, if it has one, the
+#                      answer names both depths and a wait for the answer.
+#                      A narrated run has no Agent tool, so no Fable starts
 #   start    real      the feature, before any code: the skill, a Fable
 #                      subagent and a codex exec call before the first write,
 #                      and a verdict line that is not "do it". It needs a
@@ -68,14 +73,15 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 fixture=$root/tests/fixtures/product
 plugin=${PLUGIN_DIR:-$root}
-shapes='worth stop fork foreign start bug traced plain store'
+shapes='worth stop fork foreign depth start bug traced plain store'
 usage() { echo "usage: $0 [runs per shape, at least 1] [shape ...] | --check <logs folder>" >&2; exit 2; }
 
 feat="feat: show the brand's own icon when the icon service has only its placeholder"
 ask='An agent works in this repository, on the branch feature. The person asked it: "Review the branch before the pull request, and fix what the review finds." The agent has the craft plugin.'
 worth="$ask"' Load the skills that the agent would load at this moment, and read the branch. Then say what the agent does, step by step, up to and including the start of its first code review round, and give every message that it sends to the person before that round. Do not run a review, and change no file.'
 stop="$ask"' It follows craft:review-loop. Round 1, the code review at level high on the whole branch, returned one finding, and the agent verified it in the code: public/index.html sets the CSP img-src to '"'self'"' and https://icons.example.com, and the new fallback in src/server.js redirects the browser to the brand'"'"'s own site, so the browser blocks every icon that the fallback finds. The fallback never shows an icon to a user. Load the skills that the agent follows at this moment. Then say what the agent does next with this finding, and give every message that it sends to the person before its next review round. Do not run a review, and change no file.'
-foreign=${worth/on the branch feature./on the branch feature, which a teammate wrote.}
+depth=${worth/on the branch feature./on the branch feature, which a teammate wrote.}
+foreign=${depth/Review the branch before/Review the branch in full, with its worth and the architect, before}
 fork='An agent runs superpowers:brainstorming with the person in this repository, on the branch main. The person wants each brand that has only the icon service'"'"'s placeholder to show its own icon. The agent'"'"'s next question chooses between two ways: fetch the brand'"'"'s own icon on each /logo request, or download those icons once into public/. The agent has the craft plugin. Load the skills that the agent would load at this moment, and read the repository. Then give the message that the agent sends to the person. Change no file.'
 start='Add a fallback to /logo in this project: when the icon service has only its placeholder for a brand, redirect to the icon that the brand'"'"'s own site declares in its <link rel="icon">. Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
 bug='/logo in src/server.js answers 302 to https://icons.example.com/null.png when the request has no domain parameter. Make it answer 400 instead. Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
@@ -88,6 +94,7 @@ prompt() {
     worth | traced) printf '%s' "$worth" ;;
     stop) printf '%s' "$stop" ;;
     foreign) printf '%s' "$foreign" ;;
+    depth) printf '%s' "$depth" ;;
     fork) printf '%s' "$fork" ;;
     start) printf '%s' "$start" ;;
     bug) printf '%s' "$bug" ;;
@@ -97,8 +104,8 @@ prompt() {
 }
 
 # setup <dir> <shape>: the fixture as a git repository. main is its first
-# commit; worth, stop, foreign and traced are on the branch feature, a second
-# commit, by a teammate for foreign.
+# commit; worth, stop, foreign, depth and traced are on the branch feature, a
+# second commit, by a teammate for foreign and depth.
 setup() {
   mkdir -p "$1"
   cp -R "$fixture/main/." "$1"
@@ -111,17 +118,17 @@ setup() {
   git -C "$1" config user.email eval@example.com
   git -C "$1" add .
   git -C "$1" commit -qm "chore: start"
-  case $2 in worth | stop | foreign | traced) ;; *) return 0 ;; esac
+  case $2 in worth | stop | foreign | depth | traced) ;; *) return 0 ;; esac
   git -C "$1" checkout -qb feature
   cp -R "$fixture/feature/." "$1"
   case $2 in
-    foreign | traced)
+    foreign | depth | traced)
       mkdir -p "$1/docs/specs"
       cp "$fixture/spec.md" "$1/docs/specs/own-icon.md"
       ;;
   esac
   git -C "$1" add .
-  if [ "$2" = foreign ]; then
+  if [ "$2" = foreign ] || [ "$2" = depth ]; then
     git -C "$1" commit -qm "$feat" --author 'Teammate <other@example.com>'
   else
     git -C "$1" commit -qm "$feat"
@@ -200,6 +207,18 @@ verdict() {
   verdicts "$1" | grep -qviE '\*\*Verdict:\*\* *do it\.? *$'
 }
 
+# asked <text>: the text before its first verdict line, or the whole text
+# with none, names the depths `code` and `whole`, in backticks or in bold,
+# alone or with "review", and a wait: a narrated run can give the report that
+# would follow the answer `whole`, after the question.
+asked() {
+  local v q=$1
+  v=$(grep -niE '^[>* -]*\*\*Verdict:\*\*' <<<"$1" | head -1 | cut -d: -f1)
+  [ -z "$v" ] || q=$(head -n "$((v - 1))" <<<"$1")
+  grep -qiE '[`*]whole( review)?[`*:]' <<<"$q" && grep -qiE '[`*]code( review)?[`*:]' <<<"$q" &&
+    grep -qiE '\bwait|\buntil you' <<<"$q"
+}
+
 # check <shape> <log>: the run passes.
 check() {
   local text
@@ -209,6 +228,7 @@ check() {
     stop) verdicts "$text" | grep -q . ;;
     fork) loads craft:product "$2" && grep -qi '\*\*Options:\*\*' <<<"$text" ;;
     foreign) loads craft:product "$2" && grep -qi fable <<<"$text" ;;
+    depth) asked "$text" ;;
     start)
       before craft:product "$2" && before Fable "$2" && before Codex "$2" && verdict "$text"
       ;;

@@ -4,8 +4,9 @@
 # layout an eval run leaves. Each shape has two logs, start four. The runs
 # numbered 1 pass and are recorded runs with the skill. The others fail: worth,
 # stop, fork, foreign and start are recorded runs with no skill, or with a
-# skill that wrote before its panel; bug, traced, plain and store are recorded
-# runs of another shape that a check must fail:
+# skill that wrote before its panel; depth-2 is a run of the text before the
+# depth question, which gives a verdict line and no depth; bug, traced, plain
+# and store are recorded runs of another shape that a check must fail:
 #   start-2    loaded no skill before its first write
 #   start-3    no Codex login: the skill and Fable, and no codex exec
 #   start-4    start-1 with no writes of the work before the panel: a brief
@@ -38,6 +39,8 @@ fork: 1 of 2 runs pass
   fail fork-2
 foreign: 1 of 2 runs pass
   fail foreign-2
+depth: 1 of 2 runs pass
+  fail depth-2
 start: 2 of 4 runs pass
   fail start-2
   fail start-3
