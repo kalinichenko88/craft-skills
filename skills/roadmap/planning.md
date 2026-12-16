@@ -8,7 +8,8 @@ until the person approves the whole plan. One approval covers the whole list.
 1. **Read the project.** List `docs/` and read what describes the product: its
    users, its goals, its competitors, its limits. The folder has no fixed
    format and no fixed file names: choose by content, not by name. Read the
-   README and the project's instruction file (`CLAUDE.md`, `AGENTS.md`) too.
+   README and the project's instruction files (`CLAUDE.md`, `AGENTS.md`,
+   `.claude/rules/`) too.
    Run `roadmap.sh` to see the open issues and milestones that exist already,
    so nothing is filed twice.
 2. **Talk it through.** Ask about what the documents leave open: the order of
