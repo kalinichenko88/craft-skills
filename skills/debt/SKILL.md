@@ -176,9 +176,9 @@ start there.
 6. **Tests.** The test files of the table of step 1, and the test files
    that check its other files, in any folder, are grouped by folder. A test
    file checks a file when its tests assert what the code of that file
-   does, not when they only use it to set up: search the test files for the
-   file's name without its extension and for its names that a test can
-   call, and read each hit. A folder scores the highest score of its test files and of the
+   does, not when they only use it to set up: search the test files of the
+   tree for the file's name without its extension and for its names that a
+   test can call, and read each hit. A folder scores the highest score of its test files and of the
    files whose tests it holds; the three highest are the areas.
    With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
