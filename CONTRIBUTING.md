@@ -52,6 +52,7 @@ a change, run the eval of each part that the change touches:
 | A lens file of the code review or the security review | `tests/review_loop_reader_eval.sh`, alone, before and after the change; write the new counts into `tests/fixtures/review_loop_reader/cases.tsv` |
 | *The findings* of `skills/review-loop/SKILL.md`, reading 2 of `skills/review-loop/code-lens.md`, or *The input comes from the source* in `rules.md` | `tests/review_loop_count_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
 | `skills/debt/instructions-lens.md` | `tests/debt_lens_eval.sh` |
+| `skills/debt/suite-lens.md`, or step 6 of `skills/debt/SKILL.md` | `tests/debt_suite_eval.sh` |
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |

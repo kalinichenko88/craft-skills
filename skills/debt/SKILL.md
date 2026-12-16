@@ -6,9 +6,11 @@ description: Use when mapping a repository's technical debt — finding hotspots
 # Technical debt map
 
 The map measures where the structural debt sits — hotspots, broken layer
-rules, copies, the repeats and contradictions of the instruction files and,
-with ponytail installed, over-engineering — and files at most three places a
-run as issues labelled `debt`, and one more for the instruction files.
+rules, copies, the repeats and contradictions of the instruction files, the
+tests of the hotspots that are hollow, stale, redundant or heavy and, with
+ponytail installed, over-engineering — and files at most three places a run
+as issues labelled `debt`, and one more each for the instruction files and
+for the tests.
 Take-in in the `craft:github` skill then checks those issues whenever a
 task touches their area, so one pull request can remove the debt next to the
 task. A place larger than one pull request becomes steps that the
@@ -171,6 +173,26 @@ start there.
    counts once. Read the two places of each finding, and drop one that they
    do not bear out. With a scope, keep a finding only when one of its
    places is under the scope. The findings that hold are one place.
+6. **Tests.** The test files of the table of step 1, and those named after
+   its code files — in the same folder, a name that starts with the code
+   file's name before its extension, as `cart-flow.test.ts` for `cart.ts` —
+   are grouped by folder. A folder scores the highest score of its files and
+   of the code files whose tests it holds; the three highest are the areas.
+   With no test file, skip this step and say so. Right after you make
+   `<tree>`, send one `Agent` call with `model: "opus"` for each area:
+
+   ```
+   Read <dir>/suite-lens.md and do what it says.
+   Kinds: <skills>/review-loop/tests-lens.md
+   Tree: <tree>
+   Area: <the area's test files, paths from the root of <tree>>
+   You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
+   ```
+
+   Sonnet and Haiku named none of the hollow tests that Opus named (PDR
+   0023). In Codex, do the job of `suite-lens.md` yourself. Read the lines of
+   each finding, and drop one that the code does not bear out. The findings
+   that hold are one place.
 
 ## Choose the places
 
@@ -186,12 +208,13 @@ the hits of one rule, clones, a dependency and its importers, a bundled
 finding — the highest of its files. A file outside the table gets its score
 from `measure.sh <file>`.
 
-The findings of step 5 are one place of their own: it has no score, and it
-does not count towards the three below. The `## Where` of its issue starts
-with the line `Instruction files.`, and an open debt issue whose `## Where`
-starts with that line covers it. Its re-measure, below, writes the issue
-again from this run's findings and the old findings outside the scope, and
-ends it with the line of a re-measure.
+The findings of step 5 are one place of their own, and so are those of step
+6: each has no score, and neither counts towards the three below. The
+`## Where` of its issue starts with the line `Instruction files.`, or
+`Tests.` for step 6, and an open debt issue whose `## Where` starts with that
+line covers it. The re-measure of such an issue, below, writes it again from
+this run's findings and the old findings outside the scope, and ends it with
+the line of a re-measure.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
@@ -233,8 +256,6 @@ qualified.
 The label is `debt`, or the repository's own name for it in `gh label list`.
 When there is neither, create it once:
 `gh label create debt --description "Structural debt to refactor" --color 5319e7`.
-An agent that files a debt finding through `filing.md` creates the label the
-same way.
 
 ## The issue
 
@@ -274,6 +295,12 @@ contradiction that a person must choose into a step of its own: when the
 choice is architectural, that step writes an ADR through
 `craft:architecture`.
 
+The issue of the tests has the same parts. Its `## Where` starts with the
+line `Tests.`, then names each area with its test files, and each finding
+gives the `path:line` of its test. Its `## The order` puts the hollow tests
+first, each fix seen failing with the behaviour broken; before a redundant
+test goes, each edit that breaks it must break the test that stays.
+
 The last line is "Found by `craft:debt` on <date> at <sha>." Another
 open issue on the same code is named in the body, and its side is corrected
 as `filing.md` says under *Filing one next to an existing issue*. A closed
@@ -305,6 +332,7 @@ messages; the copies kept on purpose; the small cuts, one line each with the sco
 the file it names, or of its highest file; the ponytail findings dropped, with
 the rule; the lines the kept findings would save, marked as your estimate,
 not ponytail's own `net:`; the findings of step 5 that their places did not
-bear out, and whether Codex read; the steps skipped and
-why; the share of moved code files when it was large; the SHA measured, and
-that it was `HEAD` when it was.
+bear out, and whether Codex read; the findings of step 6 that the code did
+not bear out, and each area that its reader did not read whole; the steps
+skipped and why; the share of moved code files when it was large; the SHA
+measured, and that it was `HEAD` when it was.

@@ -2,10 +2,11 @@
 
 A map of the technical debt: where the code is large and changes often, where
 it breaks the project's own layer rules, where it is copied, where the
-instruction files repeat or contradict each other, and, with ponytail, where
-it is over-engineered. At most three places a run become issues labelled
-`debt`, each with the numbers that put it there, and one more for the
-instruction files.
+instruction files repeat or contradict each other, which tests of the
+hotspots guard nothing or repeat another, and, with ponytail, where it is
+over-engineered. At most three places a run become issues labelled `debt`,
+each with the numbers that put it there, and one more each for the
+instruction files and for the tests.
 
 ## When it starts
 
@@ -55,10 +56,18 @@ instruction files.
   the linter already enforces, or the history of an incident. All of it is
   one issue, outside the three: it names the fix of each finding, and the
   files that cite a section that moves.
-- **Few issues, and no doubles.** At most three places a run, and the one of
-  the instruction files. A place an open debt issue already covers is
-  re-measured: its `## Where` gets this run's numbers. The issue of the
-  instruction files is written again from this run's findings. A place
+- **Tests that guard something.** One reader on Opus for each of the three
+  folders of tests with the highest score reads the tests of the hotspots
+  against their code: a test that passes with the behaviour it names broken,
+  a test that another test covers, a test that the code has moved past, and
+  a test that builds much more than it checks. All of it is one issue,
+  outside the three. Sonnet and Haiku found none of the hollow tests that
+  Opus found ([PDR 0023](../../docs/pdr/0023-tests-in-the-debt-map.md)).
+- **Few issues, and no doubles.** At most three places a run, and the ones of
+  the instruction files and of the tests. A place an open debt issue already
+  covers is re-measured: its `## Where` gets this run's numbers. The issues
+  of the instruction files and of the tests are written again from this
+  run's findings. A place
   closed as not planned is not filed again.
 - **Issues take-in reads.** Each issue is labelled `debt`. The label is created
   once when the repository has none. Take-in in `craft:github` checks
