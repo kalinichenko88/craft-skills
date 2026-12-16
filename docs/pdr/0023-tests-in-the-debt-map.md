@@ -13,7 +13,8 @@ folders with the highest score are the areas. One reader on Opus reads each
 area for tests that are hollow, stale, redundant or heavy, by the kinds of
 the tests review of a branch. The findings that hold against the code go
 into one debt issue, outside the three places of a run, as the issue of the
-instruction files does.
+instruction files does. While that issue is open, the debt map does not read
+the tests again.
 
 ## Rests on
 
@@ -52,6 +53,10 @@ fixture of one file, Sonnet passed 3 of 3 runs, as Opus did.
   the project of the measurement.
 - Sonnet or Haiku as the reader: 2 to 40 times cheaper per token, and none
   of the hollow tests.
+- A re-measure of the open issue that merges its old findings with the new
+  ones: one Opus run named 13 of the 22 findings that held on two areas, so
+  a merge drops findings that are not fixed, and can close the issue with a
+  hollow test in place.
 - No step: the tests review of a branch alone, which leaves a test that a
   merged branch made redundant until someone changes its code.
 

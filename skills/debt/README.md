@@ -65,12 +65,10 @@ instruction files and for the tests.
   Opus found ([PDR 0023](../../docs/pdr/0023-tests-in-the-debt-map.md)).
 - **Few issues, and no doubles.** At most three places a run, and the ones of
   the instruction files and of the tests. A place an open debt issue already
-  covers is re-measured: its `## Where` gets this run's numbers. The issues
-  of the instruction files and of the tests are written again, also when the run finds nothing:
-  this run's findings replace the old ones that it checked again, and the
-  findings of a test that no longer exists go. An issue with none left is
-  closed as completed. A place closed as not
-  planned is not filed again.
+  covers is re-measured: its `## Where` gets this run's numbers. The issue
+  of the instruction files is written again from this run's findings. While
+  the issue of the tests is open, the map does not read the tests again. A
+  place closed as not planned is not filed again.
 - **Issues take-in reads.** Each issue is labelled `debt`. The label is created
   once when the repository has none. Take-in in `craft:github` checks
   every open debt issue in the area of a task.

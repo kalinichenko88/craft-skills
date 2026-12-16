@@ -119,8 +119,8 @@ run() {
   jq -r 'select(.is_error != true) | .result // empty' "$work.json" >"$work.txt" 2>/dev/null || true
 }
 
-# The prompt of step 6, from the code block that follows its heading.
-step6=$(awk '/^6\. \*\*Tests\.\*\*/ { s = 1 } s && /^   ```$/ { if (on) exit; on = 1; next }
+# The prompt of step 6: its code block, from its line that names suite-lens.md.
+step6=$(awk '/^   Read <dir>\/suite-lens\.md/ { on = 1 } on && /^   ```$/ { exit }
   on { sub(/^   /, ""); print }' "$root/skills/debt/SKILL.md")
 case $step6 in *suite-lens.md*) ;; *) echo "no prompt in step 6 of skills/debt/SKILL.md" >&2; exit 2 ;; esac
 

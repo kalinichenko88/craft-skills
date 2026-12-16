@@ -173,14 +173,22 @@ start there.
    counts once. Read the two places of each finding, and drop one that they
    do not bear out. With a scope, keep a finding only when one of its
    places is under the scope. The findings that hold are one place.
-6. **Tests.** The test files of the table of step 1, and the test files
-   that check its other files, in any folder, are grouped by folder. A test
-   file checks a file when its tests assert what the code of that file
-   does, not when they only use it to set up: search the test files of the
-   tree for the file's name without its extension and for its names that a
-   test can call, and read each hit. A folder scores the highest score of its test files and of the
-   files whose tests it holds; the three highest are the areas.
-   With no test file, skip this step and say so. Right after you make
+6. **Tests.** While an issue of the tests is open, skip this step, and name
+   that issue in the report; this command prints it, with the label of *The
+   label*:
+
+   ```bash
+   gh issue list --label <label> --limit 1000 --json number,body --jq '.[] | select(.body | test("## Where\\s+Tests\\.")) | .number'
+   ```
+
+   Else, the test files of the table of step 1, and the test files that
+   check its other files, in any folder, are grouped by folder. A test file
+   checks a file when its tests assert what the code of that file does, not
+   when they only use it to set up: search the test files of the tree for
+   the file's name without its extension and for its names that a test can
+   call, and read each hit. A folder scores the highest score of its test
+   files and of the files whose tests it holds; the three highest are the
+   areas. With no test file, skip this step and say so. Right after you make
    `<tree>`, send one `Agent` call with `model: "opus"` for each area:
 
    ```
@@ -210,17 +218,12 @@ finding — the highest of its files. A file outside the table gets its score
 from `measure.sh <file>`.
 
 The findings of step 5 are one place of their own, and so are those of step
-6. Each is a place also with no finding, when an open issue covers it, and
-neither has a score or counts towards the three below. The `## Where` of its
-issue starts with the line `Instruction files.`, or `Tests.` for step 6, and
-only an open `debt` issue whose `## Where` starts with that line covers it:
-find it with `gh issue list --label debt --limit 1000 --json number,body`.
-Such an issue covers no other place. Its re-measure, below, writes it again
-from this run's findings and the old ones that this run did not check: for
-step 5 those outside the scope, for step 6 those on a test that still exists
-and that no finding of this run names, in a file that no reader of this run
-read whole. It ends with the line of a re-measure. With none left, close it
-as completed, with that line as its comment.
+6: neither has a score or counts towards the three below. The `## Where` of
+its issue starts with the line `Instruction files.`, or `Tests.` for step 6.
+An open debt issue whose `## Where` starts with that line covers that place
+and no other. Its re-measure, below, writes the issue of step 5 again from
+this run's findings and the old findings outside the scope, and ends it with
+the line of a re-measure.
 
 A hotspot, a file or a folder from a hit of a `lines` or `files` check
 included, is a place only when it holds more than one concern, the
