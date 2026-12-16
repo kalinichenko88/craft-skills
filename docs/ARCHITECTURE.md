@@ -48,8 +48,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 ## Codemap
 
 - `rules.md` — the base prompt. `hooks/rules.sh` and `hooks/hooks.json`
-  inject it; in ZCode, `hooks/subagent-rules.sh` sends each subagent to read
-  it. `hooks/session-title.sh` names a Claude Code session after an
+  inject it; in ZCode, `hooks/subagent-rules.sh` sends each subagent but
+  `Explore` to read it. `hooks/session-title.sh` names a Claude Code session after an
   issue, and shows the person its number and title.
 - `skills/<name>/` — one skill: `SKILL.md`, `README.md`, its other `.md`
   files, `scripts/`, and the config that the skill copies into a project,
@@ -109,9 +109,9 @@ size is not its recorded size (ADR 0009, ADR 0010).
   repository, not of the plugin.
 - `.claude/CLAUDE.md`, `AGENTS.md` — the instructions for an agent that
   works in this repository. `.claude/rules/` — the rules for an edit of the
-  text of a skill, of a scenario or of an eval: Claude Code loads one when
-  the agent reads a file that its `paths` match, and `AGENTS.md` sends
-  Codex to them. No host loads them from the installed plugin: its users
+  text of a skill or of a scenario, and for an edit or a run of an eval:
+  Claude Code loads one when the agent reads a file that its `paths` match,
+  and `AGENTS.md` sends Codex and ZCode to them. No host loads them from the installed plugin: its users
   get `rules.md`.
 - `.claude-plugin/`, `.codex-plugin/` — the manifests. `Makefile` — `check:
   lint invariants test`. `.github/workflows/check.yml` — CI.

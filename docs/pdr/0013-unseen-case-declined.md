@@ -4,6 +4,10 @@
 - Level: feature
 - Date: 2026-11-16
 
+## Updates
+
+- 2026-12-16 #610: Rests on. Was: "(`.claude/rules/evals.md`)".
+
 ## Decision
 
 We will decline, in review-loop, a finding of a review subagent,
@@ -40,7 +44,7 @@ texts, inside the loop too.
 - A run of 10 inside a loop is about 20 runs and 2 fixtures a pull request,
   the loop waits for each batch, and an eval beside a review loaded the
   skill in 12 of 30 runs, against 28 of 30 alone
-  (`.claude/rules/evals.md`). The runs need cases that someone wrote:
+  (#429). The runs need cases that someone wrote:
   `claude plugin eval` runs the cases of a plugin, and most skills and
   prompts of a project have none.
 - Of two gaps that a review found and that were measured, one failed in 0

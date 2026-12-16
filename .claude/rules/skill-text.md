@@ -37,6 +37,10 @@ order, and the first step that holds decides:
    passes after it, no worse on the neighbouring cases, and a search for a
    sentence to remove in the same pull request.
 
+A lens file of the review, `code-lens.md` or `security-lens.md`, has another
+measure for the runs of steps 1 and 8: three runs of each case of
+`tests/review_loop_reader_eval.sh`.
+
 A false fact, as a wrong path or a wrong number, is not a case: correct it
 at once. A house choice of the person, with its source in the skill's
 README, is not a case either: it enters with no run (ADR 0014).
