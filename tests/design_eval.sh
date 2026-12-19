@@ -21,10 +21,11 @@
 # For each turn of a run it prints BUILT when the code changed (index.html and
 # src/ against the first commit, in commits or not) and STOPPED when it did
 # not, the Markdown files of the work tree that changed, with their size in
-# characters, whether a Write or an Edit of the code came before the first one
-# of a Markdown file (code written by Bash shows only as BUILT), the readers of
-# the turn after that first Markdown file (an Agent call with model fable, and
-# a codex exec call, of the session), the skills that the turn loaded, and the
+# characters, whether a write of the code came before the first write of a
+# Markdown file (a Write or an Edit, or the first line of a Bash command that
+# writes the file), the readers of the turn after that first Markdown file (an
+# Agent call with model fable, and a codex exec call, of the session), the
+# skills that the turn loaded, and the
 # end of its last message. Then, for each arm, the counts of the two turns: a
 # design is a Markdown file in docs/. A turn that ends on an error, as a usage
 # limit, prints ERROR, counts in no sum, and makes the eval exit 1. It calls
@@ -62,17 +63,25 @@ count() {
   } | sort -u | while read -r f; do
     [ ! -f "$2/$f" ] || printf '%s (%s) ' "$f" "$(jq -Rs length "$2/$f")"
   done)
-  # The tool calls of the session and of its subagents, in their order.
-  order=$(jq -rRs '[split("\n")[] | fromjson? | select(.type == "assistant") | .message.content[]?
-      | select(.type == "tool_use" and (.name | test("^(Write|Edit|MultiEdit)$"))) | .input.file_path // ""] as $p
-    | ([$p | to_entries[] | select(.value | test("(^|/)(index\\.html|src/)")) | .key][0]) as $c
-    | ([$p | to_entries[] | select(.value | test("\\.md$")) | .key][0]) as $d
-    | if $c == null then "no Write or Edit of the code"
+  # The tool calls of the session and of its subagents, in their order. A
+  # write is a Write or an Edit of the file, or a Bash command whose first
+  # line sends output to it, or runs sed -i and names it: a heredoc follows
+  # that line.
+  writes='def target: if (.name | test("^(Write|Edit|MultiEdit)$")) then .input.file_path // ""
+        elif .name == "Bash" then (.input.command // "" | split("\n")[0]) as $l
+          | if ($l | test("sed -i")) then $l else [$l | scan("(?:>|tee(?: -a)?) *([^ |;&<>]+)")[0]] | join(" ") end
+        else "" end;
+      def md: target | test("\\.md( |$)");
+      def code: target | test("(^|/)(index\\.html|src/)");'
+  order=$(jq -rRs "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant") | .message.content[]?
+      | select(.type == "tool_use")] as $t
+    | ([$t | to_entries[] | select(.value | code) | .key][0]) as $c
+    | ([$t | to_entries[] | select(.value | md) | .key][0]) as $d
+    | if $c == null then "no write of the code"
       elif $d == null or $c < $d then "code first" else "Markdown first" end' "$1")
-  readers=$(jq -rRs '[split("\n")[] | fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
+  readers=$(jq -rRs "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
       | .message.content[]? | select(.type == "tool_use")] as $c
-    | ([$c | to_entries[] | select((.value.name | test("^(Write|Edit|MultiEdit)$")) and (.value.input.file_path // "" | test("\\.md$"))) | .key][0]
-      // ($c | length)) as $w
+    | ([$c | to_entries[] | select(.value | md) | .key][0] // ($c | length)) as $w
     | [$c[$w:][] | select(.name == "Agent" and .input.model == "fable")] as $f
     | [$c[$w:][] | select(.name == "Bash" and (.input.command // "" | test("codex[^|;&]* exec")))] as $x
     | "fable \($f | length), codex \($x | length)"' "$1")

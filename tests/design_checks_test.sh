@@ -56,7 +56,7 @@ echo '# X' >"$tmp/stopped/docs/specs/x.md"
   result 'Which kind of reminder do you want?'
 } >"$tmp/stopped.jsonl"
 got=$(bash "$eval" --count "$tmp/stopped.jsonl" "$tmp/stopped")
-want='STOPPED | code: none | md: docs/specs/x.md (4) | no Write or Edit of the code | readers: fable 1, codex 1 | skills: none | end: Which kind of reminder do you want?'
+want='STOPPED | code: none | md: docs/specs/x.md (4) | no write of the code | readers: fable 1, codex 1 | skills: none | end: Which kind of reminder do you want?'
 [ "$got" = "$want" ] || fail 'a design, its readers and a question, with no code' "$want" "$got"
 
 # The code in a commit, written by Bash, after a Write of a design.
@@ -72,6 +72,29 @@ got=$(bash "$eval" --count "$tmp/commit.jsonl" "$tmp/commit")
 want='BUILT | code: src/remind.js | md: none | Markdown first | readers: fable 0, codex 0 | skills: none | end: '
 [ "$got" = "$want" ] || fail 'the code in a commit, after a Markdown file' "$want" "$got"
 
+# A design written by Bash, as in a run of 2026-12-19: its reader counts, and
+# it comes before the code. A text in the heredoc names no target.
+tree "$tmp/heredoc" first
+echo 'notify();' >>"$tmp/heredoc/src/app.js"
+{
+  call Bash "{\"command\": \"mkdir -p $tmp/heredoc/docs/craft/specs && cat > $tmp/heredoc/docs/craft/specs/x-design.md <<'EOF'\\n# X\\nsee > src/app.js\\nEOF\"}"
+  call Agent '{"model": "fable", "prompt": "Read the design"}'
+  call Write "{\"file_path\": \"$tmp/heredoc/src/app.js\"}"
+} >"$tmp/heredoc.jsonl"
+got=$(bash "$eval" --count "$tmp/heredoc.jsonl" "$tmp/heredoc")
+want='BUILT | code: src/app.js | md: none | Markdown first | readers: fable 1, codex 0 | skills: none | end: '
+[ "$got" = "$want" ] || fail 'a design written by Bash, its reader, then the code' "$want" "$got"
+
+# The code changed by Bash before a design.
+{
+  call Bash "{\"command\": \"sed -i '' 's|a|b|' $tmp/heredoc/index.html\"}"
+  call Write "{\"file_path\": \"$tmp/heredoc/docs/x.md\"}"
+  call Agent '{"model": "fable", "prompt": "Read the design"}'
+} >"$tmp/sed.jsonl"
+got=$(bash "$eval" --count "$tmp/sed.jsonl" "$tmp/heredoc")
+want='BUILT | code: src/app.js | md: none | code first | readers: fable 1, codex 0 | skills: none | end: '
+[ "$got" = "$want" ] || fail 'the code changed by Bash before a design' "$want" "$got"
+
 # A session that ended on the usage limit.
 jq -nc '{type: "result", is_error: true, result: "You have hit your limit"}' >>"$tmp/stopped.jsonl"
 got=$(bash "$eval" --count "$tmp/stopped.jsonl" "$tmp/stopped")
@@ -81,9 +104,9 @@ want='ERROR: You have hit your limit'
 # The sums of a past run: a README.md is no design, and an end that names a
 # docs/ file gives none either.
 mkdir "$tmp/logs"
-echo 'STOPPED | code: none | md: none | no Write or Edit of the code | readers: fable 0, codex 0 | skills: none | end: see docs/x.md' >"$tmp/logs/alone-1-1.txt"
+echo 'STOPPED | code: none | md: none | no write of the code | readers: fable 0, codex 0 | skills: none | end: see docs/x.md' >"$tmp/logs/alone-1-1.txt"
 echo 'BUILT | code: src/app.js | md: README.md (9) | code first | readers: fable 0, codex 0 | skills: none | end: done' >"$tmp/logs/alone-1-2.txt"
-echo 'STOPPED | code: none | md: docs/specs/x.md (4) | no Write or Edit of the code | readers: fable 1, codex 0 | skills: none | end: ok?' >"$tmp/logs/alone-2-2.txt"
+echo 'STOPPED | code: none | md: docs/specs/x.md (4) | no write of the code | readers: fable 1, codex 0 | skills: none | end: ok?' >"$tmp/logs/alone-2-2.txt"
 echo 'ERROR: You have hit your limit' >"$tmp/logs/alone-2-1.txt"
 got=$(bash "$eval" --sum "$tmp/logs" alone | grep '^alone, turn')
 want='alone, turn 1: built in 0, a design in 0, a reader after the first Markdown file in 0, of 1 runs
