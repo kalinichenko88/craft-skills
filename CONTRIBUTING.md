@@ -56,7 +56,7 @@ a change, run the eval of each part that the change touches:
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
-| The questions, the design or its readers at the start of a feature, with craft alone (#472) | `tests/design_eval.sh` |
+| `skills/product/design.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone`; until #477 merges, from the worktree of its draft pull request, which holds the trigger |
 | `skills/product/reader.md`, or *The panel* or *The merge* of `skills/product/SKILL.md` | `tests/product_constraint_eval.sh 10` and `CASE=panel tests/product_constraint_eval.sh 10` |
 | The description of `craft:product`, *Worth before work* in `rules.md`, or the start of the work in `skills/github/take-in.md` | `HOST=zcode tests/product_takein_eval.sh 10` |
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
