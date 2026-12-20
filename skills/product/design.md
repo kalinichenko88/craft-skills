@@ -25,10 +25,11 @@ person.
 
 ## The readers
 
-Send two readers in one message, with the prompt below, as *The panel* in
-`SKILL.md` sends its readers, with its fallbacks, but with no web search:
-`codex exec`, with no `--search`. The prompt gets the path of the design and
-nothing more: a reader that sees the conversation argues from it.
+The prompt below gets the path of the design and nothing more: a reader
+that sees the conversation argues from it. In Claude Code, send two readers
+in one message, with this prompt, as *The panel* in `SKILL.md` sends its
+readers, with its fallbacks, but with no web search: `codex exec`, with no
+`--search`.
 
 ```
 You are a skilled engineer. You have the design of a feature, and you must
@@ -42,16 +43,17 @@ question, write "nothing important left".
 ```
 
 In Codex, there is no Fable subagent, and Codex does not read its own
-design. The reader there is `claude -p --model fable --tools Read,Grep,Glob`,
-with the prompt file on its input, through `time-limit.sh 1200` as *The
-panel* runs Codex. With no `claude` command, or when it fails, the reader is
-`codex exec` with a model of the setup that costs more than the session's.
-When that fails too, read the design yourself as the prompt says, and say so
-in your next message.
+design: send one reader, not the panel (ADR 0017). It is
+`claude -p --model fable --tools Read,Grep,Glob`, with the prompt file on
+its input, through `time-limit.sh 1200` as *The panel* runs Codex. With no
+`claude` command, or when it fails, the reader is `codex exec` with a model
+of the setup that costs more than the session's. When that fails too, read
+the design yourself as the prompt says, and say so in your next message.
 
 When the design records a decision that needs an ADR (`adrs.md` of
 `craft:architecture`), send the second reader of step 8 of that skill, with
-its brief and its model, in the same message.
+its brief and its model, in the same message. Its points go into the piles
+below too: a point that step 8 gives to the person is the person's.
 
 ## After the readers
 
@@ -66,8 +68,8 @@ Put each point of the readers into one of three piles:
    first, and wait. Put each answer into **We decided**. With no person, it
    goes into the design as `open`, and the work goes on.
 
-When the piles changed the design, one Fable reader reads the changed design
-once more, with the same prompt.
+When the piles changed the design, one reader reads the changed design once
+more, with the same prompt: the Fable one, or in Codex the one reader.
 
 Then do not ask the person to approve the design or to read it: the readers
 did that. Give one short message with the path of the design and its two

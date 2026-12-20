@@ -21,7 +21,11 @@ feature, the agent writes a design to `docs/craft/specs/`, and two readers
 check it. The agent then gives the lists *We decided* and *I decided for
 you*, and goes on. It does not ask the person to approve the design or to
 read it: the person answered the questions of the feature before the
-design, and the readers check what was written (#276).
+design, and the readers check what was written (#276). `design.md` holds the
+readers of a design of craft. #477 removes *The spec* of
+`skills/review-loop/spec-and-plan.md`, which reads a design of superpowers,
+with its row in `skills/review-loop/SKILL.md`. In Codex, the reader of a
+design is Claude Code through `claude -p` (ADR 0017).
 
 ## Rests on
 
@@ -30,6 +34,10 @@ design, and the readers check what was written (#276).
   feature with no design and no reader in 10 of 10 runs. craft with
   superpowers wrote a design and sent its readers in 6 of 10. Before the
   answer, no run of either arm built: the questions need no new text.
+- The run of 2026-12-20, the same eval with the trigger of `design.md`, 10
+  runs: 10 of 10 wrote the design and sent a reader before the code, and
+  none built before the answer. The turn after the answer cost a median of
+  $1.65, against $1.09 with no step.
 - Each release of superpowers can move a step that a trigger of craft waits
   on: brainstorming 7.0.2 sends its builder check only for a design that it
   sizes as a project, and #568 had to move the readers of craft to each
@@ -67,4 +75,5 @@ the last release before the switch.
 ## Links
 
 M8 · craft works without Superpowers, #472, #473, #475, #476, #477, #478,
-#276, #568, ADR 0009, `skills/product/design.md`, `tests/design_eval.sh`
+#276, #568, ADR 0009, ADR 0017, `skills/product/design.md`,
+`tests/design_eval.sh`

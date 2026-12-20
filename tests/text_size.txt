@@ -36,7 +36,7 @@
 13876 skills/go-conventions/SKILL.md
 1603 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md
-3629 skills/product/design.md
+3809 skills/product/design.md
 5277 skills/product/reader.md
 12358 skills/product/SKILL.md
 6989 skills/product/store.md

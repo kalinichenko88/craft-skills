@@ -296,7 +296,8 @@ hold 10. A new number needs an ADR.
 ## Cross-cutting concerns
 
 - **Three hosts.** A step that one host cannot do names the other way: Codex
-  has no subagent with a model, so it does each such step itself. Codex
+  has no subagent with a model, so it does each such step itself, except the
+  reader of a design, which goes to `claude -p` (ADR 0017). Codex
   0.164.0 and later binds the trust of the hooks to every file of the
   plugin. So Codex users trust the hooks again after each release, and the
   release level does not depend on `hooks/`. Claude Code and Codex run every
@@ -374,3 +375,4 @@ status of an ADR that is not accepted.
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)
 - [0016 The size limits I-8 and I-9 are signals, not gates](adr/0016-size-limits-gate-or-signal.md)
+- [0017 In Codex, the reader of a design is Claude Code through `claude -p`, or a model of the setup that costs more](adr/0017-a-reader-that-codex-lacks.md)
