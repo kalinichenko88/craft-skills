@@ -29,24 +29,26 @@ spec. *The plan* stays for #473. In Codex, the reader of a design is Claude
 Code through `claude -p` (ADR 0017).
 
 The steps that craft takes over do not all run on the model of the session.
-The session keeps the design, the plan, each decision and the review; a
-task of the build goes to the cheapest model that can do it, as *Model
-Selection* of `superpowers:subagent-driven-development` says (#475). The
-build of a feature, with a plan or with none, ends with `craft:review-loop`
-(#475).
+The session writes the design and the plan, and makes each decision. A task
+of the build goes to the least powerful model that can do it, as *Model
+Selection* of `superpowers:subagent-driven-development` says, with its
+floor: a mid-tier model for a task that the plan gives in prose. In Codex,
+which has no subagent with a model, #475 decides the way. The build of a
+feature, with a plan or with none, ends with `craft:review-loop` (#475).
 
 ## Rests on
 
-- The run of 2026-12-19, `tests/design_eval.sh`, 10 runs of each arm on Opus,
+- The run of 2026-12-18, `tests/design_eval.sh`, 10 runs of each arm on Opus,
   superpowers 7.0.2: after the person's answer, craft alone built the
   feature with no design and no reader in 10 of 10 runs. craft with
   superpowers wrote a design and sent its readers in 6 of 10. Before the
   answer, no run of either arm built: the questions need no new text.
-- The run of 2026-12-20, the same eval with the trigger of `design.md`, 10
-  runs: 10 of 10 wrote the design and sent a reader before the code, and
+- The runs of 2026-12-19 and 2026-12-20, the same eval with one text of
+  `design.md` and its trigger, 10 runs: 10 of 10 wrote the design and sent a reader before the code, and
   none built before the answer. The turn after the answer cost a median of
-  $1.65, against $1.09 with no step. The session wrote the code in 10 of
-  10, and `craft:review-loop` ran after the build in 3 of 10.
+  $1.65, against $1.09 with no step. Their logs show that the session wrote
+  the code in 10 of 10, with no subagent, and that `craft:review-loop` ran
+  after the build in 3 of 10.
 - Each release of superpowers can move a step that a trigger of craft waits
   on: brainstorming 7.0.2 sends its builder check only for a design that it
   sizes as a project, and #568 had to move the readers of craft to each
