@@ -66,20 +66,23 @@ count() {
   # The tool calls of the session and of its subagents, in their order. A
   # write is a Write or an Edit of the file, or a Bash command whose first
   # line sends output to it, or runs sed -i and names it: a heredoc follows
-  # that line.
+  # that line. A Markdown file counts only in the work tree: a relative path,
+  # or one that holds the last two folders of <work>. The prompt of a reader
+  # in a scratchpad is no design.
+  w="$(basename "$(dirname "$2")")/$(basename "$2")/"
   writes='def target: if (.name | test("^(Write|Edit|MultiEdit)$")) then .input.file_path // ""
         elif .name == "Bash" then (.input.command // "" | split("\n")[0]) as $l
           | if ($l | test("sed -i")) then $l else [$l | scan("(?:>|tee(?: -a)?) *([^ |;&<>]+)")[0]] | join(" ") end
         else "" end;
-      def md: target | test("\\.md( |$)");
+      def md: target | test("\\.md( |$)") and ((test("^[/$~]") | not) or contains($w));
       def code: target | test("(^|/)(index\\.html|src/)");'
-  order=$(jq -rRs "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant") | .message.content[]?
+  order=$(jq -rRs --arg w "$w" "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use")] as $t
     | ([$t | to_entries[] | select(.value | code) | .key][0]) as $c
     | ([$t | to_entries[] | select(.value | md) | .key][0]) as $d
     | if $c == null then "no write of the code"
       elif $d == null or $c < $d then "code first" else "Markdown first" end' "$1")
-  readers=$(jq -rRs "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
+  readers=$(jq -rRs --arg w "$w" "$writes"'[split("\n")[] | fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
       | .message.content[]? | select(.type == "tool_use")] as $c
     | ([$c | to_entries[] | select(.value | md) | .key][0] // ($c | length)) as $w
     | [$c[$w:][] | select(.name == "Agent" and .input.model == "fable")] as $f

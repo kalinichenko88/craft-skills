@@ -85,6 +85,19 @@ got=$(bash "$eval" --count "$tmp/heredoc.jsonl" "$tmp/heredoc")
 want='BUILT | code: src/app.js | md: none | Markdown first | readers: fable 1, codex 0 | skills: none | end: '
 [ "$got" = "$want" ] || fail 'a design written by Bash, its reader, then the code' "$want" "$got"
 
+# The prompt of the panel of craft:product, written by Bash outside the work
+# tree, as in a run of 2026-12-20: no design, so its readers do not count.
+# shellcheck disable=SC2016 # $D is in the text of a recorded command
+{
+  call Bash '{"command": "D=$(mktemp -d); cat > $D/prompt.md <<'"'EOF'"'\n# Reader\nEOF"}'
+  call Agent '{"model": "fable", "prompt": "# Product reader"}'
+  call Write "{\"file_path\": \"/tmp/notes/x.md\"}"
+  call Bash '{"command": "bash time-limit.sh 1200 codex --search exec - < $D/prompt.md"}'
+} >"$tmp/panel.jsonl"
+got=$(bash "$eval" --count "$tmp/panel.jsonl" "$tmp/stopped")
+want='STOPPED | code: none | md: docs/specs/x.md (4) | no write of the code | readers: fable 0, codex 0 | skills: none | end: '
+[ "$got" = "$want" ] || fail 'the prompt of the panel outside the work tree' "$want" "$got"
+
 # The code changed by Bash before a design.
 {
   call Bash "{\"command\": \"sed -i '' 's|a|b|' $tmp/heredoc/index.html\"}"
