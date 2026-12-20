@@ -17,15 +17,16 @@ name. After that release, craft does not support a person who keeps
 superpowers: no rule of craft names it, and no run checks the two together.
 
 The design step, `skills/product/design.md`: before the first edit of a
-feature, the agent writes a design to `docs/craft/specs/`, and two readers
+feature, the agent writes a design to `docs/craft/specs/`, and readers
 check it. The agent then gives the lists *We decided* and *I decided for
 you*, and goes on. It does not ask the person to approve the design or to
 read it: the person answered the questions of the feature before the
 design, and the readers check what was written (#276). `design.md` holds the
 readers of a design of craft. #477 removes *The spec* of
 `skills/review-loop/spec-and-plan.md`, which reads a design of superpowers,
-with its row in `skills/review-loop/SKILL.md`. In Codex, the reader of a
-design is Claude Code through `claude -p` (ADR 0017).
+with the part of its row in `skills/review-loop/SKILL.md` that names the
+spec. *The plan* stays for #473. In Codex, the reader of a design is Claude
+Code through `claude -p` (ADR 0017).
 
 ## Rests on
 

@@ -296,8 +296,9 @@ hold 10. A new number needs an ADR.
 ## Cross-cutting concerns
 
 - **Three hosts.** A step that one host cannot do names the other way: Codex
-  has no subagent with a model, so it does each such step itself, except the
-  reader of a design, which goes to `claude -p` (ADR 0017). Codex
+  has no subagent with a model, so it does each such step itself. The
+  reader of a design goes to `claude -p` first, and to the session itself
+  last (ADR 0017). Codex
   0.164.0 and later binds the trust of the hooks to every file of the
   plugin. So Codex users trust the hooks again after each release, and the
   release level does not depend on `hooks/`. Claude Code and Codex run every

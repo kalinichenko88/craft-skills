@@ -30,9 +30,10 @@ We will send, in Codex, one reader of a design of `design.md`:
 `claude -p --model fable --tools Read,Grep,Glob`, with the prompt file on
 its input, through `time-limit.sh 1200`. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
-more than the session's; when that fails too, the session reads the design
-itself. Each other step that Codex cannot do as Claude Code does, Codex
-still does itself, unless an ADR names it.
+more than the session's; when that fails too, or the setup has no such
+model, the session reads the design itself. Each other step that Codex
+cannot do as Claude Code does, Codex still does itself, unless an ADR names
+it.
 
 ## Consequences
 
@@ -40,8 +41,8 @@ Good: in Codex too, a model that did not write the design reads it, and with
 Claude Code, one from another vendor.
 
 Bad: the reader spends the person's Claude subscription from a Codex
-session. A sandbox of Codex with no network fails the call, and the
-fallbacks run. No run in Codex has checked the step yet.
+session. The sandbox of Codex can fail the call, as one with no network,
+and then the fallbacks run. No run in Codex has checked the step yet.
 
 ## Invariants
 
