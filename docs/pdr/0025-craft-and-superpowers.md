@@ -28,6 +28,13 @@ with the part of its row in `skills/review-loop/SKILL.md` that names the
 spec. *The plan* stays for #473. In Codex, the reader of a design is Claude
 Code through `claude -p` (ADR 0017).
 
+The steps that craft takes over do not all run on the model of the session.
+The session keeps the design, the plan, each decision and the review; a
+task of the build goes to the cheapest model that can do it, as *Model
+Selection* of `superpowers:subagent-driven-development` says (#475). The
+build of a feature, with a plan or with none, ends with `craft:review-loop`
+(#475).
+
 ## Rests on
 
 - The run of 2026-12-19, `tests/design_eval.sh`, 10 runs of each arm on Opus,
@@ -38,7 +45,8 @@ Code through `claude -p` (ADR 0017).
 - The run of 2026-12-20, the same eval with the trigger of `design.md`, 10
   runs: 10 of 10 wrote the design and sent a reader before the code, and
   none built before the answer. The turn after the answer cost a median of
-  $1.65, against $1.09 with no step.
+  $1.65, against $1.09 with no step. The session wrote the code in 10 of
+  10, and `craft:review-loop` ran after the build in 3 of 10.
 - Each release of superpowers can move a step that a trigger of craft waits
   on: brainstorming 7.0.2 sends its builder check only for a design that it
   sizes as a project, and #568 had to move the readers of craft to each
@@ -48,7 +56,8 @@ Code through `claude -p` (ADR 0017).
   development or systematic debugging, loses craft's support for them
   together. obra/superpowers had 340,646 stars on 2026-12-19: that cost is
   known and taken.
-- The person decided on 2026-12-18.
+- The person decided on 2026-12-18, and on the models and the review on
+  2026-12-20.
 
 ## Revisit when
 
