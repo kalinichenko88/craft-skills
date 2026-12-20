@@ -31,10 +31,11 @@ decides who reads:
 
 1. **In Codex:** there is no Fable subagent, and Codex does not read its
    own design. Send one reader (ADR 0017):
-   `claude -p --model fable --tools Read,Grep,Glob`, with the prompt file on
-   its input, through `time-limit.sh 1200` as *The panel* runs Codex. With
-   no `claude` command, or when it fails, the reader is `codex exec` with a
-   model of the setup that costs more than the session's. When that fails
+   `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`,
+   with the prompt file on its input, through `time-limit.sh 1200` as *The
+   panel* runs Codex. With no `claude` command, or when it fails, the reader
+   is `codex exec` with a model of the setup that costs more than the
+   session's. When that fails
    too, or the setup has no such model, read the design yourself as the
    prompt says, and say so in your next message.
 2. **Else:** send two readers in one message, with this prompt, as *The
@@ -76,4 +77,6 @@ changed design once more, with the same prompt.
 Then do not ask the person to approve the design or to read it: the readers
 did that. Give one short message with the path of the design and its two
 lists, **We decided** and **I decided for you**, and go on with the work in
-the same turn. Commit the design with the first commit of the feature.
+the same turn. The message names no technology that the person left to you
+(*Who chooses the technologies* in `craft:architecture`): the design keeps
+it. Commit the design with the first commit of the feature.

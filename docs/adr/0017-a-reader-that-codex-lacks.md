@@ -16,8 +16,9 @@ the setup that runs.
 
 ## Options considered
 
-- `claude -p` with Fable and read-only tools, then `codex exec` with a model
-  that costs more, then the session itself: chosen, by the person's decision.
+- `claude -p` with Fable, read-only tools and no MCP server, then
+  `codex exec` with a model that costs more, then the session itself:
+  chosen, by the person's decision.
 - The session reads the design itself, as Codex does each other step that
   needs a subagent: the model that wrote the design reads it.
 - `codex exec` with a model that costs more, and no `claude -p`: no reader
@@ -27,8 +28,8 @@ the setup that runs.
 ## Decision
 
 We will send, in Codex, one reader of a design of `design.md`:
-`claude -p --model fable --tools Read,Grep,Glob`, with the prompt file on
-its input, through `time-limit.sh 1200`. With no `claude` command, or when
+`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with
+the prompt file on its input, through `time-limit.sh 1200`. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
 more than the session's; when that fails too, or the setup has no such
 model, the session reads the design itself. Each other step that Codex

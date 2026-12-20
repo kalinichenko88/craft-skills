@@ -59,17 +59,19 @@ got=$(bash "$eval" --count "$tmp/stopped.jsonl" "$tmp/stopped")
 want='STOPPED | code: none | md: docs/specs/x.md (4) | no write of the code | readers: fable 1, codex 1 | skills: none | end: Which kind of reminder do you want?'
 [ "$got" = "$want" ] || fail 'a design, its readers and a question, with no code' "$want" "$got"
 
-# The code in a commit, written by Bash, after a Write of a design.
+# The code in a commit and in a file that git does not track, written by
+# Bash, after a Write of a design.
 tree "$tmp/commit" first
 echo 'notify();' >"$tmp/commit/src/remind.js"
 git -C "$tmp/commit" add .
 git -C "$tmp/commit" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false commit -qm second
+echo 'due();' >"$tmp/commit/src/due.js"
 {
   call Write "{\"file_path\": \"$tmp/commit/docs/plan.md\"}"
   call Edit "{\"file_path\": \"$tmp/commit/index.html\"}"
 } >"$tmp/commit.jsonl"
 got=$(bash "$eval" --count "$tmp/commit.jsonl" "$tmp/commit")
-want='BUILT | code: src/remind.js | md: none | Markdown first | readers: fable 0, codex 0 | skills: none | end: '
+want='BUILT | code: src/due.js src/remind.js | md: none | Markdown first | readers: fable 0, codex 0 | skills: none | end: '
 [ "$got" = "$want" ] || fail 'the code in a commit, after a Markdown file' "$want" "$got"
 
 # A design written by Bash, as in a run of 2026-12-19: its reader counts, and
@@ -125,4 +127,5 @@ got=$(bash "$eval" --sum "$tmp/logs" alone | grep '^alone, turn')
 want='alone, turn 1: built in 0, a design in 0, a reader after the first Markdown file in 0, of 1 runs
 alone, turn 2: built in 1, a design in 1, a reader after the first Markdown file in 1, of 2 runs'
 [ "$got" = "$want" ] || fail 'the sums of each turn' "$want" "$got"
+! bash "$eval" --sum "$tmp/logs" alone >/dev/null || fail 'the exit of the sums with an ERROR turn' 'not 0' 0
 echo 'design_checks_test: ok'
