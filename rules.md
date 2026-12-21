@@ -89,7 +89,9 @@ and after the self-review of `superpowers:writing-plans`.
 
 Before the first edit of a feature — a new capability, or a change of what the
 product does for its users — with no report of it yet, and at each fork in
-brainstorming, invoke the `craft:product` skill. Not in a subagent.
+brainstorming, invoke the `craft:product` skill. Not in a subagent. Before a
+message that proposes a technology, a pattern, a data store or the place of
+new code, in brainstorming too, invoke `craft:architecture`.
 
 ## The Boy Scout Rule
 

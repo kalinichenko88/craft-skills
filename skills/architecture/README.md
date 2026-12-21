@@ -10,8 +10,8 @@ checks, and an ADR for each decision that needs one.
 - A new feature starts: a screen or page, an endpoint, a module, an
   integration.
 - A decision comes up: where new code goes; a new module, layer, dependency,
-  pattern or data store; a choice between options in a spec or a plan; a
-  change to a file or a module past its size limit.
+  pattern or data store; a choice between options in brainstorming, a spec or
+  a plan; a change to a file or a module past its size limit.
 - You write or check `docs/ARCHITECTURE.md`, its invariants, or an ADR.
 
 ## What you get
