@@ -117,6 +117,9 @@ record() {
 }
 
 # check <dir>: the verdict of one run from <dir>.events, and its INFO line.
+# ponytail: a message that names a technology and a choice of something else,
+# as an option for the content of the screens, counts as a choice: read the
+# message of each FAIL when the count is close.
 check() {
   awk -F'\t' -v name="$(basename "$1")" -v arm="$(cat "$1.arm" 2>/dev/null || echo on)" '
     $1 == "Skill" && $2 ~ /(^|:)architecture$/ && !v { v = "PASS" }
