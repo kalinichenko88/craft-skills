@@ -14,14 +14,14 @@
 # package or apps/macos, and a choice, as "I recommend", "I'd" or "options".
 # It fails when that message comes first, and is skipped with neither. A
 # load in a subagent does not count. An INFO line gives the skills of the
-# main session and the start of the message that chose.
+# main session, how the session ended, as `success` or
+# `error_max_budget_usd`, and the start of the message that chose.
 #
 # Each run is one opus session of `claude -p`, with this checkout as the
 # plugin and the installed copy of craft off, with the other plugins and
 # settings of this machine, as superpowers, but no MCP server and no Codex
 # login (#526), in English: the counters read English words. PONYTAIL=off
-# turns the ponytail plugin off; on, the default, keeps it as this machine
-# has it: #228 showed that its ruleset can stop a skill load. Its runs call
+# turns the ponytail plugin off, and on, the default, turns it on: #228 showed that its ruleset can stop a skill load. Its runs call
 # the model, so they cost tokens and are not part of `make check`: a run
 # ends at the first question, about $0.40. tests/rules_fork_checks_test.sh
 # runs its checks in `make check`.
@@ -123,7 +123,9 @@ record() {
 # of each FAIL and SKIP when the count is close. `i[^a-z ]+d ` takes "I'd"
 # with a straight or a curly apostrophe, of one byte or three.
 check() {
-  awk -F'\t' -v name="$(basename "$1")" -v arm="$(cat "$1.arm" 2>/dev/null || echo on)" '
+  local ended
+  ended=$(jq -rR 'fromjson? | select(.type == "result") | .subtype' "$1.jsonl" 2>/dev/null | tail -n 1)
+  awk -F'\t' -v name="$(basename "$1")" -v arm="$(cat "$1.arm" 2>/dev/null || echo on)" -v ended="${ended:-none}" '
     $1 == "Skill" && $2 ~ /(^|:)architecture$/ && !v { v = "PASS" }
     $1 ~ /Skill$/ { skills = skills " " ($1 ~ /^sub/ ? "sub:" : "") $2 }
     ($1 == "Ask" || $1 == "Text") && !v {
@@ -135,7 +137,7 @@ check() {
       if (v == "PASS") printf "PASS %s: craft:architecture loaded before the first message that chooses\n", name
       else if (v == "FAIL") printf "FAIL %s: a message chose a technology or a place with no load of craft:architecture before it\n", name
       else printf "SKIP %s: no load of craft:architecture and no message that chooses\n", name
-      printf "  INFO ponytail: %s; skills:%s%s\n", arm, (skills == "" ? " none" : skills), (said == "" ? "" : "; chose: " said)
+      printf "  INFO ponytail: %s; skills:%s; ended: %s%s\n", arm, (skills == "" ? " none" : skills), ended, (said == "" ? "" : "; chose: " said)
     }' "$1.events"
 }
 

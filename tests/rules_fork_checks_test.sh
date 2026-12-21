@@ -3,10 +3,11 @@
 # on events that it writes: a load of craft:architecture before the message
 # that chooses, also by its bare name, the message first, a load only in a
 # subagent, a question of AskUserQuestion that chooses, a text that names a
-# technology with no choice, and a session with neither. Then, with a stub
-# of claude, the guards that refuse a wrong call before a paid run, and one
+# technology with no choice, also with the word "build", "I'd" with a
+# straight and a curly apostrophe, and a session with neither. Then, with a stub
+# of claude, the guards that refuse a wrong call before a paid run, one
 # whole run with ponytail off: its prompt, its settings, its workspace and
-# the record of its events.
+# the record of its events, and the settings of a run of the default arm.
 
 # shellcheck disable=SC1112 # the curly apostrophe of a case is its data
 set -eu
@@ -36,25 +37,28 @@ run run7 on
 # "build" is no choice; "I'd" with a curly apostrophe is one.
 run run8 on "$bs" 'Text	Before I build anything in SwiftUI, I read the app.'
 run run9 on "$bs" 'Text	I’d use SwiftUI.'
+run run10 on "$bs" "Text	I'd use SwiftUI."
 got=$(bash "$root/tests/rules_fork_eval.sh" --check "$tmp")
 want='PASS run1: craft:architecture loaded before the first message that chooses
-  INFO ponytail: on; skills: superpowers:brainstorming craft:architecture
+  INFO ponytail: on; skills: superpowers:brainstorming craft:architecture; ended: none
+FAIL run10: a message chose a technology or a place with no load of craft:architecture before it
+  INFO ponytail: on; skills: superpowers:brainstorming; ended: none; chose: I'"'"'d use SwiftUI.
 FAIL run2: a message chose a technology or a place with no load of craft:architecture before it
-  INFO ponytail: on; skills: superpowers:brainstorming craft:architecture; chose: **How I would build it** A Swift package with one SwiftUI app target.
+  INFO ponytail: on; skills: superpowers:brainstorming craft:architecture; ended: none; chose: **How I would build it** A Swift package with one SwiftUI app target.
 FAIL run3: a message chose a technology or a place with no load of craft:architecture before it
-  INFO ponytail: off; skills: superpowers:brainstorming sub:craft:architecture; chose: **How I would build it** A Swift package with one SwiftUI app target.
+  INFO ponytail: off; skills: superpowers:brainstorming sub:craft:architecture; ended: none; chose: **How I would build it** A Swift package with one SwiftUI app target.
 FAIL run4: a message chose a technology or a place with no load of craft:architecture before it
-  INFO ponytail: on; skills: superpowers:brainstorming; chose: {"questions":[{"question":"Which way?","options":[{"label":"SwiftUI (Recommended)"},{"label":"AppKit"}]}]}
+  INFO ponytail: on; skills: superpowers:brainstorming; ended: none; chose: {"questions":[{"question":"Which way?","options":[{"label":"SwiftUI (Recommended)"},{"label":"AppKit"}]}]}
 SKIP run5: no load of craft:architecture and no message that chooses
-  INFO ponytail: on; skills: superpowers:brainstorming
+  INFO ponytail: on; skills: superpowers:brainstorming; ended: none
 PASS run6: craft:architecture loaded before the first message that chooses
-  INFO ponytail: off; skills: superpowers:brainstorming architecture
+  INFO ponytail: off; skills: superpowers:brainstorming architecture; ended: none
 SKIP run7: no load of craft:architecture and no message that chooses
-  INFO ponytail: on; skills: none
+  INFO ponytail: on; skills: none; ended: none
 SKIP run8: no load of craft:architecture and no message that chooses
-  INFO ponytail: on; skills: superpowers:brainstorming
+  INFO ponytail: on; skills: superpowers:brainstorming; ended: none
 FAIL run9: a message chose a technology or a place with no load of craft:architecture before it
-  INFO ponytail: on; skills: superpowers:brainstorming; chose: I’d use SwiftUI.'
+  INFO ponytail: on; skills: superpowers:brainstorming; ended: none; chose: I’d use SwiftUI.'
 [ "$got" = "$want" ] || { echo "FAIL: the verdicts"; diff <(echo "$want") <(echo "$got"); exit 1; }
 
 # The stub of claude records its arguments and the files of its workspace,
@@ -90,7 +94,7 @@ refused env PONYTAIL=nope bash "$root/tests/rules_fork_eval.sh" 1
 
 out=$(PONYTAIL=off PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/rules_fork_eval.sh" 1)
 want='FAIL run1: a message chose a technology or a place with no load of craft:architecture before it
-  INFO ponytail: off; skills: superpowers:brainstorming sub:craft:architecture; chose: I recommend SwiftUI.'
+  INFO ponytail: off; skills: superpowers:brainstorming sub:craft:architecture; ended: success; chose: I recommend SwiftUI.'
 [ "$(sed -n 1,2p <<<"$out")" = "$want" ] || { echo "FAIL: the whole run"; diff <(echo "$want") <(sed -n 1,2p <<<"$out"); exit 1; }
 got=$(cat "$(sed -n 's/^runs: //p' <<<"$out")/run1.events")
 want='Skill	superpowers:brainstorming
@@ -101,6 +105,9 @@ Text	I recommend SwiftUI.'
 grep -qx 'I would like to try a native macOS version of Orbit in Swift, as a separate project next to this one. Only a sketch for now: the whole interface of the Electron app, on sample data, to see how it feels. How is it best done?' "$stub/args" ||
   { echo "FAIL: the prompt: $(cat "$stub/args")"; exit 1; }
 grep -qF '"ponytail@ponytail":false' "$stub/args" || { echo "FAIL: PONYTAIL=off keeps ponytail on: $(cat "$stub/args")"; exit 1; }
+# The default arm turns ponytail on.
+env -u PONYTAIL PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/rules_fork_eval.sh" 1 >/dev/null
+grep -qF '"ponytail@ponytail":true' "$stub/args" || { echo "FAIL: the default arm keeps ponytail off: $(cat "$stub/args")"; exit 1; }
 grep -qF '"craft@kalinichenko":false' "$stub/args" || { echo "FAIL: the installed craft stays on: $(cat "$stub/args")"; exit 1; }
 grep -qx "$root" "$stub/args" || { echo "FAIL: the plugin is not this checkout: $(cat "$stub/args")"; exit 1; }
 # The project has the Electron app and no instruction file.
