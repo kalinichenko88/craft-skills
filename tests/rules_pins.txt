@@ -395,10 +395,10 @@ skills/architecture/SKILL.md|`invariants.sh`; a signal is no result, and no word
 skills/architecture/SKILL.md|as it is, also past the limit, and no message to the person names the limit: it decides nothing there
 tests/architecture_eval.sh|"language":"English"
 
-# Claude Code reads AGENTS.md only when no CLAUDE.md is in the session's
-# folder or above it. A line that a skill adds to the project's CLAUDE.md
-# made a new CLAUDE.md in a project with only AGENTS.md, and from the next
-# session Claude Code read none of the rules of AGENTS.md (#613).
-skills/architecture/first-file.md|A project with an `AGENTS.md` and no `CLAUDE.md`, at the root or in `.claude/`, gets each line of this file in its `AGENTS.md` alone: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`.
-skills/product/store.md|A project with an `AGENTS.md` and no `CLAUDE.md`, at the root or in `.claude/`, gets it in its `AGENTS.md`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`.
-skills/debt/instructions-lens.md|and an `AGENTS.md` only when no `CLAUDE.md` is in the session's folder or above it
+# Claude Code reads the AGENTS.md of a folder only when that folder holds no
+# CLAUDE.md. A line that a skill adds to the project's CLAUDE.md makes a new
+# CLAUDE.md in a project with only AGENTS.md, and from the next session
+# Claude Code reads none of the rules of AGENTS.md (#613).
+skills/architecture/first-file.md|1. its `AGENTS.md`, when the project has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
+skills/product/store.md|1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
+skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`

@@ -297,9 +297,9 @@ names the places of each finding, by path and heading, after its first
 line and in place of the rows of `measure.sh`. Its `## The split`
 gives the fix that the readers name for each finding, by step 4 of
 `instructions-lens.md`. No fix of a repeat or a contradiction takes a rule
-from a host, by the reads of each host in its step 3. So the text stays in
-a file that the host reads, or the root file of the host gets the line that
-points to the architecture file, as `first-file.md` of
+from a host, by the reads of each host in step 3 of that file. So the text
+stays in a file that the host reads, or the root file of the host gets the
+line that points to the architecture file, as `first-file.md` of
 `craft:architecture` gives it. Its `## The order`
 names the files whose citations the fix corrects, and puts each
 contradiction that a person must choose into a step of its own: when the

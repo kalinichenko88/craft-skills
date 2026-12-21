@@ -20,10 +20,10 @@ no file, and run no code of the project.
      repeats nothing. Two files that no one host reads both repeat nothing
      between them, as the root `CLAUDE.md` or `.claude/CLAUDE.md` and the
      root `AGENTS.md`, or the `CLAUDE.md` and the `AGENTS.md` of one folder:
-     Claude Code reads the `CLAUDE.md` files and `.claude/rules/`, and an
-     `AGENTS.md` only when no `CLAUDE.md` is in the session's folder or
-     above it; Codex reads the `AGENTS.md` files and each file that they
-     send it to. When the
+     Claude Code reads the `CLAUDE.md` files and `.claude/rules/`, and the
+     `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`,
+     `.claude/CLAUDE.md` or `CLAUDE.local.md`; Codex reads the `AGENTS.md`
+     files and each file that they send it to. When the
      other file of such a pair holds the same text, a finding on one of them
      names both.
    - **Contradiction.** Two texts that give different rules or facts for one
