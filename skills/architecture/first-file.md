@@ -4,13 +4,18 @@
 
 At the first decision moment of a session, in a project with no
 `docs/ARCHITECTURE.md` and no `ARCHITECTURE.md` at the root, offer to write
-one. Make no offer when the project's `CLAUDE.md` says "This project keeps no
-`docs/ARCHITECTURE.md`."
+one. Make no offer when the project's `CLAUDE.md` or `AGENTS.md` says "This
+project keeps no `docs/ARCHITECTURE.md`."
 
 - Write nothing without a yes.
 - After a no, do not offer again in that session, and ask whether to add one
-  line to the project's `CLAUDE.md`: "This project keeps no
+  line to the project's instruction file: "This project keeps no
   `docs/ARCHITECTURE.md`." With that line, later sessions do not offer it.
+  For each line of this file, the instruction file is the first that holds:
+  1. its `AGENTS.md`, when the project has one and no `CLAUDE.md`, neither
+     at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from
+     reading `AGENTS.md`;
+  2. its `CLAUDE.md`.
 - A yes in the middle of a feature puts the new file and its moves into
   their own commit on the current branch, with no change of the feature in
   it. Commits that already exist stay as they are.
@@ -63,8 +68,9 @@ one. Make no offer when the project's `CLAUDE.md` says "This project keeps no
    keeps everywhere differs from a rule of a conventions skill, so that the
    ADR records the choice and names the convention that it replaces.
 
-Then offer the line for the project's `CLAUDE.md` and `AGENTS.md`, and write
-it only after a yes: a link to the file and one line, with the file's own
+Then offer the line for the project's instruction file (*The offer*) and its
+`AGENTS.md`, and write it only after a yes: a link to the file and one line,
+with the file's own
 path, as `ARCHITECTURE.md` when it is at the root:
 
 > Before a spec, a plan or the first edit of a new feature, read

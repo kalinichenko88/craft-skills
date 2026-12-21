@@ -242,8 +242,8 @@ the step.
 
 With no architecture file and no ADR folder, the step does not run. Then the
 summary says once per pull request that `craft:architecture` can
-write the first file, unless the project's `CLAUDE.md` says "This project
-keeps no `docs/ARCHITECTURE.md`."
+write the first file, unless the project's `CLAUDE.md` or `AGENTS.md` says
+"This project keeps no `docs/ARCHITECTURE.md`."
 
 ### Fixes from other places
 

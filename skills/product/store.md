@@ -152,7 +152,11 @@ no `PRODUCT.md`."
 
 - Write nothing without a yes.
 - After a no, do not offer again in that session, and ask whether to add
-  that line to the project's `CLAUDE.md`.
+  that line to the first of these that holds:
+  1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither
+     at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from
+     reading `AGENTS.md`;
+  2. the project's `CLAUDE.md`.
 - A first `PRODUCT.md` holds only what the person confirms. Its open
   questions and its first PDRs come from decisions that the person names.
 

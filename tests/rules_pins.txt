@@ -394,3 +394,11 @@ skills/product/reader.md|Where the code goes, and how its files and modules are 
 skills/architecture/SKILL.md|`invariants.sh`; a signal is no result, and no word of it goes to the person: step 4 decides on its path
 skills/architecture/SKILL.md|as it is, also past the limit, and no message to the person names the limit: it decides nothing there
 tests/architecture_eval.sh|"language":"English"
+
+# Claude Code reads the AGENTS.md of a folder only when that folder holds no
+# CLAUDE.md. A line that a skill adds to the project's CLAUDE.md makes a new
+# CLAUDE.md in a project with only AGENTS.md, and from the next session
+# Claude Code reads none of the rules of AGENTS.md (#613).
+skills/architecture/first-file.md|1. its `AGENTS.md`, when the project has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
+skills/product/store.md|1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
+skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
