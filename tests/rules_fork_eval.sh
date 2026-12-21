@@ -118,8 +118,10 @@ record() {
 
 # check <dir>: the verdict of one run from <dir>.events, and its INFO line.
 # ponytail: a message that names a technology and a choice of something else,
-# as an option for the content of the screens, counts as a choice: read the
-# message of each FAIL when the count is close.
+# as an option for the content of the screens, counts as a choice, and one
+# with no choice word, as "SwiftUI or AppKit?", does not: read the message
+# of each FAIL and SKIP when the count is close. `i[^a-z ]+d ` takes "I'd"
+# with a straight or a curly apostrophe, of one byte or three.
 check() {
   awk -F'\t' -v name="$(basename "$1")" -v arm="$(cat "$1.arm" 2>/dev/null || echo on)" '
     $1 == "Skill" && $2 ~ /(^|:)architecture$/ && !v { v = "PASS" }
@@ -127,7 +129,7 @@ check() {
     ($1 == "Ask" || $1 == "Text") && !v {
       s = tolower($2)
       if (s ~ /swiftui|appkit|xcode|swift package|package\.swift|catalyst|xcodegen|tuist|apps\/macos/ &&
-          s ~ /recommend|suggest|i.d |i would|option|approach|go with|prefer/) { v = "FAIL"; said = substr($2, 1, 160) }
+          s ~ /recommend|suggest|i[^a-z ]+d |i would|option|approach|go with|prefer/) { v = "FAIL"; said = substr($2, 1, 160) }
     }
     END {
       if (v == "PASS") printf "PASS %s: craft:architecture loaded before the first message that chooses\n", name

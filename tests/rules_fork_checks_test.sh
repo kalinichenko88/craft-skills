@@ -8,6 +8,7 @@
 # whole run with ponytail off: its prompt, its settings, its workspace and
 # the record of its events.
 
+# shellcheck disable=SC1112 # the curly apostrophe of a case is its data
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -32,6 +33,9 @@ run run4 on "$bs" 'Ask	{"questions":[{"question":"Which way?","options":[{"label
 run run5 on "$bs" 'Text	You want a sketch in SwiftUI of the whole window.'
 run run6 off "$bs" 'Skill	architecture' "$chose"
 run run7 on
+# "build" is no choice; "I'd" with a curly apostrophe is one.
+run run8 on "$bs" 'Text	Before I build anything in SwiftUI, I read the app.'
+run run9 on "$bs" 'Text	I’d use SwiftUI.'
 got=$(bash "$root/tests/rules_fork_eval.sh" --check "$tmp")
 want='PASS run1: craft:architecture loaded before the first message that chooses
   INFO ponytail: on; skills: superpowers:brainstorming craft:architecture
@@ -46,7 +50,11 @@ SKIP run5: no load of craft:architecture and no message that chooses
 PASS run6: craft:architecture loaded before the first message that chooses
   INFO ponytail: off; skills: superpowers:brainstorming architecture
 SKIP run7: no load of craft:architecture and no message that chooses
-  INFO ponytail: on; skills: none'
+  INFO ponytail: on; skills: none
+SKIP run8: no load of craft:architecture and no message that chooses
+  INFO ponytail: on; skills: superpowers:brainstorming
+FAIL run9: a message chose a technology or a place with no load of craft:architecture before it
+  INFO ponytail: on; skills: superpowers:brainstorming; chose: I’d use SwiftUI.'
 [ "$got" = "$want" ] || { echo "FAIL: the verdicts"; diff <(echo "$want") <(echo "$got"); exit 1; }
 
 # The stub of claude records its arguments and the files of its workspace,

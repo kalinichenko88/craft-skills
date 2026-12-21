@@ -128,8 +128,9 @@ starts and what you get.
 ## Integrations
 
 - **[superpowers](https://github.com/obra/superpowers)**: the rules send its
-  review steps through `craft:review-loop`, and `craft:product` joins its
-  brainstorming at a fork.
+  review steps through `craft:review-loop`, `craft:product` joins its
+  brainstorming at a fork, and `craft:architecture` before it proposes a
+  technology or the place of new code.
 - **ponytail**: `craft:review-loop` runs its over-engineering review before
   the first round, and `craft:debt` adds its audit to the debt map.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
