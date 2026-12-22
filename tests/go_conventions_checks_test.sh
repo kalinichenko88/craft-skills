@@ -309,21 +309,30 @@ grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/servic
 rm -rf "$logs"
 [ ! -s "$stub/start-service-1" ] || fail 'a session of service started in a folder with files' "$(cat "$stub/start-service-1")"
 
-# A session of client starts in a copy of the reference service, and the
-# judge of its run reads only go.mod, the one file that the stub changes.
-echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/client-negative/NEGATIVE"
-live TASK=client -- 1
-[ "$(ls -A "$fixtures/reference")" = "$(cat "$stub/start-client-1" 2>&1)" ] ||
-  fail 'a session of client did not start in a copy of reference/' "$out"
-[ "$(grep -x '== .*' "$stub/system")" = '== go.mod' ] ||
-  fail 'the judge of a client run reads other files than the one that the run changed' "$(grep -x '== .*' "$stub/system")"
-rm -rf "$logs"
+# A session of client and of release starts in a copy of the reference
+# service, and the judge of its run reads only go.mod, the one file that the
+# stub changes.
+for task in client release; do
+  echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/$task-negative/NEGATIVE"
+  live TASK="$task" -- 1
+  [ "$(ls -A "$fixtures/reference")" = "$(cat "$stub/start-$task-1" 2>&1)" ] ||
+    fail "a session of $task did not start in a copy of reference/" "$out"
+  [ "$(grep -x '== .*' "$stub/system")" = '== go.mod' ] ||
+    fail "the judge of a $task run reads other files than the one that the run changed" "$(grep -x '== .*' "$stub/system")"
+  rm -rf "$logs"
+done
 
-for task in client library; do # the check stops at judge/<task>-positive with NEGATIVE in it
+# The check stops at judge/<task>-positive with NEGATIVE in it. The judge of
+# the release positive reads the files that differ from reference/ alone.
+for task in client library release; do
   echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
   live TASK="$task" -- 1
   [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq "$(batches "$task")" ] ||
     fail "the check of $task does not read judge/$task-positive" "$out"
+  if [ "$task" = release ] && { ! grep -qx '== Dockerfile' "$stub/system" || ! grep -qx '== main.go' "$stub/system" ||
+    grep -qx '== internal/sqlite/store.go' "$stub/system"; }; then
+    fail 'the judge of the release positive does not read the files that differ from reference/ alone' "$(grep -x '== .*' "$stub/system")"
+  fi
   rm -rf "$logs" "$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
 done
 

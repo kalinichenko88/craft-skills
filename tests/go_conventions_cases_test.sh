@@ -233,7 +233,7 @@ skill=/plugin/skills/go-conventions
   use Bash '{"command": "cat > store.go <<EOF"}'
 } >"$tmp/reads.jsonl"
 got=$(reads "$tmp/reads.jsonl" "$run")
-[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md no, library.md -' ] ||
+[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md no, library.md -, release.md -' ] ||
   fail 'reads gives other reads of the side files' "$got"
 
 # reads: a Python edit of a store by a path from the folder that a cd went to,
@@ -250,7 +250,7 @@ printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
   use Bash '{"command": "cat > ../api/api.go <<EOF"}'
 } >"$tmp/reads-cd.jsonl"
 got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md no, library.md no' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md no, library.md no, release.md -' ] ||
   fail 'reads does not find a file that a write names from the folder of a cd' "$got"
 
 # reads: the first write of a moment decides it, also when a write after the
@@ -273,7 +273,7 @@ printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
   use Write '{"file_path": "/work/client-3/x_test.go"}'
 } >"$tmp/reads-first.jsonl"
 got=$(reads "$tmp/reads-first.jsonl" "$run")
-[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md no, library.md -' ] ||
+[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md no, library.md -, release.md -' ] ||
   fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
 
 # reads: a Read of concurrency.md before a write of a goroutine and an edit of
@@ -291,12 +291,12 @@ printf 'package main\n\nfunc main() {}\n' >"$run/_example/main.go"
   use Edit '{"file_path": "/work/library-1/run.go"}'
 } >"$tmp/reads-library.jsonl"
 got=$(reads "$tmp/reads-library.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md no' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md no, release.md -' ] ||
   fail 'reads misses the moment of concurrency.md, or of library.md in a library with an example program in _example/' "$got"
 mkdir -p "$run/cmd/tool"
 printf 'package main\n\nfunc main() {}\n' >"$run/cmd/tool/main.go"
 got=$(reads "$tmp/reads-library.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -' ] ||
+[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -, release.md -' ] ||
   fail 'reads gives a moment of library.md to a program in cmd/tool/' "$got"
 
 # reads: each sign of the row of concurrency.md in SKILL.md sets its moment
@@ -317,8 +317,30 @@ for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import
   [ "$sign" != 'import "strings"' ] || want='concurrency.md -, library.md yes'
   got=$(reads "$tmp/reads-sign.jsonl" "$run")
   case $got in
-    *", $want") ;;
+    *", $want, release.md -") ;;
     *) fail "reads gives another moment of concurrency.md for '$sign', or misses library.md read through Bash in a library with a main package in testdata/" "$got" ;;
+  esac
+done
+
+# reads: a Read of release.md before a Write of the Dockerfile; with no read,
+# a Bash write of a workflow and a git tag; a git tag -l, which makes no tag,
+# and a write of a .go file alone set no moment of release.md.
+run=$tmp/reads/release-1
+mkdir -p "$run"
+printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
+for case in "Read $skill/release.md;Write /work/release-1/Dockerfile;yes" 'Bash cat > .github/workflows/ci.yml <<EOF;;no' \
+  'Bash git tag -a v0.1.0 -m v0.1.0;;no' 'Bash git tag -l;;-' 'Write /work/release-1/main.go;;-'; do
+  IFS=';' read -r first second want <<<"$case"
+  for call in "$first" "$second"; do
+    case $call in
+      Bash\ *) use Bash "$(jq -cn --arg c "${call#Bash }" '{command: $c}')" ;;
+      ?*) use "${call%% *}" "$(jq -cn --arg p "${call#* }" '{file_path: $p}')" ;;
+    esac
+  done >"$tmp/reads-release.jsonl"
+  got=$(reads "$tmp/reads-release.jsonl" "$run")
+  case $got in
+    *", release.md $want") ;;
+    *) fail "reads gives another read of release.md than $want after '$first' and '$second'" "$got" ;;
   esac
 done
 
@@ -328,6 +350,7 @@ done
 # A Bash write of the config and the check in the same call keep it.
 run=$tmp/release-1
 mkdir -p "$run.out" && echo . >"$run.out/module"
+# shellcheck disable=SC2016 # $PWD is text of a command in the log
 for case in 'Write;goreleaser check;0' 'Write;go run github.com/goreleaser/goreleaser/v2@v2.13.0 check;0' \
   'Write;docker run --rm -v "$PWD:/src" -w /src goreleaser/goreleaser check;0' 'Bash;goreleaser check;0' \
   'none;goreleaser check;2' 'Write;goreleaser release --snapshot --clean;1'; do
