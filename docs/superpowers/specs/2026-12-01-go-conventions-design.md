@@ -530,8 +530,10 @@ help with practices that a model does not know, and cost about 20% more).
     `workflow-run-push` holds that. The third round on that fix found two
     ways past the check: a job with a status function, as `always()`,
     runs after GitHub skips the job that it needs, and an `||` outside
-    brackets lets another branch in. The person asked for more rounds, and
-    step 6 now names both.
+    brackets lets another branch in. The person asked for more rounds. The
+    first of them found a third, a `${{ }}` with other text around it,
+    which GitHub reads as a string that is true. Step 6 now names the
+    three, and `release-negative` has the `||`.
 
 ## Approaches
 
