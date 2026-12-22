@@ -532,8 +532,12 @@ help with practices that a model does not know, and cost about 20% more).
     runs after GitHub skips the job that it needs, and an `||` outside
     brackets lets another branch in. The person asked for more rounds. The
     first of them found a third, a `${{ }}` with other text around it,
-    which GitHub reads as a string that is true. Step 6 now names the
-    three, and `release-negative` has the `||`.
+    which GitHub reads as a string that is true, and the second found more
+    forms of the first two. So each job, also one that needs another, now
+    checks the event in its own condition, in one form with no `${{ }}`
+    (my call). The second job of each `docker` workflow of the runs with
+    the text breaks that form, though it is safe, and in `release-negative`
+    the job `tag` has `always()`.
 
 ## Approaches
 
