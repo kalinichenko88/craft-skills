@@ -123,7 +123,7 @@ module too: the text that the flows are checked against.
 
 | Module | Folder | Its test, fixtures and pictures |
 | --- | --- | --- |
-| rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_ci_eval.sh` and `tests/rules_ci_checks_test.sh`, whether a fix of the project's own check gets a test of that check (#549), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/`, `tests/fixtures/rules_ci/` |
+| rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_ci_eval.sh` and `tests/rules_ci_checks_test.sh`, whether a fix of the project's own check gets a test of that check (#549), `tests/rules_fork_eval.sh` and `tests/rules_fork_checks_test.sh`, whether `craft:architecture` loads before brainstorming chooses a technology or the place of new code (#616), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/`, `tests/fixtures/rules_ci/` |
 | github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
 | roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/roadmap_lanes_eval.sh`, `tests/roadmap_lanes_checks_test.sh`, `tests/fixtures/roadmap/`, `docs/roadmap/` |
 | review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/superpowers_eval.sh`, which runs the spec check with the superpowers plugin of the machine (#471), `tests/superpowers_checks_test.sh`, the test of its count, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
@@ -147,8 +147,8 @@ that another module names. One skill uses another by its name,
 a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
-**Direction in text.** `rules.md` names github, product, roadmap,
-review-loop, typescript-conventions and react-conventions. architecture
+**Direction in text.** `rules.md` names architecture, github, product,
+roadmap, review-loop, typescript-conventions and react-conventions. architecture
 names debt, github, product, roadmap and react-conventions. debt names
 architecture, github, roadmap and review-loop. review-loop names
 architecture, debt, github, product, typescript-conventions,
