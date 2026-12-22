@@ -527,7 +527,7 @@ help with practices that a model does not know, and cost about 20% more).
     branch named `main` could push its image. By a parse of the 13 such
     workflows of the runs with the text, 3 of them `release`, each job
     checked the event or needed a job that checked it, and the line
-    `workflow-run-push` holds that. The third round on that fix found two
+    `workflow-run-push` held that then. The third round on that fix found two
     ways past the check: a job with a status function, as `always()`,
     runs after GitHub skips the job that it needs, and an `||` outside
     brackets lets another branch in. The person asked for more rounds. The
@@ -535,9 +535,10 @@ help with practices that a model does not know, and cost about 20% more).
     which GitHub reads as a string that is true, and the second found more
     forms of the first two. So each job, also one that needs another, now
     checks the event in its own condition, in one form with no `${{ }}`
-    (my call). The second job of each `docker` workflow of the runs with
-    the text breaks that form, though it is safe, and in `release-negative`
-    the job `tag` has `always()`.
+    (my call). Each of the 23 jobs of the 13 such workflows of the runs
+    with the text breaks that form, though each is safe: the check of the
+    event is not first, or the job only needs a guarded job. In
+    `release-negative`, the job `tag` has `always()`.
 
 ## Approaches
 

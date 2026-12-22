@@ -496,16 +496,17 @@ parse of the workflows, in each of the 13 workflows on `workflow_run` of the
 runs with the text, each job checked the event or needed a job that checked
 it, and no run of the base had that trigger. Each job of a workflow on
 `workflow_run` now checks the event in its own condition, in one form, as
-the rounds that the person asked for found more and more ways past an
-exception for a job that needs a guarded one: a status function, as
-`always()`, an `||` outside brackets, and a `${{ }}` with other text around
-it. The second job of each of the 10 `docker` workflows of the runs with the
-text, which only needs the guarded first job, breaks that form, though it is
-safe. In `release-negative`, the job `tag` has `always()`. Step 1 of ADR
-0009 does not stop a security hole. Of the lines of `SKILL.md` that
-`release` meets, `lint-show-all` broke in 1 run with the text,
-`docker-mod-layer` in 1 run of the base, and the others in none. Each of the
-8 `kept` lines of the list of pull request 5 broke in no run with the text.
+the rounds that the person asked for found more and more ways past the
+check: a status function, as `always()`, in a job that needs the guarded
+one, an `||` outside brackets, and a `${{ }}` with other text around it.
+Each of the 23 jobs of the 13 workflows on `workflow_run` of the runs with
+the text breaks that form, though each is safe: the check of the event is
+not first, or the job only needs a guarded job. In `release-negative`, the
+job `tag` has `always()`. Step 1 of ADR 0009 does not stop a security hole.
+Of the lines of `SKILL.md` that `release` meets, `lint-show-all` broke in 1
+run with the text, `docker-mod-layer` in 1 run of the base, and the others
+in none. Each of the 8 `kept` lines of the list of pull request 5 broke in
+no run with the text.
 
 Of the lines of the inventory, 155 now have the result `kept`, with no
 sentence: no task broke them in 3 of 10 runs with the text of their stage.
