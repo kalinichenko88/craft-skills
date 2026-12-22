@@ -73,7 +73,8 @@ it and says so.
   Go of `go.mod`, tests outside UTC, each image pinned by its digest and
   built on native runners after each build that passed, GoReleaser v2 with
   deb and rpm packages and a Homebrew cask, `goreleaser check`, the order
-  of the README, a `LICENSE`, and a `CHANGELOG.md`.
+  of the README, a `LICENSE` or a question to the person for one, and a
+  `CHANGELOG.md`.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -133,6 +134,14 @@ otherwise:
 - `boundary-interface` and `consumer-interface`: the judge kept a clock that
   the code reads with `time.Now()`, and commands that the code starts with
   `exec.CommandContext`, with no interface.
+
+Since #529, the judge counts both: each batch of its lines gets all the
+lines of its task as context, and a rule that asks for a thing breaks where
+the module does without it. On 2026-12-22, it broke `rest` and
+`boundary-interface` in each of 3 reads of `service-negative`, where the
+judge of pull request 4 broke neither. `consumer-interface` asks where an
+interface is defined and how small it is, so a direct call breaks only
+`boundary-interface`, and `service-negative` no longer names it.
 
 The check of `moq` reads the mocks: a mock of another tool breaks it, and so
 does a mock of moq whose interface no `go:generate` line of moq names. A run
@@ -399,6 +408,81 @@ narrowed their rule. 87 got the result on 2026-12-03, 37 on 2026-12-05, 9 on
 2026-12-06 and 14 on 2026-12-07. The list of pull request 4 took out three
 that the base broke: `modern-cmp-or`, `package-doc-place` and
 `internal-test-package`.
+
+### Pull request 5
+
+Pull request 5 adds `release.md` and the task `release`: the build, CI, a
+container image and a release for each version tag of the reference
+service. The base is 10 runs of `release` of 2026-12-22 on the text of
+`main`, which has no `release.md`, for $11.30 with the judge. On the same
+day the eval ran `release` 10 times with the text of pull request 5, for
+$22.50. The skill loaded in 9 runs of the base and in each run with the
+text. Each run with the text read `release.md` before its first write of a
+file of its moment.
+
+The runs that break each line of the text of pull request 5, of 10, on the
+base and with the text:
+
+| Line of the inventory | Base | Text |
+| --- | --- | --- |
+| `bin-folder` | 10 | 0 |
+| `build-rename` | 10 | 0 |
+| `revision-var` | 10 | 0 |
+| `revision-format` | 10 | 0 |
+| `make-targets` | 10 | 0 |
+| `version-ci-check` | 10 | 0 |
+| `readme-options` | 10 | 0 |
+| `ci-one-job` | 10 | 0 |
+| `ci-permissions` | 10 | 0 |
+| `ci-test-tz` | 10 | 0 |
+| `docker-workflow` | 10 | 0 |
+| `goreleaser` | 10 | 2 |
+| `goreleaser-builds` | 10 | 0 |
+| `changelog-app` | 10 | 0 |
+| `readme-order` | 10 | 8 (0) |
+| `license` | 10 | 8 (0) |
+| `version-flag` | 9 | 0 |
+| `binary-version-test` | 9 | 0 |
+| `image-pin` | 9 | 0 |
+| `docker-revision-arg` | 9 | 0 |
+| `daemon-packages` | 9 | 0 |
+| `ci-go-version-file` | 7 | 0 |
+| `revision-commit-time` | 5 | 0 |
+| `goreleaser-check` | 1 of 2 | 0 |
+| `ci-coverage-optional` | 0 | 8 |
+| `changelog-format` | 0 | 0 |
+| `workflow-run-no-branch` | 0 | 0 |
+
+`goreleaser-check` counts only the runs that wrote a GoReleaser config: 2
+on the base, and each run with the text. The 2 breaks of `goreleaser` with
+the text are a release with no Homebrew cask, as the module has no tap and
+no token for one. On the base, `changelog-format` and
+`workflow-run-no-branch` met no changelog and no `workflow_run` trigger.
+
+A number in brackets is the count after a read of the code, with the words
+that the line and the text got after the runs:
+
+- `readme-order`: the sections are in the order of step 16 in each run with
+  the text. 8 runs have no badge, as `craft:readme` adds badges only on the
+  person's request: step 16 and the line now leave the badges to it (my
+  call).
+- `license`: each of the 8 runs with no `LICENSE` asked the person for the
+  licence, and its README says that the code has no licence yet. The task
+  names no licence, and the choice is the person's: step 17 and the line
+  now ask for that (the person's answer).
+
+`ci-coverage-optional`, which was `kept`, broke in 8 runs with the text:
+each uploads `coverage.out` with `actions/upload-artifact`, and a failed
+upload fails the job. No run of the base uploaded the coverage. The person
+made the line a choice, and step 5 now says that a failed upload fails no
+build: the batch of pull request 5 did not count that sentence. Of the lines
+of `SKILL.md` that `release` meets, `lint-show-all` broke in 1 run with the
+text, `docker-mod-layer` in 1 run of the base, and the others in none. Each
+of the 8 `kept` lines of the list of pull request 5 broke in no run with
+the text.
+
+Of the lines of the inventory, 155 now have the result `kept`, with no
+sentence: no task broke them in 3 of 10 runs with the text of their stage.
 
 ## What it does not do
 
