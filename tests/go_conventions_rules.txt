@@ -24,7 +24,7 @@ go-flags	choice	SKILL.md	script:go-flags	service,cli	text	A program with setting
 lgr	choice	SKILL.md	script:lgr	service	text	A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
 no-logger	choice	SKILL.md	script:no-logger	cli	text	A CLI tool imports no logger, not even the standard `log`: its result goes to stdout, and its messages and errors go to stderr.
 routegroup	choice	SKILL.md	script:routegroup	service	text	A service with routes uses github.com/go-pkgz/routegroup over http.ServeMux.
-rest	choice	SKILL.md	judge	service	text	A service takes its middleware, the access log too, from github.com/go-pkgz/rest.
+rest	choice	SKILL.md	judge	service	text	A service has an access log, and takes it and its other middleware from github.com/go-pkgz/rest.
 no-vendor	choice	SKILL.md	script:no-vendor	service,client,cli,library,release	text	The module has no vendor/ folder.
 ci-mod-cache	choice	SKILL.md	judge	release	text	CI caches the modules through actions/setup-go.
 docker-mod-layer	choice	SKILL.md	judge	release	text	A Dockerfile downloads the modules in a layer of their own.
@@ -126,7 +126,7 @@ edge-through-ports	open	structure.md	judge	service,client	kept 10/10 service 202
 orchestration-bounds	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	The orchestration imports no adapter, reads no flag and never writes to os.Stdout.
 no-forwarding-layer	open	structure.md	judge	service,client	kept 10/10 service 2026-12-03	The handlers of a CRUD service call the store interface, and an orchestration layer comes only with real rules, never to pass calls on.
 consumer-interface	choice	SKILL.md	judge	service,client,cli,library	text	Each consumer defines its own interface for a dependency, limited to the methods it needs, unless one package provides several implementations beside their interface.
-boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, the start of a process or the clock, gets an interface, not a function value, and pure functions and values get none.
+boundary-interface	choice	SKILL.md	judge	service,client,cli	text	Each dependency across a boundary, as a store, an external API, the start of a process as exec.CommandContext, or the clock as time.Now(), is called through an interface, not a function value; a direct call in the code that needs it breaks the rule, and a nil interface that falls back to the real call keeps it. Pure functions and values get none.
 real-dependency-test	choice	SKILL.md	judge	service,client,cli	text	The dependency itself is tested for real, as SQLite in a temporary folder or a server of httptest.
 small-port	open	structure.md	judge	service,client,cli	kept 8/10 service 2026-12-03	An interface has few methods, one to three as a rule.
 port-name	open	structure.md	judge	service,client,cli	kept 10/10 service 2026-12-03	An interface has the name of its role, as Store, Runner or Clock.

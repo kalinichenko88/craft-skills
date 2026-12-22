@@ -818,8 +818,11 @@ prints, for each line, the runs that break it, of the runs with a result.
 
 ### The judge
 
-As the judge of `tests/writing_eval.sh`: Opus with no tools, one call for each
-run. Its prompt holds the `judge` lines of the task with their ids, and the
+As the judge of `tests/writing_eval.sh`: Opus with no tools. It reads the
+`judge` lines of the task in batches of 40, one call for each batch, as in
+one call with all the lines it missed breaks that it found in a call with
+those lines alone (#529). The prompt of a call holds the lines of its batch
+with their ids, and its system prompt, the same in each call, the
 text of each file that the run wrote or changed, except `go.sum` and binary
 files (my call): the `.go` files, `go.mod` and the Makefile, and for `release`
 also the workflow, the Dockerfile, the GoReleaser config and the README. It
@@ -853,7 +856,7 @@ line of the log. The person sees the price before the batches of 10.
 
 ### In `make check`
 
-Two tests run in `make check`, and both source
+Three tests run in `make check`, and each sources
 `tests/go_conventions_harness.sh`: the setup, `fail`, and the stub `claude`,
 `go` and `golangci-lint`.
 
@@ -870,6 +873,8 @@ Two tests run in `make check`, and both source
 
 `tests/go_conventions_cases_test.sh` runs the checks on changed copies of
 the recorded runs, for the cases of a check that no recorded run gives.
+`tests/go_conventions_judge_test.sh` runs the judge with the stub `claude`:
+its batches, its system prompt and a reply with no verdicts list (#529).
 
 ## The stages
 

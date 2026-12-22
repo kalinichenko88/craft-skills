@@ -4,10 +4,11 @@
 # not end in _test.sh, so make test does not run it alone.
 #
 # It sets root, fixtures and tmp, removes tmp at exit, and sources the checks
-# of tests/go_conventions_checks.sh and the reads of the log of
-# tests/go_conventions_log.sh. It defines fail, and stubs, which writes the
-# stub claude, go and golangci-lint of the live arm of the eval into a folder,
-# so that no model and no Go runs.
+# of tests/go_conventions_checks.sh, the reads of the log of
+# tests/go_conventions_log.sh and the judge of tests/go_conventions_judge.sh.
+# It defines fail, and stubs, which writes the stub claude, go and
+# golangci-lint of the live arm of the eval into a folder, so that no model
+# and no Go runs.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck disable=SC2034 # the tests read fixtures
@@ -21,6 +22,11 @@ fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
 . "$root/tests/go_conventions_checks.sh"
 # shellcheck source=tests/go_conventions_log.sh
 . "$root/tests/go_conventions_log.sh"
+# shellcheck source=tests/go_conventions_judge.sh
+. "$root/tests/go_conventions_judge.sh"
+
+# batches <task>: the count of the calls of the judge on a sample of <task>.
+batches() { echo $((($(lines "$1" | wc -l) + judge_batch - 1) / judge_batch)); }
 
 # stubs <folder>: writes into <folder> the stub claude, the stub go, and
 # golangci-lint, a copy of go, each of which says what it does, and bin/gofmt,
@@ -34,10 +40,13 @@ stubs() {
 # tools.log, lists the files of its folder in start-<task>-<n>, keeps its
 # stdin in ask-<task>-<n>, writes a module at the root of
 # each run but run 2, and an empty config of golangci-lint at the root of run
-# 1, and ends run 3 in an error. On a judge prompt, it keeps the prompt in
-# prompt and its arguments in args, each as bash quotes it, and answers
-# STUB_JUDGE, or keeps each line of the prompt, but breaks each one when a
-# file of the prompt is NEGATIVE, in a result with a cost.
+# 1, and ends run 3 in an error. On a judge call, it adds its prompt to
+# prompt, its arguments, one a line, to all-args, and the checksum of its
+# system prompt file to systems; it keeps its arguments in args, each as bash
+# quotes it, and its system prompt in system. It answers STUB_JUDGE, or
+# {"claims": []} at the call STUB_JUDGE_BAD, or keeps each line of the
+# prompt, but breaks each one when a file of the system prompt is NEGATIVE,
+# in a result with a cost.
 # shellcheck disable=SC2016 # the $ of jq programs
 d=$(dirname "$0") n=${PWD##*-}
 echo >>"$d/called"
@@ -49,11 +58,16 @@ if [[ $* == *stream-json* ]]; then
   [ "$n" != 1 ] || touch .golangci.yml
   exec jq -cn --argjson e "$([ "$n" = 3 ] && echo true || echo false)" '{type: "result", is_error: $e, result: "a stub reply", total_cost_usd: 1}'
 fi
-cat >"$d/prompt"
+cat >"$d/last"
+cat "$d/last" >>"$d/prompt"
 printf '%q ' "$@" >"$d/args"
-k=$(grep -qx '== NEGATIVE' "$d/prompt" && echo false || echo true)
+printf '%s\n' "$@" >>"$d/all-args"
+while [ "$#" -gt 1 ]; do [ "$1" != --system-prompt-file ] || cp "$2" "$d/system"; shift; done
+cksum <"$d/system" >>"$d/systems"
+k=$(grep -qx '== NEGATIVE' "$d/system" && echo false || echo true)
 reply=${STUB_JUDGE:-}
-[ -n "$reply" ] || reply=$(awk '/^<\/RULES>$/ { r = 0 } r { sub(/:.*/, ""); print } /^<RULES>$/ { r = 1 }' "$d/prompt" |
+[ "$(($(wc -l <"$d/called")))" != "${STUB_JUDGE_BAD:-}" ] || reply='{"claims": []}'
+[ -n "$reply" ] || reply=$(awk '/^<\/RULES>$/ { r = 0 } r { sub(/:.*/, ""); print } /^<RULES>$/ { r = 1 }' "$d/last" |
   jq -Rsc --argjson k "$k" '{verdicts: [split("\n")[] | select(. != "") | {id: ., kept: $k}]}')
 jq -cn --arg r "$reply" '{type: "result", result: $r, total_cost_usd: 0.01}'
 EOF

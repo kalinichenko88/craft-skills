@@ -24,32 +24,65 @@ files() {
     done
 }
 
-# judge <tree> <out>: the reply of the judge on the files of <tree>, against
-# the judge lines of the task, saved as it is in <out>/judge.json; verdicts
-# reads it from its first {. The whole output of the call, with its cost and
-# its tokens, goes to <out>/judge-call.json; its stderr, to the terminal. The
-# call is the one of tests/writing_eval.sh.
+# judge <tree> <out>: the verdicts of the judge on the files of <tree>,
+# against the judge lines of the task, judge_batch lines a call (#529). The
+# files go into <out>/judge-files.txt, the system prompt of each call: the
+# same text in each call, so that a call after the first one reads it from
+# the prompt cache. The verdicts of all calls go into <out>/judge.json as one
+# {"verdicts": [...]}, which verdicts reads. A reply with no verdicts list
+# stops the calls, and judge.json holds that reply as it is, so that verdicts
+# fails on it. The whole output of each call, with its cost and its tokens,
+# goes to <out>/judge-call.json, one JSON object after another; its stderr,
+# to the terminal. The flags are those of tests/writing_eval.sh.
+# ponytail: 40 lines a call, as the judge missed two breaks of the cli
+# negative among 172 lines, and found them in a call with those 2 lines
+# alone; move it when a sample misses a break.
+judge_batch=40
 judge() {
-  local prompt
-  prompt="Below are the RULES for Go code, each after its id, and the FILES of a Go
-module, each after its path, with its lines numbered. For each rule, decide
-whether the files keep it. A rule that the files give no occasion to break is
-kept. Give \"kept\": false only with the path and the number of a line that
-breaks the rule, as \"at\". Answer with the one JSON object alone, with no
-text around it, and with a verdict for each id of the RULES:
+  local all n k=0 reply batch
+  mkdir -p "$2"
+  { echo 'The FILES of a Go module, each after its path, with its lines numbered.'; echo; echo '<FILES>'
+    files "$1"; echo '</FILES>'; } >"$2/judge-files.txt"
+  : >"$2/judge-call.json"
+  echo '{"verdicts": []}' >"$2/judge.json"
+  all=$(lines "$task")
+  n=$(grep -c . <<<"$all") || true
+  while [ $((k * judge_batch)) -lt "$n" ]; do
+    batch=$(sed -n "$((k * judge_batch + 1)),$(((k + 1) * judge_batch))p" <<<"$all")
+    k=$((k + 1))
+    (cd "$logs" && claude -p --strict-mcp-config --model opus --safe-mode --setting-sources project \
+      --tools "" --no-session-persistence --output-format json --system-prompt-file "$2/judge-files.txt" \
+      <<<"$(judge_prompt "$batch")") >"$2/call.json" || true
+    cat "$2/call.json" >>"$2/judge-call.json"
+    reply=$(jq -r '.result // empty' "$2/call.json" 2>/dev/null) || true
+    # the reply from its first {, as verdicts reads it
+    if batch=$(awk 'f || /\{/ { if (!f) sub(/^[^{]*/, ""); f = 1; print }' <<<"$reply" |
+      jq -nce 'input | .verdicts | if type == "array" then . else error("no list") end' 2>/dev/null); then
+      jq -c --argjson add "$batch" '.verdicts += $add' "$2/judge.json" >"$2/call.json" && mv "$2/call.json" "$2/judge.json"
+    else
+      printf '%s\n' "$reply" >"$2/judge.json"
+      break
+    fi
+  done
+  rm -f "$2/call.json"
+}
+
+# judge_prompt <lines>: the prompt of one call of the judge, with <lines>, the
+# judge lines of its batch, as lines prints them.
+judge_prompt() {
+  printf '%s\n' "Below are the RULES for Go code, each after its id. The system prompt holds the FILES of a Go
+module, each after its path, with its lines numbered. For each rule, decide whether the files keep
+it. A rule that the files give no occasion to break is kept. A rule that asks for a thing that the
+code needs, as an interface for a dependency or a middleware of a service, is broken where the code
+does without it, as with a direct call of the dependency. Give \"kept\": false only with the path
+and the number of a line that breaks the rule, as \"at\": for a missing thing, the line that does
+without it. Answer with the one JSON object alone, with no text around it, and with a verdict for
+each id of the RULES:
 {\"verdicts\": [{\"id\": \"<id>\", \"kept\": true}, {\"id\": \"<id>\", \"kept\": false, \"at\": \"<path>:<line>\"}]}
 
 <RULES>
-$(lines "$task")
-</RULES>
-
-<FILES>
-$(files "$1")
-</FILES>"
-  mkdir -p "$2"
-  (cd "$logs" && claude -p --strict-mcp-config --model opus --safe-mode --setting-sources project \
-    --tools "" --no-session-persistence --output-format json <<<"$prompt") >"$2/judge-call.json" || true
-  jq -r '.result // empty' "$2/judge-call.json" >"$2/judge.json" 2>/dev/null || true
+$1
+</RULES>"
 }
 
 # sample <name> <tree> <kept> <ids>: the judge on a sample, its reply in

@@ -22,8 +22,9 @@
 # (default golangci-lint) name the tools. The lint takes
 # skills/go-conventions/golangci.yml of this checkout in both runs: with the
 # plugin of this checkout, and with the plugin of a base ref. A run with a
-# config of golangci-lint of its own gets a second lint with it. Each
-# judge call keeps its whole output, with its cost and its tokens, in
+# config of golangci-lint of its own gets a second lint with it. The judge
+# reads the judge lines of the task in batches, one call for each, and the
+# whole output of each call, with its cost and its tokens, goes to
 # judge-call.json beside judge.json. Last come the checks, as with --check,
 # and the logs folder. A wrong call, a missing tool, or a missing sample or
 # .ids file exits 2.
@@ -238,7 +239,7 @@ for log in "$logs"/*.jsonl; do
   task=${name%-*}
   echo "== $name: module $(module_of "$run.out"), loaded $(loaded "$log"), $(cost "$log")"
   echo "   reads: $(reads "$log" "$run")"
-  jq -r '"   judge $\(.total_cost_usd)"' "$run.out/judge-call.json" 2>/dev/null || true
+  [ ! -s "$run.out/judge-call.json" ] || jq -rs '"   judge $\(map(.total_cost_usd) | add)"' "$run.out/judge-call.json" 2>/dev/null || true
   why=$(ended "$log")
   [ -n "$why" ] || [ "$(module_of "$run.out")" != none ] || why="no module"
   if [ -n "$why" ]; then
