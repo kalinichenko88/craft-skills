@@ -1,0 +1,15 @@
+build-rename
+revision-commit-time
+make-targets
+version-build-info
+ci-permissions
+ci-test-tz
+lint-pinned-ci
+ci-coverage-optional
+workflow-run-no-branch
+image-pin
+docker-mod-layer
+cgo-disabled
+docker-nonroot
+goreleaser-builds
+flag-equals

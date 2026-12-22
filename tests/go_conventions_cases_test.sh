@@ -166,19 +166,29 @@ grep -v '"type":"result"' "$runs/service-2.jsonl" >"$tmp/no-result.jsonl"
 got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
-# The Makefile of each judge sample is a copy of reference/Makefile.
-for dir in judge/cli-positive judge/cli-negative judge/service-negative judge/client-positive judge/client-negative judge/library-positive judge/library-negative; do
+# The Makefile of each judge sample is a copy of reference/Makefile, and the
+# Makefile of a release sample, which adds the targets of the release, has the
+# check, test and lint-install of reference/Makefile.
+recipe() { awk -v t="$1:" '$1 == t { on = 1; next } on && /^\t/ { print; next } on { exit }' "$2"; }
+for dir in judge/service-negative judge/{cli,client,library}-{positive,negative}; do
   cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
     fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
+done
+for dir in judge/release-positive judge/release-negative; do
+  for target in check test lint-install; do
+    [ -n "$(recipe "$target" "$fixtures/reference/Makefile")" ] &&
+      [ "$(recipe "$target" "$fixtures/$dir/Makefile")" = "$(recipe "$target" "$fixtures/reference/Makefile")" ] ||
+      fail "$target of $dir/Makefile is not the one of reference/Makefile" "$(recipe "$target" "$fixtures/$dir/Makefile")"
+  done
 done
 
 # lint-install of reference/Makefile is the recipe of the fragment in
 # SKILL.md (#532). With a curl that fails, make fails; with a curl that prints
 # a script, sh runs that script with -b, the folder and the version.
-recipe() { awk '/^lint-install:/ { on = 1; next } on && /^\t/ { print; next } on { exit }' "$1"; }
 awk '/^```make$/ { on = 1; next } /^```$/ { on = 0 } on' "$root/skills/go-conventions/SKILL.md" >"$tmp/fragment.mk"
-[ -n "$(recipe "$tmp/fragment.mk")" ] && [ "$(recipe "$fixtures/reference/Makefile")" = "$(recipe "$tmp/fragment.mk")" ] ||
-  fail 'lint-install of reference/Makefile is not the recipe of SKILL.md' "$(recipe "$fixtures/reference/Makefile")"
+[ -n "$(recipe lint-install "$tmp/fragment.mk")" ] &&
+  [ "$(recipe lint-install "$fixtures/reference/Makefile")" = "$(recipe lint-install "$tmp/fragment.mk")" ] ||
+  fail 'lint-install of reference/Makefile is not the recipe of SKILL.md' "$(recipe lint-install "$fixtures/reference/Makefile")"
 mkdir "$tmp/curl-fails" "$tmp/curl-prints"
 cat >"$tmp/curl-fails/curl" <<'EOF'
 #!/bin/sh
