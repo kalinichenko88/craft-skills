@@ -487,6 +487,18 @@ help with practices that a model does not know, and cost about 20% more).
     `ci-action-major` and `dependabot`, whose zeros count only with a known
     positive: 35 ids. On 2026-12-22, the judge broke each of them, and kept
     each of the 40 lines of `release-positive`.
+  - With the text, 10 runs of 2026-12-22, each line of the text broke in
+    no run, but for `goreleaser` in 2, `readme-order` and `license` in 8,
+    and `ci-coverage-optional`, `kept`, in 8 (rule 3). The 8 of
+    `readme-order` are runs with no badge, as `craft:readme` adds badges
+    only on the person's request: step 16 and the line leave the badges to
+    it (my call). Each of the 8 runs with no `LICENSE` asked the person for
+    the licence, and its README says that the code has none yet: the
+    licence is the person's choice, and step 17 and the line ask for that
+    (the person's answer). Each break of `ci-coverage-optional` is an
+    upload of the coverage with no guard, which step 5 asks for, and which
+    no run of the base wrote: the person made it a choice, and step 5 says
+    that a failed upload fails no build, with no new runs.
 
 ## Approaches
 

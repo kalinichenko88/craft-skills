@@ -458,7 +458,7 @@ ci-permissions	practice	release.md	judge	release	text	A CI workflow sets permiss
 ci-go-version-file	choice	release.md	judge	release	text	CI takes the Go version from go.mod.
 ci-action-major	open	release.md	judge	release	kept 10/10 release 2026-12-22	Each action in a workflow is pinned to its newest major version.
 ci-test-tz	choice	release.md	judge	release	text	CI runs the tests in a time zone other than UTC.
-ci-coverage-optional	open	release.md	judge	release	kept 10/10 release 2026-12-22	A failed upload of the coverage does not fail the build.
+ci-coverage-optional	choice	release.md	judge	release	text	A failed upload of the coverage does not fail the build.
 image-for-service	open	release.md	judge	none	out Q15: no task meets it	Only a service gets a container image, and a CLI tool goes out in archives, packages and Homebrew.
 docker-two-stage	open	release.md	judge	release	kept 9/10 release 2026-12-22	The Dockerfile builds in the official Go image whose release matches the go line, then copies the binary into the smallest base that runs it.
 cgo-disabled	practice	release.md	judge	release	kept 9/10 release 2026-12-22	The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
@@ -478,13 +478,13 @@ dependabot	open	release.md	judge	release	kept 10/10 release 2026-12-22	Dependabo
 completions-go-flags	open	release.md	judge	none	out Q15: no task meets it	The completion scripts in completions/ ask the binary through GO_FLAGS_COMPLETION and need no regeneration.
 completion-quiet	practice	release.md	judge	none	out Q15: no task meets it	A program prints nothing at start when GO_FLAGS_COMPLETION is set.
 version-flag	choice	release.md	judge	release	text	The program prints its version with --version.
-readme-order	choice	release.md	judge	release	text	The README goes from the name and badges to the intro, features, quick start, install, usage, configuration with all the options, development and license.
+readme-order	choice	release.md	judge	release	text	The README goes from the name to the intro, features, quick start, install, usage, configuration with all the options, development and license.
 llms-txt	open	release.md	judge	none	out Q15: no task meets it	A tool for agents can ship an llms.txt that a For LLMs section of the README links.
 docs-from-readme	open	release.md	judge	none	out Q15: no task meets it	A documentation site takes its text from the README and keeps no second copy.
 changelog-app	choice	release.md	judge	release	text	An application has a CHANGELOG.md, and a library writes its notes in its GitHub releases.
 contributing	open	release.md	judge	none	out Q15: no task meets it	CONTRIBUTING.md asks for an issue before a feature and gives the steps of a change.
 architecture-doc	open	release.md	judge	none	out Q15: no task meets it	A docs/ARCHITECTURE.md is optional, and when it exists it stays true.
-license	choice	release.md	judge	release	text	The repository has a LICENSE file.
+license	choice	release.md	judge	release	text	The repository has a LICENSE file, or, until the person names a licence, its README says that the code has no licence yet.
 annotated-tags	open	release.md	judge	none	out Q15: the judge reads files and sees no tag	A tag is vMAJOR.MINOR.PATCH and annotated.
 changelog-before-tag	open	release.md	judge	none	out Q15: the judge reads files and sees no tag	The changelog entry is written by hand and committed first, and the tag goes on that commit.
 changelog-format	choice	release.md	judge	release	text	A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.

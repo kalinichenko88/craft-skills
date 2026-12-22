@@ -26,7 +26,8 @@ work.
    fails the test.
 5. CI is one workflow, `build`, with one job: the tests with `-race`, the
    build and the check of its version, the lint, and the upload of the
-   coverage. The check runs the binary with `--version` and matches its
+   coverage, whose failure fails no build, as with `continue-on-error: true`
+   on its step. The check runs the binary with `--version` and matches its
    output against the form of step 3, as
    `grep -Eqx '.+-[0-9a-f]{7,}-[0-9]{8}T[0-9]{6}Z'`, so that a build that
    lost the stamp fails.
@@ -70,13 +71,16 @@ work.
     `go run github.com/goreleaser/goreleaser/v2@latest check` where
     GoReleaser is not installed, and fix each error that it gives. A wrong
     key then fails here, and not at the first tag.
-16. The README goes in this order: the name and the badges, the intro, the
-    features, a quick start, the install, the usage, the configuration with
-    all the options, the development, and the license. The configuration
+16. The README goes in this order: the name, the intro, the features, a
+    quick start, the install, the usage, the configuration with all the
+    options, the development, and the license. The configuration
     holds the options block that `--help` prints, and a test checks that
     the two are the same, so that the README names each option that the
     program has, and no other.
-17. The repository has a `LICENSE` file: with none, nobody may use the code.
+17. The repository has a `LICENSE` file, as with none nobody may use the
+    code. The licence is the person's choice: until the person names one,
+    the README says that the code has no licence yet, and the report asks
+    for it.
 18. An application keeps a `CHANGELOG.md`, and a library writes its notes in
     its GitHub releases. A new entry goes at the top, under its version and
     its date, with no `Unreleased` section, and sorts its bullets under
