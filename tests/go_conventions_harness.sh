@@ -41,9 +41,9 @@ stubs() {
 # stdin in ask-<task>-<n>, writes a module at the root of
 # each run but run 2, and an empty config of golangci-lint at the root of run
 # 1, and ends run 3 in an error. On a judge call, it adds its prompt to
-# prompt, its arguments, one a line, to all-args, and the checksum of its
-# system prompt file to systems; it keeps its arguments in args, each as bash
-# quotes it, and its system prompt in system. It answers STUB_JUDGE, or
+# prompt, and the checksum of the file of its --system-prompt-file to
+# systems; it keeps its arguments in args, each as bash quotes it, and its
+# system prompt in system. It answers STUB_JUDGE, or
 # {"claims": []} at the call STUB_JUDGE_BAD, or keeps each line of the
 # prompt, but breaks each one when a file of the system prompt is NEGATIVE,
 # in a result with a cost.
@@ -61,9 +61,7 @@ fi
 cat >"$d/last"
 cat "$d/last" >>"$d/prompt"
 printf '%q ' "$@" >"$d/args"
-printf '%s\n' "$@" >>"$d/all-args"
-while [ "$#" -gt 1 ]; do [ "$1" != --system-prompt-file ] || cp "$2" "$d/system"; shift; done
-cksum <"$d/system" >>"$d/systems"
+while [ "$#" -gt 1 ]; do [ "$1" != --system-prompt-file ] || { cp "$2" "$d/system"; cksum <"$2" >>"$d/systems"; }; shift; done
 k=$(grep -qx '== NEGATIVE' "$d/system" && echo false || echo true)
 reply=${STUB_JUDGE:-}
 [ "$(($(wc -l <"$d/called")))" != "${STUB_JUDGE_BAD:-}" ] || reply='{"claims": []}'

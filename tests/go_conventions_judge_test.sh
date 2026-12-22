@@ -32,7 +32,7 @@ ids=$(awk '/^<\/RULES>$/ { r = 0 } r { sub(/:.*/, ""); print } /^<RULES>$/ { r =
   fail 'the calls of the judge do not get each judge line of service once' "$(diff <(lines service | cut -d : -f 1 | sort) - <<<"$ids" || true)"
 [ "$(grep -o -- '--system-prompt-file [^ ]*' "$stub/args")" = "--system-prompt-file $out/judge-files.txt" ] ||
   fail 'the call of the judge does not get judge-files.txt as its system prompt' "$(cat "$stub/args")"
-[ "$(grep -c -x -- '--system-prompt-file' "$stub/all-args")" -eq "$want" ] && [ "$(sort -u "$stub/systems" | wc -l)" -eq 1 ] ||
+[ "$(wc -l <"$stub/systems")" -eq "$want" ] && [ "$(sort -u "$stub/systems" | wc -l)" -eq 1 ] ||
   fail 'the calls of the judge do not each get the same system prompt' "$(cat "$stub/systems")"
 [ "$(awk '/^<\/ALL_RULES>$/ { r = 0 } r { print } /^<ALL_RULES>$/ { r = 1 }' "$stub/system")" = "$(lines service)" ] ||
   fail 'the system prompt of the judge does not hold each judge line of service, as the context of a batch' "$(head -c 400 "$stub/system")"
