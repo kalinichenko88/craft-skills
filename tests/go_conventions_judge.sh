@@ -76,12 +76,13 @@ judge_prompt() {
   printf '%s\n' "Below are the RULES for Go code, each after its id. The system prompt holds the FILES of a Go
 module, each after its path, with its lines numbered, and ALL_RULES. For each rule, decide whether
 the files keep it. Judge each rule beside all of ALL_RULES: a module, a folder or a pattern that one
-of them asks for breaks no other rule. A rule that the files give no occasion to break is kept. A rule that asks for a thing that the
-code needs, as an interface for a dependency or a middleware of a service, is broken where the code
-does without it, as with a direct call of the dependency. Give \"kept\": false only with the path
-and the number of a line that breaks the rule, as \"at\": for a missing thing, the line that does
-without it. Answer with the one JSON object alone, with no text around it, and with a verdict for
-each id of the RULES:
+of them asks for breaks no other rule. A rule that the files give no occasion to break is kept. A
+rule that asks for a thing, as an interface for a dependency, a middleware of a service or a file as
+a README or a LICENSE, is broken where the module does without it, as with a direct call of the
+dependency or with no such file. Give \"kept\": false only with the path and the number of a line
+that breaks the rule, as \"at\": for a missing thing, the line that does without it, and for a
+missing file, its path with the line 0. Answer with the one JSON object alone, with no text around
+it, and with a verdict for each id of the RULES:
 {\"verdicts\": [{\"id\": \"<id>\", \"kept\": true}, {\"id\": \"<id>\", \"kept\": false, \"at\": \"<path>:<line>\"}]}
 
 <RULES>

@@ -830,7 +830,11 @@ holds all the lines of the task too, as the context of each batch: with no
 context, a batch broke `stdlib-first` on go-flags and `new-package-reason`
 on `mocks/`, which lines of other batches ask for. It
 answers with one JSON object: for each id, kept or broken, and the
-`path:line` of a break.
+`path:line` of a break. A rule that asks for a thing, as an interface for a
+dependency, a middleware or a file, is broken where the module does without
+it, and a missing file breaks at its path with the line 0: the judge kept
+`rest` with no middleware, and in the pilot of `release`, `license` with no
+LICENSE (#529).
 
 Before the runs count, the judge reads the positive and the negative sample of
 the task. The positive must break no line, and the negative must break each
