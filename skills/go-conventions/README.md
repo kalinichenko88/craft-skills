@@ -482,10 +482,10 @@ build: the batch of pull request 5 did not count that sentence.
 The review then made `go.mod` the one source of the Go version, in steps 7
 and 9 (the person's answer). The line `go-version-local`, the run of
 `scripts/go-version.sh`, gets its first count in the next stage. The line
-`docker-go-version`, the Go image of the version of `go.mod`, has a count
-from a grep of the Dockerfiles, not from the judge, with the `toolchain`
-line first: it broke in 8 of the 9 runs of the base that pulled a Go image,
-and in 6 of the 10 runs with the text. Each break took `golang:1.27.5` for
+`docker-go-version`, the Go image of the version of `go.mod`, is a check of
+the eval and not of the judge, as the judge does not see a `go.mod` that the
+run left as it was: it broke in 8 of the 9 runs of the base that pulled a
+Go image, and in 6 of the 10 runs with the text. Each break took `golang:1.27.5` for
 `go 1.27.4` and no `toolchain` line. A `sed -i` of the GoReleaser config is a
 write for `goreleaser-check` now, and the base count of the line is 2 of 2
 with it. Of the lines

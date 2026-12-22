@@ -266,7 +266,7 @@ cp -R "$fixtures/reference" "$fixtures/judge" "$fixtures/tasks" "$checkout/tests
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
 [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq $((2 * $(batches service))) ] ||
-  fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after two calls" "$out"
+  fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after one call for each batch of its two samples" "$out"
 rm -rf "$logs"
 
 # With NEGATIVE, the 3 sessions run in waves of 2, so session 3 starts last,

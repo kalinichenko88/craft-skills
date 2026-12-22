@@ -517,7 +517,9 @@ help with practices that a model does not know, and cost about 20% more).
   - The review also made step 17 name the `LICENSE` of a public
     repository, as `craft:readme` does, and a `sed -i` of the config a
     write for `goreleaser-check`: one run of the base changed the config
-    after its last check.
+    after its last check. The line `docker-go-version` is a check of the
+    eval, `script:docker-go-version`: the judge sees only the files that a
+    run changed, and most runs leave `go.mod` as it was.
 
 ## Approaches
 

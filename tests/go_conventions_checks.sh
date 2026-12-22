@@ -324,6 +324,19 @@ script_go-version-run() {
     { echo 'no call of go-version.sh'; return 1; }
 }
 
+# docker-go-version: kept when each Go image of a FROM of the Dockerfile of
+# the module, as golang:1.27.4-alpine, has the Go of its go.mod: the
+# toolchain line, or else the go line; broken, with the images, when one has
+# another; no result with no module, no Dockerfile or no Go image in it.
+script_docker-go-version() {
+  local want have
+  moddir "$1" "$2" && [ -f "$dir/Dockerfile" ] || return 2
+  want=$(awk '$1 == "toolchain" { t = $2 } $1 == "go" { g = "go" $2 } END { print (t != "" ? t : g) }' "$dir/go.mod")
+  have=$(grep -oiE '^FROM +(--[^ ]+ +)*([^ /]+/)*golang:[0-9][0-9.]*[0-9]' "$dir/Dockerfile" | sed 's/.*golang:/go/' | sort -u)
+  [ -n "$have" ] || return 2
+  [ "$have" = "$want" ] || { echo "Dockerfile: the Go image of $(tr "\n" " " <<<"$have")for $want of go.mod"; return 1; }
+}
+
 # verdicts <out>: each verdict of judge.json as "<id> <kept>", with the JSON
 # read from its first {, as the reply of the judge can hold text before it.
 # Exits 1 when it holds no verdicts list.

@@ -33,4 +33,3 @@ docker-workflow
 goreleaser
 daemon-packages
 dependabot
-docker-go-version

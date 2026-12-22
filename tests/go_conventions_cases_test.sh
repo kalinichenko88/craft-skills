@@ -28,6 +28,9 @@
 #                 sed -i of the config; no result with no write of the config
 #   go-version-run  kept with a run of go-version.sh by bash, broken with a
 #                 cat of it or with none
+#   docker-go-version  kept with the Go image of the Go of go.mod, by its
+#                 toolchain line first; broken with another; no result with
+#                 no Go image
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, the reads of the log of tests/go_conventions_log.sh: loaded, with an
 # Edit of a .go file before the Skill call, and ended, with no result line, on
@@ -325,13 +328,16 @@ for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import
 done
 
 # reads: a Read of release.md before a Write of the Dockerfile; with no read,
-# a Bash write of a workflow and a git tag; a git tag -l, which makes no tag,
-# and a write of a .go file alone set no moment of release.md.
+# a Bash write of a workflow, a git tag, an Edit of the GoReleaser config, a
+# tee of it, and a Write of the Makefile before the Read; a git tag -l, which
+# makes no tag, and a write of a .go file alone set no moment of release.md.
 run=$tmp/reads/release-1
 mkdir -p "$run"
 printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
 for case in "Read $skill/release.md;Write /work/release-1/Dockerfile;yes" 'Bash cat > .github/workflows/ci.yml <<EOF;;no' \
-  'Bash git tag -a v0.1.0 -m v0.1.0;;no' 'Bash git tag -l;;-' 'Write /work/release-1/main.go;;-'; do
+  'Bash git tag -a v0.1.0 -m v0.1.0;;no' 'Bash git tag -l;;-' 'Write /work/release-1/main.go;;-' \
+  "Write /work/release-1/Makefile;Read $skill/release.md;no" 'Edit /work/release-1/.goreleaser.yaml;;no' \
+  'Bash printf x | tee .goreleaser.yml;;no'; do
   IFS=';' read -r first second want <<<"$case"
   for call in "$first" "$second"; do
     case $call in
@@ -376,6 +382,7 @@ got=$(script_goreleaser-check "$run" "$run.out" release) || code=$?
 # A sed -i or a perl -i of the config is a write too, as in a recorded run
 # that changed the config with sed -i after its last check.
 for case in "sed -i '' 's/linux/darwin/' .goreleaser.yaml;1" "perl -pi -e 's/a/b/' .goreleaser.yml;1" \
+  "printf 'version: 2\\n' | tee .goreleaser.yml;1" "python3 -c 'open(\".goreleaser.yaml\", \"a\")';1" \
   "sed -i '' 's/a/b/' .goreleaser.yaml && goreleaser check;0"; do
   command=${case%;*} want=${case##*;}
   { use Write '{"file_path": "/work/release-1/.goreleaser.yaml"}'; use Bash '{"command": "goreleaser check"}'
@@ -394,6 +401,39 @@ for case in 'bash /p/skills/go-conventions/scripts/go-version.sh;0' 'cd /m && ba
   code=0
   got=$(script_go-version-run "$run" "$run.out" release) || code=$?
   [ "$code" = "$want" ] || fail "go-version-run, '$command', exits $code, not $want" "$got"
+done
+
+# docker-go-version: kept when the Go image of the Dockerfile has the Go of
+# go.mod, its toolchain line or else its go line; broken with another; no
+# result with no Dockerfile, with no Go image in it, or with no module.
+tree=$tmp/docker-1
+mkdir -p "$tree.out" && echo . >"$tree.out/module"
+for case in 'go 1.27.4;golang:1.27.4@sha256:0265;0' 'go 1.27.4\ntoolchain go1.27.5;golang:1.27.5-alpine;0' \
+  'go 1.27.4;golang:1.27.5-trixie;1' 'go 1.27.4;;2' 'go 1.27.4;gcr.io/distroless/static-debian13:nonroot;2'; do
+  IFS=';' read -r mod image want <<<"$case"
+  rm -rf "$tree" && mkdir -p "$tree"
+  printf 'module example.com/x\n\n%b\n' "$mod" >"$tree/go.mod"
+  [ -z "$image" ] || printf 'FROM %s AS build\nFROM scratch\n' "$image" >"$tree/Dockerfile"
+  code=0
+  got=$(script_docker-go-version "$tree" "$tree.out" release) || code=$?
+  [ "$code" = "$want" ] || fail "docker-go-version, '$image' for '$mod', exits $code, not $want" "$got"
+done
+
+# The three checks of the release give no result in a run with no module,
+# with a log and a tree that keep each of them in a run with one.
+{ use Write '{"file_path": "/work/release-1/.goreleaser.yaml"}'; use Bash '{"command": "goreleaser check"}'
+  use Bash '{"command": "bash /p/scripts/go-version.sh"}'; } >"$run.jsonl"
+printf 'FROM golang:1.27.4\n' >"$tree/Dockerfile"
+for name in goreleaser-check go-version-run docker-go-version; do
+  case $name in docker-go-version) at=$tree ;; *) at=$run ;; esac
+  "script_$name" "$at" "$at.out" release >/dev/null || fail "$name does not keep the line of the log or the tree of this case" ''
+done
+rm -f "$run.out/module" "$tree.out/module"
+for name in goreleaser-check go-version-run docker-go-version; do
+  case $name in docker-go-version) at=$tree ;; *) at=$run ;; esac
+  code=0
+  "script_$name" "$at" "$at.out" release >/dev/null || code=$?
+  [ "$code" = 2 ] || fail "$name exits $code, not 2, in a run with no module" ''
 done
 
 echo 'go_conventions_cases_test: ok'

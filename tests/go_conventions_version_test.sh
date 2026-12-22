@@ -5,7 +5,8 @@
 # when it switches to the toolchain that go.mod names. A program whose go.mod
 # names the Go of the machine, by its go line or its toolchain line, is ok,
 # and one that names another Go is a mismatch. A library is ok with an older
-# go line. No go.mod and two arguments exit 2.
+# go line, also with a main package in testdata/ or _example/. No go.mod, two
+# arguments and no go on PATH exit 2.
 
 set -eu
 
@@ -35,8 +36,9 @@ module same main 'go 1.27.5'
 module older main 'go 1.27.4'
 module toolchain main $'go 1.27.0\n\ntoolchain go1.27.5'
 module library lib 'go 1.26.0'
-mkdir -p "$tmp/library/testdata/cmd"
+mkdir -p "$tmp/library/testdata/cmd" "$tmp/library/_example"
 printf 'package main\n' >"$tmp/library/testdata/cmd/main.go"
+printf 'package main\n' >"$tmp/library/_example/main.go"
 
 for case in 'same;0;ok: go1.27.5' 'older;1;mismatch: this machine runs go1.27.5, and go.mod names go1.27.4' \
   'toolchain;0;ok: go1.27.5' 'library;0;ok: a library, whose go line is the oldest Go that it supports'; do
@@ -55,5 +57,9 @@ for args in "$tmp/empty" "$tmp/same $tmp/same"; do
   bash "$script" $args >/dev/null 2>&1 || code=$?
   [ "$code" = 2 ] || fail "go-version.sh $args exits $code, not 2" ''
 done
+mkdir "$tmp/nobin"
+code=0
+env PATH="$tmp/nobin" "$BASH" "$script" "$tmp/same" >/dev/null 2>&1 || code=$?
+[ "$code" = 2 ] || fail "go-version.sh with no go on PATH exits $code, not 2" ''
 
 echo 'go_conventions_version_test: ok'
