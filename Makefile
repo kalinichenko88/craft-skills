@@ -59,7 +59,7 @@ lint: scenarios versions
 	! git grep -nE '^(File|Tree): <[^>]*>\.$$' -- 'skills/*.md'
 	! git grep -nE '^[[:space:]]*codex( [^ ]+)* exec' -- 'skills/*.md' '.claude/skills/*.md'
 	! git grep -n 'gh auth refresh' -- . ':!docs/superpowers' ':!CHANGELOG.md' ':!Makefile' | grep -vE -- '(-h|--hostname)[ =]github\.com'
-	shellcheck hooks/*.sh tests/*.sh tests/scenarios_take_in/*.sh skills/github/scripts/*.sh skills/roadmap/scripts/*.sh skills/debt/scripts/*.sh skills/review-loop/scripts/*.sh skills/architecture/scripts/*.sh .claude/skills/sessions/scripts/*.sh tests/fixtures/debt/*.sh
+	shellcheck hooks/*.sh tests/*.sh tests/scenarios_take_in/*.sh skills/github/scripts/*.sh skills/roadmap/scripts/*.sh skills/debt/scripts/*.sh skills/review-loop/scripts/*.sh skills/architecture/scripts/*.sh skills/go-conventions/scripts/*.sh .claude/skills/sessions/scripts/*.sh tests/fixtures/debt/*.sh
 
 # A test passes only when it exits 0 and its last non-empty line on stdout is
 # its ok line: under bash 3.2 a script that set -u stops exits 0 when it has an

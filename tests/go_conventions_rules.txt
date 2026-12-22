@@ -456,6 +456,7 @@ build-rename	practice	release.md	judge	release	text	make build writes the binary
 ci-one-job	choice	release.md	judge	release	text	CI has one workflow, build, whose one job tests with -race, checks the version stamp, lints and sends the coverage.
 ci-permissions	practice	release.md	judge	release	text	A CI workflow sets permissions: contents: read at the top, and its checkout sets persist-credentials: false.
 ci-go-version-file	choice	release.md	judge	release	text	CI takes the Go version from go.mod.
+go-version-local	choice	release.md	script:go-version-run	release	text	The session runs go-version.sh of the skill, which compares the Go of the machine with the Go of go.mod.
 ci-action-major	open	release.md	judge	release	kept 10/10 release 2026-12-22	Each action in a workflow is pinned to its newest major version.
 ci-test-tz	choice	release.md	judge	release	text	CI runs the tests in a time zone other than UTC.
 ci-coverage-optional	choice	release.md	judge	release	text	A failed upload of the coverage does not fail the build.

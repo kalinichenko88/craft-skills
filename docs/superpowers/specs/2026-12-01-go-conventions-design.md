@@ -454,8 +454,8 @@ help with practices that a model does not know, and cost about 20% more).
     `readme-order`, `changelog-app` and `license` in 10; `version-flag`,
     `binary-version-test`, `image-pin`, `docker-revision-arg` and
     `daemon-packages` in 9; `ci-go-version-file` in 7; and
-    `revision-commit-time` in 5. `goreleaser-check` broke in 1 of the 2 runs
-    that wrote a GoReleaser config, and goes in with `goreleaser`.
+    `revision-commit-time` in 5. `goreleaser-check` broke in each of the 2
+    runs that wrote a GoReleaser config, and goes in with `goreleaser`.
     `changelog-format` met no changelog, and goes in with `changelog-app`.
   - `binary-version-test` moves from `tests.md` to `release.md`, beside
     `version-flag`: the test comes with the flag (my call).
@@ -499,6 +499,22 @@ help with practices that a model does not know, and cost about 20% more).
     upload of the coverage with no guard, which step 5 asks for, and which
     no run of the base wrote: the person made it a choice, and step 5 says
     that a failed upload fails no build, with no new runs.
+  - The review of the branch found that step 7 and rule 2 of *GitHub
+    Actions* in `craft:github` give two versions of Go to CI: all 10 runs
+    took Go 1.27.4 from `go.mod`, on a machine with Go 1.27.5. `go.mod` is
+    the one source of the Go version: CI takes it from there, and the
+    machine needs the same Go, so that a person who installs the plugin
+    gets one version (the person's answer). Step 7 holds in place of rule 2,
+    and runs `scripts/go-version.sh` of the skill, which compares the Go of
+    the machine with the Go of `go.mod` and changes nothing; the report
+    gives its mismatch to the person. In a library, the `go` line is the
+    oldest Go that it supports (step 1 of `library.md`), so the script
+    compares nothing there (my call). The line `go-version-local` counts the
+    run of the script from the next stage on.
+  - The review also made step 17 follow `craft:readme`, which gives a
+    private repository no licence unless the person asks, and a
+    `sed -i` of the config a write for `goreleaser-check`: one run of the
+    base changed the config after its last check.
 
 ## Approaches
 
@@ -937,6 +953,8 @@ Three tests run in `make check`, and each sources
 the recorded runs, for the cases of a check that no recorded run gives.
 `tests/go_conventions_judge_test.sh` runs the judge with the stub `claude`:
 its batches, its system prompt and a reply with no verdicts list (#529).
+`tests/go_conventions_version_test.sh` runs `scripts/go-version.sh` of the
+skill with a stub `go`.
 
 ## The stages
 

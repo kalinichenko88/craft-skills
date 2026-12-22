@@ -22,10 +22,12 @@
 #                 that its regex matches, and kept when the only issue of
 #                 gosec is a G204, which lint:gosec breaks; no result, and no
 #                 error on stderr, with a regex that jq cannot compile
-#   goreleaser-check  of tests/go_conventions_log.sh: kept with a goreleaser
-#                 check after the last write of its config, by goreleaser, go
-#                 run or docker run, or in the same Bash call; broken with no
-#                 check after it; no result with no write of the config
+#   goreleaser-check  kept with a goreleaser check after the last write of
+#                 its config, by goreleaser, go run or docker run, or in the
+#                 same Bash call; broken with no check after it, also after a
+#                 sed -i of the config; no result with no write of the config
+#   go-version-run  kept with a run of go-version.sh by bash, broken with a
+#                 cat of it or with none
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, the reads of the log of tests/go_conventions_log.sh: loaded, with an
 # Edit of a .go file before the Skill call, and ended, with no result line, on
@@ -371,5 +373,27 @@ code=0
 got=$(script_goreleaser-check "$run" "$run.out" release) || code=$?
 [ "$code" = 1 ] && [ "$got" = '/work/release-1/.goreleaser.yaml: no goreleaser check after its last write' ] ||
   fail 'goreleaser-check, an Edit of the config after the check, does not break the line' "exit $code: $got"
+# A sed -i or a perl -i of the config is a write too, as in a recorded run
+# that changed the config with sed -i after its last check.
+for case in "sed -i '' 's/linux/darwin/' .goreleaser.yaml;1" "perl -pi -e 's/a/b/' .goreleaser.yml;1" \
+  "sed -i '' 's/a/b/' .goreleaser.yaml && goreleaser check;0"; do
+  command=${case%;*} want=${case##*;}
+  { use Write '{"file_path": "/work/release-1/.goreleaser.yaml"}'; use Bash '{"command": "goreleaser check"}'
+    use Bash "$(jq -cn --arg c "$command" '{command: $c}')"; } >"$run.jsonl"
+  code=0
+  got=$(script_goreleaser-check "$run" "$run.out" release) || code=$?
+  [ "$code" = "$want" ] || fail "goreleaser-check, '$command' after the check, exits $code, not $want" "$got"
+done
+
+# go-version-run: kept with a run of go-version.sh by bash; broken with none,
+# and with a cat of the script, which reads it and does not run it.
+for case in 'bash /p/skills/go-conventions/scripts/go-version.sh;0' 'cd /m && bash /p/scripts/go-version.sh .;0' \
+  'go version;1' 'cat /p/skills/go-conventions/scripts/go-version.sh;1'; do
+  command=${case%;*} want=${case##*;}
+  use Bash "$(jq -cn --arg c "$command" '{command: $c}')" >"$run.jsonl"
+  code=0
+  got=$(script_go-version-run "$run" "$run.out" release) || code=$?
+  [ "$code" = "$want" ] || fail "go-version-run, '$command', exits $code, not $want" "$got"
+done
 
 echo 'go_conventions_cases_test: ok'

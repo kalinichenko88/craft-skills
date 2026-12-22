@@ -73,8 +73,9 @@ it and says so.
   Go of `go.mod`, tests outside UTC, each image pinned by its digest and
   built on native runners after each build that passed, GoReleaser v2 with
   deb and rpm packages and a Homebrew cask, `goreleaser check`, the order
-  of the README, a `LICENSE` or a question to the person for one, and a
-  `CHANGELOG.md`.
+  of the README, the licence of `craft:readme`, and a `CHANGELOG.md`.
+  `go.mod` is the one source of the Go version: CI takes it from there, and
+  `scripts/go-version.sh` reports a machine whose Go differs from it.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -141,7 +142,7 @@ the module does without it. On 2026-12-22, it broke `rest` and
 `boundary-interface` in each of 3 reads of `service-negative`, where the
 judge of pull request 4 broke neither. `consumer-interface` asks where an
 interface is defined and how small it is, so a direct call breaks only
-`boundary-interface`, and `service-negative` no longer names it.
+`boundary-interface`, and `service-negative` does not name it.
 
 The check of `moq` reads the mocks: a mock of another tool breaks it, and so
 does a mock of moq whose interface no `go:generate` line of moq names. A run
@@ -448,7 +449,7 @@ base and with the text:
 | `daemon-packages` | 9 | 0 |
 | `ci-go-version-file` | 7 | 0 |
 | `revision-commit-time` | 5 | 0 |
-| `goreleaser-check` | 1 of 2 | 0 |
+| `goreleaser-check` | 2 of 2 | 0 |
 | `ci-coverage-optional` | 0 | 8 |
 | `changelog-format` | 0 | 0 |
 | `workflow-run-no-branch` | 0 | 0 |
@@ -475,7 +476,11 @@ that the line and the text got after the runs:
 each uploads `coverage.out` with `actions/upload-artifact`, and a failed
 upload fails the job. No run of the base uploaded the coverage. The person
 made the line a choice, and step 5 now says that a failed upload fails no
-build: the batch of pull request 5 did not count that sentence. Of the lines
+build: the batch of pull request 5 did not count that sentence. The
+review then made `go.mod` the one source of the Go version, in step 7: the
+line `go-version-local`, the run of `scripts/go-version.sh`, gets its first
+count in the next stage. A `sed -i` of the GoReleaser config is a write for
+`goreleaser-check` now, and the base count of the line is 2 of 2 with it. Of the lines
 of `SKILL.md` that `release` meets, `lint-show-all` broke in 1 run with the
 text, `docker-mod-layer` in 1 run of the base, and the others in none. Each
 of the 8 `kept` lines of the list of pull request 5 broke in no run with
