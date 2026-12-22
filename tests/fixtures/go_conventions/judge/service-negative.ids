@@ -7,4 +7,3 @@ no-fixed-tmp
 daemon-test
 rest
 boundary-interface
-consumer-interface

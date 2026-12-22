@@ -245,7 +245,7 @@ func waitFor(t *testing.T, ch <-chan struct{}, what string) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	select {
-	case <-ch: // the wait is over
+	case <-ch:
 	case <-ctx.Done():
 		require.FailNow(t, "wait for "+what, "%v", ctx.Err())
 	}

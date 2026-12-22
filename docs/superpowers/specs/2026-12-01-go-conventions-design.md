@@ -822,10 +822,13 @@ As the judge of `tests/writing_eval.sh`: Opus with no tools. It reads the
 `judge` lines of the task in batches of 40, one call for each batch, as in
 one call with all the lines it missed breaks that it found in a call with
 those lines alone (#529). The prompt of a call holds the lines of its batch
-with their ids, and its system prompt, the same in each call, the
+with their ids. Its system prompt, the same in each call, holds the
 text of each file that the run wrote or changed, except `go.sum` and binary
 files (my call): the `.go` files, `go.mod` and the Makefile, and for `release`
 also the workflow, the Dockerfile, the GoReleaser config and the README. It
+holds all the lines of the task too, as the context of each batch: with no
+context, a batch broke `stdlib-first` on go-flags and `new-package-reason`
+on `mocks/`, which lines of other batches ask for. It
 answers with one JSON object: for each id, kept or broken, and the
 `path:line` of a break.
 

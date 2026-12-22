@@ -26,9 +26,11 @@ files() {
 
 # judge <tree> <out>: the verdicts of the judge on the files of <tree>,
 # against the judge lines of the task, judge_batch lines a call (#529). The
-# files go into <out>/judge-files.txt, the system prompt of each call: the
-# same text in each call, so that a call after the first one reads it from
-# the prompt cache. The verdicts of all calls go into <out>/judge.json as one
+# files, and all the judge lines of the task as the context of each batch, go
+# into <out>/judge-files.txt, the system prompt of each call: the same text in
+# each call, so that a call after the first one reads it from the prompt
+# cache. With no context, a batch broke stdlib-first on go-flags, which a
+# line of another batch chooses. The verdicts of all calls go into <out>/judge.json as one
 # {"verdicts": [...]}, which verdicts reads. A reply with no verdicts list
 # stops the calls, and judge.json holds that reply as it is, so that verdicts
 # fails on it. The whole output of each call, with its cost and its tokens,
@@ -41,11 +43,12 @@ judge_batch=40
 judge() {
   local all n k=0 reply batch
   mkdir -p "$2"
-  { echo 'The FILES of a Go module, each after its path, with its lines numbered.'; echo; echo '<FILES>'
-    files "$1"; echo '</FILES>'; } >"$2/judge-files.txt"
+  all=$(lines "$task")
+  { echo 'The FILES of a Go module, each after its path, with its lines numbered, and ALL_RULES, each rule'
+    echo 'for Go code that the module is judged by, after its id.'; echo; echo '<FILES>'; files "$1"; echo '</FILES>'
+    echo; echo '<ALL_RULES>'; printf '%s\n' "$all"; echo '</ALL_RULES>'; } >"$2/judge-files.txt"
   : >"$2/judge-call.json"
   echo '{"verdicts": []}' >"$2/judge.json"
-  all=$(lines "$task")
   n=$(grep -c . <<<"$all") || true
   while [ $((k * judge_batch)) -lt "$n" ]; do
     batch=$(sed -n "$((k * judge_batch + 1)),$(((k + 1) * judge_batch))p" <<<"$all")
@@ -71,8 +74,9 @@ judge() {
 # judge lines of its batch, as lines prints them.
 judge_prompt() {
   printf '%s\n' "Below are the RULES for Go code, each after its id. The system prompt holds the FILES of a Go
-module, each after its path, with its lines numbered. For each rule, decide whether the files keep
-it. A rule that the files give no occasion to break is kept. A rule that asks for a thing that the
+module, each after its path, with its lines numbered, and ALL_RULES. For each rule, decide whether
+the files keep it. Judge each rule beside all of ALL_RULES: a module, a folder or a pattern that one
+of them asks for breaks no other rule. A rule that the files give no occasion to break is kept. A rule that asks for a thing that the
 code needs, as an interface for a dependency or a middleware of a service, is broken where the code
 does without it, as with a direct call of the dependency. Give \"kept\": false only with the path
 and the number of a line that breaks the rule, as \"at\": for a missing thing, the line that does

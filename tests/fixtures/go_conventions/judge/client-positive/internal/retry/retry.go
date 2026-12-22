@@ -33,7 +33,7 @@ func Do(ctx context.Context, p Policy, again func(error) bool, call func() error
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("wait to retry %s: %w", p.Action, errors.Join(err, context.Cause(ctx)))
-		case <-time.After(pause): // the pause is over: run it again
+		case <-time.After(pause):
 		}
 		pause = min(2*pause, p.MaxPause)
 	}

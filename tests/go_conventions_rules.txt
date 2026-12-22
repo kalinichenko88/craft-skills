@@ -405,7 +405,7 @@ test-tables	choice	tests.md	judge	service,client,cli,library	text	The cases of o
 assert-message	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	When the values alone do not explain a failure, the assertion carries a message with the expectation.
 testing-t-helpers	choice	tests.md	judge	service,client,cli,library	text	A test takes t.TempDir, t.Setenv, t.Cleanup, t.Context, t.Chdir and t.Helper, and b.Loop in a benchmark.
 no-fixed-tmp	practice	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	A test writes only under t.TempDir(), never to a fixed /tmp path.
-no-sleep-test	practice	tests.md	judge	service,client,cli,library	text	A test does not wait for time to pass: code that waits is tested in synctest.Test, and require.Eventually waits only in a test of a service on a port or of a real outside tool.
+no-sleep-test	practice	tests.md	judge	service,client,cli,library	text	A test does not wait for time to pass: code that waits is tested in synctest.Test, and require.Eventually waits only outside a bubble, in a test that waits on a real network or a real process, as a server or a child process that the test started.
 no-default-parallel	open	tests.md	judge	service,client,cli,library	kept 10/10 service 2026-12-05	t.Parallel appears only in a slow table of independent cases.
 bug-fix-test	open	tests.md	judge	none	out Q13: no task meets it	Each bug fix comes with a test that fails on the code before the fix.
 moq	choice	SKILL.md	script:moq	service,client,cli	text	Mocks come from github.com/matryer/moq through a go:generate line above the interface, and only a trivial collaborator gets a fake by hand.

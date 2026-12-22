@@ -75,6 +75,16 @@ func TestWorker_Run(t *testing.T) {
 			})
 		})
 	}
+
+	t.Run("a cancel stops the bookmarks of the start", func(t *testing.T) {
+		st := &mocks.BookmarkStoreMock{
+			UntitledFunc: func(context.Context) ([]bookmark.ID, error) { return []bookmark.ID{1, 2}, nil },
+		}
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		New(st, Config{}).Run(ctx) // returns, with no wait for the queue
+		assert.Empty(t, st.GetCalls(), "the worker gets no bookmark after the cancel")
+	})
 }
 
 func TestWorker_Queue(t *testing.T) {

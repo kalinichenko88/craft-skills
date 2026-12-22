@@ -33,10 +33,8 @@ jobs:
           version=$(.bin/bookmarks --version)
           echo "$version"
           grep -Eqx '.+-[0-9a-f]{7,}-[0-9]{8}T[0-9]{6}Z' <<<"$version"
-      - uses: golangci/golangci-lint-action@v9 # v10.0.0 has no v10 tag yet
-        with:
-          version: v2.15.0 # the GOLANGCI_LINT_VERSION of the Makefile
-          args: --max-issues-per-linter=0 --max-same-issues=0
+      - name: lint, with the golangci-lint version of the Makefile
+        run: make lint-install lint
       - uses: coverallsapp/github-action@v2
         with:
           file: coverage.out

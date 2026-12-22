@@ -3,7 +3,8 @@
 # tests/go_conventions_harness.sh, so no model runs (#529). On reference/,
 # the judge lines of service go to the judge judge_batch at a time: each line
 # in one call, and each call with the same system prompt file, which holds
-# the files of the tree. judge.json holds the verdicts of all calls, and
+# the files of the tree and, as the context of each batch, all the judge
+# lines of the task. judge.json holds the verdicts of all calls, and
 # judge-call.json the output of each call. A reply with no verdicts list
 # stops the calls, at the first call or at a later one, and judge.json holds
 # that reply, so verdicts fails on it.
@@ -33,6 +34,8 @@ ids=$(awk '/^<\/RULES>$/ { r = 0 } r { sub(/:.*/, ""); print } /^<RULES>$/ { r =
   fail 'the call of the judge does not get judge-files.txt as its system prompt' "$(cat "$stub/args")"
 [ "$(grep -c -x -- '--system-prompt-file' "$stub/all-args")" -eq "$want" ] && [ "$(sort -u "$stub/systems" | wc -l)" -eq 1 ] ||
   fail 'the calls of the judge do not each get the same system prompt' "$(cat "$stub/systems")"
+[ "$(awk '/^<\/ALL_RULES>$/ { r = 0 } r { print } /^<ALL_RULES>$/ { r = 1 }' "$stub/system")" = "$(lines service)" ] ||
+  fail 'the system prompt of the judge does not hold each judge line of service, as the context of a batch' "$(head -c 400 "$stub/system")"
 got=$(verdicts "$out" | cut -d ' ' -f 1 | sort)
 [ "$got" = "$(lines service | cut -d : -f 1 | sort)" ] ||
   fail 'judge.json does not hold one verdict for each judge line of service' "$(head -c 400 "$out/judge.json")"
