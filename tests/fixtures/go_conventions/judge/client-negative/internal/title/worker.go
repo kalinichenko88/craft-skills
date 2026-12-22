@@ -22,7 +22,6 @@ type bookmarkStore interface {
 	SetTitle(ctx context.Context, id bookmark.ID, title string) error
 }
 
-// fetcher gets the title of the page at pageURL.
 type fetcher interface {
 	Fetch(ctx context.Context, pageURL string) (string, error)
 }
