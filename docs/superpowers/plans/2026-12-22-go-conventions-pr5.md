@@ -260,6 +260,13 @@ create `tests/fixtures/go_conventions/tasks/release.txt`.
 
 ### Task 6: The base of `release`, after the person's yes
 
+- [ ] Before the pilot, each line of `release.md` with the tasks `none`
+  that a session of `release` meets gets the task `release`, and the
+  positive keeps it: the judge of a run reads only the lines of its task
+  at that time, so a line that gets the task after the batch has no base
+  count. The list of Task 7 can still make it `out`. These are
+  `dockerignore`, `daemon-packages`, `dependabot`, `changelog-app`,
+  `changelog-format` and `license`, 40 judge lines in all, one call.
 - [ ] The pilot: `TASK=release tests/go_conventions_eval.sh 1 origin/main`;
   its first step checks the two samples, and its cost line goes to the
   person before the batch.

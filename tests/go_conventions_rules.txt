@@ -464,7 +464,7 @@ docker-two-stage	open	release.md	judge	release		The Dockerfile builds in the off
 cgo-disabled	practice	release.md	judge	release		The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
 docker-vendor	open	release.md	judge	none	out Q6: the Dockerfile downloads the modules in a layer of their own	The build context of the image holds vendor/, and the build downloads nothing.
 docker-nonroot	practice	release.md	judge	release		The image runs its binary under a non-root user.
-dockerignore	practice	release.md	judge	none		A .dockerignore excludes the git folder, .bin, any secrets and local build output from the image context.
+dockerignore	practice	release.md	judge	release		A .dockerignore excludes the git folder, .bin, any secrets and local build output from the image context.
 image-pin	open	release.md	judge	release		An image reference has an exact tag and a digest, never latest or a bare major.
 alpine-shell	open	release.md	judge	none		A program that runs shell commands uses an alpine:<x.y.z> final stage and a non-root user.
 docker-revision-arg	open	release.md	judge	release		The image build gets its revision from CI through a build argument, formatted the same way as in the Makefile.
@@ -473,21 +473,21 @@ workflow-run-no-branch	practice	release.md	judge	release		A workflow_run trigger
 goreleaser	open	release.md	judge	release		On a vX.Y.Z tag, GoReleaser v2 publishes the GitHub release with archives, deb and rpm packages, and a Homebrew cask.
 goreleaser-builds	open	release.md	judge	release		GoReleaser builds with CGO_ENABLED=0 for linux and darwin on amd64 and arm64, with the revision in the form of the Makefile.
 goreleaser-check	open	release.md	script:goreleaser-check	release		Each change of the GoReleaser config is followed by goreleaser check.
-daemon-packages	open	release.md	judge	none		The deb and rpm packages of a daemon carry a systemd unit and scripts for install and removal.
-dependabot	open	release.md	judge	none		Dependabot updates gomod, github-actions and docker each week.
+daemon-packages	open	release.md	judge	release		The deb and rpm packages of a daemon carry a systemd unit and scripts for install and removal.
+dependabot	open	release.md	judge	release		Dependabot updates gomod, github-actions and docker each week.
 completions-go-flags	open	release.md	judge	none		The completion scripts in completions/ ask the binary through GO_FLAGS_COMPLETION and need no regeneration.
 completion-quiet	practice	release.md	judge	none		A program prints nothing at start when GO_FLAGS_COMPLETION is set.
 version-flag	open	release.md	judge	release		The program prints its version with --version.
 readme-order	open	release.md	judge	release		The README goes from the name and badges to the intro, features, quick start, install, usage, configuration with all the options, development and license.
 llms-txt	open	release.md	judge	none		A tool for agents can ship an llms.txt that a For LLMs section of the README links.
 docs-from-readme	open	release.md	judge	none		A documentation site takes its text from the README and keeps no second copy.
-changelog-app	open	release.md	judge	none		An application has a CHANGELOG.md, and a library writes its notes in its GitHub releases.
+changelog-app	open	release.md	judge	release		An application has a CHANGELOG.md, and a library writes its notes in its GitHub releases.
 contributing	open	release.md	judge	none		CONTRIBUTING.md asks for an issue before a feature and gives the steps of a change.
 architecture-doc	open	release.md	judge	none		A docs/ARCHITECTURE.md is optional, and when it exists it stays true.
-license	open	release.md	judge	none		The repository has a LICENSE file.
+license	open	release.md	judge	release		The repository has a LICENSE file.
 annotated-tags	open	release.md	judge	none		A tag is vMAJOR.MINOR.PATCH and annotated.
 changelog-before-tag	open	release.md	judge	none		The changelog entry is written by hand and committed first, and the tag goes on that commit.
-changelog-format	open	release.md	judge	none		A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
+changelog-format	open	release.md	judge	release		A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
 # Writing a library
 library-flat	choice	library.md	judge	library	text	A library is one flat package with one job, at the root of its module, and splits off a subpackage only when users import that part by itself or a cycle forces it.
 library-stdlib	choice	library.md	judge	library	text	A library imports no logger, router or framework, and few modules beyond the standard library.

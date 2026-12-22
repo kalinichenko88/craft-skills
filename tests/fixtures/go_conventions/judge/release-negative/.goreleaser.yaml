@@ -25,6 +25,17 @@ nfpms:
     description: Keeps bookmarks in SQLite and serves them as a JSON API over HTTP.
     license: MIT
     formats: [deb, rpm]
+    contents:
+      - src: packaging/bookmarks.service
+        dst: /lib/systemd/system/bookmarks.service
+      - src: packaging/bookmarks.env
+        dst: /etc/bookmarks/bookmarks.env
+        type: config|noreplace
+        file_info:
+          mode: 0640
+    scripts:
+      postinstall: packaging/postinstall.sh
+      preremove: packaging/preremove.sh
 
 homebrew_casks:
   - name: bookmarks

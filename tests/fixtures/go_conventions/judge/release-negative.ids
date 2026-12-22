@@ -13,3 +13,4 @@ cgo-disabled
 docker-nonroot
 goreleaser-builds
 flag-equals
+dockerignore
