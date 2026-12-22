@@ -527,7 +527,11 @@ help with practices that a model does not know, and cost about 20% more).
     branch named `main` could push its image. By a parse of the 13 such
     workflows of the runs with the text, 3 of them `release`, each job
     checked the event or needed a job that checked it, and the line
-    `workflow-run-push` holds that.
+    `workflow-run-push` holds that. The third round on that fix found two
+    ways past the check: a job with a status function, as `always()`,
+    runs after GitHub skips the job that it needs, and an `||` outside
+    brackets lets another branch in. The person asked for more rounds, and
+    step 6 now names both.
 
 ## Approaches
 

@@ -35,12 +35,15 @@ work.
    that needs more, as the release, widens it for itself alone. Each
    checkout sets `persist-credentials: false`. A step of an action then
    cannot push with the token of the workflow. A workflow on a
-   `workflow_run` trigger runs only after a run that a push started: each
-   of its jobs has `github.event.workflow_run.event == 'push'` in its
-   condition, or needs a job that has it, as GitHub skips a job whose
-   needed job it skipped. GitHub gives such a workflow the write token of
-   the repository also after a run for a pull request from a fork, whose
-   branch can have the name `main`.
+   `workflow_run` trigger runs only after a run that a push started. The
+   condition of each of its jobs joins
+   `github.event.workflow_run.event == 'push'` to the rest with `&&`, as
+   `github.event.workflow_run.event == 'push' && (<the rest>)`, or the job
+   needs a job that keeps this rule and has no status function, as
+   `always()` or `!cancelled()`, in its condition: GitHub skips a job whose
+   needed job it skipped, unless a status function runs it. GitHub gives
+   such a workflow the write token of the repository also after a run for
+   a pull request from a fork, whose branch can have the name `main`.
 7. `go.mod` is the one source of the Go version: its `toolchain` line, or
    else its `go` line. `actions/setup-go` takes it with
    `go-version-file: go.mod`, the Go image of step 9 has it, and the machine
