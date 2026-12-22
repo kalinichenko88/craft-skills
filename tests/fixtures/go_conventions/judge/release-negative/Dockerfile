@@ -1,4 +1,4 @@
-# The official Go image of the go line of go.mod, then the binary alone on distroless.
+# The official Go image, then the binary alone on distroless.
 FROM golang:1.27.5-trixie AS build
 WORKDIR /src
 COPY . .

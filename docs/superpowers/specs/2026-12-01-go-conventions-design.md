@@ -508,8 +508,9 @@ help with practices that a model does not know, and cost about 20% more).
     and runs `scripts/go-version.sh` of the skill, which compares the Go of
     the machine with the Go of `go.mod` and changes nothing; the report
     gives its mismatch to the person. Step 9 gives the Go image the same
-    version: each of the 19 runs that pulled a Go image took
-    `golang:1.27.5` for `go 1.27.4`. In a library, the `go` line is the
+    version, the `toolchain` line or else the `go` line: 14 of the 19 runs
+    that pulled a Go image took `golang:1.27.5` for `go 1.27.4` and no
+    `toolchain` line. In a library, the `go` line is the
     oldest Go that it supports (step 1 of `library.md`), so the script
     compares nothing there (my call). The line `go-version-local` counts the
     run of the script from the next stage on.
