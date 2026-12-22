@@ -6,6 +6,17 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 2.15.0 - 2026-12-22
+
+### Added
+
+- (go-conventions) add the side file of the build and the release, and judge the lines in batches (#623)
+
+### Fixed
+
+- (rules) load craft:architecture before brainstorming chooses a technology (#622)
+- (plugin) write a line for the project's CLAUDE.md to AGENTS.md where only AGENTS.md exists (#621)
+
 ## 2.14.0 - 2026-12-16
 
 ### Added
