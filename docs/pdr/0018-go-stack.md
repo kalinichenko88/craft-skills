@@ -1,4 +1,4 @@
-# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, errgroup, testify and moq
+# 0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, errgroup, testify, moq and GoReleaser
 
 - Status: accepted
 - Level: feature
@@ -6,6 +6,7 @@
 
 ## Updates
 
+- 2026-12-22 #522: Decision. Was: "`github.com/stretchr/testify` and `github.com/matryer/moq` for tests."
 - 2026-12-07 #522: Decision. Was: "`github.com/jmoiron/sqlx` for SQL, `github.com/stretchr/testify` and `github.com/matryer/moq` for tests."
 - 2026-12-06 #522: Decision. Was: "`github.com/go-pkgz/rest` for middleware, `github.com/stretchr/testify` and `github.com/matryer/moq` for tests."
 
@@ -17,10 +18,9 @@ We will give `craft:go-conventions` one stack of libraries:
 `github.com/go-pkgz/rest` for middleware, `github.com/didip/tollbooth/v8`
 for the rate limit of a server, `github.com/jmoiron/sqlx` for SQL,
 `golang.org/x/sync/errgroup` for the limit of parallel work,
-`github.com/stretchr/testify` and `github.com/matryer/moq` for
-tests. The
-skill names no library for retries while `github.com/go-pkgz/repeater` has no
-licence file.
+`github.com/stretchr/testify` and `github.com/matryer/moq` for tests, and
+GoReleaser v2 for the release of a program. The skill names no library for
+retries while `github.com/go-pkgz/repeater` has no licence file.
 
 ## Rests on
 
@@ -52,6 +52,13 @@ licence file.
   person made `parallel-limit` a choice on 2026-12-07, in the list of pull
   request 4 of #522: the `SetLimit` of errgroup, or a buffered channel as a
   semaphore.
+- GoReleaser builds a Go program for each system from one config, and
+  publishes the GitHub release with its archives, the deb and rpm packages
+  of nfpm and a Homebrew cask. Its licence is MIT, and its last release is
+  v2.20.6 of 2026-12-10. On the base of 2026-12-22, 8 of 10 runs of
+  `release` wrote no config of a release tool, and 2 wrote a GoReleaser
+  config with no package and no cask. The person made `goreleaser` a choice
+  on 2026-12-22, in the list of pull request 5 of #522.
 
 ## Revisit when
 
@@ -71,6 +78,9 @@ fixed release in 30 days.
 - A rate limit of each program's own, on `sync` or `golang.org/x/time/rate`:
   code that a library already has, with no expiry of the counts unless the
   program writes one.
+- A release workflow of the program's own, with `go build` for each system
+  and `gh release`: no deb or rpm package and no cask unless the workflow
+  writes each one.
 - chi: a router with its own types. routegroup groups routes and mounts them
   over the standard `http.ServeMux`.
 

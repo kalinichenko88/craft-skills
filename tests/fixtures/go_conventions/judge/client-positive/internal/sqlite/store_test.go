@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -99,6 +100,7 @@ func TestStore_Add(t *testing.T) {
 			defer func() { assert.NoError(t, other.Close()) }()
 			tx, err := other.db.BeginTxx(t.Context(), nil)
 			require.NoError(t, err)
+			defer func() { assert.ErrorIs(t, tx.Rollback(), sql.ErrTxDone, "the Rollback of AfterFunc ends tx") }()
 			_, err = tx.ExecContext(t.Context(), "DELETE FROM bookmarks")
 			require.NoError(t, err)
 			time.AfterFunc(writeRetries.Pause/2, func() { assert.NoError(t, tx.Rollback()) }) // inside the first pause

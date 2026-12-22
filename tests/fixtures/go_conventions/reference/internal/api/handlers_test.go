@@ -169,7 +169,6 @@ type brokenWriter struct {
 	http.ResponseWriter
 }
 
-// Write fails, as a write to a lost connection does.
 func (*brokenWriter) Write([]byte) (int, error) {
 	return 0, errors.New("write: broken pipe")
 }

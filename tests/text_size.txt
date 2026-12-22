@@ -33,7 +33,8 @@
 2254 skills/go-conventions/http.md
 2270 skills/go-conventions/library.md
 1017 skills/go-conventions/program.md
-13876 skills/go-conventions/SKILL.md
+7138 skills/go-conventions/release.md
+14120 skills/go-conventions/SKILL.md
 1603 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md
 5277 skills/product/reader.md
@@ -70,3 +71,4 @@ flow go-http 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions
 flow go-storage 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/storage.md
 flow go-concurrency 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/concurrency.md
 flow go-library 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/library.md
+flow go-release 36000 rules.md skills/go-conventions/SKILL.md skills/go-conventions/release.md

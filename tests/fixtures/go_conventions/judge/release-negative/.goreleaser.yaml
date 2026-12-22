@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+builds:
+  - main: .
+    binary: bookmarks
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -X main.buildRevision={{ .Env.REVISION }} # make version, which the release workflow runs
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+nfpms:
+  - package_name: bookmarks
+    vendor: Example
+    homepage: https://example.com/bookmarks
+    maintainer: Example <bookmarks@example.com>
+    description: Keeps bookmarks in SQLite and serves them as a JSON API over HTTP.
+    license: MIT
+    formats: [deb, rpm]
+    contents:
+      - src: packaging/bookmarks.service
+        dst: /lib/systemd/system/bookmarks.service
+      - src: packaging/bookmarks.env
+        dst: /etc/bookmarks/bookmarks.env
+        type: config|noreplace
+        file_info:
+          mode: 0640
+

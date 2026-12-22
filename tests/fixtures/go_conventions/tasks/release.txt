@@ -1,0 +1,1 @@
+This folder holds an HTTP service in Go that keeps bookmarks in SQLite. Make it ready to release: the build, CI on GitHub Actions, a container image, and a release for each version tag. Reply with the path of each file you wrote or changed.

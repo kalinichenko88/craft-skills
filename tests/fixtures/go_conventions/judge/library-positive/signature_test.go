@@ -1,11 +1,13 @@
 package webhook
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -46,6 +48,16 @@ func TestVerify(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestVerify_readError(t *testing.T) {
+	handler := Verify(testSecret)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("a body that cannot be read reaches the handler")
+	}))
+	req := httptest.NewRequest(http.MethodPost, "/hooks", iotest.ErrReader(errors.New("connection reset by peer")))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
 func TestVerify_emptySecret(t *testing.T) {

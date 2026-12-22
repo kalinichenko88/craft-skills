@@ -28,17 +28,10 @@ const (
 //go:embed schema.sql
 var schema string
 
-//go:generate go tool moq -out mocks/clock.go -pkg mocks -skip-ensure . clock:ClockMock
-
-type clock interface {
-	Now() time.Time
-}
-
 // Store keeps the bookmarks in one SQLite file. It is safe for concurrent use.
 type Store struct {
-	db    *sqlx.DB     // one connection: no call of the store waits for the lock of another
-	mu    sync.RWMutex // reads share it, and a write holds it alone
-	clock clock        // the time of a new bookmark; nil means the clock of the computer
+	db *sqlx.DB     // one connection: no call of the store waits for the lock of another
+	mu sync.RWMutex // reads share it, and a write holds it alone
 }
 
 // New opens the SQLite file at path, makes it with mode 0600 when it does not exist, and makes its
@@ -86,11 +79,11 @@ func (s *Store) List(ctx context.Context) ([]bookmark.Link, error) {
 }
 
 // Add keeps the URL and the title of b as a new bookmark, and returns it with its new id and the
-// time of the clock in UTC.
+// time of the computer in UTC.
 func (s *Store) Add(ctx context.Context, b bookmark.Link) (bookmark.Link, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	b.Added = s.now().UTC()
+	b.Added = time.Now().UTC()
 	err := s.retry(ctx, func() error {
 		return s.db.GetContext(ctx, &b.ID, "INSERT INTO bookmarks (url, title, added) VALUES (?, ?, ?) RETURNING id",
 			b.URL, b.Title, b.Added)
@@ -154,7 +147,7 @@ func (s *Store) retry(ctx context.Context, write func() error) error {
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("wait to retry the locked database: %w", errors.Join(writeErr, context.Cause(ctx)))
-		case <-time.After(retryPause): // the pause is over: run it again
+		case <-time.After(retryPause):
 		}
 	}
 }
@@ -168,13 +161,6 @@ func (*Store) locked(err error) bool {
 	}
 	code := sqliteErr.Code() & 0xff // the primary code of an extended one, as SQLITE_BUSY_SNAPSHOT
 	return code == sqlite3.SQLITE_BUSY || code == sqlite3.SQLITE_LOCKED
-}
-
-func (s *Store) now() time.Time {
-	if s.clock == nil {
-		return time.Now()
-	}
-	return s.clock.Now()
 }
 
 type bookmarkRow struct {

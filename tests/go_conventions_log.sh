@@ -36,7 +36,7 @@ cost() {
 }
 
 # reads <log> <tree>: for program.md, tests.md, http.md, storage.md,
-# concurrency.md and library.md, yes when the session read the side file
+# concurrency.md, library.md and release.md, yes when the session read the side file
 # before its first write of a file of its moment, no when it did not, and -
 # with no such write. The moment of a .go file, by the file as it is in
 # <tree> at the end of the run: one with a func main(), a _test.go file, one
@@ -45,17 +45,22 @@ cost() {
 # sync, errgroup or os/exec, as the row of SKILL.md names. The moment of
 # library.md is the first write of any .go file, in a tree with no func
 # main() outside testdata/ and a folder whose name starts with _, as
-# _example/, which the go tool leaves out. A read is a Read of the file in
+# _example/, which the go tool leaves out. The moment of release.md is the
+# first write of a Makefile, a Dockerfile, a .goreleaser.yml or .yaml or a file
+# in .github/workflows/, by a Write, an Edit or a Bash > or tee, or a Bash git
+# tag that names a tag, as git tag -a v0.1.0. A read is a Read of the file in
 # go-conventions/, or a Bash call that names the file, also through a
 # variable, as cat $D/program.md; a write is as in loaded, and in a Bash call
 # with sed -i, perl -i or python each .go file that it names. A path that is
 # not in <tree> from its root, as one from the folder of a cd, names the one
 # .go file of <tree> whose path ends with it, with no ./ or ../ in front.
 reads() {
-  jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
-    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage|concurrency|library)\\.md$")? | "read \(.f)")
-      elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(endswith(".go")) | "write \(.)")
-      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage|concurrency|library)\\.md") | "read \(.[0])"),
+  jq -nRr --arg release '(^|/)(Makefile|Dockerfile|\.goreleaser\.ya?ml)$|(^|/)\.github/workflows/' 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | if .name == "Read" then (.input.file_path // "" | capture("go-conventions/(?<f>program|tests|http|storage|concurrency|library|release)\\.md$")? | "read \(.f)")
+      elif .name == "Write" or .name == "Edit" then (.input.file_path // "" | (select(endswith(".go")) | "write \(.)"),
+        (select(test($release)) | "release"))
+      elif .name == "Bash" then (.input.command // "" | (scan("(?:^|[^[:alnum:]_.-])(program|tests|http|storage|concurrency|library|release)\\.md") | "read \(.[0])"),
+        (select(any(scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]+)"); .[0] | test($release)) or test("\\bgit tag +(-[afs] +)*v?[0-9]")) | "release"),
         (if test("\\bsed -i|\\bperl -[a-z]*i|\\bpython") then scan("([^ ;&|<>\\x27\"=(,]+\\.go)\\b")
          else scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.go)\\b") end | "write \(.[0])"))
       else empty end' "$1" | GO_FILES=$(cd "$2" 2>/dev/null && find . -name '*.go' | sed 's|^\./||') awk -v tree="$2" '
@@ -78,6 +83,7 @@ reads() {
     function moment(m) { if (!(m in first)) first[m] = (m in read) ? "yes" : "no" }
     function of(m) { return (m in first) ? first[m] : "-" }
     $1 == "read" { read[$2] = 1; next }
+    $1 == "release" { moment("release"); next }
     $1 == "write" {
       p = substr($0, 7); name = tree; sub(/.*\//, "", name)
       i = index(p, "/" name "/"); if (i) p = substr(p, i + length(name) + 2)
@@ -94,7 +100,8 @@ reads() {
       close(f)
     }
     END {
-      printf "program.md %s, tests.md %s, http.md %s, storage.md %s, concurrency.md %s, library.md %s\n",
-        of("program"), of("tests"), of("http"), of("storage"), of("concurrency"), of("library")
+      printf "program.md %s, tests.md %s, http.md %s, storage.md %s, concurrency.md %s, library.md %s, release.md %s\n",
+        of("program"), of("tests"), of("http"), of("storage"), of("concurrency"), of("library"), of("release")
     }'
 }
+

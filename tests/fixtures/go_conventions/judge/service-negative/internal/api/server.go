@@ -15,7 +15,6 @@ import (
 	"github.com/didip/tollbooth/v8/limiter"
 	"github.com/go-pkgz/lgr"
 	"github.com/go-pkgz/rest"
-	"github.com/go-pkgz/rest/logger"
 	"github.com/go-pkgz/rest/realip"
 	"github.com/go-pkgz/routegroup"
 
@@ -142,7 +141,7 @@ func (s *Server) handler() http.Handler {
 // register adds the routes of the bookmarks to routes: the reads for each client, and the changes
 // for the holders of the token.
 func (s *Server) register(routes *routegroup.Bundle) {
-	routes.Use(logger.New(logger.Log(lgr.Default()), logger.Prefix("[DEBUG]")).Handler, rest.NoCache)
+	routes.Use(rest.NoCache)
 	routes.HandleFunc("GET /bookmarks", s.handleList)
 	routes.HandleFunc("GET /bookmarks/{id}", s.handleGet)
 	routes.Group().Route(func(changes *routegroup.Bundle) {

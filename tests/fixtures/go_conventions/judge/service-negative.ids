@@ -5,3 +5,5 @@ strict-decode
 sqlite-wal-busy
 no-fixed-tmp
 daemon-test
+rest
+boundary-interface

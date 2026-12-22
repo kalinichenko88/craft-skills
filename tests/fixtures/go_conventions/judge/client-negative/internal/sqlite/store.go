@@ -180,7 +180,7 @@ func (s *Store) retry(ctx context.Context, write func() error) error {
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("wait to retry the locked database: %w", errors.Join(writeErr, context.Cause(ctx)))
-		case <-time.After(pause): // the pause is over: run it again
+		case <-time.After(pause):
 		}
 		pause *= 2
 	}

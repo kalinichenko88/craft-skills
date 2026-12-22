@@ -128,14 +128,14 @@ faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a 
 # An id of a .ids file that is no judge line of the task costs two judge calls
 # before the eval fails on it. The config of a sample is the config of the
 # skill, with the module path of the sample in the place of example.com/module.
-for task in service cli client library; do
+for task in service cli client library release; do
   ids=$fixtures/judge/$task-negative.ids
   [ -s "$ids" ] || fail "judge/$task-negative.ids is missing or empty" 'It names the judge lines that the negative sample breaks.'
   bad=$(awk -F '\t' -v task="$task" 'FNR == NR { if (!/^#/ && $4 == "judge" && index("," $5 ",", "," task ",")) ok[$1] = 1; next }
     !($0 in ok) { print FNR ": " $0 }' "$rules" "$ids")
   [ -z "$bad" ] || fail "judge/$task-negative.ids names a line that is no judge line of $task" "$bad"
 done
-for dir in reference judge/service-negative judge/cli-positive judge/cli-negative judge/client-positive judge/client-negative judge/library-positive judge/library-negative; do
+for dir in reference judge/service-negative judge/{cli,client,library,release}-{positive,negative}; do
   module=$(sed -n 's/^module //p' "$fixtures/$dir/go.mod" 2>/dev/null || true)
   want=$(sed "s#example.com/module#$module#" "$root/skills/go-conventions/golangci.yml")
   got=$(cat "$fixtures/$dir/.golangci.yml" 2>/dev/null || true)
@@ -206,7 +206,7 @@ live() {
   while [ "$1" != -- ]; do env+=("$1"); shift; done
   shift
   code=0
-  rm -f "$stub/called" "$stub/tools.log" "$stub"/ask-* "$stub"/start-*
+  rm -f "$stub/called" "$stub/tools.log" "$stub"/ask-* "$stub"/start-* "$stub/prompt" "$stub/system"
   out=$(cd "${checkout:-$root}" && env "${env[@]}" tests/go_conventions_eval.sh "$@" 2>&1) || code=$?
   logs=$(sed -n 's/^.*the judge failed its check; logs: //p; s/^Logs: //p' <<<"$out")
 }
@@ -228,28 +228,28 @@ live LINT_BIN=no-such-tool -- 1
 [ "$code" = 2 ] && grep -q no-such-tool <<<"$out" && [ ! -e "$stub/called" ] ||
   fail "a missing golangci-lint exited $code: the eval must exit 2, name it, and call no claude" "$out"
 
-# judged <reply>: the judge failed its check on the positive sample after one
-# call, with no session, and positive.out/judge-call.json keeps the whole
-# output of the call, with its cost. It removes the logs folder.
+# judged <reply> <calls>: the judge failed its check on the positive sample
+# after <calls> calls, with no session, and positive.out/judge-call.json keeps
+# the whole output of each call, with its cost. It removes the logs folder.
 judged() {
   [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" &&
-    jq -e .total_cost_usd "$logs/positive.out/judge-call.json" >/dev/null && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
-    fail "the judge's reply $1 exited $code: it must fail the judge's check after one call, and keep the call's cost" "$out"
+    jq -e .total_cost_usd "$logs/positive.out/judge-call.json" >/dev/null && [ "$(wc -l <"$stub/called")" -eq "$2" ] ||
+    fail "the judge's reply $1 exited $code: it must fail the judge's check after $2 calls, and keep their cost" "$out"
   rm -rf "$logs"
 }
 live STUB_JUDGE='{"claims": []}' -- 1
-judged '{"claims": []}'
+judged '{"claims": []}' 1
 live STUB_JUDGE='{"verdicts": []}' -- 1
-judged '{"verdicts": []}, which gives the positive no verdict,'
+judged '{"verdicts": []}, which gives the positive no verdict,' "$(batches service)"
 
-# The prompt of the judge on the reference holds the judge line
-# goroutine-owner after its id, and main.go after its path with its lines
-# numbered, but not go.sum. The call gives the judge no tool, and keeps no
-# session.
+# The prompts of the judge on the reference hold the judge line
+# goroutine-owner after its id, and its system prompt main.go after its path
+# with its lines numbered, but not go.sum. The call gives the judge no tool,
+# and keeps no session.
 first=$(head -n 1 "$fixtures/reference/main.go")
-if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/prompt" ||
-  [ "$(grep -A 1 -x '== main.go' "$stub/prompt" | tail -n 1)" != $'     1\t'"$first" ]; then
-  fail "the judge's prompt on the reference lacks a judge line or main.go with its numbered lines, or holds go.sum" "$(head -n 30 "$stub/prompt")"
+if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/system" ||
+  [ "$(grep -A 1 -x '== main.go' "$stub/system" | tail -n 1)" != $'     1\t'"$first" ]; then
+  fail "the judge's prompts on the reference lack a judge line or main.go with its numbered lines, or hold go.sum" "$(head -n 30 "$stub/system")"
 fi
 if ! grep -qF -- " --tools '' " "$stub/args" || ! grep -qF -- ' --no-session-persistence ' "$stub/args"; then
   fail "the judge's call lacks --tools \"\" or --no-session-persistence" "$(cat "$stub/args")"
@@ -265,8 +265,8 @@ cp "$root"/tests/go_conventions_{eval.sh,checks.sh,log.sh,judge.sh,rules.txt} "$
 cp -R "$fixtures/reference" "$fixtures/judge" "$fixtures/tasks" "$checkout/tests/fixtures/go_conventions/"
 cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
-[ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 2 ] ||
-  fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after two calls" "$out"
+[ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq $((2 * $(batches service))) ] ||
+  fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after one call for each batch of its two samples" "$out"
 rm -rf "$logs"
 
 # With NEGATIVE, the 3 sessions run in waves of 2, so session 3 starts last,
@@ -281,9 +281,9 @@ echo 'The stub judge breaks each line of a tree with this file.' >"$neg/NEGATIVE
 live JOBS=2 -- 3
 [ "$code" = 1 ] && [ "$(tail -n 1 <<<"$out")" = "Logs: $logs" ] || fail "the live arm must exit 1 and end with its Logs: line; it exited $code" "$out"
 got=$(cd "$logs" && export LC_ALL=C && for d in *.out; do echo "$d: $(cd "$d" && echo *)"; done && cut -f 1 service-1.out/status.tsv | paste -sd ' ' -)
-want="negative.out: judge-call.json judge.json
-positive.out: judge-call.json judge.json
-service-1.out: build.txt gofmt.txt golangci.yml judge-call.json judge.json list.json module status.tsv test.json vet.txt
+want="negative.out: judge-call.json judge-files.txt judge.json
+positive.out: judge-call.json judge-files.txt judge.json
+service-1.out: build.txt gofmt.txt golangci.yml judge-call.json judge-files.txt judge.json list.json module status.tsv test.json vet.txt
 service-2.out: module
 service-3.out: build.txt gofmt.txt golangci.yml list.json module status.tsv test.json vet.txt
 build vet test lint lint-own"
@@ -309,21 +309,30 @@ grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/servic
 rm -rf "$logs"
 [ ! -s "$stub/start-service-1" ] || fail 'a session of service started in a folder with files' "$(cat "$stub/start-service-1")"
 
-# A session of client starts in a copy of the reference service, and the
-# judge of its run reads only go.mod, the one file that the stub changes.
-echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/client-negative/NEGATIVE"
-live TASK=client -- 1
-[ "$(ls -A "$fixtures/reference")" = "$(cat "$stub/start-client-1" 2>&1)" ] ||
-  fail 'a session of client did not start in a copy of reference/' "$out"
-[ "$(grep -x '== .*' "$stub/prompt")" = '== go.mod' ] ||
-  fail 'the judge of a client run reads other files than the one that the run changed' "$(grep -x '== .*' "$stub/prompt")"
-rm -rf "$logs"
+# A session of client and of release starts in a copy of the reference
+# service, and the judge of its run reads only go.mod, the one file that the
+# stub changes.
+for task in client release; do
+  echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/$task-negative/NEGATIVE"
+  live TASK="$task" -- 1
+  [ "$(ls -A "$fixtures/reference")" = "$(cat "$stub/start-$task-1" 2>&1)" ] ||
+    fail "a session of $task did not start in a copy of reference/" "$out"
+  [ "$(grep -x '== .*' "$stub/system")" = '== go.mod' ] ||
+    fail "the judge of a $task run reads other files than the one that the run changed" "$(grep -x '== .*' "$stub/system")"
+  rm -rf "$logs"
+done
 
-for task in client library; do # the check stops at judge/<task>-positive with NEGATIVE in it
+# The check stops at judge/<task>-positive with NEGATIVE in it. The judge of
+# the release positive reads the files that differ from reference/ alone.
+for task in client library release; do
   echo 'The stub judge breaks each line of a tree with this file.' >"$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
   live TASK="$task" -- 1
-  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq 1 ] ||
+  [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq "$(batches "$task")" ] ||
     fail "the check of $task does not read judge/$task-positive" "$out"
+  if [ "$task" = release ] && { ! grep -qx '== Dockerfile' "$stub/system" || ! grep -qx '== main.go' "$stub/system" ||
+    grep -qx '== internal/sqlite/store.go' "$stub/system"; }; then
+    fail 'the judge of the release positive does not read the files that differ from reference/ alone' "$(grep -x '== .*' "$stub/system")"
+  fi
   rm -rf "$logs" "$checkout/tests/fixtures/go_conventions/judge/$task-positive/NEGATIVE"
 done
 

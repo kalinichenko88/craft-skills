@@ -66,6 +66,17 @@ it and says so.
   extension, functional options or an `Opts` struct, a constructor that
   forgives a bad value, a panic only on misuse at setup, few logs, and
   `Example` functions.
+- **The build and the release.** `release.md`: the targets of the Makefile,
+  a binary in `.bin/` that a build renames over the old one, a version made
+  of the tag or the branch, the short hash and the time of the commit,
+  `--version` and its test, one CI job with read-only permissions and the
+  Go of `go.mod`, tests outside UTC, each image pinned by its digest and
+  built on native runners after each build that a push started and that
+  passed, GoReleaser v2 with deb and rpm packages and a Homebrew cask,
+  `goreleaser check`, the order of the README, a `LICENSE` or a question
+  to the person for one, and a `CHANGELOG.md`. `go.mod` is the one source
+  of the Go version: CI and the Go image take it from there, and
+  `scripts/go-version.sh` reports a machine whose Go differs from it.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -125,6 +136,14 @@ otherwise:
 - `boundary-interface` and `consumer-interface`: the judge kept a clock that
   the code reads with `time.Now()`, and commands that the code starts with
   `exec.CommandContext`, with no interface.
+
+Since #529, the judge counts both: each batch of its lines gets all the
+lines of its task as context, and a rule that asks for a thing breaks where
+the module does without it. On 2026-12-22, it broke `rest` and
+`boundary-interface` in each of 3 reads of `service-negative`, where the
+judge of pull request 4 broke neither. `consumer-interface` asks where an
+interface is defined and how small it is, so a direct call breaks only
+`boundary-interface`, and `service-negative` does not name it.
 
 The check of `moq` reads the mocks: a mock of another tool breaks it, and so
 does a mock of moq whose interface no `go:generate` line of moq names. A run
@@ -392,6 +411,106 @@ narrowed their rule. 87 got the result on 2026-12-03, 37 on 2026-12-05, 9 on
 that the base broke: `modern-cmp-or`, `package-doc-place` and
 `internal-test-package`.
 
+### Pull request 5
+
+Pull request 5 adds `release.md` and the task `release`: the build, CI, a
+container image and a release for each version tag of the reference
+service. The base is 10 runs of `release` of 2026-12-22 on the text of
+`main`, which has no `release.md`, for $11.30 with the judge. On the same
+day the eval ran `release` 10 times with the text of pull request 5, for
+$22.50. The skill loaded in 9 runs of the base and in each run with the
+text. Each run with the text read `release.md` before its first write of a
+file of its moment.
+
+The runs that break each line of the text of pull request 5, of 10, on the
+base and with the text:
+
+| Line of the inventory | Base | Text |
+| --- | --- | --- |
+| `bin-folder` | 10 | 0 |
+| `build-rename` | 10 | 0 |
+| `revision-var` | 10 | 0 |
+| `revision-format` | 10 | 0 |
+| `make-targets` | 10 | 0 |
+| `version-ci-check` | 10 | 0 |
+| `readme-options` | 10 | 0 |
+| `ci-one-job` | 10 | 0 |
+| `ci-permissions` | 10 | 0 |
+| `ci-test-tz` | 10 | 0 |
+| `docker-workflow` | 10 | 0 |
+| `goreleaser` | 10 | 2 |
+| `goreleaser-builds` | 10 | 0 |
+| `changelog-app` | 10 | 0 |
+| `readme-order` | 10 | 8 (0) |
+| `license` | 10 | 8 (0) |
+| `version-flag` | 9 | 0 |
+| `binary-version-test` | 9 | 0 |
+| `image-pin` | 9 | 0 |
+| `docker-revision-arg` | 9 | 0 |
+| `daemon-packages` | 9 | 0 |
+| `ci-go-version-file` | 7 | 0 |
+| `revision-commit-time` | 5 | 0 |
+| `goreleaser-check` | 2 of 2 | 0 |
+| `ci-coverage-optional` | 0 | 8 |
+| `changelog-format` | 0 | 0 |
+| `workflow-run-no-branch` | 0 | 0 |
+
+`goreleaser-check` counts only the runs that wrote a GoReleaser config: 2
+on the base, and each run with the text. The 2 breaks of `goreleaser` with
+the text are a release with no Homebrew cask, as the module has no tap and
+no token for one. On the base, `changelog-format` and
+`workflow-run-no-branch` met no changelog and no `workflow_run` trigger.
+
+A number in brackets is the count after a read of the code, with the words
+that the line and the text got after the runs:
+
+- `readme-order`: the sections are in the order of step 16 in each run with
+  the text. 8 runs have no badge, as `craft:readme` adds badges only on the
+  person's request: step 16 and the line now leave the badges to it (my
+  call).
+- `license`: each of the 8 runs with no `LICENSE` asked the person for the
+  licence, and its README says that the code has no licence yet. The task
+  names no licence, and the choice is the person's: step 17 and the line
+  now ask for that (the person's answer).
+
+`ci-coverage-optional`, which was `kept`, broke in 8 runs with the text:
+each uploads `coverage.out` with `actions/upload-artifact`, and a failed
+upload fails the job. No run of the base uploaded the coverage. The person
+made the line a choice, and step 5 now says that a failed upload fails no
+build: the batch of pull request 5 did not count that sentence.
+
+The review then made `go.mod` the one source of the Go version, in steps 7
+and 9 (the person's answer). The line `go-version-local`, the run of
+`scripts/go-version.sh`, gets its first count in the next stage. The line
+`docker-go-version`, the Go image of the version of `go.mod`, is a check of
+the eval and not of the judge, as the judge does not see a `go.mod` that the
+run left as it was: it broke in 8 of the 9 runs of the base that pulled a Go
+image, and in 6 of the 10 runs with the text. Each break took
+`golang:1.27.5` for `go 1.27.4` and no `toolchain` line. A `sed -i` of the
+GoReleaser config is a write for `goreleaser-check` now, and the base count
+of the line is 2 of 2 with it. The security review made step 6 check the
+event of a `workflow_run`: with no check, a pull request from a fork whose
+branch has the name `main` pushes its own image under the tag of the
+project. The line `workflow-run-push` has no count of the judge yet. By a
+parse of the workflows, in each of the 13 workflows on `workflow_run` of the
+runs with the text, each job checked the event or needed a job that checked
+it, and no run of the base had that trigger. Each job of a workflow on
+`workflow_run` now checks the event in its own condition, in one form, as
+the rounds that the person asked for found more and more ways past the
+check: a status function, as `always()`, in a job that needs the guarded
+one, an `||` outside brackets, and a `${{ }}` with other text around it.
+Each of the 23 jobs of the 13 workflows on `workflow_run` of the runs with
+the text breaks that form, though each is safe: the check of the event is
+not first, or the job only needs a guarded job. In `release-negative`, the
+job `tag` has `always()`. Step 1 of ADR 0009 does not stop a security hole.
+Of the lines of `SKILL.md` that `release` meets, `lint-show-all` broke in 1
+run with the text, `docker-mod-layer` in 1 run of the base, and the others
+in none. Each of the 8 `kept` lines of the list of pull request 5 broke in
+no run with the text.
+
+Of the lines of the inventory, 155 now have the result `kept`, with no
+sentence: no task broke them in 3 of 10 runs with the text of their stage.
+
 ## What it does not do
 
 - **Commits and the process.** `craft:github` and craft's own process set
@@ -405,5 +524,6 @@ that the base broke: `modern-cmp-or`, `package-doc-place` and
   list of pull request 3 took out 30 more that no task meets, and
   `comment-width`, a style with no defect. The list of pull request 4 took
   out 28: 17 that no task meets, 4 that other lines cover, and 7 a style
-  with no defect. The result of each one in
+  with no defect. The list of pull request 5 took out 15: 13 that no task
+  meets, and 2 on a tag, which the judge cannot see. The result of each one in
   `tests/go_conventions_rules.txt` gives its reason.

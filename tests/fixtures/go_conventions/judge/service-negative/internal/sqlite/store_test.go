@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"example.com/bookmarks/internal/bookmark"
-	"example.com/bookmarks/internal/sqlite/mocks"
 )
 
 func TestNew(t *testing.T) {
@@ -72,12 +71,12 @@ func TestStore_List(t *testing.T) {
 
 func TestStore_Add(t *testing.T) {
 	st := newTestStore(t, filepath.Join(t.TempDir(), "bookmarks.db"))
-	added := time.Date(2026, 12, 1, 10, 30, 0, 123456789, time.FixedZone("UTC+3", 3*60*60))
-	st.clock = &mocks.ClockMock{NowFunc: func() time.Time { return added }}
+	before := time.Now()
 
 	b, err := st.Add(t.Context(), bookmark.Link{URL: "https://example.com", Title: "Example"})
 	require.NoError(t, err)
-	assert.Equal(t, bookmark.Link{ID: 1, URL: "https://example.com", Title: "Example", Added: added.UTC()}, b)
+	assert.WithinDuration(t, before, b.Added, time.Minute)
+	assert.Equal(t, bookmark.Link{ID: 1, URL: "https://example.com", Title: "Example", Added: b.Added}, b)
 	got, err := st.Get(t.Context(), b.ID)
 	require.NoError(t, err)
 	assert.Equal(t, b, got, "the time reads back in UTC, to the nanosecond")

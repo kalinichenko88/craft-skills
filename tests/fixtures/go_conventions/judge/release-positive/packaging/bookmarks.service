@@ -1,0 +1,21 @@
+[Unit]
+Description=bookmarks, a JSON API of bookmarks over HTTP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bookmarks
+Group=bookmarks
+# TOKEN, and the other settings as ADDRESS, as environment variables
+EnvironmentFile=/etc/bookmarks/bookmarks.env
+Environment=DB=/var/lib/bookmarks/bookmarks.db
+ExecStart=/usr/bin/bookmarks
+Restart=on-failure
+StateDirectory=bookmarks
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

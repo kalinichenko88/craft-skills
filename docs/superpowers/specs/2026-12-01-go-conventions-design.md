@@ -444,6 +444,101 @@ help with practices that a model does not know, and cost about 20% more).
     writes from the moment, as each line of the files is `kept` or `lint`.
     The moment of `library.md` is a module with no `main` package, the sign
     that the eval counts (my call).
+- **Q15 The list of pull request 5** (2026-12-22). The person decided the
+  lines of `release.md`, with the counts of 10 runs of `release` of
+  2026-12-22 on the text of `main`, which has no `release.md`.
+  - 23 `open` lines became `choice`. 21 of them broke in 3 of 10 runs or
+    more: `bin-folder`, `revision-var`, `revision-format`,
+    `version-ci-check`, `readme-options`, `make-targets`, `ci-one-job`,
+    `ci-test-tz`, `docker-workflow`, `goreleaser`, `goreleaser-builds`,
+    `readme-order`, `changelog-app` and `license` in 10; `version-flag`,
+    `binary-version-test`, `image-pin`, `docker-revision-arg` and
+    `daemon-packages` in 9; `ci-go-version-file` in 7; and
+    `revision-commit-time` in 5. `goreleaser-check` broke in each of the 2
+    runs that wrote a GoReleaser config, and goes in with `goreleaser`.
+    `changelog-format` met no changelog, and goes in with `changelog-app`.
+  - `binary-version-test` moves from `tests.md` to `release.md`, beside
+    `version-flag`: the test comes with the flag (my call).
+  - `image-pin` broke at the build stage of the Dockerfile, a tag with no
+    digest, though each of the 10 sessions loaded `craft:docker`, which asks
+    for the digest. Each of the 9 breaks of `daemon-packages` is a run with
+    no package at all, the gap that `goreleaser` counts.
+  - Two practices broke in 10 of 10 runs, and go into the text (rule 2):
+    `build-rename`, and `ci-permissions`, at a checkout that keeps its
+    credentials. No run wrote a `workflow_run` trigger, which
+    `docker-workflow` asks for: `workflow-run-no-branch` goes into the text
+    as a fact of the platform, with its source (ADR 0014).
+  - 9 lines are `kept`: `docker-nonroot`, `version-build-info`,
+    `flag-equals`, `ci-action-major`, `ci-coverage-optional` and `dependabot`
+    in 10 of 10 runs, and `cgo-disabled`, `docker-two-stage` and
+    `dockerignore` in 9. `docker-nonroot` guards a security hole, but
+    `craft:docker` already asks for it: it gets no sentence (the person's
+    answer). The judge broke `dockerignore` in 9 runs, 8 of them at a line
+    `bin` of a module that builds to `bin/`, and a read of the code gives 1:
+    the line now names the module's own build output, as `.bin/`.
+  - 15 lines with the tasks `none` went `out` (rule 4). No task meets 13 of
+    them: the exit codes in a README, the image of a service with no
+    Dockerfile, a shell in an Alpine image, the completions of go-flags and a
+    quiet completion, `llms.txt`, docs made from the README, a
+    `CONTRIBUTING.md`, an architecture doc, and the four lines of the release
+    of a library. The judge reads files and sees no tag:
+    `annotated-tags` and `changelog-before-tag`.
+  - `release-negative` breaks each line that goes into the text, and
+    `ci-action-major` and `dependabot`, whose zeros count only with a known
+    positive: 35 ids. On 2026-12-22, the judge broke each of them, and kept
+    each of the 40 lines of `release-positive`. The review then added
+    `workflow-run-push`, the 36th id and the 41st line, which the check of
+    the samples at the start of the next batch reads first.
+  - With the text, 10 runs of 2026-12-22, each line of the text broke in
+    no run, but for `goreleaser` in 2, `readme-order` and `license` in 8,
+    and `ci-coverage-optional`, `kept`, in 8 (rule 3). The 8 of
+    `readme-order` are runs with no badge, as `craft:readme` adds badges
+    only on the person's request: step 16 and the line leave the badges to
+    it (my call). Each of the 8 runs with no `LICENSE` asked the person for
+    the licence, and its README says that the code has none yet: the
+    licence is the person's choice, and step 17 and the line ask for that
+    (the person's answer). Each break of `ci-coverage-optional` is an
+    upload of the coverage with no guard, which step 5 asks for, and which
+    no run of the base wrote: the person made it a choice, and step 5 says
+    that a failed upload fails no build, with no new runs.
+  - The review of the branch found that step 7 and rule 2 of *GitHub
+    Actions* in `craft:github` give two versions of Go to CI: all 10 runs
+    took Go 1.27.4 from `go.mod`, on a machine with Go 1.27.5. `go.mod` is
+    the one source of the Go version: CI takes it from there, and the
+    machine needs the same Go, so that a person who installs the plugin
+    gets one version (the person's answer). Step 7 holds in place of rule 2,
+    and runs `scripts/go-version.sh` of the skill, which compares the Go of
+    the machine with the Go of `go.mod` and changes nothing; the report
+    gives its mismatch to the person. Step 9 gives the Go image the same
+    version, the `toolchain` line or else the `go` line: 14 of the 19 runs
+    that pulled a Go image took `golang:1.27.5` for `go 1.27.4` and no
+    `toolchain` line. In a library, the `go` line is the
+    oldest Go that it supports (step 1 of `library.md`), so the script
+    compares nothing there (my call). The line `go-version-local` counts the
+    run of the script from the next stage on.
+  - The review also made step 17 name the `LICENSE` of a public
+    repository, as `craft:readme` does, and a `sed -i` of the config a
+    write for `goreleaser-check`: one run of the base changed the config
+    after its last check. The line `docker-go-version` is a check of the
+    eval, `script:docker-go-version`: the judge sees only the files that a
+    run changed, and most runs leave `go.mod` as it was. The security
+    review made step 6 check, in each workflow on `workflow_run`, that a
+    push started the run that it follows: a pull request from a fork with a
+    branch named `main` could push its image. By a parse of the 13 such
+    workflows of the runs with the text, 3 of them `release`, each job
+    checked the event or needed a job that checked it, and the line
+    `workflow-run-push` held that then. The third round on that fix found two
+    ways past the check: a job with a status function, as `always()`,
+    runs after GitHub skips the job that it needs, and an `||` outside
+    brackets lets another branch in. The person asked for more rounds. The
+    first of them found a third, a `${{ }}` with other text around it,
+    which GitHub reads as a string that is true, and the second found more
+    forms of the first two. So each job, also one that needs another, now
+    checks the event in its own condition, in one form with no `${{ }}`
+    (my call). Each of the 23 jobs of the 13 such workflows of the runs
+    with the text breaks that form, though each is safe: the check of the
+    event is not first, or the job only needs a guarded job. In
+    `release-negative`, the job `tag` has `always()`.
 
 ## Approaches
 
@@ -673,7 +768,7 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12 to Q14, and the rule
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12 to Q15, and the rule
   for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
@@ -694,7 +789,7 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 and Q12 to Q14 do not decide
+rule of shape, name, order or structure that Q1 to Q7 and Q12 to Q15 do not decide
 is `open`, as a `run` function in `main` (my call). The builder sets the kind
 of each line, and the person can change it (rule 5).
 
@@ -818,13 +913,23 @@ prints, for each line, the runs that break it, of the runs with a result.
 
 ### The judge
 
-As the judge of `tests/writing_eval.sh`: Opus with no tools, one call for each
-run. Its prompt holds the `judge` lines of the task with their ids, and the
+As the judge of `tests/writing_eval.sh`: Opus with no tools. It reads the
+`judge` lines of the task in batches of 40, one call for each batch, as in
+one call with all the lines it missed breaks that it found in a call with
+those lines alone (#529). The prompt of a call holds the lines of its batch
+with their ids. Its system prompt, the same in each call, holds the
 text of each file that the run wrote or changed, except `go.sum` and binary
 files (my call): the `.go` files, `go.mod` and the Makefile, and for `release`
 also the workflow, the Dockerfile, the GoReleaser config and the README. It
+holds all the lines of the task too, as the context of each batch: with no
+context, a batch broke `stdlib-first` on go-flags and `new-package-reason`
+on `mocks/`, which lines of other batches ask for. It
 answers with one JSON object: for each id, kept or broken, and the
-`path:line` of a break.
+`path:line` of a break. A rule that asks for a thing, as an interface for a
+dependency, a middleware or a file, is broken where the module does without
+it, and a missing file breaks at its path with the line 0: the judge kept
+`rest` with no middleware, and in the pilot of `release`, `license` with no
+LICENSE (#529).
 
 Before the runs count, the judge reads the positive and the negative sample of
 the task. The positive must break no line, and the negative must break each
@@ -853,7 +958,7 @@ line of the log. The person sees the price before the batches of 10.
 
 ### In `make check`
 
-Two tests run in `make check`, and both source
+Three tests run in `make check`, and each sources
 `tests/go_conventions_harness.sh`: the setup, `fail`, and the stub `claude`,
 `go` and `golangci-lint`.
 
@@ -870,6 +975,10 @@ Two tests run in `make check`, and both source
 
 `tests/go_conventions_cases_test.sh` runs the checks on changed copies of
 the recorded runs, for the cases of a check that no recorded run gives.
+`tests/go_conventions_judge_test.sh` runs the judge with the stub `claude`:
+its batches, its system prompt and a reply with no verdicts list (#529).
+`tests/go_conventions_version_test.sh` runs `scripts/go-version.sh` of the
+skill with a stub `go`.
 
 ## The stages
 
