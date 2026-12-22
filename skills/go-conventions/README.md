@@ -71,12 +71,12 @@ it and says so.
   of the tag or the branch, the short hash and the time of the commit,
   `--version` and its test, one CI job with read-only permissions and the
   Go of `go.mod`, tests outside UTC, each image pinned by its digest and
-  built on native runners after each build that passed, GoReleaser v2 with
-  deb and rpm packages and a Homebrew cask, `goreleaser check`, the order
-  of the README, a `LICENSE` or a question to the person for one, and a
-  `CHANGELOG.md`. `go.mod` is the one source of the Go version: CI and the
-  Go image take it from there, and `scripts/go-version.sh` reports a
-  machine whose Go differs from it.
+  built on native runners after each build that a push started and that
+  passed, GoReleaser v2 with deb and rpm packages and a Homebrew cask,
+  `goreleaser check`, the order of the README, a `LICENSE` or a question
+  to the person for one, and a `CHANGELOG.md`. `go.mod` is the one source
+  of the Go version: CI and the Go image take it from there, and
+  `scripts/go-version.sh` reports a machine whose Go differs from it.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its

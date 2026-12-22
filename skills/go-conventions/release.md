@@ -64,13 +64,14 @@ work.
     which `make -s version` gives, and the build stage stamps it as step 3
     says: the image and the binary then report one version.
 11. A workflow `docker` follows each run of `build` that a push to `main` or
-    of a `v*` tag started and that passed, through `workflow_run`. It builds `linux/amd64` and
-    `linux/arm64` on native runners, as `ubuntu-24.04` and
-    `ubuntu-24.04-arm`, with no emulation, pushes each image by its digest,
-    and joins the two under one tag with `docker buildx imagetools create`.
-    The trigger has no `branches` filter, and its jobs check `head_branch`
-    and the event of step 6 themselves: the filter matches the branch of the run that the trigger
-    follows ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runbranchesbranches-ignore)),
+    of a `v*` tag started and that passed, through `workflow_run`. It
+    builds `linux/amd64` and `linux/arm64` on native runners, as
+    `ubuntu-24.04` and `ubuntu-24.04-arm`, with no emulation, pushes each
+    image by its digest, and joins the two under one tag with
+    `docker buildx imagetools create`. The trigger has no `branches`
+    filter, and the conditions of its jobs check `head_branch` and the
+    event, as step 6 says: the filter matches the branch of the run that
+    the trigger follows ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runbranchesbranches-ignore)),
     and a run of a tag push has the tag as its branch, so a filter of
     `main` builds no image of a tag.
 12. On a `vX.Y.Z` tag, a workflow `release` runs GoReleaser v2 with
