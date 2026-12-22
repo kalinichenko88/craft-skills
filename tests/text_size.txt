@@ -33,7 +33,7 @@
 2254 skills/go-conventions/http.md
 2270 skills/go-conventions/library.md
 1017 skills/go-conventions/program.md
-6669 skills/go-conventions/release.md
+6777 skills/go-conventions/release.md
 14120 skills/go-conventions/SKILL.md
 1603 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md

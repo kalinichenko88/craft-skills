@@ -34,11 +34,13 @@ work.
 6. Each workflow sets `permissions: contents: read` at its top, and a job
    that needs more, as the release, widens it for itself alone. Each
    checkout sets `persist-credentials: false`. A step of an action then
-   cannot push with the token of the workflow. A job that a `workflow_run`
-   trigger starts runs only after a run that a push started, with
-   `github.event.workflow_run.event == 'push'` in its condition: GitHub
-   gives that job the write token of the repository also after a run for a
-   pull request from a fork, whose branch can have the name `main`.
+   cannot push with the token of the workflow. A workflow on a
+   `workflow_run` trigger runs only after a run that a push started: each
+   of its jobs has `github.event.workflow_run.event == 'push'` in its
+   condition, or needs a job that has it, as GitHub skips a job whose
+   needed job it skipped. GitHub gives such a workflow the write token of
+   the repository also after a run for a pull request from a fork, whose
+   branch can have the name `main`.
 7. `go.mod` is the one source of the Go version: its `toolchain` line, or
    else its `go` line. `actions/setup-go` takes it with
    `go-version-file: go.mod`, the Go image of step 9 has it, and the machine
@@ -66,8 +68,8 @@ work.
     `linux/arm64` on native runners, as `ubuntu-24.04` and
     `ubuntu-24.04-arm`, with no emulation, pushes each image by its digest,
     and joins the two under one tag with `docker buildx imagetools create`.
-    The trigger has no `branches` filter, and the job checks `head_branch`
-    and the event of step 6 itself: the filter matches the branch of the run that the trigger
+    The trigger has no `branches` filter, and its jobs check `head_branch`
+    and the event of step 6 themselves: the filter matches the branch of the run that the trigger
     follows ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runbranchesbranches-ignore)),
     and a run of a tag push has the tag as its branch, so a filter of
     `main` builds no image of a tag.

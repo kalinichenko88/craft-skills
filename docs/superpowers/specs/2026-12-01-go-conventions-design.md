@@ -522,11 +522,12 @@ help with practices that a model does not know, and cost about 20% more).
     after its last check. The line `docker-go-version` is a check of the
     eval, `script:docker-go-version`: the judge sees only the files that a
     run changed, and most runs leave `go.mod` as it was. The security
-    review made step 6 check, in each job of a `workflow_run`, that a push
-    started the run that it follows: a pull request from a fork with a
-    branch named `main` could push its image. By a grep, each run with the
-    text had that check, also the 3 that started `release` through
-    `workflow_run`, and the line `workflow-run-push` holds it.
+    review made step 6 check, in each workflow on `workflow_run`, that a
+    push started the run that it follows: a pull request from a fork with a
+    branch named `main` could push its image. By a parse of the 13 such
+    workflows of the runs with the text, 3 of them `release`, each job
+    checked the event or needed a job that checked it, and the line
+    `workflow-run-push` holds that.
 
 ## Approaches
 

@@ -492,8 +492,9 @@ of the line is 2 of 2 with it. The security review made step 6
 check the event of a `workflow_run`: with no check, a pull request from a
 fork whose branch has the name `main` pushes its own image under the tag of
 the project. The line `workflow-run-push` has no count of the judge yet. By
-a grep of the workflows, each run with the text checked the event in each
-job of a `workflow_run`, and no run of the base had that trigger. Step 1 of
+a parse of the workflows, in each of the 13 workflows on `workflow_run` of
+the runs with the text, each job checked the event or needed a job that
+checked it, and no run of the base had that trigger. Step 1 of
 ADR 0009 does not stop a security hole. Of the lines of `SKILL.md`
 that `release` meets, `lint-show-all` broke in 1 run with the text,
 `docker-mod-layer` in 1 run of the base, and the others in none. Each of the
