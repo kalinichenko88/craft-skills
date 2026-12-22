@@ -462,6 +462,7 @@ ci-test-tz	choice	release.md	judge	release	text	CI runs the tests in a time zone
 ci-coverage-optional	choice	release.md	judge	release	text	A failed upload of the coverage does not fail the build.
 image-for-service	open	release.md	judge	none	out Q15: no task meets it	Only a service gets a container image, and a CLI tool goes out in archives, packages and Homebrew.
 docker-two-stage	open	release.md	judge	release	kept 9/10 release 2026-12-22	The Dockerfile builds in the official Go image whose release matches the go line, then copies the binary into the smallest base that runs it.
+docker-go-version	choice	release.md	judge	release	text	The Go image of the build stage of the Dockerfile has the Go version that go.mod names.
 cgo-disabled	practice	release.md	judge	release	kept 9/10 release 2026-12-22	The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
 docker-vendor	open	release.md	judge	none	out Q6: the Dockerfile downloads the modules in a layer of their own	The build context of the image holds vendor/, and the build downloads nothing.
 docker-nonroot	practice	release.md	judge	release	kept 10/10 release 2026-12-22	The image runs its binary under a non-root user.

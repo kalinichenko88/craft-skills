@@ -507,14 +507,16 @@ help with practices that a model does not know, and cost about 20% more).
     gets one version (the person's answer). Step 7 holds in place of rule 2,
     and runs `scripts/go-version.sh` of the skill, which compares the Go of
     the machine with the Go of `go.mod` and changes nothing; the report
-    gives its mismatch to the person. In a library, the `go` line is the
+    gives its mismatch to the person. Step 9 gives the Go image the same
+    version: each of the 19 runs that pulled a Go image took
+    `golang:1.27.5` for `go 1.27.4`. In a library, the `go` line is the
     oldest Go that it supports (step 1 of `library.md`), so the script
     compares nothing there (my call). The line `go-version-local` counts the
     run of the script from the next stage on.
-  - The review also made step 17 follow `craft:readme`, which gives a
-    private repository no licence unless the person asks, and a
-    `sed -i` of the config a write for `goreleaser-check`: one run of the
-    base changed the config after its last check.
+  - The review also made step 17 name the `LICENSE` of a public
+    repository, as `craft:readme` does, and a `sed -i` of the config a
+    write for `goreleaser-check`: one run of the base changed the config
+    after its last check.
 
 ## Approaches
 

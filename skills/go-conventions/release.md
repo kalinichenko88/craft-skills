@@ -35,10 +35,12 @@ work.
    that needs more, as the release, widens it for itself alone. Each
    checkout sets `persist-credentials: false`. A step of an action then
    cannot push with the token of the workflow.
-7. `go.mod` is the one source of the Go version of the module:
-   `actions/setup-go` takes it with `go-version-file: go.mod`, and the
-   machine needs the same Go. This step holds in place of rule 2 of *GitHub
-   Actions* in `craft:github`, which pins CI no lower than the machine. Run
+7. `go.mod` is the one source of the Go version: `actions/setup-go` takes
+   it with `go-version-file: go.mod`, the Go image of step 9 has it, and the
+   machine of a program needs the same Go. This step holds in place of rule
+   2 of *GitHub Actions* in `craft:github`, which pins CI no lower than the
+   machine: in a library, CI then tests on the oldest Go that the library
+   supports, the `go` line of step 1 of `library.md`. Run
    `bash <dir>/scripts/go-version.sh` in the module, where `<dir>` is this
    skill's base directory. When it prints `mismatch:`, give that line to the
    person in the report: the person moves the line of `go.mod`, or the Go of
@@ -46,10 +48,10 @@ work.
 8. CI runs the tests with `TZ` set to a zone other than UTC, as
    `Asia/Kathmandu`, whose offset is 5:45: a test that assumes UTC then
    fails in CI, not on the machine of a user.
-9. Each image of the Dockerfile has its exact tag and its digest, the Go
-   image of the build stage too, as `golang:1.27.4@sha256:<digest>`. Here
-   the digest goes past `craft:docker`, which pins a tagged image by its
-   tag alone.
+9. Each image of the Dockerfile has its exact tag and its digest. The Go
+   image of the build stage has the Go of `go.mod`, as
+   `golang:1.27.4@sha256:<digest>` for `go 1.27.4`. Here the digest goes
+   past `craft:docker`, which pins a tagged image by its tag alone.
 10. The image gets its version from CI in the build argument `REVISION`,
     which `make -s version` gives, and the build stage stamps it as step 3
     says: the image and the binary then report one version.
@@ -83,9 +85,10 @@ work.
     holds the options block that `--help` prints, and a test checks that
     the two are the same, so that the README names each option that the
     program has, and no other.
-17. The licence follows `craft:readme`, as a `LICENSE` file in a public
-    repository. Until the person names a licence, the README says that the
-    code has no licence yet.
+17. A public repository has a `LICENSE` file, as `craft:readme` says, and
+    the licence is the person's choice: until the person names one, the
+    README says that the code has no licence yet, and the report asks the
+    person for it.
 18. An application keeps a `CHANGELOG.md`, and a library writes its notes in
     its GitHub releases. A new entry goes at the top, under its version and
     its date, with no `Unreleased` section, and sorts its bullets under
