@@ -98,3 +98,23 @@ reads() {
         of("program"), of("tests"), of("http"), of("storage"), of("concurrency"), of("library")
     }'
 }
+
+# script_goreleaser-check <run> <out> <task>: kept when a Bash call that runs
+# the check of GoReleaser, as goreleaser check, go run
+# github.com/goreleaser/goreleaser/v2@<v> check, or an image of goreleaser in
+# docker run, comes after the last write of a .goreleaser.yml or
+# .goreleaser.yaml in the log of <run>, or in the same Bash call; broken, with
+# the path of the config, when none comes after it; no result when the run
+# writes no such config or has no module. A write is a Write or an Edit of the
+# config, or a Bash call that names it after > or tee. It sees a call in the
+# log, not whether the check passed.
+script_goreleaser-check() {
+  [ "$(module_of "$2")" != none ] || return 2
+  jq -nRr 'inputs | fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | if .name == "Write" or .name == "Edit" then (.input.file_path // "" | select(test("(^|/)\\.goreleaser\\.ya?ml$")) | "write \(.)")
+      elif .name == "Bash" then (.input.command // "" | (scan("(?:>|\\btee(?: -a)?) *([^ ;&|<>]*\\.goreleaser\\.ya?ml)\\b") | "write \(.[0])"),
+        (select(test("goreleaser[^ ;&|\\n]* +([^ ;&|\\n]+ +)*check\\b")) | "check"))
+      else empty end' "$1.jsonl" 2>/dev/null |
+    awk '$1 == "write" { last = substr($0, 7); w = NR } $1 == "check" { c = NR }
+      END { if (last == "") exit 2; if (c > w) exit 0; print last ": no goreleaser check after its last write"; exit 1 }'
+}

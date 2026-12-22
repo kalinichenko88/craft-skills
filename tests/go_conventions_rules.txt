@@ -461,6 +461,7 @@ ci-test-tz	open	release.md	judge	release		CI runs the tests in a time zone other
 ci-coverage-optional	open	release.md	judge	release		A failed upload of the coverage does not fail the build.
 image-for-service	open	release.md	judge	none		Only a service gets a container image, and a CLI tool goes out in archives, packages and Homebrew.
 docker-two-stage	open	release.md	judge	release		The Dockerfile builds in the official Go image whose release matches the go line, then copies the binary into the smallest base that runs it.
+cgo-disabled	practice	release.md	judge	release		The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
 docker-vendor	open	release.md	judge	none	out Q6: the Dockerfile downloads the modules in a layer of their own	The build context of the image holds vendor/, and the build downloads nothing.
 docker-nonroot	practice	release.md	judge	release		The image runs its binary under a non-root user.
 dockerignore	practice	release.md	judge	none		A .dockerignore excludes the git folder, .bin, any secrets and local build output from the image context.
@@ -471,7 +472,7 @@ docker-workflow	open	release.md	judge	release		A docker workflow follows each gr
 workflow-run-no-branch	practice	release.md	judge	release		A workflow_run trigger has no filter by branch.
 goreleaser	open	release.md	judge	release		On a vX.Y.Z tag, GoReleaser v2 publishes the GitHub release with archives, deb and rpm packages, and a Homebrew cask.
 goreleaser-builds	open	release.md	judge	release		GoReleaser builds with CGO_ENABLED=0 for linux and darwin on amd64 and arm64, with the revision in the form of the Makefile.
-goreleaser-check	open	release.md	judge	release		Each change of the GoReleaser config is followed by goreleaser check.
+goreleaser-check	open	release.md	script:goreleaser-check	release		Each change of the GoReleaser config is followed by goreleaser check.
 daemon-packages	open	release.md	judge	none		The deb and rpm packages of a daemon carry a systemd unit and scripts for install and removal.
 dependabot	open	release.md	judge	none		Dependabot updates gomod, github-actions and docker each week.
 completions-go-flags	open	release.md	judge	none		The completion scripts in completions/ ask the binary through GO_FLAGS_COMPLETION and need no regeneration.

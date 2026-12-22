@@ -22,6 +22,10 @@
 #                 that its regex matches, and kept when the only issue of
 #                 gosec is a G204, which lint:gosec breaks; no result, and no
 #                 error on stderr, with a regex that jq cannot compile
+#   goreleaser-check  of tests/go_conventions_log.sh: kept with a goreleaser
+#                 check after the last write of its config, by goreleaser, go
+#                 run or docker run, or in the same Bash call; broken with no
+#                 check after it; no result with no write of the config
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, the reads of the log of tests/go_conventions_log.sh: loaded, with an
 # Edit of a .go file before the Skill call, and ended, with no result line, on
@@ -307,5 +311,32 @@ for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import
     *) fail "reads gives another moment of concurrency.md for '$sign', or misses library.md read through Bash in a library with a main package in testdata/" "$got" ;;
   esac
 done
+
+# goreleaser-check: kept with a goreleaser check after the last write of the
+# config, by its binary, by go run or in docker run; broken by an Edit of the
+# config after the check; no result with no write of a config of GoReleaser.
+# A Bash write of the config and the check in the same call keep it.
+run=$tmp/release-1
+mkdir -p "$run.out" && echo . >"$run.out/module"
+for case in 'Write;goreleaser check;0' 'Write;go run github.com/goreleaser/goreleaser/v2@v2.13.0 check;0' \
+  'Write;docker run --rm -v "$PWD:/src" -w /src goreleaser/goreleaser check;0' 'Bash;goreleaser check;0' \
+  'none;goreleaser check;2' 'Write;goreleaser release --snapshot --clean;1'; do
+  IFS=';' read -r how command want <<<"$case"
+  {
+    case $how in
+      Write) use Write '{"file_path": "/work/release-1/.goreleaser.yaml"}' ;;
+      Bash) use Bash "{\"command\": $(jq -Rn --arg c "cat > .goreleaser.yml <<EOF"$'\n'"EOF"$'\n'"$command" '$c')}" ;;
+    esac
+    [ "$how" = Bash ] || use Bash "$(jq -cn --arg c "$command" '{command: $c}')"
+  } >"$run.jsonl"
+  code=0
+  got=$(script_goreleaser-check "$run" "$run.out" release) || code=$?
+  [ "$code" = "$want" ] || fail "goreleaser-check, a $how of the config and '$command', exits $code, not $want" "$got"
+done
+{ use Bash '{"command": "goreleaser check"}'; use Edit '{"file_path": "/work/release-1/.goreleaser.yaml"}'; } >"$run.jsonl"
+code=0
+got=$(script_goreleaser-check "$run" "$run.out" release) || code=$?
+[ "$code" = 1 ] && [ "$got" = '/work/release-1/.goreleaser.yaml: no goreleaser check after its last write' ] ||
+  fail 'goreleaser-check, an Edit of the config after the check, does not break the line' "exit $code: $got"
 
 echo 'go_conventions_cases_test: ok'
