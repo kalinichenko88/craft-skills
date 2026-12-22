@@ -2,7 +2,7 @@
 # eval of skills/go-conventions (#522). tests/go_conventions_checks_test.sh
 # checks the shape of each line. A line has seven fields split by a tab:
 # <id> <kind> <file> <check> <tasks> <result> <rule>
-# - kind: choice, a decision of the person (Q1 to Q7, Q12 to Q14, and the rule
+# - kind: choice, a decision of the person (Q1 to Q7, Q12 to Q15, and the rule
 #   for tests of Q9); practice, a rule whose breach is a defect; open, a
 #   preference that the person has not decided.
 # - file: the file of the skill where the rule goes when it passes.
@@ -51,7 +51,7 @@ internal-shared	open	structure.md	judge	none	out Q4: each package of a program s
 vendor	open	release.md	judge	none	out Q6: no vendor/	An application keeps vendor/ in git and refreshes it with go mod vendor whenever go.mod changes.
 public-core-imports	open	structure.md	judge	none	out Q12: no task meets it	A public package depends on nothing in the program: it declares its own interfaces, and the program passes adapters in.
 example-modules	open	library.md	judge	none	out Q14: no task meets it	Bigger examples of a library live in _example/ as separate modules that point at the library with a replace directive.
-bin-folder	open	release.md	judge	release		The build writes its binaries to .bin/, and .gitignore holds .bin/.
+bin-folder	choice	release.md	judge	release	text	The build writes its binaries to .bin/, and .gitignore holds .bin/.
 # Packages
 package-name	open	structure.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A package name is one short lowercase word, singular unless the thing is plural.
 package-name-stdlib	open	structure.md	judge	service,client,cli,library	kept 10/10 service 2026-12-03	A package is never named after a standard library package that its code imports, as errors or context.
@@ -160,7 +160,7 @@ run-test	open	program.md	judge	cli	kept 10/10 cli 2026-12-03	Tests call run to e
 recover-repanic	open	program.md	judge	none	out Q12: Go prints a panic with its stack	The run function of a service logs a panic through a deferred recover and then panics again.
 exit-nonzero	practice	program.md	judge	service,cli	kept 10/10 service 2026-12-03	Any failure, a rejected config at start too, exits with a code that is not zero, and --help exits with 0.
 exit-code-names	open	program.md	judge	cli	kept 10/10 cli 2026-12-03	Each exit code has a named constant.
-readme-exit-codes	open	release.md	judge	none		The README of a tool whose exit code carries a verdict explains each code.
+readme-exit-codes	open	release.md	judge	none	out Q15: no task meets it	The README of a tool whose exit code carries a verdict explains each code.
 cli-error-line	choice	program.md	judge	cli	text	A CLI tool reports its final error a single time, from the top, on stderr as error: <message>.
 signal-context	practice	program.md	judge	service,cli	kept 9/10 cli 2026-12-03	SIGINT and SIGTERM cancel the root context through one handler, signal.NotifyContext.
 signal-nonblocking	practice	program.md	judge	none	out Q12: no task meets it	A signal handler never blocks: a reload on SIGHUP is a send that does not wait, and signal.Stop ends the delivery.
@@ -169,10 +169,10 @@ shutdown-limit	practice	program.md	judge	service,cli	text	Each wait during the s
 server-shutdown	practice	program.md	judge	service	kept 10/10 service 2026-12-03	An HTTP server stops through Shutdown under a timeout of its own, and treats http.ErrServerClosed as a normal end.
 after-cancel-context	practice	program.md	judge	service,cli	kept 10/10 service 2026-12-03	Work that has to finish after the cancel, as a server shutdown or a last write, runs under context.WithoutCancel with its own timeout.
 bind-first	practice	program.md	judge	service	text	A server binds its listener first and serves second.
-revision-var	open	release.md	judge	release		main declares var revision, and the build stamps it with -ldflags -X.
-revision-format	open	release.md	judge	release		The version joins the tag or branch, the short hash and the commit time with hyphens.
-version-build-info	open	release.md	judge	release		When the build stamped no revision, the program takes the version from the build info.
-version-ci-check	open	release.md	judge	release		CI runs the binary with --version and checks the form of its output.
+revision-var	choice	release.md	judge	release	text	main declares var revision, and the build stamps it with -ldflags -X.
+revision-format	choice	release.md	judge	release	text	The version joins the tag or branch, the short hash and the commit time with hyphens.
+version-build-info	open	release.md	judge	release	kept 10/10 release 2026-12-22	When the build stamped no revision, the program takes the version from the build info.
+version-ci-check	choice	release.md	judge	release	text	CI runs the binary with --version and checks the form of its output.
 # Options and the command line
 config-one-way	open	program.md	judge	service,client,cli	kept 10/10 service 2026-12-03	main owns the single options struct and hands each component its own Config, and flags and environment variables are read nowhere else.
 option-tags	open	program.md	judge	service,cli	kept 10/10 service 2026-12-03	Each option has long and description tags, plus default when one exists, choice for a fixed set of values, and short only for a much-typed option.
@@ -191,8 +191,8 @@ validate-settings	practice	program.md	judge	service,client,cli	kept 10/10 client
 option-isset	practice	program.md	judge	none	out Q12: no task meets it	When zero means off and a missing flag means the config, the code asks the parser whether the option is set.
 go-flags-details	open	program.md	judge	none	out Q12: no task meets it	go-flags options use SubcommandsOptional when a command is optional, key-value-delimiter for a map, and UnmarshalFlag for a value type of the program.
 new-flag-off	open	program.md	judge	none	out Q12: no task meets it	Changed behavior ships behind a new flag whose default is off.
-readme-options	open	release.md	judge	release		The README holds the options block of the --help output, and a test checks that the two are the same.
-flag-equals	open	release.md	judge	release		The docs write a long flag as --flag=value.
+readme-options	choice	release.md	judge	release	text	The README holds the options block of the --help output, and a test checks that the two are the same.
+flag-equals	open	release.md	judge	release	kept 10/10 release 2026-12-22	The docs write a long flag as --flag=value.
 # Errors
 wrap-external	choice	SKILL.md	lint:wrapcheck	service,client,cli,library	lint	An error from another package is wrapped before the code returns it.
 wrap-text	choice	SKILL.md	judge	service,client,cli,library	text	The text of a wrap names the step that failed and its object, in the form <verb> <object>: %w.
@@ -421,7 +421,7 @@ testdata-readme	open	tests.md	judge	none	out Q13: no task meets it	testdata/READ
 container-tests	open	tests.md	judge	none	out Q13: no task meets it	A test of PostgreSQL or another server runs a real container, skips under -short, and one storage suite runs against each engine.
 handler-test	choice	tests.md	judge	service	text	Handler tests invoke the handler directly with an httptest.NewRecorder and mocks of its interfaces.
 daemon-test	choice	tests.md	judge	service	text	A test starts the service on a free port of 127.0.0.1, waits for /ping, and stops it with a cancel.
-binary-version-test	open	tests.md	judge	release		A test builds the binary and runs it with --version.
+binary-version-test	choice	release.md	judge	release	text	A test builds the binary and runs it with --version.
 browser-e2e	open	tests.md	judge	none	out Q13: no task meets it	A browser test uses playwright-go behind //go:build e2e, and make e2e runs it.
 test-timeout	choice	SKILL.md	judge	service,cli,library,release	text	go test runs with -race, -count=1 and a -timeout, in the check target and in CI.
 coverage	open	tests.md	judge	none	out Q13: no task meets it	Coverage leaves out the mocks and stays at 80% or more.
@@ -450,50 +450,50 @@ no-reassign	practice	SKILL.md	lint:reassign	service,client,cli,library	lint	Code
 test-parallel-form	choice	SKILL.md	lint:tparallel:should call t\.Parallel	service,client,cli,library	lint	A test and its subtests call t.Parallel together or not at all.
 us-spelling	choice	SKILL.md	lint:misspell	service,client,cli,library	lint	Comments and strings use US spelling.
 # Build, CI and release
-make-targets	open	release.md	judge	release		The Makefile has the targets build, test, lint, fmt, race, generate, version and clean, and a service adds docker.
-revision-commit-time	open	release.md	judge	release		The revision takes the time of the commit from git, never the time of the build.
-build-rename	practice	release.md	judge	release		make build writes the binary to a temporary file and renames it over the old one.
-ci-one-job	open	release.md	judge	release		CI has one workflow, build, whose one job tests with -race, checks the version stamp, lints and sends the coverage.
-ci-permissions	practice	release.md	judge	release		A CI workflow sets permissions: contents: read at the top, and its checkout sets persist-credentials: false.
-ci-go-version-file	open	release.md	judge	release		CI takes the Go version from go.mod.
-ci-action-major	open	release.md	judge	release		Each action in a workflow is pinned to its newest major version.
-ci-test-tz	open	release.md	judge	release		CI runs the tests in a time zone other than UTC.
-ci-coverage-optional	open	release.md	judge	release		A failed upload of the coverage does not fail the build.
-image-for-service	open	release.md	judge	none		Only a service gets a container image, and a CLI tool goes out in archives, packages and Homebrew.
-docker-two-stage	open	release.md	judge	release		The Dockerfile builds in the official Go image whose release matches the go line, then copies the binary into the smallest base that runs it.
-cgo-disabled	practice	release.md	judge	release		The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
+make-targets	choice	release.md	judge	release	text	The Makefile has the targets build, test, lint, fmt, race, generate, version and clean, and a service adds docker.
+revision-commit-time	choice	release.md	judge	release	text	The revision takes the time of the commit from git, never the time of the build.
+build-rename	practice	release.md	judge	release	text	make build writes the binary to a temporary file and renames it over the old one.
+ci-one-job	choice	release.md	judge	release	text	CI has one workflow, build, whose one job tests with -race, checks the version stamp, lints and sends the coverage.
+ci-permissions	practice	release.md	judge	release	text	A CI workflow sets permissions: contents: read at the top, and its checkout sets persist-credentials: false.
+ci-go-version-file	choice	release.md	judge	release	text	CI takes the Go version from go.mod.
+ci-action-major	open	release.md	judge	release	kept 10/10 release 2026-12-22	Each action in a workflow is pinned to its newest major version.
+ci-test-tz	choice	release.md	judge	release	text	CI runs the tests in a time zone other than UTC.
+ci-coverage-optional	open	release.md	judge	release	kept 10/10 release 2026-12-22	A failed upload of the coverage does not fail the build.
+image-for-service	open	release.md	judge	none	out Q15: no task meets it	Only a service gets a container image, and a CLI tool goes out in archives, packages and Homebrew.
+docker-two-stage	open	release.md	judge	release	kept 9/10 release 2026-12-22	The Dockerfile builds in the official Go image whose release matches the go line, then copies the binary into the smallest base that runs it.
+cgo-disabled	practice	release.md	judge	release	kept 9/10 release 2026-12-22	The build stage of the Dockerfile sets CGO_ENABLED=0, so that the binary runs on a distroless static base, which has no C library.
 docker-vendor	open	release.md	judge	none	out Q6: the Dockerfile downloads the modules in a layer of their own	The build context of the image holds vendor/, and the build downloads nothing.
-docker-nonroot	practice	release.md	judge	release		The image runs its binary under a non-root user.
-dockerignore	practice	release.md	judge	release		A .dockerignore excludes the git folder, .bin, any secrets and local build output from the image context.
-image-pin	open	release.md	judge	release		An image reference has an exact tag and a digest, never latest or a bare major.
-alpine-shell	open	release.md	judge	none		A program that runs shell commands uses an alpine:<x.y.z> final stage and a non-root user.
-docker-revision-arg	open	release.md	judge	release		The image build gets its revision from CI through a build argument, formatted the same way as in the Makefile.
-docker-workflow	open	release.md	judge	release		A docker workflow follows each green build of main or a v* tag and builds linux/amd64 and linux/arm64 images on native runners under one tag.
-workflow-run-no-branch	practice	release.md	judge	release		A workflow_run trigger has no filter by branch.
-goreleaser	open	release.md	judge	release		On a vX.Y.Z tag, GoReleaser v2 publishes the GitHub release with archives, deb and rpm packages, and a Homebrew cask.
-goreleaser-builds	open	release.md	judge	release		GoReleaser builds with CGO_ENABLED=0 for linux and darwin on amd64 and arm64, with the revision in the form of the Makefile.
-goreleaser-check	open	release.md	script:goreleaser-check	release		Each change of the GoReleaser config is followed by goreleaser check.
-daemon-packages	open	release.md	judge	release		The deb and rpm packages of a daemon carry a systemd unit and scripts for install and removal.
-dependabot	open	release.md	judge	release		Dependabot updates gomod, github-actions and docker each week.
-completions-go-flags	open	release.md	judge	none		The completion scripts in completions/ ask the binary through GO_FLAGS_COMPLETION and need no regeneration.
-completion-quiet	practice	release.md	judge	none		A program prints nothing at start when GO_FLAGS_COMPLETION is set.
-version-flag	open	release.md	judge	release		The program prints its version with --version.
-readme-order	open	release.md	judge	release		The README goes from the name and badges to the intro, features, quick start, install, usage, configuration with all the options, development and license.
-llms-txt	open	release.md	judge	none		A tool for agents can ship an llms.txt that a For LLMs section of the README links.
-docs-from-readme	open	release.md	judge	none		A documentation site takes its text from the README and keeps no second copy.
-changelog-app	open	release.md	judge	release		An application has a CHANGELOG.md, and a library writes its notes in its GitHub releases.
-contributing	open	release.md	judge	none		CONTRIBUTING.md asks for an issue before a feature and gives the steps of a change.
-architecture-doc	open	release.md	judge	none		A docs/ARCHITECTURE.md is optional, and when it exists it stays true.
-license	open	release.md	judge	release		The repository has a LICENSE file.
-annotated-tags	open	release.md	judge	none		A tag is vMAJOR.MINOR.PATCH and annotated.
-changelog-before-tag	open	release.md	judge	none		The changelog entry is written by hand and committed first, and the tag goes on that commit.
-changelog-format	open	release.md	judge	release		A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
+docker-nonroot	practice	release.md	judge	release	kept 10/10 release 2026-12-22	The image runs its binary under a non-root user.
+dockerignore	practice	release.md	judge	release	kept 9/10 release 2026-12-22	A .dockerignore excludes the git folder, any secrets and the module's own build output, as .bin/, from the image context.
+image-pin	choice	release.md	judge	release	text	An image reference has an exact tag and a digest, never latest or a bare major.
+alpine-shell	open	release.md	judge	none	out Q15: no task meets it	A program that runs shell commands uses an alpine:<x.y.z> final stage and a non-root user.
+docker-revision-arg	choice	release.md	judge	release	text	The image build gets its revision from CI through a build argument, formatted the same way as in the Makefile.
+docker-workflow	choice	release.md	judge	release	text	A docker workflow follows each green build of main or a v* tag and builds linux/amd64 and linux/arm64 images on native runners under one tag.
+workflow-run-no-branch	practice	release.md	judge	release	text	A workflow_run trigger has no filter by branch.
+goreleaser	choice	release.md	judge	release	text	On a vX.Y.Z tag, GoReleaser v2 publishes the GitHub release with archives, deb and rpm packages, and a Homebrew cask.
+goreleaser-builds	choice	release.md	judge	release	text	GoReleaser builds with CGO_ENABLED=0 for linux and darwin on amd64 and arm64, with the revision in the form of the Makefile.
+goreleaser-check	choice	release.md	script:goreleaser-check	release	text	Each change of the GoReleaser config is followed by goreleaser check.
+daemon-packages	choice	release.md	judge	release	text	The deb and rpm packages of a daemon carry a systemd unit and scripts for install and removal.
+dependabot	open	release.md	judge	release	kept 10/10 release 2026-12-22	Dependabot updates gomod, github-actions and docker each week.
+completions-go-flags	open	release.md	judge	none	out Q15: no task meets it	The completion scripts in completions/ ask the binary through GO_FLAGS_COMPLETION and need no regeneration.
+completion-quiet	practice	release.md	judge	none	out Q15: no task meets it	A program prints nothing at start when GO_FLAGS_COMPLETION is set.
+version-flag	choice	release.md	judge	release	text	The program prints its version with --version.
+readme-order	choice	release.md	judge	release	text	The README goes from the name and badges to the intro, features, quick start, install, usage, configuration with all the options, development and license.
+llms-txt	open	release.md	judge	none	out Q15: no task meets it	A tool for agents can ship an llms.txt that a For LLMs section of the README links.
+docs-from-readme	open	release.md	judge	none	out Q15: no task meets it	A documentation site takes its text from the README and keeps no second copy.
+changelog-app	choice	release.md	judge	release	text	An application has a CHANGELOG.md, and a library writes its notes in its GitHub releases.
+contributing	open	release.md	judge	none	out Q15: no task meets it	CONTRIBUTING.md asks for an issue before a feature and gives the steps of a change.
+architecture-doc	open	release.md	judge	none	out Q15: no task meets it	A docs/ARCHITECTURE.md is optional, and when it exists it stays true.
+license	choice	release.md	judge	release	text	The repository has a LICENSE file.
+annotated-tags	open	release.md	judge	none	out Q15: the judge reads files and sees no tag	A tag is vMAJOR.MINOR.PATCH and annotated.
+changelog-before-tag	open	release.md	judge	none	out Q15: the judge reads files and sees no tag	The changelog entry is written by hand and committed first, and the tag goes on that commit.
+changelog-format	choice	release.md	judge	release	text	A changelog entry is newest first, with no Unreleased section, and sorts its bullets into New Features, Bug Fixes and Improvements.
 # Writing a library
 library-flat	choice	library.md	judge	library	text	A library is one flat package with one job, at the root of its module, and splits off a subpackage only when users import that part by itself or a cycle forces it.
 library-stdlib	choice	library.md	judge	library	text	A library imports no logger, router or framework, and few modules beyond the standard library.
 library-std-shapes	choice	library.md	judge	library	text	A library takes the standard shapes as extension points, as func(http.Handler) http.Handler or an *http.Client.
 library-no-makefile	open	library.md	judge	none	out Q9: each module gets the check target that craft runs	A library has no Makefile.
-library-release	open	release.md	judge	none		A library ships without GoReleaser: a release is just a tag plus notes on GitHub.
+library-release	open	release.md	judge	none	out Q15: no task meets it	A library ships without GoReleaser: a release is just a tag plus notes on GitHub.
 library-functional-options	choice	library.md	judge	library	text	A library constructor takes the required values as parameters and the optional ones as functional options that run after the defaults.
 library-option-value	open	library.md	judge	none	out Q14: a style with no defect	An option that takes no argument is passed as the function itself, not as a call.
 library-opts-struct	choice	library.md	judge	library	text	A library takes a big config, or one with dependencies, as an Opts struct whose field comments give the defaults.
@@ -505,10 +505,10 @@ library-no-secret-log	practice	library.md	judge	library	kept 10/10 library 2026-
 library-context-variant	practice	library.md	judge	none	out Q14: no task meets it	A library keeps an old signature and adds an XxxContext variant to give it a context.
 multi-error-unwrap	practice	library.md	judge	library	kept 10/10 library 2026-12-07	An error type that groups several errors has an Unwrap method that returns them all.
 library-compat	practice	library.md	judge	none	out Q14: no task meets it	Within a major version no exported signature changes: a new name comes in, and the old one turns into a Deprecated wrapper over it.
-library-v2	open	release.md	judge	none		A new major version lives in v2/, with a go.mod and a CI of its own.
+library-v2	open	release.md	judge	none	out Q15: no task meets it	A new major version lives in v2/, with a go.mod and a CI of its own.
 safe-default	practice	library.md	judge	library	kept 9/10 library 2026-12-07	A library defaults to the safe behavior and gives the unsafe one a name that warns.
-library-ci-stable	open	release.md	judge	none		The CI of a library reads the Go version from go.mod and runs stable Go too.
-library-readme	open	release.md	judge	none		The README of a library gives install, usage, a section for each feature, and each option with its default.
+library-ci-stable	open	release.md	judge	none	out Q15: no task meets it	The CI of a library reads the Go version from go.mod and runs stable Go too.
+library-readme	open	release.md	judge	none	out Q15: no task meets it	The README of a library gives install, usage, a section for each feature, and each option with its default.
 library-examples	choice	library.md	judge	library	text	Each main call of a library has an Example function in example_test.go, with an // Output: comment when its output is fixed.
 # Libraries of the toolkit that no section above names
 worker-pool	open	concurrency.md	judge	none	out Q14: no task meets it	A pool of workers or batches uses github.com/go-pkgz/pool.

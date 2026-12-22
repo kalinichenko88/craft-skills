@@ -444,6 +444,49 @@ help with practices that a model does not know, and cost about 20% more).
     writes from the moment, as each line of the files is `kept` or `lint`.
     The moment of `library.md` is a module with no `main` package, the sign
     that the eval counts (my call).
+- **Q15 The list of pull request 5** (2026-12-22). The person decided the
+  lines of `release.md`, with the counts of 10 runs of `release` of
+  2026-12-22 on the text of `main`, which has no `release.md`.
+  - 23 `open` lines became `choice`. 21 of them broke in 3 of 10 runs or
+    more: `bin-folder`, `revision-var`, `revision-format`,
+    `version-ci-check`, `readme-options`, `make-targets`, `ci-one-job`,
+    `ci-test-tz`, `docker-workflow`, `goreleaser`, `goreleaser-builds`,
+    `readme-order`, `changelog-app` and `license` in 10; `version-flag`,
+    `binary-version-test`, `image-pin`, `docker-revision-arg` and
+    `daemon-packages` in 9; `ci-go-version-file` in 7; and
+    `revision-commit-time` in 5. `goreleaser-check` broke in 1 of the 2 runs
+    that wrote a GoReleaser config, and goes in with `goreleaser`.
+    `changelog-format` met no changelog, and goes in with `changelog-app`.
+  - `binary-version-test` moves from `tests.md` to `release.md`, beside
+    `version-flag`: the test comes with the flag (my call).
+  - `image-pin` broke at the build stage of the Dockerfile, a tag with no
+    digest, though each of the 10 sessions loaded `craft:docker`, which asks
+    for the digest. Each of the 9 breaks of `daemon-packages` is a run with
+    no package at all, the gap that `goreleaser` counts.
+  - Two practices broke in 10 of 10 runs, and go into the text (rule 2):
+    `build-rename`, and `ci-permissions`, at a checkout that keeps its
+    credentials. No run wrote a `workflow_run` trigger, which
+    `docker-workflow` asks for: `workflow-run-no-branch` goes into the text
+    as a fact of the platform, with its source (ADR 0014).
+  - 9 lines are `kept`: `docker-nonroot`, `version-build-info`,
+    `flag-equals`, `ci-action-major`, `ci-coverage-optional` and `dependabot`
+    in 10 of 10 runs, and `cgo-disabled`, `docker-two-stage` and
+    `dockerignore` in 9. `docker-nonroot` guards a security hole, but
+    `craft:docker` already asks for it: it gets no sentence (the person's
+    answer). The judge broke `dockerignore` in 9 runs, 8 of them at a line
+    `bin` of a module that builds to `bin/`, and a read of the code gives 1:
+    the line now names the module's own build output, as `.bin/`.
+  - 15 lines with the tasks `none` went `out` (rule 4). No task meets 13 of
+    them: the exit codes in a README, the image of a service with no
+    Dockerfile, a shell in an Alpine image, the completions of go-flags and a
+    quiet completion, `llms.txt`, docs made from the README, a
+    `CONTRIBUTING.md`, an architecture doc, and the four lines of the release
+    of a library. The judge reads files and sees no tag:
+    `annotated-tags` and `changelog-before-tag`.
+  - `release-negative` breaks each line that goes into the text, and
+    `ci-action-major` and `dependabot`, whose zeros count only with a known
+    positive: 35 ids. On 2026-12-22, the judge broke each of them, and kept
+    each of the 40 lines of `release-positive`.
 
 ## Approaches
 
@@ -673,7 +716,7 @@ is data for I-8, as `tests/text_size.txt` is:
 <id>  <kind>  <file>  <check>  <tasks>  <result>  <rule>
 ```
 
-- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12 to Q14, and the rule
+- `kind`: `choice`, a decision of the person (Q1 to Q7, Q12 to Q15, and the rule
   for tests of Q9); `practice`, whose
   breach is a defect; or `open`, a preference that the person has not
   decided.
@@ -694,7 +737,7 @@ no `vendor/` (Q6), no `requester` (Q1), no default size (Q7).
 A `practice` is a rule whose breach gives a defect as `craft:review-loop`
 defines one: a wrong result, a crash or a broken contract on an input or a
 state that real use reaches, or data loss or a security hole on any input. A
-rule of shape, name, order or structure that Q1 to Q7 and Q12 to Q14 do not decide
+rule of shape, name, order or structure that Q1 to Q7 and Q12 to Q15 do not decide
 is `open`, as a `run` function in `main` (my call). The builder sets the kind
 of each line, and the person can change it (rule 5).
 

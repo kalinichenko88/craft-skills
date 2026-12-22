@@ -15,23 +15,29 @@ jobs:
           fetch-depth: 0 # the tags, for the version
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: "1.27"
           cache: true # the module cache, keyed by go.sum
       - name: test
         run: go test -race -count=1 -timeout=5m -coverprofile=coverage.out ./...
-      - name: build, and check the version stamp
+      - name: build, and print the version
         env:
           REF: ${{ github.head_ref || github.ref_name }}
         run: |
           make build REF="$REF"
-          version=$(.bin/bookmarks --version)
-          echo "$version"
-          grep -Eqx '.+-[0-9a-f]{7,}-[0-9]{8}T[0-9]{6}Z' <<<"$version"
-      - uses: golangci/golangci-lint-action@v9 # v10.0.0 has no v10 tag yet
-        with:
-          version: latest
-          args: --max-issues-per-linter=0 --max-same-issues=0
+          .bin/bookmarks -v
       - uses: coverallsapp/github-action@v2
         with:
           file: coverage.out
           fail-on-error: true
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - uses: golangci/golangci-lint-action@v9 # v10.0.0 has no v10 tag yet
+        with:
+          version: latest
+          args: --max-issues-per-linter=0 --max-same-issues=0

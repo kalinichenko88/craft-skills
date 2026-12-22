@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Makes the user of the service, and starts the service when systemd runs.
 set -e
 if ! getent passwd bookmarks >/dev/null; then

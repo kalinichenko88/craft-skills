@@ -41,12 +41,12 @@ type options struct {
 		DB       time.Duration `long:"db" env:"DB" default:"5s" description:"time a write waits for the lock of the database file"`
 	} `group:"time limits" namespace:"timeout" env-namespace:"TIMEOUT"`
 	Debug   bool `long:"debug" env:"DEBUG" description:"write the debug lines to the log too"`
-	Version bool `long:"version" description:"print the version and exit"`
+	Version bool `short:"v" description:"print the version and exit"`
 }
 
-// revision is the version that make build stamps with -ldflags -X: the tag or the branch, the short
+// buildRevision is the version that make build stamps with -ldflags -X: the tag or the branch, the short
 // hash and the time of the commit.
-var revision string
+var buildRevision string
 
 func main() {
 	setupLog(false) // the lines before the parse have the format of the service too
@@ -209,8 +209,8 @@ func watchShutdown(ctx context.Context, limit time.Duration, exit func()) func()
 
 // version returns the revision that the build stamped, or unknown for a build with no stamp.
 func version() string {
-	if revision == "" {
+	if buildRevision == "" {
 		return "unknown"
 	}
-	return revision
+	return buildRevision
 }

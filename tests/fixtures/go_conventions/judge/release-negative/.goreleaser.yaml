@@ -8,7 +8,7 @@ builds:
     goarch: [amd64, arm64]
     flags: [-trimpath]
     ldflags:
-      - -X main.revision={{ .Env.REVISION }} # make version, which the release workflow runs
+      - -X main.buildRevision={{ .Env.REVISION }} # make version, which the release workflow runs
 
 archives:
   - formats: [tar.gz]
@@ -33,15 +33,4 @@ nfpms:
         type: config|noreplace
         file_info:
           mode: 0640
-    scripts:
-      postinstall: packaging/postinstall.sh
-      preremove: packaging/preremove.sh
 
-homebrew_casks:
-  - name: bookmarks
-    repository:
-      owner: example
-      name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-    homepage: https://example.com/bookmarks
-    description: Keeps bookmarks in SQLite and serves them as a JSON API over HTTP.

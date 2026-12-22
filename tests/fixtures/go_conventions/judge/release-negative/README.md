@@ -20,13 +20,6 @@ curl -u :secret -d '{"url": "https://example.com"}' http://127.0.0.1:8080/api/v1
 curl http://127.0.0.1:8080/api/v1/bookmarks
 ```
 
-## Install
-
-- Homebrew: `brew install --cask example/tap/bookmarks`
-- A deb or an rpm package, or an archive, from the GitHub release of each version.
-- The image: `docker pull ghcr.io/example/bookmarks:<version>`
-- From the source: `go install example.com/bookmarks@latest`
-
 ## Usage
 
 ```sh
@@ -39,6 +32,12 @@ bookmarks --token secret --db /var/lib/bookmarks/bookmarks.db --address 127.0.0.
 | `GET /api/v1/bookmarks/{id}` | one bookmark |
 | `POST /api/v1/bookmarks` | adds `{"url": "...", "title": "..."}`, with the token as the password of basic auth |
 | `DELETE /api/v1/bookmarks/{id}` | deletes a bookmark, with the token |
+
+## Install
+
+- A deb or an rpm package, or an archive, from the GitHub release of each version.
+- The image: `docker pull ghcr.io/example/bookmarks:<version>`
+- From the source: `go install example.com/bookmarks@latest`
 
 ## Configuration
 
@@ -59,7 +58,7 @@ Application Options:
       --trusted-proxy=    address or network of a trusted proxy
                           [$TRUSTED_PROXIES]
       --debug             write the debug lines to the log too [$DEBUG]
-      --version           print the version and exit
+  -v                      print the version and exit
 
 time limits:
       --timeout.header=   time to read the headers of a request (default: 3s)

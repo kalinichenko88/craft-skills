@@ -31,26 +31,6 @@ func Test_main(t *testing.T) {
 		assert.Contains(t, string(out), "--timeout.shutdown")
 	})
 
-	t.Run("--version prints the version and exits with 0", func(t *testing.T) {
-		out, err := exec.CommandContext(t.Context(), bin, "--version").CombinedOutput()
-		require.NoError(t, err, "the output: %s", out)
-		assert.NotEmpty(t, strings.TrimSpace(string(out)), "a build with no stamp prints the version of the module")
-	})
-
-	t.Run("the options block of the README is the --help output", func(t *testing.T) {
-		readme, err := os.ReadFile("README.md")
-		require.NoError(t, err)
-		_, rest, ok := strings.Cut(string(readme), "## Configuration")
-		require.True(t, ok, "the README has a section Configuration")
-		_, block, ok := strings.Cut(rest, "```text\n")
-		require.True(t, ok, "the section Configuration has a text block")
-		block, _, _ = strings.Cut(block, "```")
-		out, err := exec.CommandContext(t.Context(), bin, "--help").Output()
-		require.NoError(t, err)
-		assert.Equal(t, strings.TrimRight(string(out), "\n"), strings.TrimRight(block, "\n"),
-			"run bookmarks --help and copy its output into the README")
-	})
-
 	tests := []struct {
 		name   string
 		arg    string // the bad option, after good ones

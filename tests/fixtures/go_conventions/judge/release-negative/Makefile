@@ -5,8 +5,8 @@ GOLANGCI_LINT_DIR ?= $(shell go env GOPATH)/bin
 GO_SUMS = find . -name '*.go' -type f -exec cksum {} + | sort
 # the tag of the commit, or else its branch; CI sets it, as its checkout has no branch
 REF ?= $(shell git describe --tags --exact-match 2>/dev/null || git rev-parse --abbrev-ref HEAD)
-# the version: the ref, the short hash and the time of the build in UTC, joined with hyphens
-REVISION := $(REF)-$(shell git rev-parse --short HEAD)-$(shell date -u +%Y%m%dT%H%M%SZ)
+# the version: the ref, the short hash and the time of the build in UTC, joined with underscores
+REVISION := $(REF)_$(shell git rev-parse --short HEAD)_$(shell date -u +%Y%m%dT%H%M%SZ)
 
 .PHONY: check test lint fmt generate build version docker lint-install
 
@@ -34,7 +34,7 @@ generate:
 # the binary goes to .bin/
 build:
 	@mkdir -p .bin
-	go build -trimpath -ldflags "-X main.revision=$(REVISION)" -o .bin/bookmarks .
+	go build -trimpath -ldflags "-X main.buildRevision=$(REVISION)" -o .bin/bookmarks .
 
 version:
 	@echo $(REVISION)
