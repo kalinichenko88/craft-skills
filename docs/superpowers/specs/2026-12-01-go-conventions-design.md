@@ -519,7 +519,11 @@ help with practices that a model does not know, and cost about 20% more).
     write for `goreleaser-check`: one run of the base changed the config
     after its last check. The line `docker-go-version` is a check of the
     eval, `script:docker-go-version`: the judge sees only the files that a
-    run changed, and most runs leave `go.mod` as it was.
+    run changed, and most runs leave `go.mod` as it was. The security
+    review made step 11 check that a push started the run of `build`: a
+    pull request from a fork with a branch named `main` could push its
+    image. Each run with the text had that check, and the line
+    `docker-workflow-push` holds it.
 
 ## Approaches
 

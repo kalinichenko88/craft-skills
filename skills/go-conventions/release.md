@@ -66,7 +66,11 @@ work.
     itself: the filter matches the branch of the run that the trigger
     follows ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runbranchesbranches-ignore)),
     and a run of a tag push has the tag as its branch, so a filter of
-    `main` builds no image of a tag.
+    `main` builds no image of a tag. The job also checks
+    `github.event.workflow_run.event == 'push'`: a run of `build` for a
+    pull request from a fork can have a branch named `main`, and
+    `workflow_run` gives it the token of the repository, which can push
+    the image.
 12. On a `vX.Y.Z` tag, a workflow `release` runs GoReleaser v2 with
     `goreleaser/goreleaser-action`. GoReleaser publishes the GitHub release
     with the archives, the deb and rpm packages, and a Homebrew cask.
