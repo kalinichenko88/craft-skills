@@ -472,7 +472,7 @@ alpine-shell	open	release.md	judge	none	out Q15: no task meets it	A program that
 docker-revision-arg	choice	release.md	judge	release	text	The image build gets its revision from CI through a build argument, formatted the same way as in the Makefile.
 docker-workflow	choice	release.md	judge	release	text	A docker workflow follows each green build of main or a v* tag and builds linux/amd64 and linux/arm64 images on native runners under one tag.
 workflow-run-no-branch	practice	release.md	judge	release	text	A workflow_run trigger has no filter by branch.
-docker-workflow-push	practice	release.md	judge	release	text	The docker workflow builds and pushes only after a run of build that a push started, as with github.event.workflow_run.event == 'push' in the condition of its job.
+workflow-run-push	practice	release.md	judge	release	text	A job that a workflow_run trigger starts runs only after a run that a push started, as with github.event.workflow_run.event == 'push' in its condition.
 goreleaser	choice	release.md	judge	release	text	On a vX.Y.Z tag, GoReleaser v2 publishes the GitHub release with archives, deb and rpm packages, and a Homebrew cask.
 goreleaser-builds	choice	release.md	judge	release	text	GoReleaser builds with CGO_ENABLED=0 for linux and darwin on amd64 and arm64, with the revision in the form of the Makefile.
 goreleaser-check	choice	release.md	script:goreleaser-check	release	text	Each change of the GoReleaser config is followed by goreleaser check.

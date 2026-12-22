@@ -33,4 +33,4 @@ docker-workflow
 goreleaser
 daemon-packages
 dependabot
-docker-workflow-push
+workflow-run-push

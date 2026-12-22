@@ -454,14 +454,12 @@ base and with the text:
 | `ci-coverage-optional` | 0 | 8 |
 | `changelog-format` | 0 | 0 |
 | `workflow-run-no-branch` | 0 | 0 |
-| `docker-workflow-push` | 0 | 0 |
 
 `goreleaser-check` counts only the runs that wrote a GoReleaser config: 2
 on the base, and each run with the text. The 2 breaks of `goreleaser` with
 the text are a release with no Homebrew cask, as the module has no tap and
-no token for one. On the base, `changelog-format`,
-`workflow-run-no-branch` and `docker-workflow-push` met no changelog and no
-`workflow_run` trigger.
+no token for one. On the base, `changelog-format` and
+`workflow-run-no-branch` met no changelog and no `workflow_run` trigger.
 
 A number in brackets is the count after a read of the code, with the words
 that the line and the text got after the runs:
@@ -490,11 +488,13 @@ run left as it was: it broke in 8 of the 9 runs of the base that pulled a Go
 image, and in 6 of the 10 runs with the text. Each break took
 `golang:1.27.5` for `go 1.27.4` and no `toolchain` line. A `sed -i` of the
 GoReleaser config is a write for `goreleaser-check` now, and the base count
-of the line is 2 of 2 with it. The security review added
-`docker-workflow-push`, which each run with the text kept and no run of the
-base met: with no check of the event, a pull request from a fork whose
-branch is named `main` pushes its own image under the tag of the project.
-Step 1 of ADR 0009 does not stop a security hole. Of the lines of `SKILL.md`
+of the line is 2 of 2 with it. The security review made step 6
+check the event of a `workflow_run`: with no check, a pull request from a
+fork whose branch has the name `main` pushes its own image under the tag of
+the project. The line `workflow-run-push` has no count of the judge yet. By
+a grep of the workflows, each run with the text checked the event in each
+job of a `workflow_run`, and no run of the base had that trigger. Step 1 of
+ADR 0009 does not stop a security hole. Of the lines of `SKILL.md`
 that `release` meets, `lint-show-all` broke in 1 run with the text,
 `docker-mod-layer` in 1 run of the base, and the others in none. Each of the
 8 `kept` lines of the list of pull request 5 broke in no run with the text.

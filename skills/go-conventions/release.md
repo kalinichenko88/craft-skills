@@ -34,7 +34,11 @@ work.
 6. Each workflow sets `permissions: contents: read` at its top, and a job
    that needs more, as the release, widens it for itself alone. Each
    checkout sets `persist-credentials: false`. A step of an action then
-   cannot push with the token of the workflow.
+   cannot push with the token of the workflow. A job that a `workflow_run`
+   trigger starts runs only after a run that a push started, with
+   `github.event.workflow_run.event == 'push'` in its condition: GitHub
+   gives that job the write token of the repository also after a run for a
+   pull request from a fork, whose branch can have the name `main`.
 7. `go.mod` is the one source of the Go version: its `toolchain` line, or
    else its `go` line. `actions/setup-go` takes it with
    `go-version-file: go.mod`, the Go image of step 9 has it, and the machine
@@ -57,20 +61,16 @@ work.
 10. The image gets its version from CI in the build argument `REVISION`,
     which `make -s version` gives, and the build stage stamps it as step 3
     says: the image and the binary then report one version.
-11. A workflow `docker` follows each run of `build` that passed on `main` or
-    on a `v*` tag, through `workflow_run`. It builds `linux/amd64` and
+11. A workflow `docker` follows each run of `build` that a push to `main` or
+    of a `v*` tag started and that passed, through `workflow_run`. It builds `linux/amd64` and
     `linux/arm64` on native runners, as `ubuntu-24.04` and
     `ubuntu-24.04-arm`, with no emulation, pushes each image by its digest,
     and joins the two under one tag with `docker buildx imagetools create`.
     The trigger has no `branches` filter, and the job checks `head_branch`
-    itself: the filter matches the branch of the run that the trigger
+    and the event of step 6 itself: the filter matches the branch of the run that the trigger
     follows ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runbranchesbranches-ignore)),
     and a run of a tag push has the tag as its branch, so a filter of
-    `main` builds no image of a tag. The job also checks
-    `github.event.workflow_run.event == 'push'`: a run of `build` for a
-    pull request from a fork can have a branch named `main`, and
-    `workflow_run` gives it the token of the repository, which can push
-    the image.
+    `main` builds no image of a tag.
 12. On a `vX.Y.Z` tag, a workflow `release` runs GoReleaser v2 with
     `goreleaser/goreleaser-action`. GoReleaser publishes the GitHub release
     with the archives, the deb and rpm packages, and a Homebrew cask.

@@ -486,7 +486,9 @@ help with practices that a model does not know, and cost about 20% more).
   - `release-negative` breaks each line that goes into the text, and
     `ci-action-major` and `dependabot`, whose zeros count only with a known
     positive: 35 ids. On 2026-12-22, the judge broke each of them, and kept
-    each of the 40 lines of `release-positive`.
+    each of the 40 lines of `release-positive`. The review then added
+    `workflow-run-push`, the 36th id and the 41st line, which the check of
+    the samples at the start of the next batch reads first.
   - With the text, 10 runs of 2026-12-22, each line of the text broke in
     no run, but for `goreleaser` in 2, `readme-order` and `license` in 8,
     and `ci-coverage-optional`, `kept`, in 8 (rule 3). The 8 of
@@ -520,10 +522,11 @@ help with practices that a model does not know, and cost about 20% more).
     after its last check. The line `docker-go-version` is a check of the
     eval, `script:docker-go-version`: the judge sees only the files that a
     run changed, and most runs leave `go.mod` as it was. The security
-    review made step 11 check that a push started the run of `build`: a
-    pull request from a fork with a branch named `main` could push its
-    image. Each run with the text had that check, and the line
-    `docker-workflow-push` holds it.
+    review made step 6 check, in each job of a `workflow_run`, that a push
+    started the run that it follows: a pull request from a fork with a
+    branch named `main` could push its image. By a grep, each run with the
+    text had that check, also the 3 that started `release` through
+    `workflow_run`, and the line `workflow-run-push` holds it.
 
 ## Approaches
 

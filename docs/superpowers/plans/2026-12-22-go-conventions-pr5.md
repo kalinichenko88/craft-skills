@@ -266,7 +266,8 @@ create `tests/fixtures/go_conventions/tasks/release.txt`.
   at that time, so a line that gets the task after the batch has no base
   count. The list of Task 7 can still make it `out`. These are
   `dockerignore`, `daemon-packages`, `dependabot`, `changelog-app`,
-  `changelog-format` and `license`, 40 judge lines in all, one call.
+  `changelog-format` and `license`, 40 judge lines in all, one call (41 and
+  two calls after the review).
 - [ ] The pilot: `TASK=release tests/go_conventions_eval.sh 1 origin/main`;
   its first step checks the two samples, and its cost line goes to the
   person before the batch.
