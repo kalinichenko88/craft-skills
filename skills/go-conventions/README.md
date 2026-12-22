@@ -66,6 +66,14 @@ it and says so.
   extension, functional options or an `Opts` struct, a constructor that
   forgives a bad value, a panic only on misuse at setup, few logs, and
   `Example` functions.
+- **The build and the release.** `release.md`: the targets of the Makefile,
+  a binary in `.bin/` that a build renames over the old one, a version made
+  of the tag or the branch, the short hash and the time of the commit,
+  `--version` and its test, one CI job with read-only permissions and the
+  Go of `go.mod`, tests outside UTC, each image pinned by its digest and
+  built on native runners after each build that passed, GoReleaser v2 with
+  deb and rpm packages and a Homebrew cask, `goreleaser check`, the order
+  of the README, a `LICENSE`, and a `CHANGELOG.md`.
 - **The lint gate.** `golangci.yml`, a config of golangci-lint v2 with 45
   linters and the formatters gofmt and goimports. The agent copies it as
   `.golangci.yml` into a module that has no config of golangci-lint in its
@@ -405,5 +413,6 @@ that the base broke: `modern-cmp-or`, `package-doc-place` and
   list of pull request 3 took out 30 more that no task meets, and
   `comment-width`, a style with no defect. The list of pull request 4 took
   out 28: 17 that no task meets, 4 that other lines cover, and 7 a style
-  with no defect. The result of each one in
+  with no defect. The list of pull request 5 took out 15: 13 that no task
+  meets, and 2 on a tag, which the judge cannot see. The result of each one in
   `tests/go_conventions_rules.txt` gives its reason.
