@@ -403,7 +403,9 @@ skills/architecture/first-file.md|1. its `AGENTS.md`, when the project has one a
 skills/product/store.md|1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
 skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
 
-# GitHub closed the draft that merged into the branch of a merged pull
-# request, two seconds after `--delete-branch` deleted that branch (#626).
-skills/github/merge.md|Right before the merge, when the branch is in this repository, list the open pull requests that merge into it, and give each one the base of the merge: ```bash gh pr list --base <branch> --state open --json number --jq '.[].number' gh pr edit <n> --base <base> ```
-skills/github/merge.md|When an edit fails, give the person its error, and merge with no `--delete-branch`: the branch stays until that pull request has another base.
+# `gh pr merge --delete-branch` closed the draft that merged into the branch,
+# two seconds after the merge (#626). The new base comes after the merge: a
+# merge that GitHub refuses must leave the pull request on top as it is.
+skills/github/merge.md|gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
+skills/github/merge.md|When the list has a number, or the command failed, leave `--delete-branch` out of the merge. After the merge, when the pull request is `MERGED`, run the list again, and give each one the base of the merge with `gh pr edit <n> --base '<base>'`. Only then delete the branch,
+skills/github/merge.md|When the list or an edit fails, keep the branch on GitHub, and tell the person which pull request waits for a new base.

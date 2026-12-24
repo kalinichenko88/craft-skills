@@ -79,7 +79,9 @@ time.
   more answer. With `gh` older than 2.99, whose `--delete-branch` tries to
   check out the base branch in the worktree, and fails or deletes the local
   branch, the agent merges there without that flag. When the PR is merged
-  and its branch is still on GitHub, the agent deletes that branch itself.
+  and its branch is still on GitHub, the agent deletes that branch itself. An
+  open PR that merges into that branch gets the base of the merge first, so
+  GitHub does not close it.
   Clean up removes the worktree and the local branch after the merge, when
   nothing in them would be lost.
   Only the merge and the open questions on business logic wait for you, and
