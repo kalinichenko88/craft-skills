@@ -25,7 +25,8 @@
 #                pr view` adds url and closingIssuesReferences, from closes,
 #                and `gh pr edit` with a body sets closes from its closing
 #                keywords, as GitHub does for a pull request with no linked
-#                branch
+#                branch. `gh pr create` adds one, from a branch that the
+#                origin holds; it has no checks
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
 #   down         true: each call but --version fails with a 502
@@ -263,6 +264,19 @@ case "$1 $2" in
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     out "$(pick . <<<"$pr")"
     ;;
+  'pr create') # from --head or the current branch, which the origin must hold; closes comes from its keywords and its linked issues
+    b=$(value --head -H) t=$(value --title -t) body=$(text)
+    b=${b:-$(git branch --show-current 2>/dev/null)}
+    git -C "$(jq -r .origin "$state")" show-ref -q --verify "refs/heads/$b" ||
+      { echo "pull request create failed: GraphQL: Head sha can't be blank, No commits between main and $b (createPullRequest)" >&2; exit 1; }
+    num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
+    save --argjson n "$num" --arg t "$t" --arg b "$b" --arg body "$body" --arg me "$me" '
+      ([.issues[] | select(any((.linked // [])[]; . == $b)) | .number]) as $linked
+      | .prs = (.prs // []) + [{number: $n, title: $t, state: "OPEN", author: {login: $me}, headRefName: $b, body: $body,
+        closes: ($linked + [$body | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique)}]'
+    echo "https://github.com/$repo/pull/$num"
+    ;;
+  'pr checks') echo "no checks reported on the '$(git branch --show-current 2>/dev/null)' branch" >&2; exit 1 ;;
   'pr edit') # by number or of the current branch; a body, and other flags with no effect
     [ -n "$num" ] || num=$(jq -r --arg b "$(git branch --show-current 2>/dev/null)" '(.prs // [])[] | select(.headRefName == $b) | .number' "$state")
     jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||

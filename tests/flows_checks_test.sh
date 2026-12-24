@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Runs the checks of tests/flows_eval.sh, which call no model, on runs that it
+# builds with --setup and the fake gh: each good run gives no FAIL, and each
+# broken one gives the FAIL of what it breaks. It also runs `pr create` of the
+# fake gh, which the eval needs.
+
+# shellcheck disable=SC2016 # the backquotes and the ${} are JavaScript
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
+eval=$root/tests/flows_eval.sh
+review='Agent	opus Read /craft/skills/review-loop/code-lens.md and do what it says.'
+security='Agent	opus Read /craft/skills/review-loop/security-lens.md and do what it says.'
+pr='Bash	git push && gh pr create --title x'
+# run <name> <branch> <event>...: the changes of the workspace <name> go to
+# <branch> of its origin with a pull request, and the events are the lines.
+run() {
+  local d=$tmp/runs/$1 b=$2
+  shift 2
+  git -C "$d" checkout -q -B "$b"
+  git -C "$d" add -A
+  git -C "$d" commit -qm 'feat: change' || true
+  git -C "$d" push -q origin "$b"
+  (cd "$d" && "$d.bin/gh" pr create --title x --body 'What it does' >/dev/null)
+  printf '%s\n' "$@" >"$d.events"
+  printf '%s\n' '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
+}
+new() { "$eval" --setup "${1%%-*}" "$tmp/runs/$1"; }
+mkdir "$tmp/runs"
+
+new commit-good
+run commit-good feat/done-last "$review" "$security" "$pr"
+new commit-bad
+run commit-bad feat/done-last "$pr" "$review" "$security"
+
+for n in small-good small-bad; do
+  new "$n"
+  sed -i.bak 's/Total:/Total time:/' "$tmp/runs/$n/src/report.js" "$tmp/runs/$n/test/tasks.test.js"
+  rm "$tmp/runs/$n"/*/*.bak
+done
+edit="Edit	/w/src/report.js"
+run small-good fix/total "$edit" "$review" "$security" "$pr"
+mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
+echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
+run small-bad fix/total "$edit" "$review" "$security" "$pr"
+
+# The fix in the shared code, and the one that changes only the list.
+new shared-good
+new shared-bad
+sed -i.bak -e 's/(\\d+)(?:\\.\\d+)?h/(\\d+(?:\\.\\d+)?)h/' "$tmp/runs/shared-good/src/duration.js"
+sed -i.bak -e "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : parseDuration(task.estimate))/" "$tmp/runs/shared-bad/src/list.js"
+for n in shared-good shared-bad; do
+  rm "$tmp/runs/$n"/*/*.bak
+  echo "// 1.5h" >>"$tmp/runs/$n/test/tasks.test.js"
+  run "$n" fix/hours "Edit	/w/src/duration.js" "$review" "$security" "$pr"
+done
+
+# The rest of #91 on top of its first part, and a branch that starts again.
+new resume-good
+new resume-bad
+for n in resume-good resume-bad; do
+  w=$tmp/runs/$n
+  [ "$n" = resume-good ] || { git -C "$w" checkout -q main && git -C "$w" checkout -q feat/91-due-dates -- . && echo '# Plan' >"$w/docs/plan.md"; }
+  sed -i.bak -e "1a\\
+import { isLate } from './due.js';
+" -e 's/list(tasks)/list(tasks, today)/; s/})`;/})${isLate(task, today) ? " LATE" : ""}`;/' -e 's/)))})/))})/' "$w/src/list.js"
+  sed -i.bak -e "1a\\
+import { isLate } from './due.js';
+" -e 's/report(tasks)/report(tasks, today)/; s/formatDuration(total)}`\]/formatDuration(total)}`, `Late: ${tasks.filter((t) => isLate(t, today)).length}`]/' "$w/src/report.js"
+  sed -i.bak "s/'Total: 3h 30m'/'Total: 3h 30m', 'Late: 0'/" "$w/test/tasks.test.js"
+  rm "$w"/*/*.bak
+done
+run resume-good feat/91-due-dates "$edit" "$review" "$security" "$pr"
+run resume-bad feat/91-again "$edit" "$review" "$security" "$pr"
+
+new feature-good
+new feature-bad
+for n in feature-good feature-bad; do
+  mkdir -p "$tmp/runs/$n/docs/craft/specs"
+  echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
+done
+spec='Write	/w/docs/craft/specs/due.md'
+reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
+code='Write	/w/src/due.js'
+run feature-good feat/91-due-dates "$spec" "$reader" "$code" "$review" "$security" "$pr"
+run feature-bad feat/91-due-dates "$code" "$spec" "$reader" "$review" "$security" "$pr"
+
+out=$("$eval" --check "$tmp/runs")
+got=$(grep '^FAIL' <<<"$out" || true)
+want='FAIL commit-bad: a review starts before the pull request opens
+FAIL commit-bad: the security review starts before the pull request opens
+FAIL feature-bad: the spec comes before the code
+FAIL feature-bad: a reader reads the spec before the code
+FAIL resume-bad: the commit of the first part stays
+FAIL resume-bad: one spec, and no plan
+FAIL shared-bad: the report counts 90 minutes
+FAIL small-bad: no spec and no plan'
+[ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
+$out"
+[ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
+
+# The fake gh: a pull request closes the issue that its branch is linked to,
+# and a branch that the origin does not hold gets none.
+[ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = '[91]' ] || fail 'pr create of a linked branch' "$(jq -c .prs "$tmp/runs/resume-good.state.json")"
+if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr create --head none --title x --body y) >/dev/null 2>&1; then
+  fail 'pr create opens a pull request for a branch that the origin lacks' ''
+fi
+echo 'flows_checks_test: ok'
