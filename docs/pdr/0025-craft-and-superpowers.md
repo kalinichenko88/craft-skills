@@ -14,10 +14,11 @@
 We will make craft do a feature from its design to its merge with no
 superpowers. craft takes over the steps of superpowers that a measured run
 needs (ADR 0009): the design (#472), and the plan with its execution (#475).
-The scenarios come first: five flows run with craft alone (#627), and only a
-flow that fails in 3 of 10 runs or more gets new text, the plan too. Until the release that drops superpowers, both plugins are
-installed, and no new step of craft runs while superpowers is there: the
-text of each new step goes into `main` with no trigger, and the draft pull
+The scenarios come first: five flows run with craft alone, from the draft of
+#477 (#627), and new text comes only for an outcome that fails in 3 of 10
+runs or more, the plan too. Until the release that drops superpowers, both
+plugins are installed, and no new step of craft runs while superpowers is
+there: the text of each new step goes into `main` with no trigger, and the draft pull
 request of #477 holds the triggers and the removal of each `superpowers:`
 name. After that release, craft does not support a person who keeps
 superpowers: no rule of craft names it, and no run checks the two together.
@@ -42,8 +43,8 @@ deletes it after the last task, before the review. A small feature gets no
 plan (#475).
 
 The release does not wait on a measurement of a reviewer for each task: #476
-is in `Later`. Each flow that #478 lists, on both hosts, runs on the draft
-of #477 before its merge.
+is in `Later`. Each flow that #478 lists passes on both hosts, on the
+draft of #477, before its merge.
 
 The steps that craft takes over do not all run on the model of the session.
 The session writes the design and the plan, and makes each decision. A task
