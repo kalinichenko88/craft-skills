@@ -100,7 +100,8 @@ commit hash) into every later command.
    git push -u origin "chore/release-$version"
    ```
 
-   After the push succeeds, in a separate command:
+   After the push succeeds, in a separate command, with no review, as it
+   changes only the version and the changelog:
    `gh pr create --assignee @me --title "chore(release): bump the version to $version" --body "The version in the Claude and Codex manifests and the $version section of CHANGELOG.md."`.
    Wait for its checks as `merge.md` of `craft:github` says, and stop
    where it stops. When the person drops the release there, close it:
