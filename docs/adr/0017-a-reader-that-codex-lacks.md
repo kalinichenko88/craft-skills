@@ -1,0 +1,55 @@
+# 0017 In Codex, the reader of a design is Claude Code through `claude -p`, or a model of the setup that costs more
+
+- Status: accepted
+- Date: 2026-12-20
+
+## Context
+
+The design step of `skills/product/design.md` (#472) sends readers that did
+not write the design and do not see the conversation. In Claude Code they
+are a Fable subagent and Codex. Codex has no subagent with a model, so
+*Three hosts* in `docs/ARCHITECTURE.md` had Codex do each such step itself.
+For this step, that is the same model that wrote the design. On 2026-12-18
+the person decided that in Codex a reader from another harness at hand reads
+the design, as Claude Code through `claude -p`, or a more expensive model of
+the setup that runs.
+
+## Options considered
+
+- `claude -p` with Fable, read-only tools and no MCP server, then
+  `codex exec` with a model that costs more, then the session itself:
+  chosen, by the person's decision.
+- The session reads the design itself, as Codex does each other step that
+  needs a subagent: the model that wrote the design reads it.
+- `codex exec` with a model that costs more, and no `claude -p`: no reader
+  from another vendor.
+- No reader in Codex: the design goes to the build unread.
+
+## Decision
+
+We will send, in Codex, one reader of a design of `design.md`:
+`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with
+the prompt file on its input, through `time-limit.sh 1200`. With no `claude` command, or when
+it fails, the reader is `codex exec` with a model of the setup that costs
+more than the session's; when that fails too, or the setup has no such
+model, the session reads the design itself. Each other step that Codex
+cannot do as Claude Code does, Codex still does itself, unless an ADR names
+it.
+
+## Consequences
+
+Good: in Codex too, a model that did not write the design reads it, and with
+Claude Code, one from another vendor.
+
+Bad: the reader spends the person's Claude subscription from a Codex
+session. The sandbox of Codex can fail the call, as one with no network,
+and then the fallbacks run. No run in Codex has checked the step yet.
+
+## Invariants
+
+None.
+
+## Confirmation
+
+Review only, until a run in Codex reads the output of the hooks there
+(#477).

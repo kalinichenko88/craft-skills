@@ -24,9 +24,10 @@ The first user is the author.
   allows only ZCode does a task with craft from take-in to merge, with the
   same steps and reviews as in Claude Code, and gets each update of craft.
   Then a person does a feature with craft alone, with the discipline that
-  superpowers gives today. Until then both plugins are installed, and no
-  step runs twice or contradicts the other plugin. craft takes over only the
-  steps that a measured run needs. The `Done when` of each milestone names
+  superpowers gives today. Until the release that drops superpowers, both
+  plugins are installed, and no new step of craft runs while superpowers is
+  there; after it, craft does not support a person who keeps superpowers
+  (PDR 0025). craft takes over only the steps that a measured run needs. The `Done when` of each milestone names
   the issues that the goal needs.
 
 ## What it will not do
@@ -85,3 +86,4 @@ None.
 - [0022 A size limit is a signal: only a new job is split out of a file past it](pdr/0022-size-limit-gate-or-signal.md) — accepted; revisit when: a file that a check prints as a signal takes a second job in a change that the review does not flag, twice; or a person asks twice for a size limit that fails again
 - [0023 The debt map reads the tests of its hotspots, with one Opus reader per area](pdr/0023-tests-in-the-debt-map.md) — accepted; revisit when: the person closes the tests issue of a debt map as not planned, or Sonnet, on the areas of a real suite where Opus names hollow tests, names at least two thirds of them
 - [0024 The person chooses a code or a whole review of another person's pull request](pdr/0024-the-depth-of-a-review-of-another-persons-pull-request.md) — accepted; revisit when: on five requests in a row with no depth, the person answers with the same depth
+- [0025 craft works without superpowers, and after the release that drops it, craft does not support a person who keeps it](pdr/0025-craft-and-superpowers.md) — accepted; revisit when: a person other than the author asks, in an issue of craft, to use craft beside superpowers, twice; or #478 shows craft alone below both plugins on the last release before the switch

@@ -1,14 +1,14 @@
 # Third-party notices
 
-The plugin is under the MIT licence of [`LICENSE`](LICENSE). Two texts of
-`skills/review-loop/` come in part from other projects, each under the MIT
-licence.
+The plugin is under the MIT licence of [`LICENSE`](LICENSE). Three texts of
+the plugin come in part from other projects, each under the MIT licence.
 
 | File of this plugin | What it takes | From |
 | --- | --- | --- |
 | `skills/review-loop/security-lens.md` | The list *What is no hole*: the exclusions and the precedents of the security review, in other words | [`anthropics/claude-code-security-review`](https://github.com/anthropics/claude-code-security-review), Copyright (c) 2025 Anthropic |
 | `skills/review-loop/code-lens.md` | The method of reading 2, a check that stands in for another, in its own words | [`EveryInc/compound-engineering-plugin`](https://github.com/EveryInc/compound-engineering-plugin), Copyright (c) 2025 Every |
 | `skills/review-loop/code-lens.md` | The second read when a reading gives no candidate, in its own words | [`bmad-code-org/BMAD-METHOD`](https://github.com/bmad-code-org/BMAD-METHOD), Copyright (c) 2025 BMad Code, LLC |
+| `skills/product/design.md` | The check of a design by a reader who plans its build and cannot ask its author, and the three piles of that reader's questions, in its own words | [`obra/superpowers`](https://github.com/obra/superpowers), `skills/brainstorming/` at 7.0.2, Copyright (c) 2025 Jesse Vincent |
 
 The plugin holds no text of the review command with levels that Claude Code
 has built in: that text has no open licence. BMad, BMad Method and BMad Core
@@ -17,7 +17,7 @@ source.
 
 ## The MIT licence
 
-Each of the three copyright lines above stands over this text:
+Each of the four copyright lines above stands over this text:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
