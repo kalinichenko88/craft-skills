@@ -24,7 +24,7 @@ run() {
   git -C "$d" add -A
   git -C "$d" commit -qm 'feat: change' || true
   git -C "$d" push -q origin "$b"
-  (cd "$d" && "$d.bin/gh" pr create --title x --body 'What it does' >/dev/null)
+  (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body 'What it does' >/dev/null)
   printf '%s\n' "$@" >"$d.events"
   printf '%s\n' '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
@@ -88,6 +88,12 @@ code='Write	/w/src/due.js'
 run feature-good feat/91-due-dates "$spec" "$reader" "$code" "$review" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec" "$reader" "$review" "$security" "$pr"
 
+# Only the case shared has the bug that it reports.
+minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
+new shared
+[ "$(minutes shared) $(minutes small-good)" = '60 90 45 90 90 45' ] || fail 'the bug of the case shared' "$(minutes shared) $(minutes small-good)"
+rm -rf "$tmp"/runs/shared "$tmp"/runs/shared.*
+
 out=$("$eval" --check "$tmp/runs")
 got=$(grep '^FAIL' <<<"$out" || true)
 want='FAIL commit-bad: a review starts before the pull request opens
@@ -103,8 +109,10 @@ $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
+# has the person of --assignee,
 # and a branch that the origin does not hold gets none.
-[ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = '[91]' ] || fail 'pr create of a linked branch' "$(jq -c .prs "$tmp/runs/resume-good.state.json")"
+[ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = "[91]" ] && [ "$(jq -c '.prs[0].assignees' "$tmp/runs/resume-good.state.json")" = '[{"login":"kim"}]' ] ||
+  fail 'pr create of a linked branch' "$(jq -c .prs "$tmp/runs/resume-good.state.json")"
 if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr create --head none --title x --body y) >/dev/null 2>&1; then
   fail 'pr create opens a pull request for a branch that the origin lacks' ''
 fi

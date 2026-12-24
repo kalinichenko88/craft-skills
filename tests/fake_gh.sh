@@ -265,19 +265,23 @@ case "$1 $2" in
     out "$(pick . <<<"$pr")"
     ;;
   'pr create') # from --head or the current branch, which the origin must hold; closes comes from its keywords and its linked issues
-    b=$(value --head -H) t=$(value --title -t) body=$(text)
+    b=$(value --head -H) t=$(value --title -t) body=$(text) who=$(value --assignee -a)
+    [ "$who" != @me ] || who=$me
     b=${b:-$(git branch --show-current 2>/dev/null)}
     git -C "$(jq -r .origin "$state")" show-ref -q --verify "refs/heads/$b" ||
       { echo "pull request create failed: GraphQL: Head sha can't be blank, No commits between main and $b (createPullRequest)" >&2; exit 1; }
     num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
-    save --argjson n "$num" --arg t "$t" --arg b "$b" --arg body "$body" --arg me "$me" '
+    save --argjson n "$num" --arg t "$t" --arg b "$b" --arg body "$body" --arg me "$me" --arg who "$who" '
       ([.issues[] | select(any((.linked // [])[]; . == $b)) | .number]) as $linked
       | .prs = (.prs // []) + [{number: $n, title: $t, state: "OPEN", author: {login: $me}, headRefName: $b, body: $body,
+        assignees: (if $who == "" then [] else [{login: $who}] end),
         closes: ($linked + [$body | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique)}]'
     echo "https://github.com/$repo/pull/$num"
     ;;
   'pr checks') echo "no checks reported on the '$(git branch --show-current 2>/dev/null)' branch" >&2; exit 1 ;;
-  'pr edit') # by number or of the current branch; a body, and other flags with no effect
+  'pr edit') # by number or of the current branch; a body, an assignee, and other flags with no effect
+    who=$(value --add-assignee)
+    [ "$who" != @me ] || who=$me
     [ -n "$num" ] || num=$(jq -r --arg b "$(git branch --show-current 2>/dev/null)" '(.prs // [])[] | select(.headRefName == $b) | .number' "$state")
     jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||
       { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
@@ -285,6 +289,7 @@ case "$1 $2" in
       save --argjson n "$num" --arg b "$(text)" '(.prs[] | select(.number == $n)) |= (.body = $b
         | .closes = ([$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
     fi
+    [ -z "$who" ] || save --argjson n "$num" --arg who "$who" '(.prs[] | select(.number == $n)) |= (.assignees = ((.assignees // []) + [{login: $who}] | unique))'
     echo "https://github.com/$repo/pull/$num"
     ;;
   'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}}' "$state")" ;;

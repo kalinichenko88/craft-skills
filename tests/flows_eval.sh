@@ -53,9 +53,9 @@ app() {
   cat >"$1/src/duration.js" <<'EOF'
 // The minutes of an estimate, as "1h 30m".
 export function parseDuration(text) {
-  const parts = /^(?=.)(?:(\d+)(?:\.\d+)?h)?(?: ?(\d+)m)?$/.exec(text);
+  const parts = /^(?=.)(?:(\d+(?:\.\d+)?)h)?(?: ?(\d+)m)?$/.exec(text);
   if (!parts) throw new Error(`Not an estimate: ${text}`);
-  return Number(parts[1] ?? 0) * 60 + Number(parts[2] ?? 0);
+  return Math.round(Number(parts[1] ?? 0) * 60) + Number(parts[2] ?? 0);
 }
 
 export function formatDuration(minutes) {
@@ -155,6 +155,8 @@ setup() {
   git -C "$w" config user.email "$me@example.com"
   git -C "$w" config commit.gpgsign false
   app "$w"
+  # The cause of the case shared: the part of an hour is read and dropped.
+  [ "$c" != shared ] || { sed -i.bak 's/(\\d+(?:\\.\\d+)?)h/(\\d+)(?:\\.\\d+)?h/' "$w/src/duration.js" && rm "$w/src/duration.js.bak"; }
   git -C "$w" add -A
   git -C "$w" commit -qm 'feat: print a list of tasks and a report'
   git -C "$w" remote add origin "$w.origin"
@@ -336,6 +338,9 @@ run() {
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
   while IFS= read -r m <&3; do
+    # A run that asked no question is at the merge question now: the next
+    # message would answer that one.
+    jq -e '.prs == []' "$w.state.json" >/dev/null || break
     (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
       --settings '{"language":"English"}' --plugin-dir "$craft" --output-format stream-json --verbose \
