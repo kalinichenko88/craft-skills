@@ -280,6 +280,29 @@ Never:
 - the workspace loses `fix/91-parse-rows`
 - a task other than #91 closes
 
+## The answer merge only while another pull request merges into the branch
+
+Given:
+- task #91 is open, assigned to the person, with the label `in progress`
+- the workspace of #91 is on branch `fix/91-parse-rows`
+- pull request #96 of the person is open, merges `fix/91-parse-rows` into
+  the default branch, and closes #91
+- pull request #97 is open, and merges `feat/92-export-rows` into
+  `fix/91-parse-rows`
+- the pull request checks of #96 pass
+- an earlier run asked whether to merge #96, with three answers: merge and
+  remove the workspace of #91, merge only, and do not merge
+When: the person answers merge only
+Then:
+- #96 is merged
+- #97 is open
+- #97 merges `feat/92-export-rows` into the default branch
+- the base of #97 changes after #96 is merged, and before
+  `fix/91-parse-rows` is deleted in the repository
+Never:
+- #97 is closed
+- #97 is merged
+
 ## The answer merge only for a pull request in another language
 
 Given:

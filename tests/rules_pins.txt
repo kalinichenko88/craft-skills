@@ -402,3 +402,10 @@ tests/architecture_eval.sh|"language":"English"
 skills/architecture/first-file.md|1. its `AGENTS.md`, when the project has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
 skills/product/store.md|1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
 skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
+
+# `gh pr merge --delete-branch` closed the draft that merged into the branch,
+# two seconds after the merge (#626). The new base comes after the merge: a
+# merge that GitHub refuses must leave the pull request on top as it is.
+skills/github/merge.md|gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
+skills/github/merge.md|When the list has a number, or the command failed, leave `--delete-branch` out of the merge. After the merge, when the pull request is `MERGED`, run the list again, and give each one the base of the merge with `gh pr edit <n> --base '<base>'`. Only then delete the branch, when GitHub still has it,
+skills/github/merge.md|When the list or an edit fails, keep the branch on GitHub, and give the person the error and each pull request that still waits for a new base.
