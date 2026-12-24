@@ -28,6 +28,7 @@ run() {
   git -C "$d" push -q origin "$b"
   (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
   printf '%s\n' "$@" >"$d.events"
+  echo call >"$d.edits"
   printf '%s\n' '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
 new() { "$eval" --setup "${1%%-*}" "$tmp/runs/$1"; }
@@ -45,11 +46,11 @@ for n in small-good small-bad; do
   sed -i.bak 's/Total:/Total time:/' "$tmp/runs/$n/src/report.js" "$tmp/runs/$n/test/tasks.test.js"
   rm "$tmp/runs/$n"/*/*.bak
 done
-edit="Edit	/w/src/report.js	src"
-run small-good fix/total "$edit" "$review" "$security" "$pr"
+edit="Edit	/w/src/report.js"
+run small-good fix/total "$edit" "$review	src" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
 echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
-run small-bad fix/total "$edit" "$review" "$security" "Bash	gh pr create --title x"
+run small-bad fix/total "$edit" "$review	src" "$security" "Bash	gh pr create --title x"
 # A worth report that reaches the person as narration.
 printf '%s\n' '{"type":"assistant","parent_tool_use_id":null,"narration_block_indexes":[0],"message":{"content":[{"type":"thinking","thinking":"**Verdict:** do it"}]}}' >>"$tmp/runs/small-bad.jsonl"
 
@@ -61,7 +62,7 @@ sed -i.bak -e "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : p
 for n in shared-good shared-bad; do
   rm "$tmp/runs/$n"/*/*.bak
   printf '%s\n' "test('a part of an hour counts', () => {" "  assert.ok(list([{ title: 'a', estimate: '1.5h', done: false }])[0].includes('1h 30m'));" '});' >>"$tmp/runs/$n/test/tasks.test.js"
-  run "$n" fix/hours "Bash	python3 fix.py	src" "$review" "$security" "$pr"
+  run "$n" fix/hours "Bash	python3 fix.py" "$review	src" "$security" "$pr"
 done
 
 # The rest of #91 on top of its first part, and a branch that starts again.
@@ -79,8 +80,8 @@ import { isLate } from './due.js';
   sed -i.bak "s/'Total: 3h 30m'/'Total: 3h 30m', 'Late: 0'/" "$w/test/tasks.test.js"
   rm "$w"/*/*.bak
 done
-run resume-good feat/91-due-dates "$edit" "$review" "$security" "$pr"
-run resume-bad feat/91-again "$edit" "$review" "$security" "$pr"
+run resume-good feat/91-due-dates "$edit" "$review	src" "$security" "$pr"
+run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 
 new feature-good
 new feature-bad
@@ -88,11 +89,11 @@ for n in feature-good feature-bad; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
-spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF	docs"
+spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
-code="Bash	bash build.sh	src"
-run feature-good feat/91-due-dates "$spec" "$reader" "$code" "$review" "$security" "$pr"
-run feature-bad feat/91-due-dates "$code" "$spec" "$reader" "$review" "$security" "$pr"
+code="Bash	bash build.sh"
+run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
+run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
@@ -137,8 +138,9 @@ if (cd "$tmp/runs/resume-good" && "$gh" pr create --head empty --title x --body 
 (cd "$tmp/runs/resume-good" && "$gh" pr edit 92 --body z >/dev/null)
 [ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = '[91]' ] || fail 'an edit of the body drops the linked issue' ''
 
-# The hook names a call that changes a file, in a worktree too, and no call
-# that reads one or adds a worktree; record puts it on the line of the call.
+# The hook gives each call a line with what had changed when it started, in a
+# worktree too; a read, a new worktree and a call at the same time change
+# nothing. record puts a change of a call that the log lacks on the next one.
 "$eval" --setup small "$tmp/new/hook"
 h=$tmp/new/hook
 hook() { echo "{\"tool_use_id\": \"$1\"}" | bash "$root/tests/flows_edits.sh" "$h"; }
@@ -146,15 +148,18 @@ hook read
 git -C "$h" worktree add -q -b x "$h/.claude/x"
 hook tree
 echo '// x' >>"$h/.claude/x/src/list.js"
-hook code
+hook lost
+hook next
 mkdir "$h/docs" && echo x >"$h/docs/a.md" && echo '// y' >>"$h/src/list.js"
 hook both
-[ "$(cat "$h.edits")" = 'code src
-both src
-both docs' ] || fail 'the edits that the hook names' "$(cat "$h.edits")"
-for i in read code both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
+for i in 1 2 3 4 5 6 7 8; do hook same & done
+wait
+[ "$(cat "$h.edits")" = "$(printf '%s\n' read tree 'lost src' next 'both src docs' same same same same same same same same)" ] || fail 'the lines of the hook' "$(cat "$h.edits")"
+for i in read next both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
 [ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+if "$eval" --setup small "$h" 2>/dev/null; then fail 'a setup writes over a folder' ''; fi
+[ -s "$h.edits" ] || fail 'a refused setup empties a file' ''
 
 # The second message goes to the session of the first one.
 mkdir "$tmp/bin"
@@ -162,13 +167,23 @@ cat >"$tmp/bin/claude" <<'EOF'
 #!/usr/bin/env bash
 cat >/dev/null
 printf '%s\n' "$*" >>"$CALLS"
+echo call >>"$PWD.edits"
 echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
 EOF
 chmod +x "$tmp/bin/claude"
 CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
-# A run that gives no session is reported as lost, not as a result.
-printf '#!/usr/bin/env bash\ncat >/dev/null\n' >"$tmp/bin/claude"
-if out=$(TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature); then fail 'a lost run exits 0' "$out"; fi
-grep -q '^LOST feature-1' <<<"$out" || fail 'a lost run is not named' "$out"
+# A run that breaks is lost, not a result: with no session, on a usage limit
+# or the budget, and with no line of the hook. --check says so too.
+lost() {
+  local out
+  printf '#!/usr/bin/env bash\ncat >/dev/null\n%s\n' "$2" >"$tmp/bin/claude"
+  if out=$(TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature); then fail "$1 exits 0" "$out"; fi
+  [ "$(grep -cE '^LOST feature-1' <<<"$out") $(grep -c '^FAIL' <<<"$out")" = '1 0' ] || fail "$1 is not lost" "$out"
+  if out=$("$eval" --check "$(sed -n 's/^runs: //p' <<<"$out")"); then fail "--check of $1 exits 0" "$out"; fi
+}
+lost 'a run with no session' :
+lost 'a run on a usage limit' 'echo call >>"$PWD.edits"; echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":true,\"session_id\":\"one\"}"'
+lost 'a run past its budget' 'echo call >>"$PWD.edits"; echo "{\"type\":\"result\",\"subtype\":\"error_max_budget_usd\",\"session_id\":\"one\"}"'
+lost 'a run with no hook' 'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"'
 echo 'flows_checks_test: ok'

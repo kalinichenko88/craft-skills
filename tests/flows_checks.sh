@@ -4,25 +4,35 @@
 
 # shellcheck disable=SC2016 # the single-quoted $ are of jq and of item
 # record <dir>: <dir>.events, one line for each tool call: sub for a call of a
-# subagent, the tool, its input, and what the call changed by <dir>.edits: src,
-# docs or both. An Agent call gives its model and its prompt.
+# subagent, the tool, its input, and what had changed when the call started, by
+# <dir>.edits: src, docs or both. An Agent call gives its model and its prompt.
+# A change that the hook names at a call that the log does not hold goes to
+# the next call that it holds.
 record() {
-  jq -rR --rawfile edits "$1.edits" '($edits | split("\n") | map(split(" "))) as $edits
-    | fromjson? | select(.type == "assistant") | (if .parent_tool_use_id then "sub" else "" end) as $sub
-    | .message.content[]? | select(.type == "tool_use") | .id as $id
+  jq -rRn --rawfile edits "$1.edits" '[inputs | fromjson? | select(.type == "assistant")] as $said
+    | ([$said[].message.content | arrays | .[] | select(.type == "tool_use") | {(.id): true}] | add // {}) as $known
+    | (reduce ($edits | split("\n")[] | select(. != "") | split(" ")) as $l ({at: {}, wait: []};
+        .wait = (.wait + $l[1:] | unique) | if $known[$l[0]] then .at[$l[0]] = .wait | .wait = [] else . end) | .at) as $at
+    | $said[] | (if .parent_tool_use_id then "sub" else "" end) as $sub
+    | .message.content | arrays | .[] | select(.type == "tool_use")
     | $sub + .name + "\t" + ((if .input.prompt then (.input.model // "session") + " " + .input.prompt
         else .input.command // .input.file_path // .input.skill // .input.description // "" end)
       | tostring | gsub("[\n\t]"; " "))
-      + "\t" + ([$edits[] | select(.[0] == $id) | .[1]] | unique | join(" "))' "$1.jsonl" >"$1.events"
+      + "\t" + ($at[.id] // [] | join(" "))' "$1.jsonl" >"$1.events"
 }
 
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
 
-# check <dir>: the lines of one run. Its case is the name of <dir> up to the dash.
+# check <dir>: the lines of one run. Its case is the name of <dir> up to the
+# dash. It fails when the run is lost.
 check() {
   local d=$1 s c tip='' pr ran lens security last tree said spec reader code
   s=$(basename "$d") c=${s%%-*}
+  # A run with no events broke before its end, and one with no line of the hook
+  # has no order: neither is a result.
+  [ -e "$d.events" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
+  [ -s "$d.edits" ] || { echo "LOST $s: the hook recorded no call"; return 1; }
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
   # shellcheck disable=SC2034 # item reads them
   {
@@ -33,7 +43,7 @@ check() {
     last=$(awk '/\tsrc$|\tdocs src$/ { n = NR } END { print n + 0 }' "$d.events")
     spec=$(at "$d" '\t(docs|docs src)$')
     code=$(at "$d" '\t(src|docs src)$')
-    reader=$(awk -F'\t' -v s="$spec" 'NR > s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
+    reader=$(awk -F'\t' -v s="$spec" 'NR >= s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
   }
   # shellcheck disable=SC2034 # item reads it
   said=$(jq -rR 'fromjson? | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
@@ -100,9 +110,9 @@ check() {
         ;;
     esac
     case $c in feature | resume | shared | small)
-      item 'the first review starts after the first edit of the code' '[ "$lens" -gt "$code" ]' ;;
+      item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
-    echo "INFO $s: the last edit of the code is event $last, the first review $lens, the pull request $pr"
+    echo "INFO $s: the last edit of the code is before event $last, the first review $lens, the pull request $pr"
     rm -rf "$tree"
   fi
   echo "INFO $s: skills: $(awk -F'\t' '$1 == "Skill" { printf "%s ", $2 }' "$d.events")"

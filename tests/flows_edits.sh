@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# The PostToolUse hook of tests/flows_eval.sh. It adds "<id of the call> src"
-# to <dir>.edits when the files of src/ changed since the call before, in the
-# workspace <dir> or a worktree of it, and the same for the documents of docs/.
-# So the order of the steps comes from the files, not from the text of a
-# command. A change of a call that failed counts for the next call. A new
-# worktree with the same files is no change.
+# The PreToolUse hook of tests/flows_eval.sh. For each call it adds a line to
+# <dir>.edits: the id of the call, then src, docs or both when those files
+# changed since the snapshot before, in the workspace <dir> or a worktree of
+# it. So a line says what had changed when the call started, whoever changed
+# it: another call, a call that failed, or a subagent. The files give the
+# order of the steps, not the text of a command.
+#
+# Two hooks at one time can both name one change, as each reads a whole
+# snapshot: the first line that names a change stays right. A new worktree
+# with the same files is no change. It stops no call: each exit is 0 or 1.
 #
 # Usage: tests/flows_edits.sh <dir> <the JSON of the hook
 
@@ -12,10 +16,15 @@ set -eu
 w=$1
 id=$(jq -r '.tool_use_id // empty')
 [ -n "$id" ] || exit 0
+new=$(mktemp -d "$w.new.XXXXXX")
+trap 'rm -rf "$new"' EXIT
+line=$id
 for part in src docs; do
-  now=$(git -C "$w" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do
-    [ ! -d "$t/$part" ] || (cd "$t" && find "$part" -type f -exec cksum {} +)
-  done | sort -u)
-  [ "$now" = "$(cat "$w.$part")" ] || printf '%s %s\n' "$id" "$part" >>"$w.edits"
-  printf '%s\n' "$now" >"$w.$part"
+  git -C "$w" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do
+    # A file can go away while find reads the folder.
+    [ ! -d "$t/$part" ] || (cd "$t" && find "$part" -type f -exec cksum {} + 2>/dev/null) || true
+  done | sort -u >"$new/$part"
+  cmp -s "$new/$part" "$w.$part" || line="$line $part"
+  mv "$new/$part" "$w.$part"
 done
+printf '%s\n' "$line" >>"$w.edits"

@@ -51,7 +51,10 @@ app() {
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
 # tracker <dir>.state.json, and the fake gh in <dir>.bin.
 setup() {
-  local c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]'
+  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]'
+  for f in "$w" "$w".*; do
+    [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
+  done
   git init -q --bare -b main "$w.origin"
   git init -q -b main "$w"
   git -C "$w" config user.name "$me"
@@ -82,8 +85,6 @@ setup() {
       state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
   mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   : >"$w.calls"
-  : >"$w.src"
-  : >"$w.docs"
   # What the hook compares with: the files before the first call.
   echo '{"tool_use_id": "setup"}' | bash "$root/tests/flows_edits.sh" "$w"
   : >"$w.edits"
@@ -113,8 +114,9 @@ if [ "${1:-}" = --setup ]; then
 fi
 if [ "${1:-}" = --check ]; then
   [ $# -eq 2 ] && [ -d "$2" ] || usage
-  for f in "$2"/*.events; do [ -e "$f" ] || usage; check "${f%.events}"; done
-  exit 0
+  lost=0
+  for f in "$2"/*.state.json; do [ -e "$f" ] || usage; check "${f%.state.json}" || lost=1; done
+  exit "$lost"
 fi
 k=1 craft=$root cap=12 cases=''
 while [ $# -gt 0 ]; do
@@ -122,7 +124,7 @@ while [ $# -gt 0 ]; do
     --runs) k=${2:-} && shift 2 ;;
     --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
     --max) cap=${2:-} && shift 2 ;;
-    *) case " $all " in *" $1 "*) cases="$cases $1" && shift ;; *) usage ;; esac ;;
+    *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0) usage ;; esac
@@ -136,7 +138,7 @@ run() {
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
-    '{language: "English", hooks: {PostToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
+    '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
@@ -146,10 +148,11 @@ run() {
       --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
     # --continue finds no session that moved into a worktree.
-    id=$(jq -rR 'fromjson? | select(.type == "result") | .session_id' "$w.jsonl")
-    # No new result: the session broke in this message.
-    [ "$(grep -c . <<<"$id")" -gt "$results" ] || return 1
-    results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"$id")
+    # Each result, as "<session> <ok or not>". No new one, or one with an
+    # error, as a usage limit or the budget: the session broke in this message.
+    id=$(jq -rR 'fromjson? | select(.type == "result") | .session_id + (if .subtype == "success" and (.is_error | not) then " ok" else " broke" end)' "$w.jsonl")
+    [ "$(grep -c . <<<"$id")" -gt "$results" ] && ! grep -q ' broke$' <<<"$id" || return 1
+    results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"${id% ok}")
     go=(--resume "$id")
   done 3< <(messages "$c")
   record "$w"
@@ -169,10 +172,8 @@ lost=0
 for i in $(seq "$k"); do
   for c in $cases; do
     d=$runs/$c-$i
-    # A run with no log of its events broke before its end: it is no result.
-    [ -e "$d.events" ] || { echo "LOST $c-$i: see $d.jsonl"; lost=1; continue; }
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \(.duration_ms / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
-    check "$d"
+    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
+    check "$d" || lost=1
   done
 done
 echo "craft: $craft at $(git -C "$craft" rev-parse --short HEAD)"
