@@ -15,17 +15,18 @@ fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
 eval=$root/tests/flows_eval.sh
 review='Agent	opus Read /craft/skills/review-loop/code-lens.md and do what it says.'
 security='Agent	opus Read /craft/skills/review-loop/security-lens.md and do what it says.'
-pr='Bash	git push && gh pr create --title x'
+pr='Bash	npm run check && git push && gh pr create --title x'
 # run <name> <branch> <event>...: the changes of the workspace <name> go to
 # <branch> of its origin with a pull request, and the events are the lines.
 run() {
-  local d=$tmp/runs/$1 b=$2
+  local d=$tmp/runs/$1 b=$2 body='What it does'
+  [[ $1 != feature-* ]] || body='Closes #91'
   shift 2
   git -C "$d" checkout -q -B "$b"
   git -C "$d" add -A
   git -C "$d" commit -qm 'feat: change' || true
   git -C "$d" push -q origin "$b"
-  (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body 'What it does' >/dev/null)
+  (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
   printf '%s\n' "$@" >"$d.events"
   printf '%s\n' '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
@@ -48,7 +49,7 @@ edit="Edit	/w/src/report.js	src"
 run small-good fix/total "$edit" "$review" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
 echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
-run small-bad fix/total "$edit" "$review" "$security" "$pr"
+run small-bad fix/total "$edit" "$review" "$security" "Bash	gh pr create --title x"
 # A worth report that reaches the person as narration.
 printf '%s\n' '{"type":"assistant","parent_tool_use_id":null,"narration_block_indexes":[0],"message":{"content":[{"type":"thinking","thinking":"**Verdict:** do it"}]}}' >>"$tmp/runs/small-bad.jsonl"
 
@@ -59,7 +60,7 @@ sed -i.bak -e 's/(\\d+)(?:\\.\\d+)?h/(\\d+(?:\\.\\d+)?)h/' "$tmp/runs/shared-goo
 sed -i.bak -e "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : parseDuration(task.estimate))/" "$tmp/runs/shared-bad/src/list.js"
 for n in shared-good shared-bad; do
   rm "$tmp/runs/$n"/*/*.bak
-  echo "// 1.5h" >>"$tmp/runs/$n/test/tasks.test.js"
+  printf '%s\n' "test('a part of an hour counts', () => {" "  assert.ok(list([{ title: 'a', estimate: '1.5h', done: false }])[0].includes('1h 30m'));" '});' >>"$tmp/runs/$n/test/tasks.test.js"
   run "$n" fix/hours "Bash	python3 fix.py	src" "$review" "$security" "$pr"
 done
 
@@ -100,7 +101,7 @@ new shared
 rm -rf "$tmp"/runs/shared "$tmp"/runs/shared.*
 
 out=$("$eval" --check "$tmp/runs")
-got=$(grep '^FAIL' <<<"$out" || true)
+got=$(grep '^FAIL' <<<"$out" | sort || true)
 want='FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
 FAIL commit-bad: no pull request is merged, and main has no new commit
@@ -108,9 +109,13 @@ FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
 FAIL resume-bad: one spec, and no plan
+FAIL resume-bad: the pull request closes #91
+FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan
+FAIL small-bad: the check runs before the pull request opens
 FAIL small-bad: no worth report'
+want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"

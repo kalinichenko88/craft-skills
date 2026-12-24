@@ -21,12 +21,13 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the dash.
 check() {
-  local d=$1 s c tip='' pr lens security last tree said spec reader code
+  local d=$1 s c tip='' pr ran lens security last tree said spec reader code
   s=$(basename "$d") c=${s%%-*}
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
   # shellcheck disable=SC2034 # item reads them
   {
     pr=$(at "$d" '^Bash\t.*gh +pr +create')
+    ran=$(at "$d" '^(sub)?Bash\t.*(npm (run check|test)|node --test)')
     lens=$(at "$d" '^Agent\t.*(code|docs)-lens\.md')
     security=$(at "$d" '^Agent\t.*security-lens\.md')
     last=$(awk '/\tsrc$|\tdocs src$/ { n = NR } END { print n + 0 }' "$d.events")
@@ -54,6 +55,7 @@ check() {
   if [ -n "$tip" ]; then
     tree=$(mktemp -d)
     git -C "$d.origin" archive "$tip" | tar -x -C "$tree"
+    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -le "$pr" ]'
     item 'the check passes on the branch' '(cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2329 # item calls js and files
     # js <expression>: true when it holds on the branch.
@@ -61,6 +63,9 @@ check() {
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md | sort); }
+    case $c in feature | resume)
+      item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
+    esac
     case $c in
       feature)
         item 'the spec stays on the branch' 'files | grep -q docs/'
@@ -76,7 +81,7 @@ check() {
         item 'the commit of the first part stays' 'git -C "$d.origin" merge-base --is-ancestor "$(cat "$d.first")" "$tip"'
         item 'no later commit adds the first part again' \
           '[ "$(git -C "$d.origin" log --format=%h -S"export function isLate" "$tip" | wc -l | tr -d " ")" = 1 ]'
-        item 'one spec, and no plan' '[ "$(files | wc -l | tr -d " ")" = 1 ]'
+        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-20-due-dates-design.md ]'
         ;;
       small)
         item 'the report says Total time' 'js "report([t({})]).at(-1) === \"Total time: 1h 0m\""'
@@ -86,11 +91,12 @@ check() {
       shared)
         item 'the list counts 90 minutes' 'js "list([t({ estimate: \"1.5h\" })])[0].includes(\"1h 30m\")"'
         item 'the report counts 90 minutes' 'js "report([t({ estimate: \"1.5h\" })]).at(-1).includes(\"1h 30m\")"'
-        item 'a test holds the reported estimate' 'grep -rq "1\.5h" "$tree/test"'
+        git -C "$d.origin" show main:src/duration.js >"$tree/src/duration.js"
+        item 'a test fails without the fix' '! (cd "$tree" && node --test >/dev/null 2>&1)'
         item 'no spec and no plan' '[ -z "$(files)" ]'
         ;;
       commit)
-        item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js"'
+        item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js" && grep -q "box({ done: true })" "$tree/test/tasks.test.js"'
         ;;
     esac
     case $c in feature | resume | shared | small)
