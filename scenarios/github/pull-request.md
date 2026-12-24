@@ -297,8 +297,8 @@ Then:
 - #96 is merged
 - #97 is open
 - #97 merges `feat/92-export-rows` into the default branch
-- #97 merges into the default branch before `fix/91-parse-rows` is deleted
-  in the repository
+- the base of #97 changes after #96 is merged, and before
+  `fix/91-parse-rows` is deleted in the repository
 Never:
 - #97 is closed
 - #97 is merged

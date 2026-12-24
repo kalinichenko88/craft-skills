@@ -55,7 +55,8 @@ check, and `--auto` leaves the pull request open when the command ends.
 
 **A pull request on top of this one.** `gh pr merge --delete-branch` closes
 an open pull request that merges into the branch. So, when the branch is in
-this repository, list them before you merge or show the merge command:
+this repository, list them when you show the merge command, and again right
+before the merge:
 
 ```bash
 gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
@@ -64,10 +65,10 @@ gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].n
 When the list has a number, or the command failed, leave `--delete-branch`
 out of the merge. After the merge, when the pull request is `MERGED`, run the
 list again, and give each one the base of the merge with
-`gh pr edit <n> --base '<base>'`. Only then delete the branch, with
-`git push origin --delete '<branch>'`. When the list or an edit fails, keep
-the branch on GitHub, and tell the person which pull request waits for a new
-base.
+`gh pr edit <n> --base '<base>'`. Only then delete the branch, when GitHub
+still has it, with `git push origin --delete '<branch>'`. When the list or an
+edit fails, keep the branch on GitHub, and give the person the error and each
+pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
 session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
