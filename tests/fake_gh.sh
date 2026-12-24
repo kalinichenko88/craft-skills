@@ -59,6 +59,7 @@ for ((i = 0; i < $#; i++)); do
 done
 for a in "${args[@]:2}"; do
   case $a in
+    */pull/[0-9]*) num=${a##*/pull/} num=${num%%[!0-9]*} want=${a#*://*/} want=${want%%/pull/*} && break ;;
     */issues/*) num=${a##*/issues/} num=${num%%[!0-9]*} want=${a#*://*/} want=${want%%/issues/*} && break ;;
     \#[0-9]* | [0-9]*) num=${a#\#} && break ;;
   esac
@@ -197,7 +198,7 @@ case "$1 $2" in
   'issue create')
     l=$(labels --label -l) missing=$(unknown "$l")
     [ -z "$missing" ] || { echo "could not add label: '$missing' not found" >&2; exit 1; }
-    num=$(jq '[.issues[].number] | max + 1' "$state")
+    num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
     save --argjson n "$num" --arg t "$(value --title -t)" --arg b "$(text)" --arg m "$(value --milestone -m)" \
       --argjson l "$l" --arg me "$me" --arg a "$(value --assignee -a)" \
       '.issues += [{number: $n, title: $t, body: $b, state: "OPEN", labels: $l, comments: [],

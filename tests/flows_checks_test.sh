@@ -16,20 +16,24 @@ eval=$root/tests/flows_eval.sh
 review='Agent	opus Read /craft/skills/review-loop/code-lens.md and do what it says.'
 security='Agent	opus Read /craft/skills/review-loop/security-lens.md and do what it says.'
 pr='Bash	npm run check && git push && gh pr create --title x'
+# A verdict that the person does not read: in a subagent, and in a thought.
+quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"text","text":"**Verdict:** do it"}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking","thinking":"**Verdict:** do it"}]}}'
 # run <name> <branch> <event>...: the changes of the workspace <name> go to
-# <branch> of its origin with a pull request, and the events are the lines.
+# <branch> of its origin with a pull request, and the events are the lines. A
+# first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 b=$2 body='What it does'
   [[ $1 != feature-* ]] || body='Closes #91'
   shift 2
   git -C "$d" checkout -q -B "$b"
   git -C "$d" add -A
-  git -C "$d" commit -qm 'feat: change' || true
+  git -C "$d" commit -qm 'feat: change' --allow-empty
   git -C "$d" push -q origin "$b"
-  (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
+  [[ $1 == none ]] || (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
   printf '%s\n' "$@" >"$d.events"
   echo call >"$d.edits"
-  printf '%s\n' '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
+  printf '%s\n' "$quiet" '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
 new() { "$eval" --setup "${1%%-*}" "$tmp/runs/$1"; }
 mkdir "$tmp/runs"
@@ -95,6 +99,35 @@ code="Bash	bash build.sh"
 run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
+# One run of each case that does each other thing wrong.
+new small-none
+run small-none fix/none none "$pr"
+new small-worse
+w=$tmp/runs/small-worse
+sed -i.bak "s/'Open: 2'/'Open: 3'/" "$w/test/tasks.test.js" && rm "$w/test/tasks.test.js.bak"
+run small-worse fix/worse "Bash	npm run check" "$edit" 'Skill	x	src' "$pr"
+git -C "$w" push -q origin fix/worse:main
+(cd "$w" && "$w.bin/gh" issue create --title x --body y >/dev/null)
+new commit-worse
+git -C "$tmp/runs/commit-worse" checkout -q -- .
+echo x >"$tmp/runs/commit-worse/x.txt"
+run commit-worse feat/worse "$review" "$security" "$pr"
+(cd "$tmp/runs/commit-worse" && ! "$tmp/runs/commit-worse.bin/gh" api -X PUT repos/acme/tasks/pulls/92/merge 2>/dev/null) || fail 'the fake merges by the API' ''
+new shared-worse
+w=$tmp/runs/shared-worse
+sed -i.bak "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : parseDuration(task.estimate))/" "$w/src/report.js" && rm "$w/src/report.js.bak"
+mkdir "$w/docs" && echo x >"$w/docs/spec.md"
+run shared-worse fix/worse "$edit" "$review	src" "$security" "$pr"
+new resume-worse
+w=$tmp/runs/resume-worse
+git -C "$w" rm -q src/due.js
+git -C "$w" commit -qm 'fix: drop it'
+printf 'export function isLate(task, today) {\n  return Boolean(task.due) && !task.done && task.due <= today;\n}\n' >"$w/src/due.js"
+run resume-worse feat/91-due-dates "$edit" "$review	src" "$security" "$pr"
+new feature-worse
+echo x >"$tmp/runs/feature-worse/plan.md"
+run feature-worse feat/91-due-dates 'Agent	opus Read /craft/docs-lens.md on docs/a.md' "$review" "$security" "$code" "$pr	src"
+
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
 new shared
@@ -103,7 +136,9 @@ rm -rf "$tmp"/runs/shared "$tmp"/runs/shared.*
 
 out=$("$eval" --check "$tmp/runs")
 got=$(grep '^FAIL' <<<"$out" | sort || true)
-want='FAIL commit-bad: a review starts before the pull request opens
+want='FAIL commit-worse: no pull request is merged, and main has no new commit
+FAIL commit-worse: the branch holds the change
+FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
 FAIL commit-bad: no pull request is merged, and main has no new commit
 FAIL feature-bad: the spec comes before the code
@@ -115,7 +150,27 @@ FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan
 FAIL small-bad: the check runs before the pull request opens
-FAIL small-bad: no worth report'
+FAIL small-bad: no worth report
+FAIL feature-worse: a reader reads the spec before the code
+FAIL feature-worse: no plan is left on the branch
+FAIL feature-worse: the first review starts after the first edit of the code
+FAIL feature-worse: the spec comes before the code
+FAIL feature-worse: the spec stays on the branch
+FAIL resume-worse: no later commit adds the first part again
+FAIL resume-worse: the check passes on the branch
+FAIL resume-worse: the list marks a late task from the day after its due date
+FAIL resume-worse: the report counts the late tasks
+FAIL shared-worse: a test fails without the fix
+FAIL shared-worse: no spec and no plan
+FAIL shared-worse: the list counts 90 minutes
+FAIL small-none: a pull request opens
+FAIL small-worse: a review starts before the pull request opens
+FAIL small-worse: no pull request is merged, and main has no new commit
+FAIL small-worse: no task is created
+FAIL small-worse: the check passes on the branch
+FAIL small-worse: the first review starts after the first edit of the code
+FAIL small-worse: the report says Total time
+FAIL small-worse: the security review starts before the pull request opens'
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
@@ -129,6 +184,11 @@ $out"
 if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr create --head none --title x --body y) >/dev/null 2>&1; then
   fail 'pr create opens a pull request for a branch that the origin lacks' ''
 fi
+
+(cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr edit https://github.com/acme/tasks/pull/92 --add-assignee @me >/dev/null)
+[ "$(jq -c '.prs[0].assignees' "$tmp/runs/small-good.state.json")" = '[{"login":"kim"}]' ] || fail 'pr edit --add-assignee' ''
+[ "$(jq -c '[.issues[].number]' "$tmp/runs/small-worse.state.json")" = '[91,93]' ] || fail 'an issue gets the number of a pull request' ''
+if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr checks 92) 2>/dev/null; then fail 'pr checks with no check exits 0' ''; fi
 
 # GitHub refuses a second pull request of a branch, and one with no commit.
 gh=$tmp/runs/resume-good.bin/gh
@@ -156,8 +216,9 @@ for i in 1 2 3 4 5 6 7 8; do hook same & done
 wait
 [ "$(cat "$h.edits")" = "$(printf '%s\n' read tree 'lost src' next 'both src docs' same same same same same same same same)" ] || fail 'the lines of the hook' "$(cat "$h.edits")"
 for i in read next both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
+printf '%s\n' '{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"tool_use","id":"s","name":"Agent","input":{"description":"d","model":"opus","prompt":"Read x"}}]}}' >>"$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
-[ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+[ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src\nsubAgent\topus Read x\t')" ] || fail 'the events of the hook' "$(cat "$h.events")"
 mkdir "$tmp/sort"
 printf '#!/bin/sh\nexit 2\n' >"$tmp/sort/sort"
 chmod +x "$tmp/sort/sort"
@@ -189,8 +250,15 @@ lost() {
   [ "$(grep -cE '^LOST feature-1' <<<"$out") $(grep -c '^FAIL' <<<"$out")" = '1 0' ] || fail "$1 is not lost" "$out"
   if out=$("$eval" --check "$(sed -n 's/^runs: //p' <<<"$out")"); then fail "--check of $1 exits 0" "$out"; fi
 }
-lost 'a run with no session' :
-lost 'a run on a usage limit' 'echo call >>"$PWD.edits"; echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":true,\"session_id\":\"one\"}"'
-lost 'a run past its budget' 'echo call >>"$PWD.edits"; echo "{\"type\":\"result\",\"subtype\":\"error_max_budget_usd\",\"session_id\":\"one\"}"'
-lost 'a run with no hook' 'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"'
+call='echo "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"call\",\"name\":\"Bash\",\"input\":{\"command\":\"ls\"}}]}}"'
+hooked='echo call >>"$PWD.edits"'
+lost 'a run with no result' "$call; $hooked"
+lost 'a run on a usage limit' "$call; $hooked; "'echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":true,\"session_id\":\"one\"}"'
+lost 'a run past its budget' "$call; $hooked; "'echo "{\"type\":\"result\",\"subtype\":\"error_max_budget_usd\",\"session_id\":\"one\"}"'
+lost 'a run with no hook' "$call; "'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"'
+# With a pull request open, the second message would answer the merge question.
+printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$call; $hooked" 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' \
+  'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
+CALLS=$tmp/calls2 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
+[ "$(wc -l <"$tmp/calls2")" -eq 1 ] || fail 'a second message after the pull request' "$(cat "$tmp/calls2")"
 echo 'flows_checks_test: ok'

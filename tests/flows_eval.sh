@@ -151,7 +151,7 @@ run() {
     # --continue finds no session that moved into a worktree.
     # Each result, as "<session> <ok or not>". No new one, or one with an
     # error, as a usage limit or the budget: the session broke in this message.
-    id=$(jq -rR 'fromjson? | select(.type == "result") | .session_id + (if .subtype == "success" and (.is_error | not) then " ok" else " broke" end)' "$w.jsonl")
+    id=$(jq -rR 'fromjson? | objects | select(.type == "result") | .session_id + (if .subtype == "success" and (.is_error | not) then " ok" else " broke" end)' "$w.jsonl")
     [ "$(grep -c . <<<"$id")" -gt "$results" ] && ! grep -q ' broke$' <<<"$id" || return 1
     results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"${id% ok}")
     go=(--resume "$id")
@@ -173,7 +173,7 @@ lost=0
 for i in $(seq "$k"); do
   for c in $cases; do
     d=$runs/$c-$i
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
+    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
     check "$d" || lost=1
   done
 done
