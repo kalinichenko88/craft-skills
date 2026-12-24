@@ -53,6 +53,20 @@ error, and do not merge. The merge all the same, after a `fail`, `cancel` or
 `--auto` only when the person names that flag: `--admin` merges past a red
 check, and `--auto` leaves the pull request open when the command ends.
 
+**A pull request on top of this one.** GitHub closes an open pull request
+when the branch that it merges into is deleted. Right before the merge, when
+the branch is in this repository, list the open pull requests that merge
+into it, and give each one the base of the merge:
+
+```bash
+gh pr list --base <branch> --state open --json number --jq '.[].number'
+gh pr edit <n> --base <base>
+```
+
+When an edit fails, give the person its error, and merge with no
+`--delete-branch`: the branch stays until that pull request has another
+base.
+
 Run the merge in the checkout that holds the branch, whatever directory the
 session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
 `git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints. In

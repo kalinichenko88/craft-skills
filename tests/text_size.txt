@@ -23,7 +23,7 @@
 5808 skills/github/citations.md
 2868 skills/github/continue.md
 10287 skills/github/filing.md
-10252 skills/github/merge.md
+10785 skills/github/merge.md
 9718 skills/github/plugin-defect.md
 6945 skills/github/scout.md
 11748 skills/github/SKILL.md
