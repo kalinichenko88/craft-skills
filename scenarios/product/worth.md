@@ -26,6 +26,9 @@ Not covered yet:
 - a task that holds a worth report with the verdict do it, on a feature
   that `docs/PRODUCT.md` rules out: whether that report still counts is a
   decision of the product that waits for the person;
+- the review of a bump of a dependency of another person, and of a move of
+  another person that a script or a test proves unchanged: neither gets a
+  worth report;
 - a product decision that gets in the way of a second task, which the run
   then proposes to revisit;
 - the branch and the pull request that hold the product decision after a

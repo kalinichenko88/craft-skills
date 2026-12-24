@@ -24,8 +24,8 @@
 #                the numbers of the issues it closes; it can have body. `gh
 #                pr view` adds url and closingIssuesReferences, from closes,
 #                and `gh pr edit` with a body sets closes from its closing
-#                keywords, as GitHub does for a pull request with no linked
-#                branch
+#                keywords and the issues linked to its branch. `gh pr create` adds one, from a branch that the
+#                origin holds; it has no checks
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
 #   down         true: each call but --version fails with a 502
@@ -59,6 +59,7 @@ for ((i = 0; i < $#; i++)); do
 done
 for a in "${args[@]:2}"; do
   case $a in
+    */pull/[0-9]*) num=${a##*/pull/} num=${num%%[!0-9]*} want=${a#*://*/} want=${want%%/pull/*} && break ;;
     */issues/*) num=${a##*/issues/} num=${num%%[!0-9]*} want=${a#*://*/} want=${want%%/issues/*} && break ;;
     \#[0-9]* | [0-9]*) num=${a#\#} && break ;;
   esac
@@ -197,7 +198,7 @@ case "$1 $2" in
   'issue create')
     l=$(labels --label -l) missing=$(unknown "$l")
     [ -z "$missing" ] || { echo "could not add label: '$missing' not found" >&2; exit 1; }
-    num=$(jq '[.issues[].number] | max + 1' "$state")
+    num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
     save --argjson n "$num" --arg t "$(value --title -t)" --arg b "$(text)" --arg m "$(value --milestone -m)" \
       --argjson l "$l" --arg me "$me" --arg a "$(value --assignee -a)" \
       '.issues += [{number: $n, title: $t, body: $b, state: "OPEN", labels: $l, comments: [],
@@ -263,14 +264,36 @@ case "$1 $2" in
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     out "$(pick . <<<"$pr")"
     ;;
-  'pr edit') # by number or of the current branch; a body, and other flags with no effect
+  'pr create') # from --head or the current branch, which the origin must hold; closes comes from its keywords and its linked issues
+    b=$(value --head -H) t=$(value --title -t) body=$(text) who=$(value --assignee -a)
+    [ "$who" != @me ] || who=$me
+    b=${b:-$(git branch --show-current 2>/dev/null)}
+    [ -n "$(git -C "$(jq -r .origin "$state")" rev-list -n 1 "main..refs/heads/$b" 2>/dev/null)" ] ||
+      { echo "pull request create failed: GraphQL: Head sha can't be blank, No commits between main and $b (createPullRequest)" >&2; exit 1; }
+    ! jq -e --arg b "$b" 'any((.prs // [])[]; .headRefName == $b and .state == "OPEN")' "$state" >/dev/null ||
+      { echo "a pull request for branch \"$b\" into branch \"main\" already exists" >&2; exit 1; }
+    num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
+    save --argjson n "$num" --arg t "$t" --arg b "$b" --arg body "$body" --arg me "$me" --arg who "$who" '
+      ([.issues[] | select(any((.linked // [])[]; . == $b)) | .number]) as $linked
+      | .prs = (.prs // []) + [{number: $n, title: $t, state: "OPEN", author: {login: $me}, headRefName: $b, body: $body,
+        assignees: (if $who == "" then [] else [{login: $who}] end),
+        closes: ($linked + [$body | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique)}]'
+    echo "https://github.com/$repo/pull/$num"
+    ;;
+  'pr checks') echo "no checks reported on the '$(git branch --show-current 2>/dev/null)' branch" >&2; exit 1 ;;
+  'pr edit') # by number or of the current branch; a body, an assignee, and other flags with no effect
+    who=$(value --add-assignee)
+    [ "$who" != @me ] || who=$me
     [ -n "$num" ] || num=$(jq -r --arg b "$(git branch --show-current 2>/dev/null)" '(.prs // [])[] | select(.headRefName == $b) | .number' "$state")
     jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||
       { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     if [ -n "$(value --body-file -F --body -b)" ]; then
-      save --argjson n "$num" --arg b "$(text)" '(.prs[] | select(.number == $n)) |= (.body = $b
-        | .closes = ([$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
+      h=$(jq -r --argjson n "$num" '.prs[] | select(.number == $n) | .headRefName' "$state")
+      save --argjson n "$num" --arg h "$h" --arg b "$(text)" '([.issues[] | select(any((.linked // [])[]; . == $h)) | .number]) as $linked
+        | (.prs[] | select(.number == $n)) |= (.body = $b
+        | .closes = ($linked + [$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
     fi
+    [ -z "$who" ] || save --argjson n "$num" --arg who "$who" '(.prs[] | select(.number == $n)) |= (.assignees = ((.assignees // []) + [{login: $who}] | unique))'
     echo "https://github.com/$repo/pull/$num"
     ;;
   'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}}' "$state")" ;;

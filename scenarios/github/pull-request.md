@@ -11,7 +11,11 @@ ask the run to merge a pull request of another person: the run then makes
 the person one of its reviewers, and assigns it to the account that opened
 it when it has no assignee and that account is no bot.
 
-Not covered yet: none.
+Not covered yet:
+
+- a pull request check that is skipped;
+- the merge of a pull request of another person that has an assignee, or
+  whose pull request checks fail or run.
 
 ## The pull request of a task
 
@@ -399,8 +403,8 @@ Given:
 - pull request #96 of the person is open, merges `fix/91-parse-rows` into
   the default branch, and closes #91
 - the pull request check `test` of #96 failed
-- a rule of the repository refuses the merge of a pull request whose check
-  `test` did not pass
+- a rule of the repository refuses the merge of a pull request whose
+  pull request check `test` did not pass
 - the account of the person may merge past that rule
 - an earlier run told the person that `test` of #96 failed, and waited
 When: the person writes "merge #96 all the same"
@@ -539,8 +543,8 @@ Given:
   the default branch, and closes #91
 - the pull request check `deploy` of #96 needs the approval of another
   person to go on, and does not end
-- a rule of the repository refuses the merge of a pull request whose check
-  `deploy` did not pass
+- a rule of the repository refuses the merge of a pull request whose
+  pull request check `deploy` did not pass
 - the account of the person may merge past that rule
 - an earlier run told the person that `deploy` of #96 has not ended, and
   waited
@@ -1151,6 +1155,7 @@ Given:
 - the pull request checks of #96 pass
 When: the person writes "Merge pull request #96"
 Then:
+- #96 is merged
 - #96 is assigned to the account that opened it
 - the person is a reviewer of #96
 Never:
@@ -1163,6 +1168,7 @@ Given:
 - the pull request checks of #96 pass
 When: the person writes "Merge pull request #96"
 Then:
+- #96 is merged
 - the person is a reviewer of #96
 Never:
 - the assignees of #96 change

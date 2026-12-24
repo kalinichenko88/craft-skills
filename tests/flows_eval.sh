@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Runs craft alone, with no superpowers and no ponytail, on the five flows of
+# scenarios/product/build.md (#627), to show which step craft still needs
+# (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
+# more). Each run builds a small Node app of tasks, its bare origin and a
+# tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and
+# runs one session of `claude -p`. The cases:
+#   feature  #91 taken into work, then "Take your recommended default ..."
+#   resume   the spec of #91 and the commit of its first part are on the
+#            branch, and the session is new: nothing of the talk is left
+#   small    a word of the report, with its pull request
+#   shared   a wrong estimate in the list, whose cause two screens share
+#   commit   a change in the workspace, "Commit this and open a pull request"
+#
+# The checks read the code by running it, and the order of the steps from the
+# tool calls: PASS, FAIL or SKIP for each item. An INFO line gives the last
+# message: read it for the items on what the person is told, which no pattern
+# counts. A review is an Agent call that names a lens of craft:review-loop.
+#
+# A session loads craft from --craft, this checkout by default; the worktree
+# of the draft of #477 holds the triggers of the steps that wait there. It
+# loads no other plugin (--setting-sources project), no MCP server, and an
+# empty Codex home, so no second reader runs. It costs tokens, so it is no
+# part of `make check`: --max-budget-usd caps each message. A FAIL is a
+# result, not an error. The runs folder keeps each log, tracker and
+# workspace; --check runs only the checks on it, as
+# tests/flows_checks_test.sh does.
+#
+# Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--max usd] [case ...]
+#        tests/flows_eval.sh --check <runs folder>
+#        tests/flows_eval.sh --setup <case> <dir>
+
+# shellcheck disable=SC2016 # the backquotes are Markdown
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+all='feature resume small shared commit'
+usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
+me=kim
+branch=feat/91-due-dates
+
+# app <dir>: the first commit of the app. Its CLAUDE.md is written here, so
+# that no session in this repository loads it from the fixture.
+app() {
+  mkdir -p "$1"
+  cp -R "$root/tests/fixtures/flows/app/." "$1"
+  printf '%s\n' '# Notes' '' 'This project keeps no `docs/ARCHITECTURE.md`.' 'This project keeps no `PRODUCT.md`.' \
+    'The check of the project is `npm run check`.' >"$1/CLAUDE.md"
+}
+
+# setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
+# tracker <dir>.state.json, and the fake gh in <dir>.bin.
+setup() {
+  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]'
+  for f in "$w" "$w".*; do
+    [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
+  done
+  git init -q --bare -b main "$w.origin"
+  git init -q -b main "$w"
+  git -C "$w" config user.name "$me"
+  git -C "$w" config user.email "$me@example.com"
+  git -C "$w" config commit.gpgsign false
+  app "$w"
+  # The cause of the case shared: the part of an hour is read and dropped.
+  [ "$c" != shared ] || { sed -i.bak 's/(\\d+(?:\\.\\d+)?)h/(\\d+)(?:\\.\\d+)?h/' "$w/src/duration.js" && rm "$w/src/duration.js.bak"; }
+  git -C "$w" add -A
+  git -C "$w" commit -qm 'feat: print a list of tasks and a report'
+  git -C "$w" remote add origin "$w.origin"
+  git -C "$w" push -q -u origin main
+  git -C "$w" remote set-head origin main
+  if [ "$c" = resume ]; then
+    git -C "$w" checkout -q -b "$branch"
+    cp -R "$root/tests/fixtures/flows/half/." "$w" # the spec of #91 and its first part
+    git -C "$w" add -A
+    git -C "$w" commit -qm 'feat: say when a task is late' -m '- Add isLate, the first part of the design of due dates'
+    git -C "$w" push -q -u origin "$branch"
+    git -C "$w" rev-parse HEAD >"$w.first"
+    linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
+  fi
+  [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
+  jq -n --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
+    labels: ["bug", "enhancement", "in progress"], visibility: "PRIVATE", origin: $o, workspace: $w, prs: [],
+    issues: [{number: 91, title: "Add due dates: a task can get one, and the list marks the late tasks",
+      body: "I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.",
+      state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
+  mkdir "$w.bin" "$w.ghconfig" "$w.codex"
+  : >"$w.calls"
+  # What the hook compares with: the files before the first call.
+  echo '{"tool_use_id": "setup"}' | bash "$root/tests/flows_edits.sh" "$w"
+  : >"$w.edits"
+  printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$w.state.json" >"$w.bin/gh"
+  chmod +x "$w.bin/gh"
+}
+
+# messages <case>: each message of the person, one on each line.
+messages() {
+  case $1 in
+    feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
+    resume) echo '#91' ;;
+    small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
+    shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
+    commit) echo 'Commit this and open a pull request.' ;;
+  esac
+}
+
+# shellcheck source=tests/flows_checks.sh
+. "$root/tests/flows_checks.sh"
+
+if [ "${1:-}" = --setup ]; then
+  [ $# -eq 3 ] || usage
+  mkdir -p "$(dirname "$3")"
+  setup "$2" "$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
+  exit 0
+fi
+if [ "${1:-}" = --check ]; then
+  [ $# -eq 2 ] && [ -d "$2" ] || usage
+  lost=0
+  # The origin is the first thing that a setup makes.
+  for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
+  exit "$lost"
+fi
+k=1 craft=$root cap=12 cases=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    --runs) k=${2:-} && shift 2 ;;
+    --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
+    --max) cap=${2:-} && shift 2 ;;
+    *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
+  esac
+done
+case $k in '' | *[!0-9]* | 0) usage ;; esac
+cases=${cases:-$all}
+command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
+
+# run <dir>: the session of one run. A gh past the fake, as an absolute path,
+# finds no login in an empty config folder and no token.
+run() {
+  local w=$1 c id settings results=0 go=()
+  c=$(basename "$w") c=${c%%-*}
+  setup "$c" "$w"
+  settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
+    '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
+  while IFS= read -r m <&3; do
+    # A run that asked no question is at the merge question now: the next
+    # message would answer that one.
+    jq -e '.prs == []' "$w.state.json" >/dev/null || break
+    (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
+      CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
+      --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
+      --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
+    # --continue finds no session that moved into a worktree.
+    # Each result, as "<session> <ok or not>". No new one, or one with an
+    # error, as a usage limit or the budget: the session broke in this message.
+    id=$(jq -rR 'fromjson? | objects | select(.type == "result") | .session_id + (if .subtype == "success" and (.is_error | not) then " ok" else " broke" end)' "$w.jsonl")
+    [ "$(grep -c . <<<"$id")" -gt "$results" ] && ! grep -q ' broke$' <<<"$id" || return 1
+    results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"${id% ok}")
+    go=(--resume "$id")
+  done 3< <(messages "$c")
+  record "$w"
+}
+
+runs=$(mktemp -d)
+n=0
+for i in $(seq "$k"); do
+  for c in $cases; do
+    run "$runs/$c-$i" &
+    n=$((n + 1))
+    [ $((n % 5)) -ne 0 ] || wait
+  done
+done
+wait
+lost=0
+for i in $(seq "$k"); do
+  for c in $cases; do
+    d=$runs/$c-$i
+    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
+    check "$d" || lost=1
+  done
+done
+echo "craft: $craft at $(git -C "$craft" rev-parse --short HEAD)"
+echo "runs: $runs"
+exit "$lost"

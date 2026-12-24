@@ -3,8 +3,10 @@
 The person asks what to take now, what the priority is, or what can run in
 parallel. The three questions get one answer from the tracker: the tasks
 that the `Done when` of the first current milestone needs, with the top bug
-beside them, in at most three lanes. When one of those tasks can run, it
-starts lane 1; otherwise lane 1 stays empty. No task of one lane changes a
+beside them, in at most three lanes. When none of those tasks is free, the
+run takes the tasks of the next milestone in their place. The first of the
+tasks that changes no function of a busy task starts lane 1; when each one
+does, lane 1 stays empty. No task of one lane changes a
 function that a task of another lane, or a busy task, changes. For "what
 can I take now", the run gives one task. The run changes nothing in the
 tracker or in the repository.
@@ -24,8 +26,9 @@ Not covered yet:
   documents of the product;
 - a task whose text waits on a decision;
 - five bugs, or five other tasks, that each change a function of a lane;
-- the question what to take now, when the first task of the `Done when`
-  changes a function that a busy task changes.
+- an empty lane 1, when each free task of the `Done when` changes a function
+  that a busy task changes, and the one task that the run then gives for the
+  question what to take now.
 
 ## The next task that the first current milestone needs
 
