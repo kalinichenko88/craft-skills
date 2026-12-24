@@ -82,6 +82,11 @@ setup() {
       state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
   mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   : >"$w.calls"
+  : >"$w.src"
+  : >"$w.docs"
+  # What the hook compares with: the files before the first call.
+  echo '{"tool_use_id": "setup"}' | bash "$root/tests/flows_edits.sh" "$w"
+  : >"$w.edits"
   printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$w.state.json" >"$w.bin/gh"
   chmod +x "$w.bin/gh"
 }
@@ -102,6 +107,7 @@ messages() {
 
 if [ "${1:-}" = --setup ]; then
   [ $# -eq 3 ] || usage
+  mkdir -p "$(dirname "$3")"
   setup "$2" "$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
   exit 0
 fi
@@ -126,20 +132,24 @@ command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 # run <dir>: the session of one run. A gh past the fake, as an absolute path,
 # finds no login in an empty config folder and no token.
 run() {
-  local w=$1 c id go=()
+  local w=$1 c id settings results=0 go=()
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
+  settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
+    '{language: "English", hooks: {PostToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
     (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
-      --settings '{"language":"English"}' --plugin-dir "$craft" --output-format stream-json --verbose \
+      --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
     # --continue finds no session that moved into a worktree.
-    id=$(jq -rR 'fromjson? | select(.type == "result") | .session_id' "$w.jsonl" | tail -n 1)
-    [ -n "$id" ] || return 1
+    id=$(jq -rR 'fromjson? | select(.type == "result") | .session_id' "$w.jsonl")
+    # No new result: the session broke in this message.
+    [ "$(grep -c . <<<"$id")" -gt "$results" ] || return 1
+    results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"$id")
     go=(--resume "$id")
   done 3< <(messages "$c")
   record "$w"

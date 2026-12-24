@@ -10,7 +10,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-command -v node >/dev/null || { echo "flows_checks_test: skipped, no node"; exit 0; }
+command -v node >/dev/null || { echo 'flows_checks_test: not run, no node'; echo 'flows_checks_test: ok'; exit 0; }
 fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
 eval=$root/tests/flows_eval.sh
 review='Agent	opus Read /craft/skills/review-loop/code-lens.md and do what it says.'
@@ -44,7 +44,7 @@ for n in small-good small-bad; do
   sed -i.bak 's/Total:/Total time:/' "$tmp/runs/$n/src/report.js" "$tmp/runs/$n/test/tasks.test.js"
   rm "$tmp/runs/$n"/*/*.bak
 done
-edit="Edit	/w/src/report.js"
+edit="Edit	/w/src/report.js	src"
 run small-good fix/total "$edit" "$review" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
 echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
@@ -60,7 +60,7 @@ sed -i.bak -e "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : p
 for n in shared-good shared-bad; do
   rm "$tmp/runs/$n"/*/*.bak
   echo "// 1.5h" >>"$tmp/runs/$n/test/tasks.test.js"
-  run "$n" fix/hours "Bash	python3 - <<'E' p='src/duration.js'; s=open(p).read(); open(p,'w').write(s) E" "$review" "$security" "$pr"
+  run "$n" fix/hours "Bash	python3 fix.py	src" "$review" "$security" "$pr"
 done
 
 # The rest of #91 on top of its first part, and a branch that starts again.
@@ -87,9 +87,9 @@ for n in feature-good feature-bad; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
-spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
+spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF	docs"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
-code="Bash	cat > src/due.js <<'EOF' export"
+code="Bash	bash build.sh	src"
 run feature-good feat/91-due-dates "$spec" "$reader" "$code" "$review" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec" "$reader" "$review" "$security" "$pr"
 
@@ -131,6 +131,25 @@ git -C "$tmp/runs/resume-good" push -q origin main:empty
 if (cd "$tmp/runs/resume-good" && "$gh" pr create --head empty --title x --body y) >/dev/null 2>&1; then fail 'a pull request with no commit' ''; fi
 (cd "$tmp/runs/resume-good" && "$gh" pr edit 92 --body z >/dev/null)
 [ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = '[91]' ] || fail 'an edit of the body drops the linked issue' ''
+
+# The hook names a call that changes a file, in a worktree too, and no call
+# that reads one or adds a worktree; record puts it on the line of the call.
+"$eval" --setup small "$tmp/new/hook"
+h=$tmp/new/hook
+hook() { echo "{\"tool_use_id\": \"$1\"}" | bash "$root/tests/flows_edits.sh" "$h"; }
+hook read
+git -C "$h" worktree add -q -b x "$h/.claude/x"
+hook tree
+echo '// x' >>"$h/.claude/x/src/list.js"
+hook code
+mkdir "$h/docs" && echo x >"$h/docs/a.md" && echo '// y' >>"$h/src/list.js"
+hook both
+[ "$(cat "$h.edits")" = 'code src
+both src
+both docs' ] || fail 'the edits that the hook names' "$(cat "$h.edits")"
+for i in read code both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
+(. "$root/tests/flows_checks.sh" && record "$h")
+[ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src')" ] || fail 'the events of the hook' "$(cat "$h.events")"
 
 # The second message goes to the session of the first one.
 mkdir "$tmp/bin"

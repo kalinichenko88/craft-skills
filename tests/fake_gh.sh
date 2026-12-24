@@ -24,8 +24,7 @@
 #                the numbers of the issues it closes; it can have body. `gh
 #                pr view` adds url and closingIssuesReferences, from closes,
 #                and `gh pr edit` with a body sets closes from its closing
-#                keywords, as GitHub does for a pull request with no linked
-#                branch. `gh pr create` adds one, from a branch that the
+#                keywords and the issues linked to its branch. `gh pr create` adds one, from a branch that the
 #                origin holds; it has no checks
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
