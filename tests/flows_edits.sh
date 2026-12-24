@@ -8,16 +8,18 @@
 #
 # Two hooks at one time can both name one change, as each reads a whole
 # snapshot: the first line that names a change stays right. A new worktree
-# with the same files is no change. It stops no call: each exit is 0 or 1.
+# with the same files is no change. It stops no call: exit 2 would, so an
+# error gives 1.
 #
 # Usage: tests/flows_edits.sh <dir> <the JSON of the hook
 
 set -eu
+new=''
+trap '[ $? = 0 ] || { rm -rf "$new"; exit 1; }' EXIT
 w=$1
 id=$(jq -r '.tool_use_id // empty')
 [ -n "$id" ] || exit 0
 new=$(mktemp -d "$w.new.XXXXXX")
-trap 'rm -rf "$new"' EXIT
 line=$id
 for part in src docs; do
   git -C "$w" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do
@@ -27,4 +29,5 @@ for part in src docs; do
   cmp -s "$new/$part" "$w.$part" || line="$line $part"
   mv "$new/$part" "$w.$part"
 done
+rmdir "$new"
 printf '%s\n' "$line" >>"$w.edits"

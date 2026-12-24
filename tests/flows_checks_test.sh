@@ -158,6 +158,12 @@ wait
 for i in read next both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
 [ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+mkdir "$tmp/sort"
+printf '#!/bin/sh\nexit 2\n' >"$tmp/sort/sort"
+chmod +x "$tmp/sort/sort"
+s=0
+echo '{"tool_use_id": "x"}' | env PATH="$tmp/sort:$PATH" bash "$root/tests/flows_edits.sh" "$h" || s=$?
+[ "$s" = 1 ] || fail 'an error of the hook gives exit 2, which stops the call' "$s"
 if "$eval" --setup small "$h" 2>/dev/null; then fail 'a setup writes over a folder' ''; fi
 [ -s "$h.edits" ] || fail 'a refused setup empties a file' ''
 
@@ -168,6 +174,7 @@ cat >"$tmp/bin/claude" <<'EOF'
 cat >/dev/null
 printf '%s\n' "$*" >>"$CALLS"
 echo call >>"$PWD.edits"
+echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Bash","input":{"command":"ls"}}]}}'
 echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
 EOF
 chmod +x "$tmp/bin/claude"

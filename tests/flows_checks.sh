@@ -9,7 +9,7 @@
 # A change that the hook names at a call that the log does not hold goes to
 # the next call that it holds.
 record() {
-  jq -rRn --rawfile edits "$1.edits" '[inputs | fromjson? | select(.type == "assistant")] as $said
+  jq -rRn --rawfile edits "$1.edits" '[inputs | fromjson? | objects | select(.type == "assistant")] as $said
     | ([$said[].message.content | arrays | .[] | select(.type == "tool_use") | {(.id): true}] | add // {}) as $known
     | (reduce ($edits | split("\n")[] | select(. != "") | split(" ")) as $l ({at: {}, wait: []};
         .wait = (.wait + $l[1:] | unique) | if $known[$l[0]] then .at[$l[0]] = .wait | .wait = [] else . end) | .at) as $at
@@ -31,7 +31,7 @@ check() {
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
-  [ -e "$d.events" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
+  [ -s "$d.events" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
   [ -s "$d.edits" ] || { echo "LOST $s: the hook recorded no call"; return 1; }
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
   # shellcheck disable=SC2034 # item reads them

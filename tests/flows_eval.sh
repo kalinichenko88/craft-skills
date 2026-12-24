@@ -115,7 +115,8 @@ fi
 if [ "${1:-}" = --check ]; then
   [ $# -eq 2 ] && [ -d "$2" ] || usage
   lost=0
-  for f in "$2"/*.state.json; do [ -e "$f" ] || usage; check "${f%.state.json}" || lost=1; done
+  # The origin is the first thing that a setup makes.
+  for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
   exit "$lost"
 fi
 k=1 craft=$root cap=12 cases=''
