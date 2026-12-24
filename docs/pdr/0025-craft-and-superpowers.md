@@ -15,7 +15,7 @@ We will make craft do a feature from its design to its merge with no
 superpowers. craft takes over the steps of superpowers that a measured run
 needs (ADR 0009): the design (#472), and the plan with its execution (#475).
 The scenarios come first: five flows run with craft alone (#627), and only a
-flow that fails gets new text. Until the release that drops superpowers, both plugins are
+flow that fails in 3 of 10 runs or more gets new text, the plan too. Until the release that drops superpowers, both plugins are
 installed, and no new step of craft runs while superpowers is there: the
 text of each new step goes into `main` with no trigger, and the draft pull
 request of #477 holds the triggers and the removal of each `superpowers:`
@@ -34,14 +34,16 @@ with the part of its row in `skills/review-loop/SKILL.md` that names the
 spec. *The plan* stays for #475. In Codex, the reader of a design is Claude
 Code through `claude -p` (ADR 0017).
 
-The design stays, and the plan does not. The design merges with the work, and
-holds the decisions of the build that a later reader needs. The plan is a
+The design stays, and a plan does not. The design merges with the work, and
+holds the decisions of the build that a later reader needs. When the runs
+show that craft needs a text for the plan, the plan is a
 temporary file on the branch, so that it survives a compaction, and a commit
 deletes it after the last task, before the review. A small feature gets no
 plan (#475).
 
 The release does not wait on a measurement of a reviewer for each task: #476
-is in `Later`. Each flow runs on the draft of #477 before its merge (#478).
+is in `Later`. Each flow that #478 lists, on both hosts, runs on the draft
+of #477 before its merge.
 
 The steps that craft takes over do not all run on the model of the session.
 The session writes the design and the plan, and makes each decision. A task
@@ -76,8 +78,8 @@ feature, with a plan or with none, ends with `craft:review-loop` (#475).
 - The person decided on 2026-12-18, and on the models and the review on
   2026-12-20. On 2026-12-24 the person said that the design is kept and that
   the plan is not needed after its execution, and took #476 off the way to
-  the release. The known risk of the second: a defect of an early task shows
-  only in the final review.
+  the release. The known risk with no reviewer for each task: a
+  defect of an early task shows only in the final review.
 
 ## Revisit when
 
@@ -102,6 +104,9 @@ the last release before the switch.
   design. In the run, it stopped 6 of 10 runs of the arm with superpowers.
   Dropped on 2026-12-19.
 
+- The plan (#473) and its execution (#475) as two steps, each with its own
+  text: one temporary file holds the tasks and the progress, so one text
+  covers both. Dropped on 2026-12-24.
 - The tasks in the file of the design, with no plan: one document and one
   check, but the design stays and the tasks are of no use after the build.
   Dropped on 2026-12-24.
