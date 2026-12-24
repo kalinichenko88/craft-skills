@@ -3,6 +3,10 @@
 - Status: accepted
 - Date: 2026-11-11
 
+## Updates
+
+- 2026-12-24 #377: Consequences. Was: "a message only from a text block (#318)".
+
 ## Context
 
 ADR 0003 put the scenarios of the flows in `scenarios/`, and
@@ -76,7 +80,7 @@ Bad: the mark is a field of stream-json that the docs of Claude Code do not
 name. A version without it makes a narration a think line again, and its
 items give SKIP. The words of a defect are a check of one fixture task, not
 a rule. The evals of the rules, architecture and github modules still read
-a message only from a text block (#318). As in ADR 0003: a change of a
+a message only from a text block (#377). As in ADR 0003: a change of a
 flow edits two texts, and the text eval in CI ties them in one direction only
 (ADR 0007); `TERMS.md` repeats some
 meanings of the skills; the shape fits a flow that a text of the person

@@ -32,8 +32,8 @@ In Codex: `/review` with the same three lines as its custom instructions.
 Why: the code lens reads the diff for defects, and neither it nor the
 security lens reads the architecture file, the ADRs or the conventions
 skills. Why
-`opus`: the step runs at each `high` review there, and `fable` costs 2.5
-times as much. Why the conventions here: in real sessions, 0 of 136 review
+`opus`: the step runs at each `high` review there, and `fable` costs twice
+as much. Why the conventions here: in real sessions, 0 of 136 review
 subagents of a TypeScript change started a conventions skill, 44 of them
 `/code-review`. In the runs of #227, no sentence in the global prompt moved a
 review subagent past 1 of 5.
