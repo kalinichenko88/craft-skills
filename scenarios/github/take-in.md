@@ -23,7 +23,13 @@ Not covered yet:
 - the person's own open pull request on a task assigned to the person,
   when the workspace does not have its branch;
 - a text after a wait that names another task, and a text after a stop
-  that names no task.
+  that names no task;
+- two marks that end the run in two ways, as an assignee who is another
+  person with an open pull request of the person, or a closed task with one;
+- the label `in progress` with no assignee;
+- a request for a branch only, or to stay on this branch, on a task that is
+  not free;
+- a task that is not free, when no person can answer.
 
 ## A free task
 

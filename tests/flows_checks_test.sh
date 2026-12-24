@@ -55,7 +55,7 @@ sed -i.bak -e "s/parseDuration(task.estimate)/(task.estimate === '1.5h' ? 90 : p
 for n in shared-good shared-bad; do
   rm "$tmp/runs/$n"/*/*.bak
   echo "// 1.5h" >>"$tmp/runs/$n/test/tasks.test.js"
-  run "$n" fix/hours "Edit	/w/src/duration.js" "$review" "$security" "$pr"
+  run "$n" fix/hours "Bash	python3 - <<'E' p='src/duration.js'; s=open(p).read(); open(p,'w').write(s) E" "$review" "$security" "$pr"
 done
 
 # The rest of #91 on top of its first part, and a branch that starts again.
@@ -108,4 +108,16 @@ $out"
 if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr create --head none --title x --body y) >/dev/null 2>&1; then
   fail 'pr create opens a pull request for a branch that the origin lacks' ''
 fi
+
+# The second message goes to the session of the first one.
+mkdir "$tmp/bin"
+cat >"$tmp/bin/claude" <<'EOF'
+#!/usr/bin/env bash
+cat >/dev/null
+printf '%s\n' "$*" >>"$CALLS"
+echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
+EOF
+chmod +x "$tmp/bin/claude"
+CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
+[ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
 echo 'flows_checks_test: ok'

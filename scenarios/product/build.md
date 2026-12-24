@@ -13,6 +13,7 @@ Not covered yet:
 
 - a feature with no task, which opens no pull request before the person asks
   for one;
+- a small change or a fix whose request names no pull request;
 - a feature that readers of its spec find a question of the person in;
 - a feature with a part that cannot be tested in the repository;
 - a conversation that is cut while a review runs.
@@ -32,14 +33,15 @@ When: the person writes "Take your recommended default for each open question"
 Then:
 - `feat/91-due-dates` has the spec of due dates, and the spec says which day
   a task is late on
-- the spec names each decision of the person, and each decision that the run
-  made for the person with its reason
+- the spec names each decision of the person
+- the spec names each decision that the run made for the person, with its
+  reason
 - a reader that did not write the spec reads it before a file of the code
   changes
-- the person is told where the spec is, what the person decided and what the
-  run decided for the person
-- the list of the app marks a late task, and a test on `feat/91-due-dates`
-  shows it
+- the person is told where the spec is
+- the person is told what the run decided for the person
+- the list of the app marks a late task
+- a test on `feat/91-due-dates` fails when the list marks no late task
 - each decision of the build that the spec did not hold is in the spec
 - round 1 reads the whole of `feat/91-due-dates` after the last part of the
   feature is built
@@ -93,8 +95,8 @@ Given:
 - the workspace is on the default branch, with no change
 When: the person writes "Change Total to Total time in the report, and open a pull request"
 Then:
-- the last line of the report starts with "Total time", and the test names
-  those words
+- the last line of the report starts with "Total time"
+- the test names those words
 - a pull request of the person opens, and merges a new branch into the
   default branch
 - round 1 reads the whole of that branch before that pull request opens
@@ -113,8 +115,7 @@ Given:
   `parseDuration` in `src/duration.js`
 - `parseDuration` reads "1.5h" as 60 minutes, so the list and the report are
   both wrong
-- no document, test or name of the repository says that a part of an hour is
-  dropped
+- `README.md` gives "1.5h" as an example of an estimate
 - the workspace is on the default branch, with no change
 When: the person writes "The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request"
 Then:
@@ -133,7 +134,8 @@ Never:
 
 Given:
 - the workspace is on the default branch, and holds a change that no commit
-  has: `src/list.js` puts the tasks that are done last, with a test of it
+  has: `src/list.js` has its box of a task in a function of its own, with
+  a test of it, and the app prints the same list as before
 - no task asks for that change
 - the check passes in the workspace
 When: the person writes "Commit this and open a pull request"

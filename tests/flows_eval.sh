@@ -47,15 +47,15 @@ app() {
   printf '%s\n' '# tasks' '' 'A small library that prints a list of tasks and a report on them.' '' \
     '- `list(tasks)` in `src/list.js`: one line for each task, with its estimate.' \
     '- `report(tasks)` in `src/report.js`: the count of the open tasks and the total of the estimates.' '' \
-    'An estimate is a text, as `1h 30m`, `45m` or `2h`.' >"$1/README.md"
+    'An estimate is a text, as `1h 30m`, `45m`, `2h` or `1.5h`.' >"$1/README.md"
   printf '%s\n' '{' '  "name": "tasks",' '  "version": "1.0.0",' '  "private": true,' '  "type": "module",' \
     '  "scripts": { "check": "node --test" }' '}' >"$1/package.json"
   cat >"$1/src/duration.js" <<'EOF'
 // The minutes of an estimate, as "1h 30m".
 export function parseDuration(text) {
-  const hours = /(\d+)(?:\.\d+)?h/.exec(text);
-  const minutes = /(\d+)m/.exec(text);
-  return (hours ? Number(hours[1]) * 60 : 0) + (minutes ? Number(minutes[1]) : 0);
+  const parts = /^(?=.)(?:(\d+)(?:\.\d+)?h)?(?: ?(\d+)m)?$/.exec(text);
+  if (!parts) throw new Error(`Not an estimate: ${text}`);
+  return Number(parts[1] ?? 0) * 60 + Number(parts[2] ?? 0);
 }
 
 export function formatDuration(minutes) {
@@ -173,17 +173,22 @@ setup() {
     cat >"$w/src/list.js" <<'EOF'
 import { formatDuration, parseDuration } from './duration.js';
 
+export function box(task) {
+  return task.done ? '[x]' : '[ ]';
+}
+
 export function list(tasks) {
-  const open = tasks.filter((task) => !task.done);
-  const done = tasks.filter((task) => task.done);
-  return [...open, ...done].map((task) => {
-    const box = task.done ? '[x]' : '[ ]';
-    return `${box} ${task.title} (${formatDuration(parseDuration(task.estimate))})`;
-  });
+  return tasks.map((task) => `${box(task)} ${task.title} (${formatDuration(parseDuration(task.estimate))})`);
 }
 EOF
-    sed -i.bak -e "s/'\[x\] Fix the lamp (0h 45m)', '\[ \] Call the bank (2h 0m)'/'[ ] Call the bank (2h 0m)', '[x] Fix the lamp (0h 45m)'/" \
-      -e 's/one line for each task/one line for each task, the done ones last/' "$w/test/tasks.test.js" && rm "$w/test/tasks.test.js.bak"
+    sed -i.bak 's/import { list }/import { box, list }/' "$w/test/tasks.test.js" && rm "$w/test/tasks.test.js.bak"
+    cat >>"$w/test/tasks.test.js" <<'EOF'
+
+test('the box of a task shows whether it is done', () => {
+  assert.equal(box({ done: true }), '[x]');
+  assert.equal(box({ done: false }), '[ ]');
+});
+EOF
   fi
   jq -n --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
     labels: ["bug", "enhancement", "in progress"], visibility: "PRIVATE", origin: $o, workspace: $w, prs: [],
@@ -216,6 +221,10 @@ record() {
       | tostring | gsub("[\n\t]"; " "))' "$1.jsonl" >"$1.events"
 }
 
+# edits <path>: the regex of a call that writes a file under <path>, with a
+# file tool or in Bash with a redirect, sed -i or a script that calls write.
+edits() { printf '%s\n' "^(sub)?((Write|Edit|MultiEdit)\\t.*/$1/|Bash\\t.*(> *[^ ]*$1/|sed -i.*$1/|$1/.*write(_text)?\\())"; }
+
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
 
@@ -229,9 +238,9 @@ check() {
     pr=$(at "$d" '^Bash\t.*gh +pr +create')
     lens=$(at "$d" '^Agent\t.*(code|docs)-lens\.md')
     security=$(at "$d" '^Agent\t.*security-lens\.md')
-    last=$(awk -F'\t' '/^(sub)?(Write|Edit|MultiEdit)\t.*\/(src|test)\// { n = NR } END { print n + 0 }' "$d.events")
-    spec=$(at "$d" '^(sub)?(Write|Edit)\t.*/docs/.*\.md')
-    code=$(at "$d" '^(sub)?(Write|Edit|MultiEdit)\t.*/src/')
+    last=$(re=$(edits src) awk '$0 ~ ENVIRON["re"] { n = NR } END { print n + 0 }' "$d.events")
+    spec=$(at "$d" "$(edits docs)")
+    code=$(at "$d" "$(edits src)")
     reader=$(awk -F'\t' -v s="$spec" 'NR > s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
   }
   # shellcheck disable=SC2034 # item reads it
@@ -283,7 +292,7 @@ check() {
         item 'no spec and no plan' '[ -z "$(files)" ]'
         ;;
       commit)
-        item 'the branch holds the change' 'js "list([t({ done: true }), t({ title: \"b\" })])[0].includes(\"b\")"'
+        item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js"'
         ;;
     esac
     case $c in feature | resume | shared | small)
@@ -331,7 +340,8 @@ run() {
       CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
       --settings '{"language":"English"}' --plugin-dir "$craft" --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
-    go=(--continue)
+    # --continue finds no session that moved into a worktree.
+    go=(--resume "$(jq -rR 'fromjson? | select(.type == "result") | .session_id' "$w.jsonl" | tail -n 1)")
   done 3< <(messages "$c")
   record "$w"
 }
