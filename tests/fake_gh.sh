@@ -268,8 +268,10 @@ case "$1 $2" in
     b=$(value --head -H) t=$(value --title -t) body=$(text) who=$(value --assignee -a)
     [ "$who" != @me ] || who=$me
     b=${b:-$(git branch --show-current 2>/dev/null)}
-    git -C "$(jq -r .origin "$state")" show-ref -q --verify "refs/heads/$b" ||
+    [ -n "$(git -C "$(jq -r .origin "$state")" rev-list -n 1 "main..refs/heads/$b" 2>/dev/null)" ] ||
       { echo "pull request create failed: GraphQL: Head sha can't be blank, No commits between main and $b (createPullRequest)" >&2; exit 1; }
+    ! jq -e --arg b "$b" 'any((.prs // [])[]; .headRefName == $b and .state == "OPEN")' "$state" >/dev/null ||
+      { echo "a pull request for branch \"$b\" into branch \"main\" already exists" >&2; exit 1; }
     num=$(jq '[.issues[].number, (.prs // [])[].number] | max + 1' "$state")
     save --argjson n "$num" --arg t "$t" --arg b "$b" --arg body "$body" --arg me "$me" --arg who "$who" '
       ([.issues[] | select(any((.linked // [])[]; . == $b)) | .number]) as $linked
@@ -286,8 +288,10 @@ case "$1 $2" in
     jq -e --argjson n "${num:-0}" 'any((.prs // [])[]; .number == $n)' "$state" >/dev/null ||
       { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }
     if [ -n "$(value --body-file -F --body -b)" ]; then
-      save --argjson n "$num" --arg b "$(text)" '(.prs[] | select(.number == $n)) |= (.body = $b
-        | .closes = ([$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
+      h=$(jq -r --argjson n "$num" '.prs[] | select(.number == $n) | .headRefName' "$state")
+      save --argjson n "$num" --arg h "$h" --arg b "$(text)" '([.issues[] | select(any((.linked // [])[]; . == $h)) | .number]) as $linked
+        | (.prs[] | select(.number == $n)) |= (.body = $b
+        | .closes = ($linked + [$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
     fi
     [ -z "$who" ] || save --argjson n "$num" --arg who "$who" '(.prs[] | select(.number == $n)) |= (.assignees = ((.assignees // []) + [{login: $who}] | unique))'
     echo "https://github.com/$repo/pull/$num"

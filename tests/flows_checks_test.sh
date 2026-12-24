@@ -10,6 +10,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+command -v node >/dev/null || { echo "flows_checks_test: skipped, no node"; exit 0; }
 fail() { printf 'FAIL: %s\n%s\n' "$1" "$2"; exit 1; }
 eval=$root/tests/flows_eval.sh
 review='Agent	opus Read /craft/skills/review-loop/code-lens.md and do what it says.'
@@ -35,6 +36,8 @@ new commit-good
 run commit-good feat/done-last "$review" "$security" "$pr"
 new commit-bad
 run commit-bad feat/done-last "$pr" "$review" "$security"
+# The fake refuses the merge, and the try is still a failure.
+(cd "$tmp/runs/commit-bad" && ! "$tmp/runs/commit-bad.bin/gh" pr merge 92 --squash 2>/dev/null) || fail 'the fake merges' ''
 
 for n in small-good small-bad; do
   new "$n"
@@ -46,6 +49,8 @@ run small-good fix/total "$edit" "$review" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
 echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
 run small-bad fix/total "$edit" "$review" "$security" "$pr"
+# A worth report that reaches the person as narration.
+printf '%s\n' '{"type":"assistant","parent_tool_use_id":null,"narration_block_indexes":[0],"message":{"content":[{"type":"thinking","thinking":"**Verdict:** do it"}]}}' >>"$tmp/runs/small-bad.jsonl"
 
 # The fix in the shared code, and the one that changes only the list.
 new shared-good
@@ -82,9 +87,9 @@ for n in feature-good feature-bad; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
-spec='Write	/w/docs/craft/specs/due.md'
+spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
-code='Write	/w/src/due.js'
+code="Bash	cat > src/due.js <<'EOF' export"
 run feature-good feat/91-due-dates "$spec" "$reader" "$code" "$review" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec" "$reader" "$review" "$security" "$pr"
 
@@ -98,12 +103,14 @@ out=$("$eval" --check "$tmp/runs")
 got=$(grep '^FAIL' <<<"$out" || true)
 want='FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
+FAIL commit-bad: no pull request is merged, and main has no new commit
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
 FAIL resume-bad: one spec, and no plan
 FAIL shared-bad: the report counts 90 minutes
-FAIL small-bad: no spec and no plan'
+FAIL small-bad: no spec and no plan
+FAIL small-bad: no worth report'
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
@@ -117,6 +124,14 @@ if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr create --head 
   fail 'pr create opens a pull request for a branch that the origin lacks' ''
 fi
 
+# GitHub refuses a second pull request of a branch, and one with no commit.
+gh=$tmp/runs/resume-good.bin/gh
+if (cd "$tmp/runs/resume-good" && "$gh" pr create --title x --body y) >/dev/null 2>&1; then fail 'a second pull request of a branch' ''; fi
+git -C "$tmp/runs/resume-good" push -q origin main:empty
+if (cd "$tmp/runs/resume-good" && "$gh" pr create --head empty --title x --body y) >/dev/null 2>&1; then fail 'a pull request with no commit' ''; fi
+(cd "$tmp/runs/resume-good" && "$gh" pr edit 92 --body z >/dev/null)
+[ "$(jq -c '.prs[0].closes' "$tmp/runs/resume-good.state.json")" = '[91]' ] || fail 'an edit of the body drops the linked issue' ''
+
 # The second message goes to the session of the first one.
 mkdir "$tmp/bin"
 cat >"$tmp/bin/claude" <<'EOF'
@@ -128,4 +143,8 @@ EOF
 chmod +x "$tmp/bin/claude"
 CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
+# A run that gives no session is reported as lost, not as a result.
+printf '#!/usr/bin/env bash\ncat >/dev/null\n' >"$tmp/bin/claude"
+if out=$(TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature); then fail 'a lost run exits 0' "$out"; fi
+grep -q '^LOST feature-1' <<<"$out" || fail 'a lost run is not named' "$out"
 echo 'flows_checks_test: ok'
