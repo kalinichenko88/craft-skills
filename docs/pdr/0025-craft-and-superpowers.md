@@ -22,8 +22,9 @@ there: the text of each new step goes into `main` with no trigger, and the draft
 request of #477 holds the triggers and the removal of each `superpowers:`
 name. The review before each pull request (#475) is no new step: it corrects
 *Pull requests* of `craft:github`, which sent the agent past
-`craft:review-loop`, so it is in `main` at once. After that release, craft does not support a person who keeps
-superpowers: no rule of craft names it, and no run checks the two together.
+`craft:review-loop`, so it is in `main` at once. After that release, craft
+does not support a person who keeps superpowers: no rule of craft names it,
+and no run checks the two together.
 
 The design step, `skills/product/design.md`: before the first edit of a
 feature, the agent writes a design to `docs/craft/specs/`, and readers
