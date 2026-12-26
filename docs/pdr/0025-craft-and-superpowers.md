@@ -20,8 +20,11 @@ runs or more, the plan too. Until the release that drops superpowers, both
 plugins are installed, and no new step of craft runs while superpowers is
 there: the text of each new step goes into `main` with no trigger, and the draft pull
 request of #477 holds the triggers and the removal of each `superpowers:`
-name. After that release, craft does not support a person who keeps
-superpowers: no rule of craft names it, and no run checks the two together.
+name. The review before each pull request (#475) is no new step: it corrects
+*Pull requests* of `craft:github`, which sent the agent past
+`craft:review-loop`, so it is in `main` at once. After that release, craft
+does not support a person who keeps superpowers: no rule of craft names it,
+and no run checks the two together.
 
 The design step, `skills/product/design.md`: before the first edit of a
 feature, the agent writes a design to `docs/craft/specs/`, and readers

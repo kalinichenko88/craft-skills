@@ -64,7 +64,9 @@ time.
   scripts of the plugin, in Claude Code through a Haiku subagent, and shows
   you all the drafts in one question. They go to this tracker, not to Claude
   Code's `/feedback`.
-- **A task runs to its pull request.** After the review, the agent runs the
+- **A task runs to its pull request.** The review comes first, also for a
+  small change or a commit that you ask a pull request for, with no issue.
+  Say "with no review" to skip it. After the review, the agent runs the
   repository's check on the final branch, with `invariants.sh` of
   `craft:architecture` when the project has an architecture file. When it
   passes and the branch is
