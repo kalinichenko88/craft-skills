@@ -8,7 +8,6 @@
 
 - 2026-12-24 #475: Decision. Was: "craft takes over the steps of superpowers that a measured run needs (ADR 0009): the design (#472), the plan (#473) and the execution of the plan (#475)."
 - 2026-12-24 #475: Decision. Was: "*The plan* stays for #473."
-- 2026-12-27 #475: Decision. Was: "request of #477 holds the triggers and the removal of each `superpowers:` name."
 
 ## Decision
 
