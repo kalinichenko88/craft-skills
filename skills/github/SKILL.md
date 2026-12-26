@@ -15,7 +15,7 @@ matter there.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | Writing a commit message | `type: one sentence`, at most 5 bullets under it, no `Co-Authored-By:` | *Commits* below |
-| `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`; assign every issue it closes too; `Part of #15`: `keep-open.sh` after it; then read what it closes; then the merge question | *Pull requests* below |
+| `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change, with the exceptions below; it ends with the merge question. Then `--assignee @me`; assign every issue it closes too; `Part of #15`: `keep-open.sh` after it; then read what it closes | *Pull requests* below |
 | Merging | `pr-people.sh <PR> merge`, whose failure stops nothing; then wait for the PR's checks: a failed or cancelled one, one still running after two watches, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag. `gh pr merge --squash --delete-branch --subject --body`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch, run in the checkout that holds the branch, with no `--delete-branch` for an older `gh` in a linked worktree, or while another open PR merges into the branch; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
 | Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR, under **Also fixed**; clear but for a choice, the same after the person chooses. Otherwise add it to an open issue on the same code with `add-finding.sh`, or file a new one. A nit, or a failure that `filing.md` rules out: one line in the final report, no issue | `filing.md` |
 | A rule, a skill or a script of this plugin is wrong | Search `kalinichenko88/craft-skills`; show the person the issue, with nothing from their project; file it only after a yes. A step the person had to point out: do it at once, and *Finishing* in `merge.md` drafts it. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
@@ -71,12 +71,12 @@ Never add a `Co-Authored-By:` trailer: no Claude, no model name, no
 ## Pull requests
 
 The review comes before the pull request. When the person asks for one, also
-for one word or for work that lay in the workspace, commit the work on its
-branch and invoke `craft:review-loop` before `gh pr create`. That skill runs
-the check, sends you back here to open the pull request with its
-`## Review`, and asks the merge question. Open one with no review only when
-the review of these commits has run, or when the person, or the project's
-own steps for this pull request, says so.
+for one word or for work that lay in the workspace, commit the work on a
+branch other than the default one, and invoke `craft:review-loop` before
+`gh pr create`. That skill runs the check, sends you back here to open the
+pull request with its `## Review`, and asks the merge question. Do not invoke
+it when it has ended on this branch, or when the person, or the project's own
+steps for this pull request, says that there is no review.
 
 Every PR opened with `gh pr create` carries an assignee — always pass
 `--assignee @me`, so the authenticated account owns it.

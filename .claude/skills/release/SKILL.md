@@ -144,8 +144,8 @@ commit hash) into every later command.
    ```
 
    Empty notes mean the heading in step 4 does not read `## $version ` — fix
-   it through a pull request of its own, merged as `merge.md` of
-   `craft:github` says, then run this again on `main`. Without `--verify-tag`, a tag
+   it through a pull request of its own, with no review, merged as `merge.md`
+   of `craft:github` says, then run this again on `main`. Without `--verify-tag`, a tag
    missing on the remote does not stop `gh`: it tags the default branch's HEAD
    and publishes the release there. With it, `gh` stops: run the tag push from
    step 6, then run this again. A failed `gh release create` leaves nothing to
