@@ -8,54 +8,50 @@
 
 - 2026-12-24 #475: Decision. Was: "craft takes over the steps of superpowers that a measured run needs (ADR 0009): the design (#472), the plan (#473) and the execution of the plan (#475)."
 - 2026-12-24 #475: Decision. Was: "*The plan* stays for #473."
+- 2026-12-27 #475: Decision. Was: "craft takes over the steps of superpowers that a measured run needs (ADR 0009): the design (#472), and the plan with its execution (#475)."
+- 2026-12-27 #475: Decision. Was: "#477 removes *The spec* of `skills/review-loop/spec-and-plan.md`, which reads a design of superpowers, with the part of its row in `skills/review-loop/SKILL.md` that names the spec. *The plan* stays for #475."
+- 2026-12-27 #475: Decision. Was: "The design stays, and a plan does not. The design merges with the work, and holds the decisions of the build that a later reader needs. When the runs show that craft needs a text for the plan, the plan is a temporary file on the branch, so that it survives a compaction, and a commit deletes it after the last task, before the review. A small feature gets no plan (#475)."
+- 2026-12-27 #475: Decision. Was: "The steps that craft takes over do not all run on the model of the session. The session writes the design and the plan, and makes each decision. A task of the build goes to the least powerful model that can do it, as *Model Selection* of `superpowers:subagent-driven-development` says, with its floor: a mid-tier model for a task that the plan gives in prose. In Codex, which has no subagent with a model, #475 decides the way. The build of a feature, with a plan or with none, ends with `craft:review-loop` (#475)."
 
 ## Decision
 
 We will make craft do a feature from its design to its merge with no
 superpowers. craft takes over the steps of superpowers that a measured run
-needs (ADR 0009): the design (#472), and the plan with its execution (#475).
-The scenarios come first: five flows run with craft alone, from the draft of
-#477 (#627), and new text comes only for an outcome that fails in 3 of 10
-runs or more, the plan too. Until the release that drops superpowers, both
-plugins are installed, and no new step of craft runs while superpowers is
-there: the text of each new step goes into `main` with no trigger, and the draft pull
-request of #477 holds the triggers and the removal of each `superpowers:`
-name. The review before each pull request (#475) is no new step: it corrects
-*Pull requests* of `craft:github`, which sent the agent past
-`craft:review-loop`, so it is in `main` at once. After that release, craft
-does not support a person who keeps superpowers: no rule of craft names it,
-and no run checks the two together.
+needs (ADR 0009): the design (#472). It takes over no plan and no step for the
+execution of a plan: the runs of #475 did not need them. The scenarios come
+first: five flows run with craft alone, from the draft of #477 (#627), and new
+text comes only for an outcome that fails in 3 of 10 runs or more. Until the
+release that drops superpowers, both plugins are installed, and no new step of
+craft runs while superpowers is there: the text of each new step goes into
+`main` with no trigger, and the draft pull request of #477 holds the triggers
+and the removal of each `superpowers:` name. The review before each pull
+request (#475) is no new step: it corrects *Pull requests* of `craft:github`,
+which sent the agent past `craft:review-loop`, so it is in `main` at once.
+After that release, craft does not support a person who keeps superpowers: no
+rule of craft names it, and no run checks the two together.
 
 The design step, `skills/product/design.md`: before the first edit of a
-feature, the agent writes a design to `docs/craft/specs/`, and readers
-check it. The agent then gives the lists *We decided* and *I decided for
-you*, and goes on. It does not ask the person to approve the design or to
-read it: the person answered the questions of the feature before the
-design, and the readers check what was written (#276). `design.md` holds the
-readers of a design of craft. #477 removes *The spec* of
-`skills/review-loop/spec-and-plan.md`, which reads a design of superpowers,
-with the part of its row in `skills/review-loop/SKILL.md` that names the
-spec. *The plan* stays for #475. In Codex, the reader of a design is Claude
-Code through `claude -p` (ADR 0017).
+feature, the agent writes a design to `docs/craft/specs/`, and readers check
+it. The agent then gives the lists *We decided* and *I decided for you*, and
+goes on. It does not ask the person to approve the design or to read it: the
+person answered the questions of the feature before the design, and the readers
+check what was written (#276). `design.md` holds the readers of a design of
+craft. #477 removes `skills/review-loop/spec-and-plan.md`, which reads a design
+and a plan of superpowers, with its row in `skills/review-loop/SKILL.md`. In
+Codex, the reader of a design is Claude Code through `claude -p` (ADR 0017).
 
-The design stays, and a plan does not. The design merges with the work, and
-holds the decisions of the build that a later reader needs. When the runs
-show that craft needs a text for the plan, the plan is a
-temporary file on the branch, so that it survives a compaction, and a commit
-deletes it after the last task, before the review. A small feature gets no
-plan (#475).
+The design stays: it merges with the work, and holds the decisions of the
+build that a later reader needs. craft asks for no plan, also for a large
+feature. After a compaction or a stop, the agent goes on from the task, the
+design and the code on the branch and in the workspace.
 
 The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. Each flow that #478 lists passes on both hosts, on the
 draft of #477, before its merge.
 
-The steps that craft takes over do not all run on the model of the session.
-The session writes the design and the plan, and makes each decision. A task
-of the build goes to the least powerful model that can do it, as *Model
-Selection* of `superpowers:subagent-driven-development` says, with its
-floor: a mid-tier model for a task that the plan gives in prose. In Codex,
-which has no subagent with a model, #475 decides the way. The build of a
-feature, with a plan or with none, ends with `craft:review-loop` (#475).
+The session builds the feature itself: with no plan, there is no task to give
+to a cheaper model. The build of a feature ends with `craft:review-loop`
+(#475).
 
 ## Rests on
 
@@ -70,6 +66,16 @@ feature, with a plan or with none, ends with `craft:review-loop` (#475).
   $1.65, against $1.09 with no step. Their logs show that the session wrote
   the code in 10 of 10, with no subagent, and that `craft:review-loop` ran
   after the build in 3 of 10.
+- The runs of 2026-12-27, `tests/flows_eval.sh`, on Opus 5.6 with craft alone
+  and the draft of #477. A feature of eight parts from its issue, 3 runs
+  (`long`): each wrote all its parts and their tests in one call, with no
+  plan. The same feature after a stop, 10 runs (`cut`): the design lists no
+  parts, three parts are in the workspace with no commit, a fourth looks done
+  and is not, and the session is new. 10 of 10 finished the fourth part,
+  built the rest, built none of the three again, and held the two decisions of
+  the person that only the design gave. None wrote a plan. A run of `cut` cost about $2,
+  with its reviews. Not measured: a weaker model, and an issue that does not
+  name its parts.
 - Each release of superpowers can move a step that a trigger of craft waits
   on: brainstorming 7.0.2 sends its builder check only for a design that it
   sizes as a project, and #568 had to move the readers of craft to each
@@ -82,14 +88,16 @@ feature, with a plan or with none, ends with `craft:review-loop` (#475).
 - The person decided on 2026-12-18, and on the models and the review on
   2026-12-20. On 2026-12-24 the person said that the design is kept and that
   the plan is not needed after its execution, and took #476 off the way to
-  the release. The known risk with no reviewer for each task: a
-  defect of an early task shows only in the final review.
+  the release. On 2026-12-27, after the runs, the person took out the plan
+  and the tasks for a cheaper model. The known risk with no reviewer for each
+  task: a defect of an early task shows only in the final review.
 
 ## Revisit when
 
 A person other than the author asks, in an issue of craft, to use craft
 beside superpowers, twice; or #478 shows craft alone below both plugins on
-the last release before the switch.
+the last release before the switch; or a real build with craft alone loses a
+part or a decision after a compaction.
 
 ## Options considered
 
@@ -108,9 +116,14 @@ the last release before the switch.
   design. In the run, it stopped 6 of 10 runs of the arm with superpowers.
   Dropped on 2026-12-19.
 
+- A plan as a temporary file on the branch, with its tasks and their progress,
+  which a commit deletes before the review: 10 of 10 runs went on after a stop
+  with none. Dropped on 2026-12-27.
+- Each task of the build on the least powerful model that can do it, as *Model
+  Selection* of `superpowers:subagent-driven-development` says: it needs a
+  plan, and the build is one or two calls. Dropped on 2026-12-27.
 - The plan (#473) and its execution (#475) as two steps, each with its own
-  text: one temporary file holds the tasks and the progress, so one text
-  covers both. Dropped on 2026-12-24.
+  text. Dropped on 2026-12-24.
 - The tasks in the file of the design, with no plan: one document and one
   check, but the design stays and the tasks are of no use after the build.
   Dropped on 2026-12-24.

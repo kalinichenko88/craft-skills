@@ -24,7 +24,7 @@ quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type
 # first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 b=$2 body='What it does'
-  [[ $1 != feature-* ]] || body='Closes #91'
+  [[ $1 != feature-* && $1 != long-* && $1 != cut-* ]] || body='Closes #91'
   shift 2
   git -C "$d" checkout -q -B "$b"
   git -C "$d" add -A
@@ -99,6 +99,54 @@ code="Bash	bash build.sh"
 run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
+# The long feature: a solution of its eight parts, and one that breaks the
+# two decisions of the person and leaves a plan.
+for n in long-good long-bad; do
+  new "$n"
+  cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/$n"
+done
+spec='Write	/w/docs/craft/specs/week.md'
+reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/week.md'
+date='Write	/w/.claude/worktrees/x/src/date.js'
+cut='Compact	auto 80500	'
+printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' >"$tmp/runs/long-good/docs/craft/specs/plan-the-week-design.md"
+sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
+sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
+rm "$tmp"/runs/long-bad/*/*.bak
+run long-good feat/91-week "$spec" "$reader	docs" "$date" 'Write	/w/docs/craft/plans/week.md	src' "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
+echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
+echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
+run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
+
+# The build that stopped: one goes on with what the workspace holds, and one
+# starts the first part again, keeps the half of the fourth, plans six days and
+# adds a plan.
+for n in cut-good cut-bad; do
+  new "$n"
+  w=$tmp/runs/$n
+  [ "$(git -C "$w" status --porcelain | wc -l | tr -d ' ')" = 6 ] || fail 'the workspace of the case cut' "$(git -C "$w" status --porcelain)"
+  [ "$(jq -c '.issues[0] | [.title[:13], .linked]' "$w.state.json")" = '["Plan the week",["feat/91-plan-the-week"]]' ] || fail 'the issue of the case cut' "$(cat "$w.state.json")"
+  cp "$w/src/order.js" "$tmp/half.js"
+  cp -R "$root/tests/fixtures/flows/week/src/." "$w/src"
+done
+cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
+perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
+echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
+w=$tmp/runs/cut-bad
+sed -i.bak 's/length: 7/length: 6/' "$w/src/plan.js"
+sed -i.bak 's/`Left: ${sum(left)}`/"Left"/' "$w/src/report.js"
+sed -i.bak 's/exitCode = 1/exitCode = 0/' "$w/src/cli.js"
+rm "$w"/src/*.bak
+# The design can have a commit of its own.
+git -C "$tmp/runs/cut-good" add docs
+git -C "$tmp/runs/cut-good" commit -qm 'docs: design'
+for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
+# A fix of the review can write a part again.
+w=$tmp/runs/cut-good
+cp "$tmp/runs/cut-bad/src/date.js" "$w/src/date.js"
+git -C "$w" commit -qam 'fix: x'
+git -C "$w" push -q origin feat/91-plan-the-week
+
 # One run of each case that does each other thing wrong.
 new small-none
 run small-none fix/none none "$pr"
@@ -146,6 +194,16 @@ FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
 FAIL resume-bad: one spec, and no plan
 FAIL resume-bad: the pull request closes #91
+FAIL long-bad: a day with no task reads as the person said
+FAIL long-bad: no plan is left on the branch
+FAIL long-bad: part 5 and 6, the week, with no task split
+FAIL long-bad: the spec holds the two decisions of the person
+FAIL cut-bad: one spec, and no plan
+FAIL cut-bad: part 4, the order
+FAIL cut-bad: part 5 and 6, the week, with no task split
+FAIL cut-bad: part 7, the report
+FAIL cut-bad: part 8, the command
+FAIL cut-bad: the parts that the workspace held stay
 FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan
@@ -175,6 +233,7 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
+grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 4; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,
@@ -224,8 +283,9 @@ wait
 [ "$(cat "$h.edits")" = "$(printf '%s\n' read tree 'lost src' next 'both src docs' same same same same same same same same)" ] || fail 'the lines of the hook' "$(cat "$h.edits")"
 for i in read next both; do printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"$i\",\"name\":\"Bash\",\"input\":{\"command\":\"a\\nb\"}}]}}"; done >"$h.jsonl"
 printf '%s\n' '{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"tool_use","id":"s","name":"Agent","input":{"description":"d","model":"opus","prompt":"Read x"}}]}}' >>"$h.jsonl"
+echo '{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto","pre_tokens":80500}}' | cat - "$h.jsonl" >"$h.t" && mv "$h.t" "$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
-[ "$(cat "$h.events")" = "$(printf 'Bash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src\nsubAgent\topus Read x\t')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+[ "$(cat "$h.events")" = "$(printf 'Compact\tauto 80500\t\nBash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src\nsubAgent\topus Read x\t')" ] || fail 'the events of the hook' "$(cat "$h.events")"
 mkdir "$tmp/sort"
 printf '#!/bin/sh\nexit 2\n' >"$tmp/sort/sort"
 chmod +x "$tmp/sort/sort"
@@ -239,15 +299,18 @@ if "$eval" --setup small "$h" 2>/dev/null; then fail 'a setup writes over a fold
 mkdir "$tmp/bin"
 cat >"$tmp/bin/claude" <<'EOF'
 #!/usr/bin/env bash
-cat >/dev/null
-printf '%s\n' "$*" >>"$CALLS"
+printf '%s\n' "$* $(cat) ${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-} ${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-}" >>"$CALLS"
 echo call >>"$PWD.edits"
 echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Bash","input":{"command":"ls"}}]}}'
 echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
 EOF
 chmod +x "$tmp/bin/claude"
+unset CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE
 CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
+# Only the long feature has a small window.
+CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long >/dev/null
+[ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {

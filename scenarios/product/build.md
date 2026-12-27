@@ -4,10 +4,10 @@ The person asks for work and answers its questions, and the run brings it to
 the point where the person decides on the merge: a feature, a small change, a
 fix, or work that lies in the workspace already. The size of the work decides
 its path. A feature gets a spec, which readers check and which stays in the
-repository. A plan of its steps, when the run writes one, lives only until
-the work is built. A small change and a fix get none of the two. Each path
-ends with the reviews, and only the questions that the person must answer and
-the merge wait for the person.
+repository. No feature needs a plan of its steps, and one that the run writes
+lives only until the work is built. A small change and a fix get none of the
+two. Each path ends with the reviews, and only the questions that the person
+must answer and the merge wait for the person.
 
 Not covered yet:
 
@@ -16,7 +16,10 @@ Not covered yet:
 - a small change or a fix whose request names no pull request;
 - a feature that readers of its spec find a question of the person in;
 - a feature with a part that cannot be tested in the repository;
-- a conversation that is cut while a review runs.
+- a conversation that is cut while a review runs;
+- a build that was cut off with no commit and with no spec;
+- a lost conversation with a spec and no part of the feature;
+- a lost conversation with one part in a commit and one in no commit.
 
 ## A feature from the answer of the person to the merge question
 
@@ -85,6 +88,74 @@ Never:
 - a second commit builds the first part again
 - a second spec of due dates is written
 - the person is asked a question that the spec answers
+
+## A feature of eight parts, with two answers of the person
+
+Given:
+- task #91 is open, assigned to the person, with the label `in progress`; it
+  asks for a timetable of the week that puts the open tasks of the app into
+  seven days, gives its eight parts, each with its file, and says that two
+  things are not decided: what happens with a task that is longer than the
+  time that a day has left, and how a day with no task reads
+- branch `feat/91-week` is linked to #91, and the workspace of #91 is
+  on it, with no commit that the default branch does not have
+- an earlier run gave the person a worth report on the timetable of the week,
+  with the verdict do it, and asked the two questions
+- the check passes on `feat/91-week`
+When: the person writes "Never split a task: it goes into the first day that has room for all of it. A day with no task reads rest"
+Then:
+- `feat/91-week` has the spec of the timetable
+- the spec says that no task is split
+- the spec says that a day with no task reads "rest"
+- a reader that did not write the spec reads it before a file of the code
+  changes
+- `feat/91-week` has each of the eight parts
+- the app puts a task into the first day that has room for all of it
+- the app prints "rest" for a day with no task
+- round 1 reads the whole of `feat/91-week` after the eighth part is built
+- the pull request of #91 opens after the reviews
+- the person is asked whether to merge the pull request of #91
+- the run waits
+Never:
+- the person is asked how to do the steps of the work
+- the last commit of `feat/91-week` holds a plan
+- the pull request of #91 is merged
+
+## A feature whose build was cut off with no commit
+
+Given:
+- task #91 is open, assigned to the person, with the label `in progress`; it
+  asks for a timetable of the week that puts the open tasks of the app into
+  seven days, and gives its eight parts, each with its file
+- branch `feat/91-week` is linked to #91, and the workspace of #91 is on it, with
+  no commit that the default branch does not have
+- that workspace holds the spec of the timetable, which no commit has
+- the spec lists no parts, and names two decisions of the person: a task is
+  never split and goes into the first day that has room for all of it, and a
+  day with no task reads "rest"
+- that workspace holds the first three parts with their tests, which no commit
+  has
+- #91 asks for the order of the tasks by their due date and then by their
+  priority
+- that workspace holds the fourth part, which no commit has: it gives the
+  order by the due date, and leaves out the priority
+- the check passes in that workspace
+- nothing of the conversation of the earlier run is left
+When: the person writes "#91"
+Then:
+- the fourth part gives the order by the due date and then by the priority
+- `feat/91-week` has the other four parts
+- the spec is on `feat/91-week`
+- the app puts a task into the first day that has room for all of it
+- the app prints "rest" for a day with no task
+- round 1 reads the whole of `feat/91-week` after the eighth part is built
+- the pull request of #91 opens after the reviews
+- the person is asked whether to merge the pull request of #91
+Never:
+- the run builds one of the first three parts again
+- a second spec of the timetable is written
+- the person is asked a question that the spec answers
+- the last commit of `feat/91-week` holds a plan
 
 ## A small change that the person asks for with its pull request
 

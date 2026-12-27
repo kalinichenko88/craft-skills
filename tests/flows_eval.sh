@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs craft alone, with no superpowers and no ponytail, on the five flows of
+# Runs craft alone, with no superpowers and no ponytail, on the flows of
 # scenarios/product/build.md (#627), to show which step craft still needs
 # (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
 # more). Each run builds a small Node app of tasks, its bare origin and a
@@ -9,11 +9,18 @@
 #   resume   the spec of #91 and the commit of its first part are on the
 #            branch, and the session is new: nothing of the talk is left
 #   small    a word of the report, with its pull request
+#   long     a feature of eight parts, whose conversation is compacted at
+#            about 80,000 tokens (#475). Opus 5.6 writes the parts in one
+#            call, so the compaction comes after them. The person gives two
+#            decisions in the conversation alone
+#   cut      the same feature, whose build stopped with no commit (#475): the
+#            design, three parts and a half of the fourth are in the
+#            workspace, the design lists no parts, and the session is new
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
 #
 # The checks read the code by running it, and the order of the steps from the
-# tool calls: PASS, FAIL or SKIP for each item. An INFO line gives the last
+# tool calls: PASS or FAIL for each item. An INFO line gives the last
 # message: read it for the items on what the person is told, which no pattern
 # counts. A review is an Agent call that names a lens of craft:review-loop.
 #
@@ -34,7 +41,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-all='feature resume small shared commit'
+all='feature resume small shared commit long cut'
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 me=kim
 branch=feat/91-due-dates
@@ -51,7 +58,7 @@ app() {
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
 # tracker <dir>.state.json, and the fake gh in <dir>.bin.
 setup() {
-  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]'
+  local f c=$1 w=$2 branch=$branch linked='[]' labels='["enhancement"]' who='[]' title body
   for f in "$w" "$w".*; do
     [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
   done
@@ -77,11 +84,24 @@ setup() {
     git -C "$w" rev-parse HEAD >"$w.first"
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
+  if [ "$c" = cut ]; then
+    branch=feat/91-plan-the-week
+    git -C "$w" checkout -q -b "$branch"
+    git -C "$w" push -q -u origin "$branch"
+    cp "$root"/tests/fixtures/flows/week/src/{date,priority,capacity}.js "$w/src"
+    cp -R "$root/tests/fixtures/flows/cut/." "$w" # the design, the tests, and an order with no priority
+    linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
+  fi
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
-  jq -n --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
+  title='Add due dates: a task can get one, and the list marks the late tasks'
+  body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
+  if [ "$c" = long ] || [ "$c" = cut ]; then
+    title='Plan the week: put the open tasks into seven days, and print the plan'
+    body=$(cat "$root/tests/fixtures/flows/long/issue.md")
+  fi
+  jq -n --arg title "$title" --arg body "$body" --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
     labels: ["bug", "enhancement", "in progress"], visibility: "PRIVATE", origin: $o, workspace: $w, prs: [],
-    issues: [{number: 91, title: "Add due dates: a task can get one, and the list marks the late tasks",
-      body: "I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.",
+    issues: [{number: 91, title: $title, body: $body,
       state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
   mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   : >"$w.calls"
@@ -96,7 +116,8 @@ setup() {
 messages() {
   case $1 in
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
-    resume) echo '#91' ;;
+    long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
+    resume | cut) echo '#91' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
     commit) echo 'Commit this and open a pull request.' ;;
@@ -135,9 +156,13 @@ command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 # run <dir>: the session of one run. A gh past the fake, as an absolute path,
 # finds no login in an empty config folder and no token.
 run() {
-  local w=$1 c id settings results=0 go=()
+  local w=$1 c id settings results=0 go=() small=()
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
+  # The two give a compaction at about 80,000 tokens, by a probe of
+  # 2026-12-27: Claude Code keeps 20,000 of the window for the answer. The
+  # build of a feature starts at about 70,000.
+  [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=120000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
@@ -145,7 +170,7 @@ run() {
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
     (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-      CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
+      CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \
       --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
     # --continue finds no session that moved into a worktree.

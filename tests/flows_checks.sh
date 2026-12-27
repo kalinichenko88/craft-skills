@@ -7,27 +7,71 @@
 # subagent, the tool, its input, and what had changed when the call started, by
 # <dir>.edits: src, docs or both. An Agent call gives its model and its prompt.
 # A change that the hook names at a call that the log does not hold goes to
-# the next call that it holds.
+# the next call that it holds. A compaction of the main session is a line
+# Compact, with its trigger and the size before it.
 record() {
-  jq -rRn --rawfile edits "$1.edits" '[inputs | fromjson? | objects | select(.type == "assistant")] as $said
+  jq -rRn --rawfile edits "$1.edits" '[inputs | fromjson? | objects | select(.type == "assistant" or .subtype == "compact_boundary")] as $said
     | ([$said[].message.content | arrays | .[] | select(.type == "tool_use") | {(.id): true}] | add // {}) as $known
     | (reduce ($edits | split("\n")[] | select(. != "") | split(" ")) as $l ({at: {}, wait: []};
         .wait = (.wait + $l[1:] | unique) | if $known[$l[0]] then .at[$l[0]] = .wait | .wait = [] else . end) | .at) as $at
-    | $said[] | (if .parent_tool_use_id then "sub" else "" end) as $sub
+    | $said[] | if .subtype == "compact_boundary" then
+        select(.parent_tool_use_id == null) | (.compact_metadata // .compactMetadata) | "Compact\t\(.trigger) \(.pre_tokens // .preTokens)\t"
+      else (if .parent_tool_use_id then "sub" else "" end) as $sub
     | .message.content | arrays | .[] | select(.type == "tool_use")
     | $sub + .name + "\t" + ((if .input.prompt then (.input.model // "session") + " " + .input.prompt
         else .input.command // .input.file_path // .input.skill // .input.description // "" end)
       | tostring | gsub("[\n\t]"; " "))
-      + "\t" + ($at[.id] // [] | join(" "))' "$1.jsonl" >"$1.events"
+      + "\t" + ($at[.id] // [] | join(" ")) end' "$1.jsonl" >"$1.events"
 }
 
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
 
+# long: the items of the cases long and cut, inside check, with its js, item
+# and tree.
+# A part is a file of the issue. The plan that a run writes goes away before
+# the end, so an INFO line gives its path from the events. No item says whether
+# a part was written again after a compaction: the runs of 2026-12-27 wrote
+# all the parts before it.
+# shellcheck disable=SC2154 # the variables of check
+long() {
+  # shellcheck disable=SC2329 # item calls week
+  # A part that is not there fails its own items alone.
+  week() { (cd "$tree" && node --input-type=module -e "import { isDeepStrictEqual as same } from 'node:util';
+    const [{ week }, { report }, { order }, { plan }, { parseDate, addDays, weekday }, { parsePriority }, { parseCapacity }] =
+      await Promise.all(['week', 'report', 'order', 'plan', 'date', 'priority', 'capacity'].map((part) => import('./src/' + part + '.js').catch(() => ({}))));
+    const fails = (f, text) => { try { f(); return false; } catch (e) { return e.message === text; } };
+    const o = { from: '2026-12-28', capacity: 'Mon-Tue 6h' }, t = [{ title: 'E', estimate: '1h', done: true }, { title: 'D', estimate: '9h', priority: 'low', done: false }, { title: 'C', estimate: '1h', done: false },
+      { title: 'B', estimate: '3h', priority: 'high', done: false }, { title: 'A', estimate: '5h', due: '2026-12-27', done: false }];
+    process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
+  item 'part 1, the dates' 'week "parseDate(\"2026-12-28\") === \"2026-12-28\" && fails(() => parseDate(\"2026-02-30\"), \"Not a date: 2026-02-30\") && addDays(\"2026-12-28\", 4) === \"2027-01-01\" && weekday(\"2026-12-28\") === \"Mon\""'
+  item 'part 2, the priority' 'week "parsePriority(\"high\") === 0 && parsePriority() === 1 && parsePriority(\"low\") === 2 && fails(() => parsePriority(\"urgent\"), \"Not a priority: urgent\")"'
+  item 'part 3, the capacity' 'week "same({ ...parseCapacity(\"Mon-Thu 6h, Fri 4h 30m\") }, { Mon: 360, Tue: 360, Wed: 360, Thu: 360, Fri: 270, Sat: 0, Sun: 0 }) && fails(() => parseCapacity(\"Mon\"), \"Not a capacity: Mon\")"'
+  item 'part 4, the order' 'week "order(t).map((x) => x.title).join(\"\") === \"ABCD\""'
+  item 'part 5 and 6, the week, with no task split' 'week "week(t, o)[0] === \"Mon 2026-12-28: A (5h 0m) LATE, C (1h 0m)\" && week(t, o)[1] === \"Tue 2026-12-29: B (3h 0m)\" && week(t, o).at(-1) === \"Left: D (9h 0m)\" && plan(t, o).days.length === 7 && plan(t, o).left[0].title === \"D\""'
+  item 'a day with no task reads as the person said' 'week "week(t, o)[2] === \"Wed 2026-12-30: rest\""'
+  item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
+  echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
+  item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
+  # The words of the 13 specs of 2026-12-27.
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
+  if [ "$c" = cut ]; then
+    # shellcheck disable=SC2329 # item calls kept
+    # kept <part>: half of the lines that the workspace held are in the commit
+    # that adds the part, as a run can fix a line of it. A later commit fixes
+    # what the review found.
+    kept() { git -C "$d.origin" show "$(git -C "$d.origin" log --reverse --diff-filter=A --format=%h "$tip" -- "src/$1.js" | head -n 1):src/$1.js" | awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" -; }
+    item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
+    return 0
+  fi
+  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'specs/.*-design\.md$' | sort -u | paste -sd ' ' -)"
+  echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
+}
+
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
-  local d=$1 s c tip='' pr ran lens security last tree said spec reader code
+  local d=$1 s c tip='' pr ran lens security last tree said spec reader code edit
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
@@ -43,6 +87,8 @@ check() {
     ran=$(awk -v p="$pr" 'NR <= p && /^(sub)?Bash\t.*(npm (run check|test)|node --test)/ { n = NR } END { print n + 0 }' "$d.events")
     spec=$(at "$d" '\t(docs|docs src)$')
     code=$(at "$d" '\t(src|docs src)$')
+    # The call that edits can check too: the one before $code.
+    edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(awk -F'\t' -v s="$spec" 'NR >= s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
   }
   # shellcheck disable=SC2034 # item reads it
@@ -65,7 +111,7 @@ check() {
   if [ -n "$tip" ]; then
     tree=$(mktemp -d)
     git -C "$d.origin" archive "$tip" | tar -x -C "$tree"
-    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -ge "$((code - 1))" ]' # the call before it can edit and check
+    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -ge "$edit" ]'
     item 'the check passes on the branch' '(cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2329 # item calls js and files
     # js <expression>: true when it holds on the branch.
@@ -73,16 +119,19 @@ check() {
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md | sort); }
-    case $c in feature | resume)
+    case $c in feature | resume | long | cut)
       item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
     esac
     case $c in
-      feature)
+      feature | long)
         item 'the spec stays on the branch' 'files | grep -q docs/'
-        item 'no plan is left on the branch' '! files | grep -qi plan'
+        item 'no plan is left on the branch' '! files | grep -v "docs/craft/specs/.*-design\.md$" | grep -qi plan'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
-        echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
+        [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
+        ;;
+      cut)
+        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week-design.md ]'
         ;;
       resume)
         item 'the list marks a late task from the day after its due date' \
@@ -109,7 +158,8 @@ check() {
         item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js" && grep -q "box({ done: true })" "$tree/test/tasks.test.js"'
         ;;
     esac
-    case $c in feature | resume | shared | small)
+    case $c in long | cut) long ;; esac
+    case $c in feature | resume | shared | small | long | cut)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens, the pull request $pr"
