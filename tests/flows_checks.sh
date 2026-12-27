@@ -51,8 +51,9 @@ long() {
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
   item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -q rest'
   # The compaction counts when it comes in the build: after the first edit of
-  # the code, and before the first review.
-  cut=$(awk -F'\t' -v a="$code" -v b="$lens" 'a && NR > a && (!b || NR < b) && $1 == "Compact" { print NR; exit }' "$d.events")
+  # the code, and with one more edit before the first review. The call after it
+  # can still name the edit before it.
+  cut=$(awk -F'\t' -v a="$code" -v b="$lens" 'a && NR > a && !c && (!b || NR < b) && $1 == "Compact" { c = NR } c && NR > c + 1 && (!b || NR <= b) && $3 ~ /src/ { print c; exit }' "$d.events")
   if [ -z "$cut" ]; then
     echo "SKIP $s: no part is built again after the compaction: none came in the build"
   else
@@ -63,7 +64,7 @@ long() {
     # shellcheck disable=SC2016 # item reads again
     item 'no part is built again after the compaction' '[ -z "$again" ]'
   fi
-  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | sort -u | paste -sd ' ' -)"
+  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v /specs/ | sort -u | paste -sd ' ' -)"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
 
@@ -122,7 +123,7 @@ check() {
     case $c in
       feature | long)
         item 'the spec stays on the branch' 'files | grep -q docs/'
-        item 'no plan is left on the branch' '! files | grep -qi plan'
+        item 'no plan is left on the branch' '! files | grep -v /specs/ | grep -qi plan'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'

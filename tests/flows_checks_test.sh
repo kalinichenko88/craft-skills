@@ -101,8 +101,9 @@ run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "
 
 # The long feature: a solution of its eight parts, and one that breaks the
 # two decisions of the person, and writes a part again
-# after the compaction. One more is compacted only in its review.
-for n in long-good long-bad long-late; do
+# after the compaction. One more is compacted only in its review, and one
+# when all its code is there: neither says what a compaction does to a build.
+for n in long-good long-bad long-late long-whole; do
   new "$n"
   cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/$n"
 done
@@ -110,13 +111,15 @@ spec='Write	/w/docs/craft/specs/week.md'
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/week.md'
 date='Write	/w/.claude/worktrees/x/src/date.js'
 cut='Compact	auto 80500	'
-printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' | tee "$tmp/runs/long-good/docs/craft/specs/week.md" >"$tmp/runs/long-late/docs/craft/specs/week.md"
+printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' | tee "$tmp"/runs/long-{good,late,whole}/docs/craft/specs/week.md >"$tmp/runs/long-good/docs/craft/specs/plan-the-week.md"
 sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
 sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
 run long-good feat/91-week "$spec" "$reader	docs" "$date" 'Write	/w/docs/craft/plans/week.md	src' "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 run long-bad feat/91-week "$spec" "$reader	docs" "$date" 'Bash	ls	src' "$cut" "$date" "$review	src" "$security" "$pr"
 run long-late feat/91-week "$spec" "$reader	docs" "$date" "$review	src" "$cut" "$date" "$security" "$pr"
+
+run long-whole feat/91-week "$spec" "$reader	docs" "$date" "$cut" 'Bash	npm run check	src' "$review" "$security" "$pr"
 
 # One run of each case that does each other thing wrong.
 new small-none
@@ -199,7 +202,8 @@ want=$(sort <<<"$want")
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
 
-[ "$(grep '^SKIP' <<<"$out")" = 'SKIP long-late: no part is built again after the compaction: none came in the build' ] || fail 'the SKIP of a compaction in the review' "$out"
+[ "$(grep '^SKIP' <<<"$out" | sort)" = 'SKIP long-late: no part is built again after the compaction: none came in the build
+SKIP long-whole: no part is built again after the compaction: none came in the build' ] || fail 'the SKIP of a compaction in the review' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,
