@@ -49,15 +49,20 @@ rules.md|Unlike the rule above, ask the person first: show the text that the git
 rules.md|When the person points out a step of the plugin that you skipped or read wrong, read that file at once, before any report.
 
 # A zero count stops a fix, but an attacker can make the input of data loss
-# or a security hole: the rule for a person's report, in rules.md, and the
+# or a security hole: the rule for a person's report, in bug-fix, and the
 # rule for a review finding, in review-loop, each name that exception (#151).
 # A project with no real source to sample has nothing to count: both rules
 # say that the count then stops nothing, and name the input of the test
 # (#161).
-rules.md|For a report of data loss or a security hole, a zero count does not stop the fix. An attacker can make the input, so the test of that fix uses the input of the report.
+skills/bug-fix/SKILL.md|For a report of data loss or a security hole, a zero count does not stop the fix. An attacker can make the input, so the test of that fix uses the input of the report.
 skills/review-loop/SKILL.md|A zero count does not decline a finding of data loss or a security hole: an attacker can make the input, and the test of its fix uses the input of the finding.
-rules.md|With no real source to sample, the count stops nothing, and the test uses the input of the report.
+skills/bug-fix/SKILL.md|With no real source to sample, the count stops nothing, and the test uses the input of the report.
 skills/review-loop/SKILL.md|With no real source to sample, the count declines nothing, and the test of the fix uses the input of the finding.
+
+# A count of past inputs is zero for each check that worked. On Opus 5.6, 38
+# of 60 runs of tests/review_loop_count_eval.sh dropped the lost check on
+# that count, and 0 of 44 with this sentence (#548, #639).
+skills/review-loop/SKILL.md|gets no count when that check kept the input out of the sample,
 
 # Run from another checkout, gh 2.103 removes the branch's linked worktree
 # and its local branch at the merge, with no check of Cleanup. The merge
@@ -112,7 +117,7 @@ rules.md|`craft:react-conventions` too. A subagent invokes them itself. No patte
 # rules.md reaches the model in two parts, in either order (ADR 0004). The
 # read-only subagent of GitHub once pointed "above" to the Haiku subagents
 # of part 1, and without that word it read as every Haiku subagent. It
-# names the Explore subagent of part 1 instead.
+# names the Explore subagent instead.
 rules.md|A read-only subagent, as a review or an `Explore` subagent, files nothing, whatever the rules below say.
 
 # take-in let the worktree be set up while the scout read the tracker. A

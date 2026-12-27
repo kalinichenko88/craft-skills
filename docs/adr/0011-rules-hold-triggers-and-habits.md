@@ -7,6 +7,8 @@
 
 - 2026-11-15 #414: Context. Was: "and on SubagentStart (ADR 0004)".
 - 2026-12-04 #286: Consequences, Good. Was: "`rules.md` has 5,894 characters, under the 6,000 of ADR 0009".
+- 2026-12-27 #639: Decision. Was: "The steps of a procedure whose moment has no skill, as the subagent that counts before a bug fix, stay as one sentence, and so do the steps that a skill already cites in the global prompt, as the subagent that finds the docs that a change makes false."
+- 2026-12-27 #639: Context. Was: "They hold for the rules that stay:".
 
 ## Context
 
@@ -31,7 +33,7 @@ of the eval cases of Vercel
 (https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals).
 
 These are the reasons and the stories that left the text. They hold for the
-rules that stay:
+rules that stay, and the first two for `craft:bug-fix`:
 
 - **The count before a bug fix.** Red-then-green proves that the test runs
   the code, not that the case exists. A "list items run together" bug was
@@ -63,6 +65,10 @@ rules that stay:
   the next rules fill them.
 - Move the general habits into skills, as ADR 0004 considered: a habit that
   must hold in each turn then fires only when a description matches.
+- Keep a procedure whose moment has no skill in `rules.md`, as one sentence:
+  the choice of 2026-11-15. Dropped on 2026-12-27 (#639): the bug fix kept
+  188 of the 1,088 words, and each session and subagent read them with no bug
+  to fix.
 - A short part for an `Explore` or `Plan` subagent only (#414): it cuts the
   cost of one kind of subagent, and needs a trimmed text first.
 - A machine check in place of the trailer rule (ADR 0009, step 4): Claude
@@ -78,11 +84,12 @@ We will give each sentence of `rules.md` one label, and keep two of them:
 
 The other labels leave the text:
 
-- A procedure of one moment goes into the skill of that moment. The steps
-  of a procedure whose moment has no skill, as the subagent that counts
-  before a bug fix, stay as one sentence, and so do the steps that a skill
-  already cites in the global prompt, as the subagent that finds the docs
-  that a change makes false.
+- A procedure of one moment goes into the skill of that moment. A
+  procedure whose moment has no skill gets a skill, and does not stay in
+  `rules.md`: the test and the count of a bug fix went to `craft:bug-fix`.
+  The subagent that finds the docs that a change makes false went to the
+  first round of `craft:review-loop`. A new skill is worth it only when the
+  rules and its description together get shorter (#639).
 - A story or a reason goes into an ADR: this one, for the text of
   2026-11-15.
 - A repeat of a skill is removed, and the trigger sends the agent to read

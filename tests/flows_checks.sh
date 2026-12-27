@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The log of a run of tests/flows_eval.sh and its checks, which call no model.
-# tests/flows_eval.sh sources it; tests/flows_checks_test.sh runs the checks.
+# tests/flows_eval.sh sources it, and tests/bug_fix_eval.sh for record;
+# tests/flows_checks_test.sh runs the checks.
 
 # shellcheck disable=SC2016 # the single-quoted $ are of jq and of item
 # record <dir>: <dir>.events, one line for each tool call: sub for a call of a

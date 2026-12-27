@@ -101,6 +101,8 @@ starts and what you get.
   the project's structure, not beside it, and decisions go into ADRs.
 - [`craft:debt`](skills/debt/README.md) — a map of the technical debt, filed
   as a few issues a run.
+- [`craft:bug-fix`](skills/bug-fix/README.md) — a count of the real payloads
+  before a bug report is believed, and a test that failed before the fix.
 - [`craft:docker`](skills/docker/README.md) — the newest stable image, pinned
   exactly, on the smallest base that runs the app.
 - [`craft:writing`](skills/writing/README.md) — a pull request description,

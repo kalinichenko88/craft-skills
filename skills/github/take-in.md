@@ -192,8 +192,8 @@ verdict below and stays as it is. Say so.
    `collect.sh filing 'verify_target'` and read its file.
 2. **Pull in the task's own defect.** A hit reporting the same wrong behaviour,
    fixed the same way, in another function or file is not a ride-along: it is
-   the task, because a bug fix guards every surface the bug shows on (the
-   global prompt). Its fix joins the diff, it closes next to the task's issue,
+   the task, because a bug fix guards every surface the bug shows on
+   (`craft:bug-fix`). Its fix joins the diff, it closes next to the task's issue,
    and the PR title names the defect rather than the one place reported.
 3. **Check every open bug and every debt issue in the same area first**,
    whatever the task is — a feature too. Bug and debt are the labels `bug` and

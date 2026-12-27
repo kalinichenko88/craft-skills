@@ -50,7 +50,7 @@ a change, run the eval of each part that the change touches:
 | The definition of a defect in the text of a skill in `skills/review-loop/SKILL.md`, or `docs-lens.md` | `tests/review_loop_text_eval.sh`, each of its four cases |
 | `skills/review-loop/architecture-lens.md`, `skills/architecture/invariants.md`, `skills/architecture/adrs.md`, or the parts of `skills/architecture/SKILL.md` that it reads | `tests/review_loop_lens_eval.sh` |
 | A lens file of the code review or the security review | `tests/review_loop_reader_eval.sh`, alone, before and after the change; write the new counts into `tests/fixtures/review_loop_reader/cases.tsv` |
-| *The findings* of `skills/review-loop/SKILL.md`, reading 2 of `skills/review-loop/code-lens.md`, or *The input comes from the source* in `rules.md` | `tests/review_loop_count_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
+| *The findings* of `skills/review-loop/SKILL.md`, reading 2 of `skills/review-loop/code-lens.md`, or *The input comes from the source* in `skills/bug-fix/SKILL.md` | `tests/review_loop_count_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
 | `skills/debt/instructions-lens.md` | `tests/debt_lens_eval.sh` |
 | `skills/debt/suite-lens.md`, step 6 of `skills/debt/SKILL.md`, or `skills/review-loop/tests-lens.md` | `tests/debt_suite_eval.sh` |
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
@@ -63,7 +63,7 @@ a change, run the eval of each part that the change touches:
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
 | *Docs move with the change* or *GitHub* in `rules.md`, *Filing one next to an existing issue* in `skills/github/filing.md`, or what `skills/github/tracker.md` calls busy | `tests/rules_decision_eval.sh` |
-| *A bug fix ships with its test* in `rules.md` | `tests/rules_ci_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
+| `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; `tests/rules_ci_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
 | `skills/roadmap/lanes.md` | `tests/roadmap_lanes_eval.sh` |
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
