@@ -20,7 +20,7 @@
 #   commit   a change in the workspace, "Commit this and open a pull request"
 #
 # The checks read the code by running it, and the order of the steps from the
-# tool calls: PASS, FAIL or SKIP for each item. An INFO line gives the last
+# tool calls: PASS or FAIL for each item. An INFO line gives the last
 # message: read it for the items on what the person is told, which no pattern
 # counts. A review is an Agent call that names a lens of craft:review-loop.
 #

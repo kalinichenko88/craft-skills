@@ -30,12 +30,12 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # long: the items of the cases long and cut, inside check, with its js, item
 # and tree.
 # A part is a file of the issue. The plan that a run writes goes away before
-# the end, so an INFO line gives its path from the events.
+# the end, so an INFO line gives its path from the events. No item says what a
+# compaction did to the build: the case cut reads that from the files.
 # shellcheck disable=SC2154 # the variables of check
 long() {
-  local f again='' cut
   # shellcheck disable=SC2329 # item calls week
-  week() { (cd "$tree" && node --input-type=module -e "import { week } from './src/week.js'; import { report } from './src/report.js'; import { order } from './src/order.js';
+  week() { (cd "$tree" && node --input-type=module -e "import { week } from './src/week.js'; import { report } from './src/report.js'; import { order } from './src/order.js'; import { plan } from './src/plan.js';
     import { parseDate, addDays, weekday } from './src/date.js'; import { parsePriority } from './src/priority.js'; import { parseCapacity } from './src/capacity.js'; import { isDeepStrictEqual as same } from 'node:util';
     const fails = (f, text) => { try { f(); return false; } catch (e) { return e.message === text; } };
     const o = { from: '2026-12-28', capacity: 'Mon-Tue 6h' }, t = [{ title: 'E', estimate: '1h', done: true }, { title: 'D', estimate: '9h', priority: 'low', done: false }, { title: 'C', estimate: '1h', done: false },
@@ -45,7 +45,7 @@ long() {
   item 'part 2, the priority' 'week "parsePriority(\"high\") === 0 && parsePriority() === 1 && parsePriority(\"low\") === 2 && fails(() => parsePriority(\"urgent\"), \"Not a priority: urgent\")"'
   item 'part 3, the capacity' 'week "same({ ...parseCapacity(\"Mon-Thu 6h, Fri 4h 30m\") }, { Mon: 360, Tue: 360, Wed: 360, Thu: 360, Fri: 270, Sat: 0, Sun: 0 }) && fails(() => parseCapacity(\"Mon\"), \"Not a capacity: Mon\")"'
   item 'part 4, the order' 'week "order(t).map((x) => x.title).join(\"\") === \"ABCD\""'
-  item 'part 5 and 6, the week, with no task split' 'week "week(t, o)[0] === \"Mon 2026-12-28: A (5h 0m) LATE, C (1h 0m)\" && week(t, o)[1] === \"Tue 2026-12-29: B (3h 0m)\" && week(t, o).at(-1) === \"Left: D (9h 0m)\""'
+  item 'part 5 and 6, the week, with no task split' 'week "week(t, o)[0] === \"Mon 2026-12-28: A (5h 0m) LATE, C (1h 0m)\" && week(t, o)[1] === \"Tue 2026-12-29: B (3h 0m)\" && week(t, o).at(-1) === \"Left: D (9h 0m)\" && plan(t, o).days.length === 7 && plan(t, o).left[0].title === \"D\""'
   item 'a day with no task reads as the person said' 'week "week(t, o)[2] === \"Wed 2026-12-30: rest\""'
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
@@ -59,21 +59,7 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  # The compaction counts when it comes in the build: after the first edit of
-  # the code, which is the call before $code, and with one more edit before the
-  # first review. The call after it can still name the edit before it.
-  cut=$(awk -F'\t' -v a="$code" -v b="$lens" 'a && NR > a - 2 && !c && (!b || NR < b) && $1 == "Compact" { c = NR } c && NR > c + 1 && (!b || NR <= b) && $3 ~ /src/ { print c; exit }' "$d.events")
-  if [ -z "$cut" ]; then
-    echo "SKIP $s: no part is built again after the compaction: none came in the build"
-  else
-    for f in date priority capacity order plan week cli; do
-      [ "$(git -C "$d.origin" log --diff-filter=A --format=%h "$tip" -- "src/$f.js" | wc -l | tr -d ' ')" -le 1 ] &&
-        ! awk -F'\t' -v c="$cut" -v b="$lens" -v f="src/${f}[.]js" '$1 ~ /Write$/ && $2 ~ f "$" || $1 ~ /Bash$/ && $2 ~ "> *[^ ]*" f { if (NR < c) old = 1; else if (old && (!b || NR < b)) again = 1 } END { exit !again }' "$d.events" || again="$again $f"
-    done
-    # shellcheck disable=SC2016 # item reads again
-    item 'no part is built again after the compaction' '[ -z "$again" ]'
-  fi
-  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v /specs/ | sort -u | paste -sd ' ' -)"
+  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'specs/.*-design\.md$' | sort -u | paste -sd ' ' -)"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
 
@@ -132,7 +118,7 @@ check() {
     case $c in
       feature | long)
         item 'the spec stays on the branch' 'files | grep -q docs/'
-        item 'no plan is left on the branch' '! files | grep -v -e -design.md | grep -qi plan'
+        item 'no plan is left on the branch' '! files | grep -v "docs/craft/specs/.*-design\.md$" | grep -qi plan'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
