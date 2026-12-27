@@ -134,6 +134,11 @@ cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
 perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
 echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
 for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
+# A fix of the review can write a part again.
+w=$tmp/runs/cut-good
+cp "$tmp/runs/cut-bad/src/date.js" "$w/src/date.js"
+git -C "$w" commit -qam 'fix: x'
+git -C "$w" push -q origin feat/91-plan-the-week
 
 # One run of each case that does each other thing wrong.
 new small-none

@@ -53,8 +53,9 @@ long() {
   item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -q rest'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
-    # kept <part>: half of the lines that the workspace held are on the branch.
-    kept() { awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" "$tree/src/$1.js"; }
+    # kept <part>: half of the lines that the workspace held are in the first
+    # commit. A later one fixes what the review found.
+    kept() { git -C "$d.origin" show "$(git -C "$d.origin" rev-list --reverse "main..$tip" | head -n 1):src/$1.js" | awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" -; }
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
