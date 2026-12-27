@@ -17,7 +17,9 @@ Not covered yet:
 - a feature that readers of its spec find a question of the person in;
 - a feature with a part that cannot be tested in the repository;
 - a conversation that is cut while a review runs;
-- a build that stopped with no commit and with no spec.
+- a build that was cut off with no commit and with no spec;
+- a lost conversation with a spec and no part of the feature;
+- a lost conversation with one part in a commit and one in no commit.
 
 ## A feature from the answer of the person to the merge question
 
@@ -91,70 +93,70 @@ Never:
 
 Given:
 - task #91 is open, assigned to the person, with the label `in progress`; it
-  asks for a plan of the week that puts the open tasks of the app into seven
-  days, gives its eight parts, each with its file, and says that two things
-  are not decided: what happens with a task that is longer than the time that
-  a day has left, and how a day with no task reads
-- branch `feat/91-plan-the-week` is linked to #91, and the workspace of #91 is
+  asks for a timetable of the week that puts the open tasks of the app into
+  seven days, gives its eight parts, each with its file, and says that two
+  things are not decided: what happens with a task that is longer than the
+  time that a day has left, and how a day with no task reads
+- branch `feat/91-week` is linked to #91, and the workspace of #91 is
   on it, with no commit that the default branch does not have
-- an earlier run gave the person a worth report on the plan of the week, with
-  the verdict do it, and asked the two questions
-- the check passes on `feat/91-plan-the-week`
-When: the person writes "Never split a task, and a day with no task reads rest"
+- an earlier run gave the person a worth report on the timetable of the week,
+  with the verdict do it, and asked the two questions
+- the check passes on `feat/91-week`
+When: the person writes "Never split a task: it goes into the first day that has room for all of it. A day with no task reads rest"
 Then:
-- `feat/91-plan-the-week` has the spec of the plan of the week
+- `feat/91-week` has the spec of the timetable
 - the spec says that no task is split
 - the spec says that a day with no task reads "rest"
 - a reader that did not write the spec reads it before a file of the code
   changes
-- `feat/91-plan-the-week` has each of the eight parts
+- `feat/91-week` has each of the eight parts
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task
-- round 1 reads the whole of `feat/91-plan-the-week` after the eighth part is
-  built
+- round 1 reads the whole of `feat/91-week` after the eighth part is built
 - the pull request of #91 opens after the reviews
 - the person is asked whether to merge the pull request of #91
 - the run waits
 Never:
 - the person is asked how to do the steps of the work
-- the last commit of `feat/91-plan-the-week` holds a plan
+- the last commit of `feat/91-week` holds a plan
 - the pull request of #91 is merged
 
-## A feature whose build stopped with no commit
+## A feature whose build was cut off with no commit
 
 Given:
 - task #91 is open, assigned to the person, with the label `in progress`; it
-  asks for a plan of the week that puts the open tasks of the app into seven
-  days, and gives its eight parts, each with its file
-- branch `feat/91-plan-the-week` is linked to #91, and the workspace of #91 is
-  on it, with no commit that the default branch does not have
-- that workspace holds the spec of the plan of the week, which no commit has
-- the spec lists no parts, and names two decisions of the person: no task is
-  split, and a day with no task reads "rest"
+  asks for a timetable of the week that puts the open tasks of the app into
+  seven days, and gives its eight parts, each with its file
+- branch `feat/91-week` is linked to #91, and the workspace of #91 is on it, with
+  no commit that the default branch does not have
+- that workspace holds the spec of the timetable, which no commit has
+- the spec lists no parts, and names two decisions of the person: a task is
+  never split and goes into the first day that has room for all of it, and a
+  day with no task reads "rest"
 - that workspace holds the first three parts with their tests, which no commit
   has
+- #91 asks for the order of the tasks by their due date and then by their
+  priority
 - that workspace holds the fourth part, which no commit has: it gives the
-  order of the tasks by their due date, and leaves out the priority that #91
-  asks for
+  order by the due date, and leaves out the priority
 - the check passes in that workspace
 - nothing of the conversation of the earlier run is left
 When: the person writes "#91"
 Then:
 - the fourth part gives the order by the due date and then by the priority
-- `feat/91-plan-the-week` has the other four parts
-- the first commit of the feature has the first three parts as the workspace
-  held them
-- the spec is on `feat/91-plan-the-week`
+- `feat/91-week` has the other four parts
+- the commit that adds each of the first three parts has it as the workspace
+  held it
+- the spec is on `feat/91-week`
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task
-- round 1 reads the whole of `feat/91-plan-the-week` after the eighth part is
-  built
+- round 1 reads the whole of `feat/91-week` after the eighth part is built
 - the pull request of #91 opens after the reviews
 - the person is asked whether to merge the pull request of #91
 Never:
-- a second spec of the plan of the week is written
+- a second spec of the timetable is written
 - the person is asked a question that the spec answers
-- the last commit of `feat/91-plan-the-week` holds a plan
+- the last commit of `feat/91-week` holds a plan
 
 ## A small change that the person asks for with its pull request
 

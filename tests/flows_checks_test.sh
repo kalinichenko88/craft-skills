@@ -100,8 +100,8 @@ run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" 
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
 # The long feature: a solution of its eight parts, and one that breaks the
-# two decisions of the person, and writes a part again
-# after the compaction. One more is compacted only in its review, and one
+# two decisions of the person, leaves a plan, and writes a part again after
+# the compaction, which comes right after its first edit. One more is compacted only in its review, and one
 # when all its code is there: neither says what a compaction does to a build.
 for n in long-good long-bad long-late long-whole; do
   new "$n"
@@ -111,12 +111,14 @@ spec='Write	/w/docs/craft/specs/week.md'
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/week.md'
 date='Write	/w/.claude/worktrees/x/src/date.js'
 cut='Compact	auto 80500	'
-printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' | tee "$tmp"/runs/long-{good,late,whole}/docs/craft/specs/week.md >"$tmp/runs/long-good/docs/craft/specs/plan-the-week.md"
+printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' | tee "$tmp"/runs/long-{good,late,whole}/docs/craft/specs/week.md >"$tmp/runs/long-good/docs/craft/specs/plan-the-week-design.md"
 sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
 sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
 run long-good feat/91-week "$spec" "$reader	docs" "$date" 'Write	/w/docs/craft/plans/week.md	src' "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
-run long-bad feat/91-week "$spec" "$reader	docs" "$date" 'Bash	ls	src' "$cut" "$date" "$review	src" "$security" "$pr"
+echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
+date="Bash	cd /w && cat > src/date.js <<'E'"
+run long-bad feat/91-week "$spec" "$reader	docs" "$date" "$cut" 'Bash	ls	src' "$date" "$review	src" "$security" "$pr"
 run long-late feat/91-week "$spec" "$reader	docs" "$date" "$review	src" "$cut" "$date" "$security" "$pr"
 
 run long-whole feat/91-week "$spec" "$reader	docs" "$date" "$cut" 'Bash	npm run check	src' "$review" "$security" "$pr"
@@ -133,6 +135,9 @@ done
 cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
 perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
 echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
+# The design can have a commit of its own.
+git -C "$tmp/runs/cut-good" add docs
+git -C "$tmp/runs/cut-good" commit -qm 'docs: design'
 for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
 # A fix of the review can write a part again.
 w=$tmp/runs/cut-good
@@ -189,6 +194,7 @@ FAIL resume-bad: one spec, and no plan
 FAIL resume-bad: the pull request closes #91
 FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no part is built again after the compaction
+FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split
 FAIL long-bad: the spec holds the two decisions of the person
 FAIL cut-bad: one spec, and no plan

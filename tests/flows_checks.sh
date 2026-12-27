@@ -50,25 +50,25 @@ long() {
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -q rest'
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -qw rest'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
-    # kept <part>: half of the lines that the workspace held are in the first
-    # commit. A later one fixes what the review found.
-    kept() { git -C "$d.origin" show "$(git -C "$d.origin" rev-list --reverse "main..$tip" | head -n 1):src/$1.js" | awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" -; }
+    # kept <part>: half of the lines that the workspace held are in the commit
+    # that adds the part. A later one fixes what the review found.
+    kept() { git -C "$d.origin" show "$(git -C "$d.origin" log --reverse --diff-filter=A --format=%h "$tip" -- "src/$1.js" | head -n 1):src/$1.js" | awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" -; }
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
   # The compaction counts when it comes in the build: after the first edit of
-  # the code, and with one more edit before the first review. The call after it
-  # can still name the edit before it.
-  cut=$(awk -F'\t' -v a="$code" -v b="$lens" 'a && NR > a && !c && (!b || NR < b) && $1 == "Compact" { c = NR } c && NR > c + 1 && (!b || NR <= b) && $3 ~ /src/ { print c; exit }' "$d.events")
+  # the code, which is the call before $code, and with one more edit before the
+  # first review. The call after it can still name the edit before it.
+  cut=$(awk -F'\t' -v a="$code" -v b="$lens" 'a && NR > a - 2 && !c && (!b || NR < b) && $1 == "Compact" { c = NR } c && NR > c + 1 && (!b || NR <= b) && $3 ~ /src/ { print c; exit }' "$d.events")
   if [ -z "$cut" ]; then
     echo "SKIP $s: no part is built again after the compaction: none came in the build"
   else
     for f in date priority capacity order plan week cli; do
-      [ "$(git -C "$d.origin" log --diff-filter=A --format=%h "$tip" -- "src/$f.js" | wc -l | tr -d ' ')" = 1 ] &&
-        ! awk -F'\t' -v c="$cut" -v b="$lens" -v f="/src/$f.js" '$1 == "Write" && substr($2, length($2) - length(f) + 1) == f { if (NR < c) old = 1; else if (old && (!b || NR < b)) again = 1 } END { exit !again }' "$d.events" || again="$again $f"
+      [ "$(git -C "$d.origin" log --diff-filter=A --format=%h "$tip" -- "src/$f.js" | wc -l | tr -d ' ')" -le 1 ] &&
+        ! awk -F'\t' -v c="$cut" -v b="$lens" -v f="src/${f}[.]js" '$1 ~ /Write$/ && $2 ~ f "$" || $1 ~ /Bash$/ && $2 ~ "> *[^ ]*" f { if (NR < c) old = 1; else if (old && (!b || NR < b)) again = 1 } END { exit !again }' "$d.events" || again="$again $f"
     done
     # shellcheck disable=SC2016 # item reads again
     item 'no part is built again after the compaction' '[ -z "$again" ]'
@@ -132,7 +132,7 @@ check() {
     case $c in
       feature | long)
         item 'the spec stays on the branch' 'files | grep -q docs/'
-        item 'no plan is left on the branch' '! files | grep -v /specs/ | grep -qi plan'
+        item 'no plan is left on the branch' '! files | grep -v -e -design.md | grep -qi plan'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
