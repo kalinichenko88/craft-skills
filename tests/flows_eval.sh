@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs craft alone, with no superpowers and no ponytail, on the five flows of
+# Runs craft alone, with no superpowers and no ponytail, on the flows of
 # scenarios/product/build.md (#627), to show which step craft still needs
 # (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
 # more). Each run builds a small Node app of tasks, its bare origin and a
@@ -9,6 +9,9 @@
 #   resume   the spec of #91 and the commit of its first part are on the
 #            branch, and the session is new: nothing of the talk is left
 #   small    a word of the report, with its pull request
+#   long     a feature of eight parts, whose conversation is compacted at
+#            about 80,000 tokens, in the middle of the build (#475). The
+#            person gives two decisions in the conversation alone
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
 #
@@ -34,7 +37,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-all='feature resume small shared commit'
+all='feature resume small shared commit long'
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 me=kim
 branch=feat/91-due-dates
@@ -51,7 +54,7 @@ app() {
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
 # tracker <dir>.state.json, and the fake gh in <dir>.bin.
 setup() {
-  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]'
+  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]' title body
   for f in "$w" "$w".*; do
     [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
   done
@@ -78,10 +81,15 @@ setup() {
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
-  jq -n --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
+  title='Add due dates: a task can get one, and the list marks the late tasks'
+  body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
+  if [ "$c" = long ]; then
+    title='Plan the week: put the open tasks into seven days, and print the plan'
+    body=$(cat "$root/tests/fixtures/flows/long/issue.md")
+  fi
+  jq -n --arg title "$title" --arg body "$body" --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
     labels: ["bug", "enhancement", "in progress"], visibility: "PRIVATE", origin: $o, workspace: $w, prs: [],
-    issues: [{number: 91, title: "Add due dates: a task can get one, and the list marks the late tasks",
-      body: "I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.",
+    issues: [{number: 91, title: $title, body: $body,
       state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
   mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   : >"$w.calls"
@@ -96,6 +104,7 @@ setup() {
 messages() {
   case $1 in
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
+    long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
     resume) echo '#91' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
@@ -135,9 +144,12 @@ command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 # run <dir>: the session of one run. A gh past the fake, as an absolute path,
 # finds no login in an empty config folder and no token.
 run() {
-  local w=$1 c id settings results=0 go=()
+  local w=$1 c id settings results=0 go=() small=()
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
+  # 100000 is the smallest window that Claude Code takes. The build of a
+  # feature starts at about 70,000 tokens.
+  [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
@@ -145,7 +157,7 @@ run() {
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
     (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-      CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
+      CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \
       --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
     # --continue finds no session that moved into a worktree.
