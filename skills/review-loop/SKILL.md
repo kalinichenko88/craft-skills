@@ -152,9 +152,10 @@ and for a move that a script or a test proves unchanged.
 
 ## The rounds
 
-1. **Commit the work, and the docs it makes false.** Find those docs as
-   *Docs move with the change* in the global prompt says, so that round 1
-   reads them. When the change edits the README or the CONTRIBUTING of the
+1. **Commit the work, and the docs it makes false** (*Docs move with the
+   change* in the global prompt), so that round 1 reads them. In Claude Code,
+   an `Explore` subagent with `model: "haiku"` finds those docs: give it the
+   change and its files; it returns each false passage as `file:line`. When the change edits the README or the CONTRIBUTING of the
    repository's front, now or before, check those edits through
    `craft:readme` before that commit. The first round
    reads the whole branch, from `<base>` to the
@@ -278,7 +279,7 @@ more: see `documents.md`.
 
    A finding that fails only on a particular input or state needs a count
    too: how many of a sample of the real source carry that shape, as *The
-   input comes from the source, not from your head* in the global prompt
+   input comes from the source, not from your head* in `craft:bug-fix`
    says. A count of zero declines the finding in the same round. Give the
    count as its reason on the summary's **Declined** line, so that
    `## Review` carries it to later reviews and sessions. A zero

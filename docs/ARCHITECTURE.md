@@ -130,6 +130,7 @@ module too: the text that the flows are checked against.
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/debt_suite_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/product_takein_eval.sh` and `tests/product_takein_checks_test.sh`, the load of `craft:product` at the take-in of a bug fix that changes business logic, in `claude -p` or in ZCode (#550), `tests/design_eval.sh` and `tests/design_checks_test.sh`, the questions, the design and its readers before the code of a feature, with craft alone and with superpowers (#472), `tests/fixtures/product/` |
+| bug-fix | `skills/bug-fix/` | `tests/bug_fix_eval.sh` and `tests/bug_fix_checks_test.sh`, whether the real payloads are counted before a report is believed and whether the test of the fix fails first (#639); the eval takes its hook and the read of its log from `tests/flows_edits.sh` and `tests/flows_checks.sh`; `tests/fixtures/bug_fix/` |
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the three tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`, `tests/go_conventions_judge_test.sh`, the batches of the judge (#529); `tests/go_conventions_version_test.sh`, the test of `scripts/go-version.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
@@ -147,12 +148,12 @@ that another module names. One skill uses another by its name,
 a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
-**Direction in text.** `rules.md` names architecture, github, product,
+**Direction in text.** `rules.md` names architecture, bug-fix, github, product,
 roadmap, review-loop, typescript-conventions and react-conventions. architecture
 names debt, github, product, roadmap and react-conventions. debt names
 architecture, github, roadmap and review-loop. review-loop names
-architecture, debt, github, product, typescript-conventions,
-react-conventions, go-conventions and readme. product names architecture,
+architecture, bug-fix, debt, github, product, typescript-conventions,
+react-conventions, go-conventions and readme. github names bug-fix. product names architecture,
 github, review-loop and roadmap. roadmap names github. readme names github,
 product and writing. react-conventions names
 typescript-conventions. go-conventions names architecture, docker, github,

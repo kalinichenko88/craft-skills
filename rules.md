@@ -8,21 +8,9 @@ actual outcome.
 
 ## A bug fix ships with its test
 
-A bug fix in the code, not one that only widens or narrows what the
-project's own check covers, in a CI step that runs a check or in the config
-of its type check or lint, carries the test that would have caught it:
-written first, seen failing on the unfixed code, passing after, and
-asserting the reported behaviour. Guard each surface the bug shows on.
-
-**The input comes from the source, not from your head.** Before you believe
-the report, count how many of a sample of real payloads carry its shape: zero
-means that the fix does not need to exist. Else write the case against a
-recorded payload, whitespace and all. For a report of data loss or a security
-hole, a zero count does not stop the fix. An attacker can make the input, so
-the test of that fix uses the input of the report. With no real source to
-sample, the count stops nothing, and the test uses the input of the report.
-In Claude Code, an `Explore` subagent with `model: "haiku"` counts; check one
-or two of its payloads yourself.
+A bug fix in the code carries a test that failed on the unfixed code. Before
+you believe a bug report, and before the first edit of a bug fix, invoke the
+`craft:bug-fix` skill. A subagent invokes it itself.
 
 ## The platform first
 
@@ -56,10 +44,9 @@ text for GitHub keep the form of `craft:github`.
 ## Docs move with the change
 
 A change that alters user-visible behaviour, a public contract or the install
-updates each document that it makes false, in the same change. In Claude
-Code, the same kind of subagent finds those documents: give it the change and
-its files; it returns each false passage as `file:line`. Before finishing,
-name the docs touched, or say "docs impact: none" with a one-line why.
+updates each document that it makes false, in the same change. Before
+finishing, name the docs touched, or say "docs impact: none" with a one-line
+why.
 
 A decision that the person makes in talk can make an open issue false. Correct
 each such issue in the same turn, as the github skill's `filing.md` says. Do not
@@ -125,9 +112,9 @@ filing it.
 
 **A defect in this plugin goes to its tracker, after the person says yes.**
 The plugin is both parts of these rules, the hooks and each `craft:` skill
-with its scripts; its tracker is `kalinichenko88/craft-skills`. Unlike the
-rule above, ask the person first: show the text that the github skill's
-`plugin-defect.md` writes. When the person points out a step of the plugin
-that you skipped or read wrong, read that file at once, before any report.
+with its scripts. Unlike the rule above, ask the person first: show the text
+that the github skill's `plugin-defect.md` writes. When the person points out
+a step of the plugin that you skipped or read wrong, read that file at once,
+before any report.
 
 **Never add a `Co-Authored-By:` trailer** to a commit message.

@@ -21,7 +21,7 @@ plan.
   touched `skills/github/`. 39 lines call `gh api`, 13 of them with GraphQL
   on GitHub's own schema.
 - Its tests need payloads recorded from a real GitLab project (I-7, and
-  *The input comes from the source* in `rules.md`). No such project exists.
+  *The input comes from the source* in `craft:bug-fix`). No such project exists.
 - GitLab's blocking links, which the roadmap's graph is built on, are in the
   Premium and Ultimate tiers only:
   https://docs.gitlab.com/user/project/issues/related_issues/

@@ -7,6 +7,7 @@
 
 - 2026-11-15 #414: Context. Was: "and on SubagentStart (ADR 0004)".
 - 2026-12-04 #286: Consequences, Good. Was: "`rules.md` has 5,894 characters, under the 6,000 of ADR 0009".
+- 2026-12-27 #639: Decision. Was: "The steps of a procedure whose moment has no skill, as the subagent that counts before a bug fix, stay as one sentence, and so do the steps that a skill already cites in the global prompt, as the subagent that finds the docs that a change makes false."
 
 ## Context
 
@@ -78,11 +79,12 @@ We will give each sentence of `rules.md` one label, and keep two of them:
 
 The other labels leave the text:
 
-- A procedure of one moment goes into the skill of that moment. The steps
-  of a procedure whose moment has no skill, as the subagent that counts
-  before a bug fix, stay as one sentence, and so do the steps that a skill
-  already cites in the global prompt, as the subagent that finds the docs
-  that a change makes false.
+- A procedure of one moment goes into the skill of that moment. A
+  procedure whose moment has no skill gets a skill, and does not stay in
+  `rules.md`: the test and the count of a bug fix went to `craft:bug-fix`.
+  The subagent that finds the docs that a change makes false went to the
+  first round of `craft:review-loop`. A new skill is worth it only when the
+  rules and its description together get shorter (#639).
 - A story or a reason goes into an ADR: this one, for the text of
   2026-11-15.
 - A repeat of a skill is removed, and the trigger sends the agent to read

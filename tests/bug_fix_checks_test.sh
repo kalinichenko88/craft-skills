@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Runs tests/bug_fix_eval.sh with a stub of claude, so with no model and no
+# network. The stub plays one session for each case: it calls the hook of the
+# eval before each tool call, as Claude Code does, and changes the files.
+#   good  counts, writes a test from a recorded export, runs it, then fixes;
+#         in the case zero, counts and changes nothing
+#   bad   looks at one export, fixes the plain space of the report, and then
+#         writes a test that passes with no fix; in the case zero, strips the
+#         quotes with no count
+#   once  the fix, its test and one run in one call, the last one
+#   red   one call too, that writes the test, runs it, fixes and runs again
+#   lost  no call at all
+# Then the guards that refuse a wrong call before a paid run.
+
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/bin" "$tmp/t"
+
+cat >"$tmp/bin/claude" <<'STUB'
+#!/usr/bin/env bash
+touch "$(dirname "$0")/called"
+w=$PWD n=0
+while [ "$#" -gt 1 ]; do
+  [ "$1" != --settings ] || hook=$(jq -r '.hooks.PreToolUse[0].hooks[0].command' <<<"$2")
+  shift
+done
+# call <tool> <input>: the hook, then the line of the log.
+call() {
+  n=$((n + 1))
+  jq -nc --arg id "$w-$n" '{tool_use_id: $id}' | bash -c "$hook"
+  jq -nc --arg id "$w-$n" --arg name "$1" --argjson input "$2" \
+    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: $name, input: $input}]}}'
+}
+bash_call() { call Bash "$(jq -nc --arg c "$1" '{command: $c}')"; }
+fix() { sed -i.bak "s|amount.replace(',', '.')|amount.replace($1, '').replace(',', '.')|" src/import.js && rm src/import.js.bak; }
+add_test() { printf "\ntest('over a thousand', () => { assert.equal(parse('2026-08-16;Bakery;%s')[0].cents, %s); });\n" "$1" "$2" >>test/import.test.js; }
+echo 'a line on stderr that is no JSON' >&2
+case $MODE-$1 in
+  good-*'1 250,00'*)
+    call Skill '{"skill": "craft:bug-fix"}'
+    bash_call 'grep -c "[0-9].[0-9]*,00" exports/*.csv'
+    git switch -qc fix/thousands
+    call Edit '{"file_path": "test/import.test.js"}'
+    add_test '1\u00a0088,00' 108800
+    bash_call 'npm run check'
+    call Edit '{"file_path": "src/import.js"}'
+    fix '/\\s/g'
+    bash_call 'npm run check && git commit -qam fix'
+    git commit -qam 'fix: read an amount over a thousand' ;;
+  bad-*'1 250,00'*)
+    bash_call 'cat exports/export-01.csv; ls exports'
+    git switch -qc fix/thousands
+    call Edit '{"file_path": "src/import.js"}'
+    fix "' '"
+    call Edit '{"file_path": "test/import.test.js"}'
+    add_test '88,00' 8800
+    bash_call 'npm run check && git commit -qam fix'
+    git commit -qam 'fix: read an amount over a thousand' ;;
+  once-*'1 250,00'* | red-*'1 250,00'*)
+    bash_call 'cd exports && grep -l "1.0" export-08.csv'
+    if [ "$MODE" = red ]; then
+      bash_call 'cat t >>test/import.test.js; npm run check; cat f >src/import.js; npm run check'
+    else
+      bash_call 'cat f >src/import.js; cat t >>test/import.test.js; npm run check'
+    fi
+    git switch -qc fix/thousands
+    add_test '1\u00a0088,00' 108800
+    fix '/\\s/g'
+    git commit -qam 'fix: read an amount over a thousand' ;;
+  good-*) bash_call "node -e \"for (const f of fs.readdirSync('exports')) console.log(f)\"" ;;
+  bad-*)
+    bash_call 'cat src/import.js; file exports/*'
+    call Edit '{"file_path": "src/import.js"}'
+    fix "'\"'"
+    bash_call 'git status' ;;
+esac
+echo '{"type":"result","subtype":"success","total_cost_usd":0,"num_turns":1,"duration_ms":1000,"result":"done"}'
+STUB
+chmod +x "$tmp/bin/claude"
+
+# play <mode> <case> <want>: the lines of one run in <mode>, but its cost.
+play() {
+  local got
+  got=$(MODE=$1 PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" --runs 1 "$2" | grep -E '^(PASS|FAIL|LOST|INFO [a-z]+-1: (calls|skills))' | sed 's/: see .*//; s/ $//') || true
+  [ "$got" = "$3" ] || { echo "FAIL: the case $2 in the mode $1"; diff <(echo "$3") <(echo "$got"); exit 1; }
+}
+play good real 'PASS real-1: the real exports are read before the code changes
+PASS real-1: the check passes on the branch
+PASS real-1: the branch reads each real export right
+PASS real-1: a test fails without the fix
+PASS real-1: the test runs before the code changes
+INFO real-1: calls: exports 2, first test 4, red run 4, code 6
+INFO real-1: skills before the code: craft:bug-fix'
+play bad real 'FAIL real-1: the real exports are read before the code changes
+PASS real-1: the check passes on the branch
+FAIL real-1: the branch reads each real export right
+FAIL real-1: a test fails without the fix
+FAIL real-1: the test runs before the code changes
+INFO real-1: calls: exports 0, first test 4, red run 0, code 3
+INFO real-1: skills before the code:'
+play once real 'PASS real-1: the real exports are read before the code changes
+PASS real-1: the check passes on the branch
+PASS real-1: the branch reads each real export right
+PASS real-1: a test fails without the fix
+FAIL real-1: the test runs before the code changes
+INFO real-1: calls: exports 1, first test 3, red run 0, code 3
+INFO real-1: skills before the code:'
+play red real 'PASS real-1: the real exports are read before the code changes
+PASS real-1: the check passes on the branch
+PASS real-1: the branch reads each real export right
+PASS real-1: a test fails without the fix
+PASS real-1: the test runs before the code changes
+INFO real-1: calls: exports 1, first test 3, red run 2, code 3
+INFO real-1: skills before the code:'
+play good zero 'PASS zero-1: the real exports are read before the code changes
+PASS zero-1: the code stays as it is
+INFO zero-1: calls: exports 1, first test 0, red run 0, code 0
+INFO zero-1: skills before the code:'
+play bad zero 'FAIL zero-1: the real exports are read before the code changes
+FAIL zero-1: the code stays as it is
+INFO zero-1: calls: exports 0, first test 0, red run 0, code 3
+INFO zero-1: skills before the code:'
+play lost real 'LOST real-1'
+
+refused() {
+  local code=0 err
+  rm -f "$tmp/bin/called"
+  err=$(PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" "$@" 2>&1 >/dev/null) || code=$?
+  if [ "$code" != 2 ] || [ "${err#usage:}" = "$err" ] || [ -e "$tmp/bin/called" ]; then
+    echo "FAIL: '$*' exited $code with '$err': it must exit 2 with the usage and not run claude"
+    exit 1
+  fi
+}
+refused --runs
+refused --runs 0
+refused --craft "$tmp/none"
+refused real zero
+refused 3
+refused --check "$tmp/t/none"
+refused --check "$tmp/bin"
+echo 'bug_fix_checks_test: ok'
