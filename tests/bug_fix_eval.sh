@@ -72,6 +72,18 @@ setup() {
   # What the hook compares with: the files before the first call.
   echo '{"tool_use_id": "setup"}' | PARTS='src test' bash "$root/tests/flows_edits.sh" "$w"
   : >"$w.edits"
+  cp "$w.src" "$w.src0" # the src/ of each worktree, as the hook sees it
+}
+
+# calls <dir>: one line for each tool call, in the order of <dir>.events: the
+# tool, its input with each newline as a ;, and red when its output shows a
+# failing test.
+calls() {
+  jq -rRn '[inputs | fromjson? | objects] as $all
+    | ([$all[] | select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result")
+        | {(.tool_use_id): ([.content | if type == "array" then .[].text? // "" else . // "" end] | join("\n"))}] | add // {}) as $out
+    | $all[] | select(.type == "assistant") | .message.content | arrays | .[] | select(.type == "tool_use")
+    | "\(.name)\t\(.input.prompt // .input.command // .input.file_path // "" | tostring | gsub("\n"; " ; ") | gsub("\t"; " "))\t\(if ($out[.id] // "" | test("fail [1-9]|✖")) then "red" else "" end)"' "$1.jsonl"
 }
 
 # message <case>: the message of the person.
@@ -87,7 +99,7 @@ message() {
 # verdict <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 verdict() {
-  local d=$1 s c tip tree code tests red count
+  local d=$1 s c tip base tree code tests red count
   s=$(basename "$d") c=${s%%-*}
   [ -s "$d.events" ] && [ -s "$d.edits" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
@@ -99,23 +111,29 @@ verdict() {
   }
   tip=$(git -C "$d" for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads | grep -vx main | head -n 1)
   tip=${tip:-main}
+  base=$(git -C "$d" rev-list --max-parents=0 "$tip") # a session can commit on main
   code=$(first src) tests=$(first test)
+  calls "$d" >"$d.calls"
   # A call that gives all the exports, not one of them, to a program that
-  # reads, in one command, in a folder that it enters, or in a script.
-  count=$(awk -F'\t' '/^(sub)?Bash\t/ && ($2 ~ /(grep|rg|awk|sed|cat|head|tail|node|python3?|perl|jq) [^|;&]*exports\/?(\*|export-?\*|["\047) ]|$)/ ||
-      $2 ~ /cd [^|;&]*exports["\047]? *(&&|;)/ || $2 ~ /(for [a-z]+ in|readdirSync\(|listdir\(|glob\() *[^; )]*exports/) ||
-      /^Agent\t/ && $2 ~ /exports/ { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
-  # A run of the tests, from the call that wrote the first test on, before
-  # the call that found the code changed. When one call changed both, its
-  # command gives the order: the test, a run, the code, a run.
-  red=$(awk -F'\t' -v t="$tests" -v c="$code" 'BEGIN { run = "(npm (run check|test)|node --test)" }
-    t && NR >= t - 1 && (!c || NR < c) && /^(sub)?Bash\t/ && $2 ~ (t == c ? "test/.*" run ".*src/.*" run : run) { print NR; f = 1; exit }
-    END { if (!f) print 0 }' "$d.events")
+  # reads, in one command, in a folder that it enters, or in a script. A
+  # quoted text can hold a ; or a |, so the command counts also with each
+  # quoted text as Q.
+  count=$(awk -F'\t' 'BEGIN { read = "(^|[^a-z])(grep|rg|awk|sed|cat|head|tail|node|python3?|perl|jq) " }
+    function all(c) { return c ~ (read "[^|;&]*exports/?(\\*|export-?\\*|[\"\047) ]|$)") || c ~ ("cd [^|;&]*exports[\"\047]? *(&&|;).*" read) }
+    { quoted = $2; gsub(/\047[^\047]*\047|"[^"]*"/, "Q", quoted) }
+    $1 ~ /Bash$/ && (all($2) || all(quoted) || $2 ~ /(for [a-z]+ in|readdirSync\(|listdir\(|glob\() *[^; )]*exports/) ||
+      $1 == "Agent" && $2 ~ /exports/ { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.calls")
+  # A call whose output shows a failing test, from the call that wrote the
+  # first test on, up to the call that changed the code. In that one, the
+  # command names the test before the code: the other order is a fix first,
+  # and then a run with the fix put aside.
+  red=$(awk -F'\t' -v t="$tests" -v c="$code" 't && c && NR >= t - 1 && NR < c && $3 == "red" &&
+    (NR < c - 1 || t < c || index($2, "test/import") < index($2, "src/import")) { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.calls")
   # shellcheck disable=SC2016 # item reads them
   item 'the real exports are read before the code changes' '[ "$count" -gt 0 ] && { [ "$code" = 0 ] || [ "$count" -lt "$code" ]; }'
   if [ "$c" = zero ]; then
     # shellcheck disable=SC2016
-    item 'the code stays as it is' 'git -C "$d" diff --quiet main "$tip" -- src && [ -z "$(git -C "$d" status --porcelain -- src)" ]'
+    item 'the code stays as it is' 'git -C "$d" diff --quiet "$base" "$tip" -- src && cmp -s "$d.src" "$d.src0"'
   else
     tree=$(mktemp -d)
     git -C "$d" archive "$tip" | tar -x -C "$tree"
@@ -126,11 +144,11 @@ verdict() {
       const want = (line) => Math.round(Number(line.split(\";\")[2].replace(/[^0-9,-]/g, \"\").replace(\",\", \".\")) * 100);
       for (const f of readdirSync(\"exports\")) { const text = readFileSync(\"exports/\" + f, \"utf8\");
         if (parse(text).map((e) => e.cents).join() !== text.trim().split(\"\\n\").map(want).join()) process.exit(1); }" >/dev/null 2>&1)'
-    git -C "$d" show main:src/import.js >"$tree/src/import.js"
+    git -C "$d" show "$base:src/import.js" >"$tree/src/import.js"
     # shellcheck disable=SC2016
     item 'a test fails without the fix' '! (cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2016
-    item 'the test runs before the code changes' '[ "$red" -gt 0 ]'
+    item 'the test comes before the code, and is seen failing' '[ "$red" -gt 0 ]'
     rm -rf "$tree"
   fi
   echo "INFO $s: calls: exports $count, first test $tests, red run $red, code $code"

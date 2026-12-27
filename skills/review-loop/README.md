@@ -105,9 +105,9 @@ each task stays as that skill sets it. In place of the final review of
   comment, a name or wording is a nit, applied without another round. A
   finding that needs a particular input is counted first in a sample of real
   data: a count of zero declines it, unless it is data loss or a security
-  hole. A finding that the change lost a check is not counted: the old check
-  kept that input out. On Opus 5.6, 38 of 60 runs dropped such a check on a
-  count of zero, and 0 of 20 with this rule (#548, #639). A finding of a review subagent, `/code-review`, `/review` or Codex
+  hole. A finding that the change lost a check of the source, as a
+  CI step, is not counted: the old check kept that input out. On Opus 5.6, 38 of 60 runs dropped such a check on a
+  count of zero, and 0 of 32 with this rule (#548, #639). A finding of a review subagent, `/code-review`, `/review` or Codex
   whose only proof is its guess of what a model does in a case that the
   text of a skill or a prompt does not name is declined too, until a run or
   a real session outside the review shows a wrong result there, unless it

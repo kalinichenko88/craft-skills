@@ -61,7 +61,7 @@ skills/review-loop/SKILL.md|With no real source to sample, the count declines no
 
 # A count of past inputs is zero for each check that worked. On Opus 5.6, 38
 # of 60 runs of tests/review_loop_count_eval.sh dropped the lost check on
-# that count, and 0 of 20 with this sentence (#548, #639).
+# that count, and 0 of 32 with this sentence (#548, #639).
 skills/review-loop/SKILL.md|gets no count: the old check kept that input out of the source.
 
 # Run from another checkout, gh 2.103 removes the branch's linked worktree

@@ -16,8 +16,8 @@ confirms no defect, and at the latest after round 3. A defect is a wrong
 result that real use reaches, or data loss or a security hole on any input,
 also in a fix of the loop; a test, a comment or wording is a nit, fixed with
 no round. A finding that needs a particular input is counted against real
-data first, and a count of zero declines it, except for data loss, a
-security hole or a check that the change lost. When the loop had more than one round, one last pass reads
+data first, and a count of zero declines it, except for data loss or a
+security hole. A lost check of the source gets no count. When the loop had more than one round, one last pass reads
 the whole branch again, once. In Claude Code, Codex reads the whole branch
 once too. At `high` and `xhigh`, and for a change to tests
 only, one review reads the tests of the whole branch once. In a project with
@@ -277,9 +277,9 @@ more: see `documents.md`.
    right for the wrong reason, and a confident wrong fix is worse than the
    defect. A finding that does not survive is declined, with the reason.
 
-   A finding that the change lost a check, as a CI step that no longer stops
-   a wrong import, gets no count: the old check kept that input out of the
-   source. Any other finding that fails only on a particular input or state
+   A finding that the change lost a check of the source, as a CI step that no
+   longer stops a wrong import, gets no count: the old check kept that input
+   out of the source. Any other finding that fails only on a particular input or state
    needs a count too: how many of a sample of the real source carry that
    shape, as *The input comes from the source, not from your head* in
    `craft:bug-fix` says. A count of zero declines the finding in the same round. Give the
