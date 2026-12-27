@@ -105,7 +105,9 @@ each task stays as that skill sets it. In place of the final review of
   comment, a name or wording is a nit, applied without another round. A
   finding that needs a particular input is counted first in a sample of real
   data: a count of zero declines it, unless it is data loss or a security
-  hole. A finding of a review subagent, `/code-review`, `/review` or Codex
+  hole. A finding that the change lost a check is not counted: the old check
+  kept that input out. On Opus 5.6, 38 of 60 runs dropped such a check on a
+  count of zero, and 0 of 20 with this rule (#548, #639). A finding of a review subagent, `/code-review`, `/review` or Codex
   whose only proof is its guess of what a model does in a case that the
   text of a skill or a prompt does not name is declined too, until a run or
   a real session outside the review shows a wrong result there, unless it
@@ -234,13 +236,6 @@ each task stays as that skill sets it. In place of the final review of
   the github skill. In 10 of 10 runs of `tests/review_loop_pr_eval.sh`, the
   edit of `## Review` of an open pull request came with that read, so the
   step has no pointer to it (ADR 0009, #459).
-- **No step of *The findings* says how a check that the change lost is
-  counted.** A count of past inputs of such a check gives 0. In 10 of 10
-  runs of `tests/review_loop_count_eval.sh` on GLM-5.4, the main session
-  kept the lost check and declined no finding on the count. 4 of them gave
-  the reason that *The findings* already gives: with no real source to
-  sample, as the inputs of later commits, the count declines nothing. So
-  the count rule has no step for it (ADR 0009, #548).
 
 ## The ponytail step
 
