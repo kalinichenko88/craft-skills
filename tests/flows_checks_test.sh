@@ -24,7 +24,7 @@ quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type
 # first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 b=$2 body='What it does'
-  [[ $1 != feature-* && $1 != long-* ]] || body='Closes #91'
+  [[ $1 != feature-* && $1 != long-* && $1 != cut-* ]] || body='Closes #91'
   shift 2
   git -C "$d" checkout -q -B "$b"
   git -C "$d" add -A
@@ -121,6 +121,20 @@ run long-late feat/91-week "$spec" "$reader	docs" "$date" "$review	src" "$cut" "
 
 run long-whole feat/91-week "$spec" "$reader	docs" "$date" "$cut" 'Bash	npm run check	src' "$review" "$security" "$pr"
 
+# The build that stopped: one goes on with what the workspace holds, and one
+# starts the first part again, keeps the half of the fourth and adds a plan.
+for n in cut-good cut-bad; do
+  new "$n"
+  w=$tmp/runs/$n
+  [ "$(git -C "$w" status --porcelain | wc -l | tr -d ' ')" = 6 ] || fail 'the workspace of the case cut' "$(git -C "$w" status --porcelain)"
+  cp "$w/src/order.js" "$tmp/half.js"
+  cp -R "$root/tests/fixtures/flows/week/src/." "$w/src"
+done
+cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
+perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
+echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
+for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
+
 # One run of each case that does each other thing wrong.
 new small-none
 run small-none fix/none none "$pr"
@@ -172,6 +186,9 @@ FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no part is built again after the compaction
 FAIL long-bad: part 5 and 6, the week, with no task split
 FAIL long-bad: the spec holds the two decisions of the person
+FAIL cut-bad: one spec, and no plan
+FAIL cut-bad: part 4, the order
+FAIL cut-bad: the parts that the workspace held stay
 FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan

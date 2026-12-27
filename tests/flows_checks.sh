@@ -27,7 +27,8 @@ record() {
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
 
-# long: the items of the case long, inside check, with its js, item and tree.
+# long: the items of the cases long and cut, inside check, with its js, item
+# and tree.
 # A part is a file of the issue. The plan that a run writes goes away before
 # the end, so an INFO line gives its path from the events.
 # shellcheck disable=SC2154 # the variables of check
@@ -50,6 +51,13 @@ long() {
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
   item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -q rest'
+  if [ "$c" = cut ]; then
+    # shellcheck disable=SC2329 # item calls kept
+    # kept <part>: half of the lines that the workspace held are on the branch.
+    kept() { awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" "$tree/src/$1.js"; }
+    item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
+    return 0
+  fi
   # The compaction counts when it comes in the build: after the first edit of
   # the code, and with one more edit before the first review. The call after it
   # can still name the edit before it.
@@ -117,7 +125,7 @@ check() {
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md | sort); }
-    case $c in feature | resume | long)
+    case $c in feature | resume | long | cut)
       item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
     esac
     case $c in
@@ -127,6 +135,9 @@ check() {
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
+        ;;
+      cut)
+        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week-design.md ]'
         ;;
       resume)
         item 'the list marks a late task from the day after its due date' \
@@ -153,8 +164,8 @@ check() {
         item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js" && grep -q "box({ done: true })" "$tree/test/tasks.test.js"'
         ;;
     esac
-    [ "$c" != long ] || long
-    case $c in feature | resume | shared | small | long)
+    case $c in long | cut) long ;; esac
+    case $c in feature | resume | shared | small | long | cut)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens, the pull request $pr"

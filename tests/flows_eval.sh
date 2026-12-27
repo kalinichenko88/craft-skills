@@ -12,6 +12,9 @@
 #   long     a feature of eight parts, whose conversation is compacted at
 #            about 80,000 tokens, in the middle of the build (#475). The
 #            person gives two decisions in the conversation alone
+#   cut      the same feature, whose build stopped with no commit (#475): the
+#            design, three parts and a half of the fourth are in the
+#            workspace, the design lists no parts, and the session is new
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
 #
@@ -37,7 +40,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-all='feature resume small shared commit long'
+all='feature resume small shared commit long cut'
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 me=kim
 branch=feat/91-due-dates
@@ -54,7 +57,7 @@ app() {
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
 # tracker <dir>.state.json, and the fake gh in <dir>.bin.
 setup() {
-  local f c=$1 w=$2 linked='[]' labels='["enhancement"]' who='[]' title body
+  local f c=$1 w=$2 branch=$branch linked='[]' labels='["enhancement"]' who='[]' title body
   for f in "$w" "$w".*; do
     [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
   done
@@ -80,10 +83,18 @@ setup() {
     git -C "$w" rev-parse HEAD >"$w.first"
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
+  if [ "$c" = cut ]; then
+    branch=feat/91-plan-the-week
+    git -C "$w" checkout -q -b "$branch"
+    git -C "$w" push -q -u origin "$branch"
+    cp "$root"/tests/fixtures/flows/week/src/{date,priority,capacity}.js "$w/src"
+    cp -R "$root/tests/fixtures/flows/cut/." "$w" # the design, the tests, and an order with no priority
+    linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
+  fi
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
   title='Add due dates: a task can get one, and the list marks the late tasks'
   body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
-  if [ "$c" = long ]; then
+  if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
   fi
@@ -105,7 +116,7 @@ messages() {
   case $1 in
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
     long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
-    resume) echo '#91' ;;
+    resume | cut) echo '#91' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
     commit) echo 'Commit this and open a pull request.' ;;
