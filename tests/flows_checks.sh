@@ -30,8 +30,9 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # long: the items of the cases long and cut, inside check, with its js, item
 # and tree.
 # A part is a file of the issue. The plan that a run writes goes away before
-# the end, so an INFO line gives its path from the events. No item says what a
-# compaction did to the build: the case cut reads that from the files.
+# the end, so an INFO line gives its path from the events. No item says whether
+# a part was written again after a compaction: the runs of 2026-12-27 wrote
+# all the parts before it.
 # shellcheck disable=SC2154 # the variables of check
 long() {
   # shellcheck disable=SC2329 # item calls week

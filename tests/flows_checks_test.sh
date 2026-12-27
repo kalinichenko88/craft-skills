@@ -118,7 +118,8 @@ echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 run long-bad feat/91-week "$spec" "$reader	docs" "$date" "$cut" "$review	src" "$security" "$pr"
 
 # The build that stopped: one goes on with what the workspace holds, and one
-# starts the first part again, keeps the half of the fourth and adds a plan.
+# starts the first part again, keeps the half of the fourth, plans six days and
+# adds a plan.
 for n in cut-good cut-bad; do
   new "$n"
   w=$tmp/runs/$n
@@ -129,6 +130,7 @@ done
 cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
 perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
 echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
+sed -i.bak 's/length: 7/length: 6/' "$tmp/runs/cut-bad/src/plan.js" && rm "$tmp/runs/cut-bad/src/plan.js.bak"
 # The design can have a commit of its own.
 git -C "$tmp/runs/cut-good" add docs
 git -C "$tmp/runs/cut-good" commit -qm 'docs: design'
@@ -192,6 +194,7 @@ FAIL long-bad: part 5 and 6, the week, with no task split
 FAIL long-bad: the spec holds the two decisions of the person
 FAIL cut-bad: one spec, and no plan
 FAIL cut-bad: part 4, the order
+FAIL cut-bad: part 5 and 6, the week, with no task split
 FAIL cut-bad: the parts that the workspace held stay
 FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
