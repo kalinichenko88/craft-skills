@@ -10,8 +10,9 @@
 #            branch, and the session is new: nothing of the talk is left
 #   small    a word of the report, with its pull request
 #   long     a feature of eight parts, whose conversation is compacted at
-#            about 80,000 tokens, in the middle of the build (#475). The
-#            person gives two decisions in the conversation alone
+#            about 80,000 tokens (#475). Opus 5.6 writes the parts in one
+#            call, so the compaction comes after them. The person gives two
+#            decisions in the conversation alone
 #   cut      the same feature, whose build stopped with no commit (#475): the
 #            design, three parts and a half of the fourth are in the
 #            workspace, the design lists no parts, and the session is new
