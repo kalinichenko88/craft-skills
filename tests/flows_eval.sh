@@ -147,9 +147,10 @@ run() {
   local w=$1 c id settings results=0 go=() small=()
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
-  # 100000 is the smallest window that Claude Code takes. The build of a
-  # feature starts at about 70,000 tokens.
-  [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
+  # The two give a compaction at about 80,000 tokens, by a probe of
+  # 2026-12-27: Claude Code keeps 20,000 of the window for the answer. The
+  # build of a feature starts at about 70,000.
+  [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=120000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
