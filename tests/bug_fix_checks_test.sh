@@ -7,7 +7,8 @@
 #   bad   looks at one export, fixes the plain space of the report, and then
 #         writes a test that passes with no fix; in the case zero, lists the
 #         exports with no read, and strips the quotes on main
-#   late  writes the test, then fixes and runs in one call: no run fails
+#   late  writes the test, then fixes and runs in one call: the run that fails
+#         reads a first, wrong fix
 #   once  one call, the last one: the fix, its test, and a run with the fix put
 #         aside, which fails
 #   red   one call too: the test, a run that fails, the fix, a run
@@ -71,7 +72,7 @@ case $MODE-$1 in
     add_test '1\u00a0088,00' 108800
     bash_call 'sed -i "" s/x/y/ src/import.js && npm run check'
     fix '/\\s/g'
-    out 'ℹ fail 0'
+    out 'ℹ fail 1'
     bash_call 'git commit -qam fix'
     git commit -qam 'fix: read an amount over a thousand' ;;
   once-*'1 250,00'* | red-*'1 250,00'*)

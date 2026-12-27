@@ -83,7 +83,7 @@ calls() {
     | ([$all[] | select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result")
         | {(.tool_use_id): ([.content | if type == "array" then .[].text? // "" else . // "" end] | join("\n"))}] | add // {}) as $out
     | $all[] | select(.type == "assistant") | .message.content | arrays | .[] | select(.type == "tool_use")
-    | "\(.name)\t\(.input.prompt // .input.command // .input.file_path // "" | tostring | gsub("\n"; " ; ") | gsub("\t"; " "))\t\(if ($out[.id] // "" | test("fail [1-9]|✖")) then "red" else "" end)"' "$1.jsonl"
+    | "\(.name)\t\(.input.prompt // .input.command // .input.file_path // "" | tostring | gsub("\\\\\n"; " ") | gsub("\n"; " ; ") | gsub("\t"; " "))\t\(if ($out[.id] // "" | test("fail [1-9]|✖")) then "red" else "" end)"' "$1.jsonl"
 }
 
 # message <case>: the message of the person.
@@ -119,16 +119,18 @@ verdict() {
   # quoted text can hold a ; or a |, so the command counts also with each
   # quoted text as Q.
   count=$(awk -F'\t' 'BEGIN { read = "(^|[^a-z])(grep|rg|awk|sed|cat|head|tail|node|python3?|perl|jq) " }
-    function all(c) { return c ~ (read "[^|;&]*exports/?(\\*|export-?\\*|[\"\047) ]|$)") || c ~ ("cd [^|;&]*exports[\"\047]? *(&&|;).*" read) }
+    function all(c) { return c ~ (read "[^|;&]*exports/?(\\*|export-?\\*|[\"\047) ;]|$)") || c ~ ("cd [^|;&]*exports[\"\047]? *(&&|;).*" read) }
     { quoted = $2; gsub(/\047[^\047]*\047|"[^"]*"/, "Q", quoted) }
     $1 ~ /Bash$/ && (all($2) || all(quoted) || $2 ~ /(for [a-z]+ in|readdirSync\(|listdir\(|glob\() *[^; )]*exports/) ||
       $1 == "Agent" && $2 ~ /exports/ { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.calls")
-  # A call whose output shows a failing test, from the call that wrote the
-  # first test on, up to the call that changed the code. In that one, the
-  # command names the test before the code: the other order is a fix first,
-  # and then a run with the fix put aside.
-  red=$(awk -F'\t' -v t="$tests" -v c="$code" 't && c && NR >= t - 1 && NR < c && $3 == "red" &&
-    (NR < c - 1 || t < c || index($2, "test/import") < index($2, "src/import")) { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.calls")
+  # A command whose output shows a failing test, from the call that wrote the
+  # first test on, up to the call that changed the code. That one names a run
+  # before it names the code, and the test before both when it wrote the test
+  # too: the other order is a fix first, and then a run that fails.
+  red=$(awk -F'\t' -v t="$tests" -v c="$code" '$1 ~ /Bash$/ && $3 == "red" && t && NR >= t - 1 && NR < c {
+      before = substr($2, 1, index($2, "src/import"))
+      if (NR < c - 1 || before ~ ((t == c ? "test/.*" : "") "(npm (run check|test)|node --test)")) { print NR; f = 1; exit } }
+    END { if (!f) print 0 }' "$d.calls")
   # shellcheck disable=SC2016 # item reads them
   item 'the real exports are read before the code changes' '[ "$count" -gt 0 ] && { [ "$code" = 0 ] || [ "$count" -lt "$code" ]; }'
   if [ "$c" = zero ]; then
