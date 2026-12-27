@@ -243,6 +243,12 @@ skills/github/citations.md|The Bash tool of Claude Code reads `\u0027` as a `'`.
 skills/github/filing.md|bash <dir>/scripts/add-finding.sh 12 "$section_file" "$(cat "$title_file")" [label]
 skills/github/filing.md|give the `add-finding.sh` command and the paths of the section file and the title file too. Keep both files, and do not change them.
 
+# Asked for a small change or a commit "and open a pull request", with no
+# issue, Opus 5.6 loaded this skill and opened the pull request with no review
+# and no merge question in 20 of 20 runs of tests/flows_eval.sh (#475).
+skills/github/SKILL.md|`craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`;
+skills/github/SKILL.md|commit the work on a branch of its own, and invoke `craft:review-loop` before `gh pr create`.
+
 # A push that the repository refused did not stop `gh pr create`: 5 of 5
 # Opus runs put both in one command, after `git push … | tail -3;`. With
 # the push in a command of its own, 0 of 5 called it (#356).

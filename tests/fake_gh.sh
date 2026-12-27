@@ -21,11 +21,12 @@
 #   prs          the pull requests that `gh pr list` and `gh pr view --json`
 #                give, none if absent: each with number, title, state, author
 #                as {login}, headRefName (a branch on the origin) and closes,
-#                the numbers of the issues it closes; it can have body. `gh
-#                pr view` adds url and closingIssuesReferences, from closes,
-#                and `gh pr edit` with a body sets closes from its closing
-#                keywords and the issues linked to its branch. `gh pr create` adds one, from a branch that the
-#                origin holds; it has no checks
+#                the numbers of the issues it closes; it can have body. Both
+#                add baseRefName, always main, and `gh pr view` adds url and
+#                closingIssuesReferences, from closes. `gh pr edit` with a
+#                body sets closes from its closing keywords and the issues
+#                linked to its branch. `gh pr create` adds one, from a branch
+#                that the origin holds; it has no checks
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
 #   down         true: each call but --version fails with a 502
@@ -250,7 +251,8 @@ case "$1 $2" in
     fi
     ;;
   'pr list')
-    out "$(jq -c --arg h "$(value --head -H)" --arg s "$list_state" '(.prs // [])[] | select($h == "" or .headRefName == $h)
+    out "$(jq -c --arg h "$(value --head -H)" --arg base "$(value --base -B)" --arg s "$list_state" '(.prs // [])[]
+      | select(($h == "" or .headRefName == $h) and ($base == "" or $base == "main")) | . + {baseRefName: "main"}
       | select($s == "all" or (.state | ascii_downcase) == $s)' "$state" | pick . | jq -sc .)"
     ;;
   'pr view') # with --json only, by number, by branch, or of the current branch
@@ -258,7 +260,7 @@ case "$1 $2" in
     [[ $b != -* ]] || b=$(git branch --show-current 2>/dev/null)
     pr=$(jq -c --arg n "$num" --arg b "$b" --arg repo "$repo" '(.prs // [])[]
       | select(if $n == "" then .headRefName == $b else .number == ($n | tonumber) end)
-      | . + {url: "https://github.com/\($repo)/pull/\(.number)",
+      | . + {baseRefName: "main", url: "https://github.com/\($repo)/pull/\(.number)",
              closingIssuesReferences: [(.closes // [])[] | {number: ., url: "https://github.com/\($repo)/issues/\(.)"}]}' "$state")
     [ -n "$pr" ] || [ -n "$num" ] || { echo "no pull requests found for branch \"$b\"" >&2; exit 1; }
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }

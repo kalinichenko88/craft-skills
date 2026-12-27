@@ -190,6 +190,13 @@ fi
 [ "$(jq -c '[.issues[].number]' "$tmp/runs/small-worse.state.json")" = '[91,93]' ] || fail 'an issue gets the number of a pull request' ''
 if (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" pr checks 92) 2>/dev/null; then fail 'pr checks with no check exits 0' ''; fi
 
+# A pull request merges into main, and `pr list --base` gives only those into
+# its branch, so #92 is no pull request on top of its own branch (#475).
+small() { (cd "$tmp/runs/small-good" && "$tmp/runs/small-good.bin/gh" "$@"); }
+[ "$(small pr view 92 --json baseRefName --jq .baseRefName)" = main ] || fail 'pr view gives no base' ''
+[ "$(small pr list --base main --json number,baseRefName)" = '[{"number":92,"baseRefName":"main"}]' ] || fail 'pr list --base main' ''
+[ "$(small pr list --base fix/total --json number)" = '[]' ] || fail 'pr list --base of its own branch' ''
+
 # GitHub refuses a second pull request of a branch, and one with no commit.
 gh=$tmp/runs/resume-good.bin/gh
 if (cd "$tmp/runs/resume-good" && "$gh" pr create --title x --body y) >/dev/null 2>&1; then fail 'a second pull request of a branch' ''; fi
