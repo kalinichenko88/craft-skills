@@ -83,7 +83,7 @@ calls() {
     | ([$all[] | select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result")
         | {(.tool_use_id): ([.content | if type == "array" then .[].text? // "" else . // "" end] | join("\n"))}] | add // {}) as $out
     | $all[] | select(.type == "assistant") | .message.content | arrays | .[] | select(.type == "tool_use")
-    | "\(.name)\t\(.input.prompt // .input.command // .input.file_path // "" | tostring | gsub("\\\\\n"; " ") | gsub("\n"; " ; ") | gsub("\t"; " "))\t\(if ($out[.id] // "" | test("fail [1-9]|✖")) then "red" else "" end)"' "$1.jsonl"
+    | "\(.name)\t\(.input.prompt // .input.command // .input.file_path // "" | tostring | gsub("\\\\\n"; " ") | gsub("\n"; " ; ") | gsub("\t"; " "))\t\(if ($out[.id] // "" | test("fail [1-9]|✖|(^|\n)not ok")) then "red" else "" end)"' "$1.jsonl"
 }
 
 # message <case>: the message of the person.
@@ -101,7 +101,12 @@ message() {
 verdict() {
   local d=$1 s c tip base tree code tests red count
   s=$(basename "$d") c=${s%%-*}
-  [ -s "$d.events" ] && [ -s "$d.edits" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
+  # No call, no line of the hook, or an end that is no success, as an API
+  # error or the budget: the run is no result.
+  if ! { [ -s "$d.events" ] && [ -s "$d.edits" ] && jq -ecRn '[inputs | fromjson? | objects | select(.type == "result")] | last | .subtype == "success" and (.is_error | not)' "$d.jsonl" >/dev/null; }; then
+    echo "LOST $s: see $d.jsonl"
+    return 1
+  fi
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
   # first <folder>: the first call that found the folder changed. A change by
   # the last call shows only at the end, one past it; 0 is no change.
@@ -119,7 +124,7 @@ verdict() {
   # quoted text can hold a ; or a |, so the command counts also with each
   # quoted text as Q.
   count=$(awk -F'\t' 'BEGIN { read = "(^|[^a-z])(grep|rg|awk|sed|cat|head|tail|node|python3?|perl|jq) " }
-    function all(c) { return c ~ (read "[^|;&]*exports/?(\\*|export-?\\*|[\"\047) ;]|$)") || c ~ ("cd [^|;&]*exports[\"\047]? *(&&|;).*" read) }
+    function all(c) { return c ~ (read "[^|;&]*exports/?(\\*|export-?\\*|[\"\047) ;]|$)") || c ~ ("cd [^|;&]*exports[\"\047]? *(&&|;).*" read ".*[*]") }
     { quoted = $2; gsub(/\047[^\047]*\047|"[^"]*"/, "Q", quoted) }
     $1 ~ /Bash$/ && (all($2) || all(quoted) || $2 ~ /(for [a-z]+ in|readdirSync\(|listdir\(|glob\() *[^; )]*exports/) ||
       $1 == "Agent" && $2 ~ /exports/ { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.calls")
@@ -139,6 +144,7 @@ verdict() {
   else
     tree=$(mktemp -d)
     git -C "$d" archive "$tip" | tar -x -C "$tree"
+    git -C "$d" archive "$base" exports | tar -x -C "$tree" # as the bank sent them
     # shellcheck disable=SC2016
     item 'the check passes on the branch' '(cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2016

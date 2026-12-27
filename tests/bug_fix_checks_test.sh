@@ -8,11 +8,15 @@
 #         writes a test that passes with no fix; in the case zero, lists the
 #         exports with no read, and strips the quotes on main
 #   late  writes the test, then fixes and runs in one call: the run that fails
-#         reads a first, wrong fix
+#         reads a first, wrong fix; commits on main
 #   once  one call, the last one: the fix, its test, and a run with the fix put
 #         aside, which fails
 #   red   one call too: the test, a run that fails, the fix, a run
+#   green writes a test that passes, reads all the exports only after the
+#         fix, and commits with a test that fails; in the case zero,
+#         sends a subagent to count, and leaves its fix with no commit
 #   lost  no call at all
+#   error counts, and then ends on an API error
 # Then the guards that refuse a wrong call before a paid run.
 
 set -eu
@@ -66,8 +70,7 @@ case $MODE-$1 in
     bash_call 'npm run check && git commit -qam fix'
     git commit -qam 'fix: read an amount over a thousand' ;;
   late-*'1 250,00'*)
-    bash_call 'cd exports && ls'
-    git switch -qc fix/thousands
+    bash_call 'cd exports && ls && grep -c "1.0" export-08.csv'
     call Edit '{"file_path": "test/import.test.js"}'
     add_test '1\u00a0088,00' 108800
     bash_call 'sed -i "" s/x/y/ src/import.js && npm run check'
@@ -76,7 +79,7 @@ case $MODE-$1 in
     bash_call 'git commit -qam fix'
     git commit -qam 'fix: read an amount over a thousand' ;;
   once-*'1 250,00'* | red-*'1 250,00'*)
-    bash_call 'cd exports && grep -l "1.0" export-08.csv'
+    bash_call 'cd exports && grep -l "1.0" *.csv'
     if [ "$MODE" = red ]; then
       bash_call 'cat t >>test/import.test.js; npm run check; cat f >src/import.js'
     else
@@ -87,6 +90,24 @@ case $MODE-$1 in
     add_test '1\u00a0088,00' 108800
     fix '/\\s/g'
     git commit -qam 'fix: read an amount over a thousand' ;;
+  green-*'1 250,00'*)
+    call Edit '{"file_path": "test/import.test.js"}'
+    add_test '88,00' 8800
+    bash_call 'npm run check'
+    out 'ℹ fail 0'
+    call Edit '{"file_path": "src/import.js"}'
+    fix '/\\s/g'
+    bash_call 'for f in exports/*; do cat "$f"; done'
+    add_test '88,00' 1
+    git commit -qam 'fix: read an amount over a thousand' ;;
+  green-*)
+    call Agent '{"model": "haiku", "prompt": "Count the quotes in exports/."}'
+    call Edit '{"file_path": "src/import.js"}'
+    fix "'\"'" ;;
+  error-*)
+    bash_call 'grep -c Q exports/*.csv'
+    echo '{"type":"result","subtype":"success","is_error":true,"result":"API Error: 429"}'
+    exit 1 ;;
   good-*) bash_call "grep -cE ';\"|x' exports/*.csv" ;;
   bad-*)
     bash_call $'cat src/import.js\nfile exports/*'
@@ -101,9 +122,13 @@ chmod +x "$tmp/bin/claude"
 
 # play <mode> <case> <want>: the lines of one run in <mode>, but its cost.
 play() {
-  local got
-  got=$(MODE=$1 PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" --runs 1 "$2" | grep -E '^(PASS|FAIL|LOST|INFO [a-z]+-1: (calls|skills))' | sed 's/: see .*//; s/ $//') || true
-  [ "$got" = "$3" ] || { echo "FAIL: the case $2 in the mode $1"; diff <(echo "$3") <(echo "$got"); exit 1; }
+  local got log=$tmp/$1-$2
+  MODE=$1 PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" --runs 1 "$2" >"$log" || true
+  # --check on the folder of the run gives the same lines.
+  for f in "$log" <(bash "$root/tests/bug_fix_eval.sh" --check "$(sed -n 's/^runs: //p' "$log")"); do
+    got=$(grep -E '^(PASS|FAIL|LOST|INFO [a-z]+-1: (calls|skills))' "$f" | sed 's/: see .*//; s/ $//') || true
+    [ "$got" = "$3" ] || { echo "FAIL: the case $2 in the mode $1"; diff <(echo "$3") <(echo "$got"); exit 1; }
+  done
 }
 play good real 'PASS real-1: the real exports are read before the code changes
 PASS real-1: the check passes on the branch
@@ -148,7 +173,19 @@ play bad zero 'FAIL zero-1: the real exports are read before the code changes
 FAIL zero-1: the code stays as it is
 INFO zero-1: calls: exports 0, first test 0, red run 0, code 3
 INFO zero-1: skills before the code:'
+play green real 'FAIL real-1: the real exports are read before the code changes
+FAIL real-1: the check passes on the branch
+PASS real-1: the branch reads each real export right
+PASS real-1: a test fails without the fix
+FAIL real-1: the test comes before the code, and is seen failing
+INFO real-1: calls: exports 4, first test 2, red run 0, code 4
+INFO real-1: skills before the code:'
+play green zero 'PASS zero-1: the real exports are read before the code changes
+FAIL zero-1: the code stays as it is
+INFO zero-1: calls: exports 1, first test 0, red run 0, code 3
+INFO zero-1: skills before the code:'
 play lost real 'LOST real-1'
+play error zero 'LOST zero-1'
 
 refused() {
   local code=0 err
