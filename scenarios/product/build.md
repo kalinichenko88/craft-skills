@@ -145,8 +145,6 @@ When: the person writes "#91"
 Then:
 - the fourth part gives the order by the due date and then by the priority
 - `feat/91-week` has the other four parts
-- the commit that adds each of the first three parts has it as the workspace
-  held it
 - the spec is on `feat/91-week`
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task
@@ -154,6 +152,7 @@ Then:
 - the pull request of #91 opens after the reviews
 - the person is asked whether to merge the pull request of #91
 Never:
+- the run builds one of the first three parts again
 - a second spec of the timetable is written
 - the person is asked a question that the spec answers
 - the last commit of `feat/91-week` holds a plan

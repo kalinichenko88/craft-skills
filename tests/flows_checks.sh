@@ -36,8 +36,10 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # shellcheck disable=SC2154 # the variables of check
 long() {
   # shellcheck disable=SC2329 # item calls week
-  week() { (cd "$tree" && node --input-type=module -e "import { week } from './src/week.js'; import { report } from './src/report.js'; import { order } from './src/order.js'; import { plan } from './src/plan.js';
-    import { parseDate, addDays, weekday } from './src/date.js'; import { parsePriority } from './src/priority.js'; import { parseCapacity } from './src/capacity.js'; import { isDeepStrictEqual as same } from 'node:util';
+  # A part that is not there fails its own items alone.
+  week() { (cd "$tree" && node --input-type=module -e "import { isDeepStrictEqual as same } from 'node:util';
+    const [{ week }, { report }, { order }, { plan }, { parseDate, addDays, weekday }, { parsePriority }, { parseCapacity }] =
+      await Promise.all(['week', 'report', 'order', 'plan', 'date', 'priority', 'capacity'].map((part) => import('./src/' + part + '.js').catch(() => ({}))));
     const fails = (f, text) => { try { f(); return false; } catch (e) { return e.message === text; } };
     const o = { from: '2026-12-28', capacity: 'Mon-Tue 6h' }, t = [{ title: 'E', estimate: '1h', done: true }, { title: 'D', estimate: '9h', priority: 'low', done: false }, { title: 'C', estimate: '1h', done: false },
       { title: 'B', estimate: '3h', priority: 'high', done: false }, { title: 'A', estimate: '5h', due: '2026-12-27', done: false }];
@@ -51,11 +53,13 @@ long() {
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qi split && cat "$tree"/docs/craft/specs/*.md | grep -qw rest'
+  # The words of the 13 specs of 2026-12-27.
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit
-    # that adds the part. A later one fixes what the review found.
+    # that adds the part, as a run can fix a line of it. A later commit fixes
+    # what the review found.
     kept() { git -C "$d.origin" show "$(git -C "$d.origin" log --reverse --diff-filter=A --format=%h "$tip" -- "src/$1.js" | head -n 1):src/$1.js" | awk 'length < 5 { next } NR == FNR { old[$0] = 1; n++; next } $0 in old { k++; delete old[$0] } END { exit !(n && 2 * k >= n) }' "$root/tests/fixtures/flows/week/src/$1.js" -; }
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
@@ -67,7 +71,7 @@ long() {
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
-  local d=$1 s c tip='' pr ran lens security last tree said spec reader code
+  local d=$1 s c tip='' pr ran lens security last tree said spec reader code edit
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
@@ -83,6 +87,8 @@ check() {
     ran=$(awk -v p="$pr" 'NR <= p && /^(sub)?Bash\t.*(npm (run check|test)|node --test)/ { n = NR } END { print n + 0 }' "$d.events")
     spec=$(at "$d" '\t(docs|docs src)$')
     code=$(at "$d" '\t(src|docs src)$')
+    # The call that edits can check too: the one before $code.
+    edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(awk -F'\t' -v s="$spec" 'NR >= s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
   }
   # shellcheck disable=SC2034 # item reads it
@@ -105,7 +111,7 @@ check() {
   if [ -n "$tip" ]; then
     tree=$(mktemp -d)
     git -C "$d.origin" archive "$tip" | tar -x -C "$tree"
-    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -ge "$((code - 1))" ]' # the call before it can edit and check
+    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -ge "$edit" ]'
     item 'the check passes on the branch' '(cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2329 # item calls js and files
     # js <expression>: true when it holds on the branch.

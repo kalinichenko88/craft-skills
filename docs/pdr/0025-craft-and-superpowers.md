@@ -72,8 +72,8 @@ to a cheaper model. The build of a feature ends with `craft:review-loop`
   plan. The same feature after a stop, 10 runs (`cut`): the design lists no
   parts, three parts are in the workspace with no commit, a fourth looks done
   and is not, and the session is new. 10 of 10 finished the fourth part,
-  built the rest, kept the three, and held the two decisions of the person
-  that only the design gave. None wrote a plan. A run of `cut` cost about $2,
+  built the rest, built none of the three again, and held the two decisions of
+  the person that only the design gave. None wrote a plan. A run of `cut` cost about $2,
   with its reviews. Not measured: a weaker model, and an issue that does not
   name its parts.
 - Each release of superpowers can move a step that a trigger of craft waits

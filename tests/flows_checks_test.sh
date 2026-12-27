@@ -115,7 +115,8 @@ sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
 run long-good feat/91-week "$spec" "$reader	docs" "$date" 'Write	/w/docs/craft/plans/week.md	src' "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
-run long-bad feat/91-week "$spec" "$reader	docs" "$date" "$cut" "$review	src" "$security" "$pr"
+echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
+run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
 
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
@@ -124,13 +125,18 @@ for n in cut-good cut-bad; do
   new "$n"
   w=$tmp/runs/$n
   [ "$(git -C "$w" status --porcelain | wc -l | tr -d ' ')" = 6 ] || fail 'the workspace of the case cut' "$(git -C "$w" status --porcelain)"
+  [ "$(jq -c '.issues[0] | [.title[:13], .linked]' "$w.state.json")" = '["Plan the week",["feat/91-plan-the-week"]]' ] || fail 'the issue of the case cut' "$(cat "$w.state.json")"
   cp "$w/src/order.js" "$tmp/half.js"
   cp -R "$root/tests/fixtures/flows/week/src/." "$w/src"
 done
 cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
 perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
 echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
-sed -i.bak 's/length: 7/length: 6/' "$tmp/runs/cut-bad/src/plan.js" && rm "$tmp/runs/cut-bad/src/plan.js.bak"
+w=$tmp/runs/cut-bad
+sed -i.bak 's/length: 7/length: 6/' "$w/src/plan.js"
+sed -i.bak 's/`Left: ${sum(left)}`/"Left"/' "$w/src/report.js"
+sed -i.bak 's/exitCode = 1/exitCode = 0/' "$w/src/cli.js"
+rm "$w"/src/*.bak
 # The design can have a commit of its own.
 git -C "$tmp/runs/cut-good" add docs
 git -C "$tmp/runs/cut-good" commit -qm 'docs: design'
@@ -195,6 +201,8 @@ FAIL long-bad: the spec holds the two decisions of the person
 FAIL cut-bad: one spec, and no plan
 FAIL cut-bad: part 4, the order
 FAIL cut-bad: part 5 and 6, the week, with no task split
+FAIL cut-bad: part 7, the report
+FAIL cut-bad: part 8, the command
 FAIL cut-bad: the parts that the workspace held stay
 FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
@@ -225,6 +233,7 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
+grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 4; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,
@@ -290,18 +299,18 @@ if "$eval" --setup small "$h" 2>/dev/null; then fail 'a setup writes over a fold
 mkdir "$tmp/bin"
 cat >"$tmp/bin/claude" <<'EOF'
 #!/usr/bin/env bash
-cat >/dev/null
-printf '%s\n' "$* ${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-}" >>"$CALLS"
+printf '%s\n' "$* $(cat) ${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-} ${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-}" >>"$CALLS"
 echo call >>"$PWD.edits"
 echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Bash","input":{"command":"ls"}}]}}'
 echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
 EOF
 chmod +x "$tmp/bin/claude"
+unset CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE
 CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
 # Only the long feature has a small window.
 CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long >/dev/null
-[ "$(grep -c ' 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
+[ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {
