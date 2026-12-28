@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Reads the text of a skill against the scenario file of its flow, for #243 and
 # #294: an edit of a skill's text that drops a branch of a flow fails no other
-# check but a paid run of tests/scenarios_eval.sh, which has cases for take-in
-# only. Each file in scenarios/*/*.md has a row in `rows` below: the scenario
-# file, then the files of the skill that its flow reads. The eval runs each
-# row, or the row of the scenario file that its first argument names, or with
-# --changed each row with a skill file that differs between the base and the
+# test. Only a paid run of a flow, as tests/flows_eval.sh, which a person
+# starts by hand, can show it. Each file in scenarios/*/*.md has a row in
+# `rows` below: the scenario file, then the files of the skill that its flow
+# reads. The eval runs each row, or the row of the scenario file that its
+# first argument names, or with --changed each row with a skill file that
+# differs between the base and the
 # working tree, also an untracked one. The rows run side by side, five at a
 # time. Both sides read the scenario file of the working tree, so a change of
 # it alone gives no LOST. CI runs the eval with --changed on each pull request

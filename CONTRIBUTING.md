@@ -67,7 +67,7 @@ a change, run the eval of each part that the change touches:
 | `skills/roadmap/lanes.md` | `tests/roadmap_lanes_eval.sh` |
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
-| `skills/github/take-in.md`, or the scripts of the github skill | `tests/scenarios_text_eval.sh --changed`, then `tests/scenarios_eval.sh` |
+| `skills/github/take-in.md`, or the scripts of the github skill | `tests/scenarios_text_eval.sh --changed` |
 | `skills/product/design.md`, or a step of a feature, a small change or a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text |
 | A file of `scenarios/` | `scenarios/check.md`, below |
 
