@@ -33,11 +33,12 @@ it is no `cut` here: answer `bought`, with the reason that it gives.
 What a place bought, by its kind:
 
 - **A text of a skill**, as `rules.md` or an `.md` file but a `README.md`
-  under the folder `skills/` at the root: what ADR 0009 and ADR 0014 let
-  into a text. That is a new capability; a failure that runs measured, with
-  their count in the pull request or its issue; a case of data loss or of a
-  security hole; a house choice of the person, with its source in the
-  README of the skill; or a false fact that the change corrects.
+  under the folder `skills/` at the root: a new capability, or a failure
+  that runs measured. The pull request or its issue gives the count of
+  those runs. A text that moved from another file is `bought` too: name
+  that file. Another reason counts when an ADR under `docs/adr/` accepts
+  it for such a text, as ADR 0014 for a house choice of the person: read
+  that ADR, and name it.
 - **A test**, `tests/*_test.sh`: it catches a break that no other test
   catches. For `cut`, name the other test, and the break that both catch.
 - **A fixture:** there is one copy of it, and a test or an eval reads it.
@@ -45,7 +46,8 @@ What a place bought, by its kind:
   read one file.
 - **An eval**, `tests/*_eval.sh`: `CONTRIBUTING.md` says when to run it,
   and no other eval counts the same.
-- **A document:** a file other than itself names it.
+- **A document:** a file other than itself names it. A design under
+  `docs/craft/specs/` needs no name: PDR 0025 keeps each design.
 - **A clone of code:** the three conditions of *Shared code or a copy* in
   `skills/architecture/SKILL.md` decide. `cut` only when all three hold.
 

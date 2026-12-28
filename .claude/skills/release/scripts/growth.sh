@@ -36,7 +36,9 @@ cd "$(git rev-parse --show-toplevel)"
 # core.quotePath=false keeps a non-ASCII path as it is, not as "\320...", and
 # color.ui=false keeps the colours of a person's configuration out.
 # ponytail: a path with a quote, a backslash, a tab or a newline still comes
-# out quoted, and counts under that name; -z and NUL records if one turns up.
+# out quoted, and counts under that name. In the names, where git grep gives
+# a path as it is, one with a tab or a newline is lost. -z and NUL records
+# in each part if one turns up.
 # ponytail: a move is not followed, so a moved file counts as new lines, and
 # as a new copy or a new document with no name: 2 of the 38 release windows
 # up to 2026-12-28 moved a file, one each; -M and a map of the moves if a
@@ -236,7 +238,7 @@ names() {
       printf "\n"
     }
 
-    print "\n== documents with no name: files under docs/ whose file name no other tracked file holds"
+    print "\n== documents with no name: files under docs/ but docs/craft/specs/, whose file name no other tracked file holds"
     for (p in doc) if (lone("new", p)) {
       lonely++; lonebytes += docsize["new", p]; folder[dir(p) "/"]++
       if (!((("old", p) in docsize) && lone("old", p))) late[p] = 1

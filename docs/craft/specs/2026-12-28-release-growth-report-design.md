@@ -24,15 +24,14 @@ misses 480 KB of copied files inside growth that looks fair.
   runs by hand with any ref too, as `growth.sh v2.0.0`.
 - One reader on Opus says for each place that grew what the growth bought,
   or what to remove and why. It judges by five rules:
-  - a text of a skill: what ADR 0009 and ADR 0014 let into a text;
+  - a text of a skill: a new capability, or a measured failure;
   - a test: it catches a break that no other test catches;
   - a fixture: one copy, and a test reads it;
-  - an eval: `CONTRIBUTING.md` says when to run it, and no other eval
-    counts the same;
+  - an eval: its question is still open;
   - a document: a file names it.
 - The report and the verdict come at step 3 of `/release`, where the person
   already says yes to the level. They add no stop and stop no release.
-- A finding that the tree bears out becomes a `debt` issue, at most three a
+- A finding that the tree bears out becomes an issue, at most three a
   release.
 - The reader is tried first, on `v2.14.0..HEAD`. When the tree bears out
   none of its findings, or it faults fair growth, the reader is not built,
@@ -85,12 +84,13 @@ misses 480 KB of copied files inside growth that looks fair.
   answers `bought`, with the reason that the `## Review` gives. In the
   trial, the reader asked to cut the equal files of the samples of the
   judge, which the review of the pull request that added them had declined.
-- An eval is `bought` while `CONTRIBUTING.md` says when to run it and no
-  other eval counts the same. The tree holds no sign of a closed question:
-  each of the 28 evals has such a line.
-- A text of a skill is `bought` by what ADR 0009 and ADR 0014 let into a
-  text: also a house choice of the person, a corrected false fact, and a
-  case of data loss or of a security hole.
+- The question of an eval is open while `CONTRIBUTING.md` says when to run
+  it and no other eval counts the same. The reader cannot search the
+  issues: it reads only an issue whose number it has.
+- A text of a skill is also `bought` when it moved from another file, and
+  by a reason that an ADR accepts for such a text, as ADR 0014 for a house
+  choice of the person. The lens does not repeat the ADRs: the reader
+  reads the one that it names.
 - A clone of code is `cut` only when the three conditions of *Shared code
   or a copy* in `craft:architecture` hold, and the window added its lines.
 - A place can get two answers, each for a part: a folder of fixtures can
@@ -101,9 +101,8 @@ misses 480 KB of copied files inside growth that looks fair.
 - A design under `docs/craft/specs/` is no document with no name: PDR 0025
   keeps each design, and `skills/product/design.md` asks no file to name
   it. The script leaves that folder out, so the count holds only what can
-  be waste.
-- `filing.md` of `craft:github` gives the label of each issue: `debt` for a
-  copy or a redundant test, and its own rule for another kind.
+  be waste, and the lens says the same for a design among the ten places.
+- `filing.md` of `craft:github` gives the label of each issue.
 - The `Verdict:` line of the reader counts each answer. The step shows the
   counts after the answers that the tree did not bear out are dropped.
 - A move is not followed: a moved file counts as new. 2 of the 38 release

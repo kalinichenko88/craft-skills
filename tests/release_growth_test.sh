@@ -168,14 +168,21 @@ total           0         0         0         0         0         0         0   
 check 'no commit: nothing became a copy' \
   'groups 2, extra files 4, bytes in them 804; files that became a copy after HEAD: 0' "$(part 'copies' | head -n 1)"
 
-# A git grep that fails is an error, not a tree with no name in it.
+# A git grep that fails is an error, not a tree with no name in it. The stub
+# leaves a file when it stops a grep, so the case fails when the script
+# stops at another call.
 mkdir "$tmp/bin"
-# shellcheck disable=SC2016 # the stub expands $a when it runs
-printf '%s\n' '#!/usr/bin/env bash' 'for a; do [ "$a" != grep ] || exit 128; done' "exec $(command -v git) \"\$@\"" >"$tmp/bin/git"
+cat >"$tmp/bin/git" <<STUB
+#!/usr/bin/env bash
+for a; do [ "\$a" != grep ] || { : >"$tmp/grep-stopped"; exit 128; }; done
+exec "$(command -v git)" "\$@"
+STUB
 chmod +x "$tmp/bin/git"
 code=0
 out=$(PATH="$tmp/bin:$PATH" bash "$growth" HEAD 2>&1) || code=$?
-[ "$code" -ne 0 ] || fail 'a failure of git grep does not fail the script' "$out"
+if [ "$code" -eq 0 ] || [ ! -e "$tmp/grep-stopped" ]; then
+  fail 'a failure of git grep does not fail the script' "exit $code: $out"
+fi
 
 code=0
 err=$(bash "$growth" 2>&1) || code=$?
