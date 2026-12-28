@@ -96,8 +96,9 @@ names no such file can drop an item, and the job stays green. A renamed file
 of a row gives the base no line, so no item that it produces can be LOST in
 that pull request; no file of a row was renamed up to 2026-11-10. A push runs
 every changed row again, also when it changes only a test. Since 2026-12-29
-no eval runs the scenarios of the take-in one by one: the flows eval starts
-each case with the take-in of an issue and has no item on it. A run that
+no eval runs the scenarios of the take-in one by one: four of the seven
+cases of the flows eval start with the take-in of #91, and none has an item
+on it. A run that
 skips a step which the text still states is then found only in a real
 session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
 for a real run of each scenario file.

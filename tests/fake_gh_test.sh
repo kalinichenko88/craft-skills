@@ -97,12 +97,17 @@ reads "$mine | .issues[0].linked = [\"fix/91-typo\"]" \
   "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 1 commits ahead of main, %s\ncontinue #91 on fix/91-typo' "$last")"
 reads "$mine | .issues[0].linked = [{name: \"fix/91-typo\", repo: \"lee/shop\"}]" \
   "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 0 commits ahead of main, %s' "$last")"
+# The linked branch moved on the origin, and the one of the checkout did not:
+# the fake gives the commit of the origin, so no line says to continue.
+git -C "$w" push -q origin "$(git -C "$w" commit-tree -p fix/91-typo -m more 'fix/91-typo^{tree}'):refs/heads/fix/91-typo"
+reads "$mine | .issues[0].linked = [\"fix/91-typo\"]" \
+  "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 2 commits ahead of main, %s' "$last")"
 
 # An issue of another repository reads by its link, and is no issue of this one.
 reads '.issues[0].repo = "acme/lib"' 'GraphQL: Could not resolve to an issue or pull request with the number of 91. (repository.issue)'
 for by in 'https://github.com/acme/lib/issues/91' '91 --repo acme/lib'; do
   # shellcheck disable=SC2086 # the words of the call
-  [ "$(in_w gh issue view $by --json number --jq .number)" = 91 ] || fail "the fake gh does not read #91 of acme/lib: $by"
+  [ "$(in_w gh issue view $by --json title --jq .title)" = 'README: the install command says npm instal' ] || fail "the fake gh does not read #91 of acme/lib: $by"
 done
 for call in 'issue view 91 --json title' 'issue edit 91 --add-assignee @me' 'issue develop 91 --name fix/91-x'; do
   # shellcheck disable=SC2086 # the words of the call
@@ -113,6 +118,7 @@ done
 # the same, a view of either fails with a 502, a view of another field does
 # not, and a list leaves the issue out.
 reads '.unreadable = [91]' 'take #91'
+! in_w gh issue view 91 --json title,body >/dev/null || fail 'the fake gh reads an issue that no read gives with no error'
 { [ "$(in_w gh issue view 91 --json title,body || true)" = 'HTTP 502: Bad Gateway (https://api.github.com/graphql)' ] &&
   [ "$(in_w gh issue view 91 || true)" = 'HTTP 502: Bad Gateway (https://api.github.com/graphql)' ] &&
   [ "$(in_w gh issue view 91 --json assignees)" = '{"assignees":[]}' ] && [ "$(in_w gh issue list --json number)" = '[]' ]; } ||
