@@ -22,25 +22,28 @@
   `gh api`, 13 of them with GraphQL on GitHub's own schema."
 - 2026-12-28 #185: Rests on. Was:
   "https://docs.gitlab.com/user/project/issues/related_issues/".
+- 2026-12-28 #185: Rests on. Was: "Atlassian's `acli` covers Jira and
+  admin."
 - 2026-12-28 #185: Options considered. Was: "about 1,900 lines copied".
 
 ## Decision
 
 We will reach the tracker and the forge only through GitHub. On GitLab or
 Bitbucket, the skills that read any git repository work, and the github and
-roadmap skills skip their steps and say so. A project on another host takes
-those steps from a skill outside craft: craft adds no host. #185 waits in
-Later with its plan.
+roadmap skills skip their steps and say so. craft adds no host: a project on
+another host takes the steps of the github skill from a skill outside craft.
+#185 waits in Later with its plan.
 
 ## Rests on
 
 - No other person asked for craft on another host. On 2026-12-28, #185 has
   41 comments, all by the author, and 0 reactions.
 - A skill outside craft can do the steps of the github skill on another
-  host, with no change in craft. The author checked it on 2026-12-28.
+  host, with craft as it is. The author checked it on 2026-12-28. The
+  source of that check is not public.
 - A GitLab copy of the github skill is about 2,600 lines. It would follow
   about 5 commits a week: 38 of the 195 commits from 2026-11-03 to the merge
-  of #650 touched `skills/github/`. 43 lines of the skills call `gh api`, 17
+  of #650 touched `skills/github/`. 43 lines of the skills call `gh api`, 18
   of them with GraphQL on GitHub's own schema.
 - Its tests need payloads recorded from a real GitLab project (I-7, and
   *The input comes from the source* in `craft:bug-fix`). No such project exists.
@@ -48,13 +51,14 @@ Later with its plan.
   Premium and Ultimate tiers only:
   https://docs.gitlab.com/user/work_items/linked_items/
 - Bitbucket has no official CLI like `gh` or `glab`: Atlassian's `acli`
-  covers Jira and admin.
+  has command groups as `jira`, `confluence` and `admin`, and none for
+  Bitbucket.
   https://developer.atlassian.com/cloud/acli/reference/commands/
 
 ## Revisit when
 
-An issue or a comment from another person asks for the plugin on GitLab or
-Bitbucket.
+An issue or a comment from another person asks for the plugin on a forge or
+a tracker other than GitHub.
 
 ## Options considered
 
@@ -66,8 +70,9 @@ Bitbucket.
   real source to record them from.
 - Close #185: a later request would start from nothing.
 - Revisit also when a project of the author is on another host, the
-  condition until 2026-12-28: a skill outside craft serves such a project,
-  so it is no reason to add a host to craft.
+  condition until 2026-12-28: a skill outside craft does the steps of the
+  github skill for such a project, so it is no reason to add a host to
+  craft.
 - Describe the steps that a skill for another host replaces, as a contract
   that craft keeps: an ADR, a document, and a limit on each later change of
   the github skill. No other person asked for it.
@@ -83,6 +88,6 @@ Bitbucket.
   organization or enterprise, so only a rule of the plugin reaches all the
   repositories; the rule adds no host.
 - 2026-12-28 #185: the author checked the condition to revisit, and the
-  decision stays. The two pages cited above still say the same: GitLab has
-  its blocking links in the Premium and Ultimate tiers only, and `acli` has
-  no command for Bitbucket.
+  decision stays. On that day, GitLab's page has its blocking links in the
+  Premium and Ultimate tiers only, and the page of `acli` has no command
+  for Bitbucket.
