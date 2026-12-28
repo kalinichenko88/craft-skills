@@ -3,6 +3,10 @@
 - Status: accepted
 - Date: 2026-11-02
 
+## Updates
+
+- 2026-12-28 #502: Consequences. Added the other plugins that hold the name, and the check of the name on that day.
+
 ## Context
 
 The plugin had the name of its author, so every skill call read
@@ -43,7 +47,12 @@ Good: the prefix is short, and it says what the plugin does. `rules.md` gets
 
 Bad: every install moves by hand, by
 [the guide](../migrating-from-kalinichenko.md). An open branch or an issue
-written before the rename can bring the old prefix back.
+written before the rename can bring the old prefix back. Other plugins hold
+the same name: on 2026-12-28, 12 other plugin manifests on GitHub had it,
+and the Claude plugin directory held it for a connector of another owner,
+so a submission there needs another name. The person checked the name that
+day and kept it, since the directory does not take craft's hooks and
+scripts with any name (PDR 0021).
 
 ## Invariants
 

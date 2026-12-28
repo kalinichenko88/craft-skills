@@ -7,6 +7,7 @@
 ## Updates
 
 - 2026-12-28 #336: Decision. Was: "When both are live, the repository's homepage points to the page, and craft goes to the Claude plugin directory and to awesome-claude-code."
+- 2026-12-28 #641: Rests on. Was: "Scenario pictures exist for 2 of the 12 skills".
 
 ## Decision
 
@@ -35,7 +36,7 @@ holds for a connector of another owner.
 - A site of its own is a second copy of a text that changes often: from
   2026-10-06 to 2026-12-05, `README.md` changed in 69 commits (PDR 0019)
   and `skills/*/README.md` in 86, by `git log`.
-- Scenario pictures exist for 2 of the 12 skills, 9 files in `docs/github/`
+- Scenario pictures exist for 2 of the 13 skills, 9 files in `docs/github/`
   and `docs/roadmap/`; a site that shows each skill with pictures needs about
   30 to 50 more.
 - The blog already has a projects section of 4 pages that lists the related
@@ -48,11 +49,14 @@ holds for a connector of another owner.
   its Validate read `main` at `b2a3dbb` and gave 4 blocking findings that do
   not depend on the name: it takes command hooks, scripts, manifest fields
   outside its lists and a plugin that it cannot read completely only from a
-  Verified organization (#336). craft gives its rules through 6 command
-  hooks, and `hooks/` and `skills/` hold 28 scripts. The person chose the
-  same day to keep both, as what sets craft apart, and to put the directory
-  off. A request for the Verified status "needs a paid plan and a proven
-  domain, and a person at Anthropic decides it"
+  Verified organization (#336). On that day the public checklist
+  (https://claude.com/docs/plugins/pre-submission-checklist.md) did not
+  give this rule: only Validate shows it. `hooks/hooks.json` has 6 command
+  hooks, 4 of which give craft's rules to each session and subagent, and
+  `hooks/` and `skills/` hold 28 scripts. The person chose the same day to
+  keep both, as what sets craft apart, and to put the directory off. A
+  request for the Verified status "needs a paid plan and a proven domain,
+  and a person at Anthropic decides it"
   (https://claude.com/docs/directory/publish.md).
 - A new name opens no channel while the directory is closed. The same
   Validate said that `craft` is the name of a connector in the directory,
@@ -67,8 +71,9 @@ visitors to the repository by its traffic referrers, or people other than
 the author open 5 issues.
 
 For the Claude plugin directory and the name `craft`: the organization is
-Verified, or the directory takes command hooks and scripts from any
-organization. A submission then needs another name of the plugin.
+Verified, or a new run of Validate on `main` gives no blocking finding. A
+submission then needs another name of the plugin, and a fix or an appeal
+for each other finding that the scan refuses (#336).
 
 ## Options considered
 
@@ -88,8 +93,9 @@ organization. A submission then needs another name of the plugin.
   product.
 - A new name of the plugin and the repository in the release that drops
   superpowers (#502): 93 files in the first rename (#220), a rerun of the
-  evals that name the prefix and a move by hand in ZCode, for a directory
-  that stays closed.
+  evals that name the prefix, and a move by hand in each host that does
+  not read a `renames` map and in each file of a user that holds the
+  prefix, for a directory that stays closed.
 
 ## Links
 
