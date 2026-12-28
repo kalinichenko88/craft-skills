@@ -109,6 +109,17 @@ misses 480 KB of copied files inside growth that looks fair.
 - A move is not followed: a moved file counts as new. 2 of the 38 release
   windows up to 2026-12-28 moved a file, one each, so the header of the
   script names the limit, and what to do when a release moves a folder.
+- The ref must be a commit that `HEAD` holds: the commits come from the ref
+  to `HEAD`, and the places and the texts from the two trees. For another
+  ref the script exits with 2.
+- An old file that got an equal new file is no file that became a copy: the
+  new file is. So the place of the new file gets the `after` line.
+- The reader runs at each release. 0 of the 38 release windows up to
+  2026-12-28 have no place with a net gain, so a condition for the call
+  would skip nothing.
+- A copy of a fixture is `bought` when what reads it cannot read the other
+  file. A clone of code is no `cut` when a rule of `docs/ARCHITECTURE.md`
+  asks for the copy, as its pattern for the functions of a script.
 - This design is in `docs/craft/specs/`, the place that PDR 0025 gives. It
   is the first file there, so `docs/ARCHITECTURE.md` gets the folder.
 

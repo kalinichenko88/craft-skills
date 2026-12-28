@@ -26,6 +26,8 @@ The rest of the report is context: judge nothing else in it.
 For each place, read its change, `git diff <ref>..HEAD -- <place>`, and
 what uses it: `git grep` for its name. A subject of
 `git log <ref>..HEAD -- <place>` ends with the number of its pull request.
+For a document that lost its name, `git log -S<its file name> <ref>..HEAD`
+gives the commit that took the name away.
 The description of that pull request, and the issue that it closes, say why
 the change came. When the `## Review` of that description declined a cut,
 it is no `cut` here: answer `bought`, with the reason that it gives.
@@ -40,15 +42,16 @@ What a place bought, by its kind:
   that moved from another file is `bought` too: name that file.
 - **A test**, `tests/*_test.sh`: it catches a break that no other test
   catches. For `cut`, name the other test, and the break that both catch.
-- **A fixture:** there is one copy of it, and a test or an eval reads it.
-  For `cut` of a copy, name what reads each copy, and show that they can
-  read one file.
+- **A fixture:** a test or an eval reads it. A copy of it is `bought` when
+  what reads it cannot read the other file: say why. For `cut` of a copy,
+  name what reads each copy, and show that they can read one file.
 - **An eval**, `tests/*_eval.sh`: `CONTRIBUTING.md` says when to run it,
   and no other eval counts the same.
 - **A document:** a file other than itself names it. A design under
   `docs/craft/specs/` needs no name: PDR 0025 keeps each design.
-- **A clone of code:** the three conditions of *Shared code or a copy* in
-  `skills/architecture/SKILL.md` decide. `cut` only when all three hold.
+- **A clone of code:** `cut` only when no rule of `docs/ARCHITECTURE.md`
+  asks for the copy, and all three conditions of *Shared code or a copy* in
+  `skills/architecture/SKILL.md` hold.
 
 Give one answer for a place, or two when only a part of it is waste, each
 with its part:

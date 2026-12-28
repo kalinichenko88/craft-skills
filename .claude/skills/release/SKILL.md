@@ -53,22 +53,20 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    both.
 
    Then read what the repository gained. It has no limit, and it stops no
-   release. `$report` is a new file in the scratchpad:
+   release: when a part of it fails, say which, and go on with what is left.
+   `$report` is a new file in the scratchpad:
 
    ```sh
    bash .claude/skills/release/scripts/growth.sh "$last" >"$report"
    ```
 
-   When it fails, give its error, and go on to the yes with no report. Else
-   add the clones of code:
+   With no report, go on to the yes. Else add the clones of code:
 
    ```sh
-   { echo; echo '== clones of 15 lines or more, on the whole tree'; bash skills/debt/scripts/clones.sh .; } >>"$report"
+   { echo; bash skills/debt/scripts/clones.sh .; } >>"$report"
    ```
 
-   When that fails, the report has no clones: say so. When the report gives
-   a place that gained lines, or a line that starts with `after`, send one
-   `Agent` call with `model: "opus"` and this prompt:
+   Then send one `Agent` call with `model: "opus"` and this prompt:
 
    ```
    Read .claude/skills/release/growth-lens.md and do what it says.

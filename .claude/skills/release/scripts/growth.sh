@@ -10,12 +10,14 @@
 #     tracked file holds, but the designs of docs/craft/specs/, which PDR
 #     0025 keeps.
 # The last two read the whole tree, and say which files came after the ref:
-# those that are so at HEAD and were not so at the ref. The script judges
-# nothing: no number here is a limit, and it exits with 0 whatever it finds.
+# those that are so at HEAD and were not so at the ref, and of the copies
+# only a file that the commits added or changed. The script judges nothing:
+# no number here is a limit, and it exits with 0 whatever it finds.
 #
 #   growth.sh <ref>
 #
-# <ref> is a tag or a commit, as v2.14.0. The script reads the two commits
+# <ref> is a tag or a commit that HEAD holds, as v2.14.0: for another ref
+# the script exits with 2. The script reads the two commits
 # through git, not the working tree, so it runs from any directory of a
 # checkout. The kinds: text is rules.md and each .md under skills/ but a
 # README.md; scripts is the rest of skills/ and hooks/; tests and fixtures
@@ -53,6 +55,12 @@ from=$(g rev-parse --verify -q --end-of-options "$1^{commit}") || {
   exit 2
 }
 head=$(g rev-parse --verify 'HEAD^{commit}')
+# The commits come from the ref to HEAD, and the trees are the two ends: they
+# give one window only when HEAD holds the ref.
+g merge-base --is-ancestor "$from" "$head" || {
+  echo "${0##*/}: $1 is no ancestor of HEAD" >&2
+  exit 2
+}
 old=$(g ls-tree -r -l "$from")
 new=$(g ls-tree -r -l "$head")
 
@@ -225,7 +233,10 @@ names() {
     }
     for (k in blob) {
       split(k, at, SUBSEP)
-      if (at[1] == "new" && copy("new", at[2]) && !copy("old", at[2])) { came[place(at[2])]++; became++ }
+      p = at[2]
+      if (at[1] != "new" || !copy("new", p) || copy("old", p)) continue
+      # An old file with a new twin did not change: the twin came, not it.
+      if (!((("old", p) in blob) && blob["old", p] == blob["new", p])) { came[place(p)]++; became++ }
     }
     printf "groups %d, extra files %d, bytes in them %d; files that became a copy after %s: %d\n", groups, extra, bytes, ref, became
     while ((k = top(came, told)) != "") { told[k] = 1; printf "after %s: %d in %s\n", ref, came[k], k }
