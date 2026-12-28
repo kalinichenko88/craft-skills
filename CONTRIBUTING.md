@@ -163,6 +163,6 @@ section as its notes.
 Before the yes on the level, `/release` shows what the repository gained
 since the last tag, and one reader says for each place what the growth
 bought. No number is a limit, and the report stops no release: a part to
-remove becomes an issue with the label `debt`. The header of
+remove becomes an issue. The header of
 `.claude/skills/release/scripts/growth.sh` says what the report counts, and
 how to run it by hand for a longer window.

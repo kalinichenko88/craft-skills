@@ -7,7 +7,8 @@
 #   - the text of each skill that changed, in bytes, with the new skills apart;
 #   - copies: tracked files with the same content, above 200 bytes;
 #   - documents with no name: files under docs/ whose file name no other
-#     tracked file holds.
+#     tracked file holds, but the designs of docs/craft/specs/, which PDR
+#     0025 keeps.
 # The last two read the whole tree, and say which files came after the ref:
 # those that are so at HEAD and were not so at the ref. The script judges
 # nothing: no number here is a limit, and it exits with 0 whatever it finds.
@@ -36,6 +37,13 @@ cd "$(git rev-parse --show-toplevel)"
 # color.ui=false keeps the colours of a person's configuration out.
 # ponytail: a path with a quote, a backslash, a tab or a newline still comes
 # out quoted, and counts under that name; -z and NUL records if one turns up.
+# ponytail: a move is not followed, so a moved file counts as new lines, and
+# as a new copy or a new document with no name: 2 of the 38 release windows
+# up to 2026-12-28 moved a file, one each; -M and a map of the moves if a
+# release moves a folder.
+# ponytail: a document is named by its file name alone, so two documents with
+# one file name count as one name, and a longer name that ends with it counts
+# too; the path from the root if such a document hides.
 g() { git -c core.quotePath=false -c color.ui=false "$@"; }
 # One SHA for each end: a fetch during the run moves a name.
 from=$(g rev-parse --verify -q --end-of-options "$1^{commit}") || {
@@ -47,11 +55,14 @@ old=$(g ls-tree -r -l "$from")
 new=$(g ls-tree -r -l "$head")
 
 # names <commit> <its tree>: each place in the commit that holds the file name
-# of a file under docs/, as <commit>:<path>:<name>. One call for all the names.
+# of a file under docs/, as <commit>:<path>, a tab and the name. One call for
+# all the names. git grep exits with 1 when no name is there: that is no error.
 names() {
   local list
   list=$(awk -F'\t' '$2 ~ /^docs\// { sub(/.*\//, "", $2); print $2 }' <<<"$2" | LC_ALL=C sort -u)
-  [ -z "$list" ] || g grep -I -o -F -f - "$1" -- . <<<"$list" || true
+  [ -z "$list" ] ||
+    g grep --no-color --no-line-number --no-column -z -I -o -F -f - "$1" -- . <<<"$list" | tr '\0' '\t' ||
+    [ $? -eq 1 ]
 }
 
 {
@@ -120,7 +131,7 @@ names() {
     split(meta, m, " ")
     if (m[2] != "blob" || m[1] == "120000") return
     if (kind(p) == "text") text[s, skill(p)] += m[4]
-    if (p ~ /^docs\//) {
+    if (p ~ /^docs\// && p !~ /^docs\/craft\/specs\//) {
       docsize[s, p] = m[4]
       if (s == "new") doc[p] = 1
     }
@@ -158,12 +169,11 @@ names() {
   }
   part == "diff" { if (NF == 3 && $1 != "-") grew[place($3)] += $1 - $2; next }
   part == "old" || part == "new" { if (NF == 2) leaf(part, $1, $2); next }
-  {
-    # <commit>:<path>:<name>; the path can hold a colon, the name cannot.
-    s = substr(part, 7); name = $0; sub(/.*:/, "", name)
-    p = substr($0, length(sha) + 2, length($0) - length(sha) - length(name) - 2)
-    if ((s, name, p) in seen) next
-    seen[s, name, p] = 1; holders[s, name]++; sole[s, name] = p
+  NF == 2 {
+    # <commit>:<path>, a tab and the name.
+    s = substr(part, 7); p = substr($1, length(sha) + 2)
+    if ((s, $2, p) in seen) next
+    seen[s, $2, p] = 1; holders[s, $2]++; sole[s, $2] = p
   }
   END {
     printf "Growth %s..HEAD at %s, %d commits\n", ref, substr(sha, 1, 7), all

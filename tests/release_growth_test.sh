@@ -4,19 +4,25 @@
 # fixtures, a breaking fix that makes a fixture equal to three older ones, a
 # docs commit that takes the last name of a document away, a subject with no
 # type, and a refactor that removes lines. The tree holds equal files of 200
-# bytes and of 201, a document that only its own text names, a binary file,
-# and paths with a colon and with a non-ASCII name. The script runs from a
-# folder below the root, with a changed and an untracked file in the working
-# tree, which it must not read. Then a wrong call, a ref that is no commit,
-# and a ref with no commit after it.
+# bytes and of 201, a document that only its own text names, a design that
+# no file names, a binary file, and paths with a colon, in a folder and in a
+# file name, and with a non-ASCII name. The script runs from a folder below
+# the root, with a changed and an untracked file in the working tree, which
+# it must not read, and with a person's colours and grep settings. Then a
+# git whose grep fails, a wrong call, a ref that is no commit, and a ref
+# with no commit after it.
 
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-# A person's color.ui=always must not reach what the script reads from git; it
-# goes after any configuration the environment already gives git.
+# A person's colours and grep settings must not reach what the script reads
+# from git; they go after any configuration the environment already gives git.
 n=${GIT_CONFIG_COUNT:-0}
-export "GIT_CONFIG_KEY_$n=color.ui" "GIT_CONFIG_VALUE_$n=always" GIT_CONFIG_COUNT=$((n + 1))
+for pair in color.ui=always color.grep=always grep.lineNumber=true grep.column=true; do
+  export "GIT_CONFIG_KEY_$n=${pair%%=*}" "GIT_CONFIG_VALUE_$n=${pair#*=}"
+  n=$((n + 1))
+done
+export GIT_CONFIG_COUNT=$n
 growth=$root/.claude/skills/release/scripts/growth.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -40,9 +46,13 @@ git -C "$repo" init -q -b main
 git -C "$repo" config user.name test
 git -C "$repo" config user.email test@example.com
 git -C "$repo" config core.quotePath true
+# A person's signing must not run here: its agent can be locked.
+git -C "$repo" config commit.gpgsign false
+git -C "$repo" config tag.gpgSign false
 cd "$repo"
 
-mkdir -p skills/a/scripts hooks tests/fixtures/a docs/plans
+mkdir -p skills/a/scripts hooks tests/fixtures/a docs/plans docs/craft/specs
+seq 2 >docs/craft/specs/2026-01-01-a-design.md
 seq 3 >rules.md
 seq 4 >skills/a/SKILL.md
 seq 2 >skills/a/README.md
@@ -77,7 +87,8 @@ seq 2 >scenarios/a/flow.md
 big X 201 >tests/fixtures/a/three.json
 commit 'fix(a)!: correct a'
 
-echo 'and guide.md' >README.md
+echo 'and guide.md and c:d.md' >README.md
+seq 2 >'docs/c:d.md'
 seq 3 >docs/new-plan.md
 seq 2 >docs/named.md
 echo 'and named.md and pic.bin' >>docs/guide.md
@@ -106,21 +117,21 @@ check 'the net lines, by type and kind' \
 feat            1         7         0         3         2         0         0         0
 fix             1         1         0         3         0         2         0         0
 refactor        1         0        -5        -2         0         0         0         0
-docs            1         0         0         0         0         0         9         1
+docs            1         0         0         0         0         0        11         1
 other           1         0         0         0         0         0         0         1
-total           5         8        -5         4         2         2         9         2' "$(part 'net lines')"
+total           5         8        -5         4         2         2        11         2' "$(part 'net lines')"
 check 'the ten places, a fixture folder as one, and the rest' \
   '      +5  skills/b/SKILL.md
       +4  docs/a:b/colon.md
       +3  docs/new-plan.md
       +3  tests/a_test.sh
+      +2  docs/c:d.md
       +2  docs/named.md
       +2  scenarios/a/flow.md
       +2  skills/b/side.md
       +2  tests/fixtures/b/
       +1  Makefile
-      +1  docs/guide.md
-and 3 more places with +3' "$(part 'the places')"
+and 4 more places with +4' "$(part 'the places')"
 check 'the text of the skills: a README is no text, and rules.md did not change' \
   'a                              8 ->      10  (+2)
 b                            new ->      14
@@ -131,7 +142,7 @@ after v1: 2 in tests/fixtures/b/
 after v1: 1 in tests/fixtures/a/
      603 extra bytes, 4 equal files: tests/fixtures/a/four.json tests/fixtures/a/one.json tests/fixtures/a/three.json and 1 more
      201 extra bytes, 2 equal files: tests/fixtures/b/x/copy.json tests/fixtures/b/y/copy.json' "$(part 'copies')"
-check 'the documents with no name: one lost its name, one is new, one names itself' \
+check 'the documents with no name: one lost its name, one is new, one names itself, a name with a colon is found, and a design is kept' \
   'files 4, bytes 26; files that became one after v1: 2
 after v1: docs/kept.md
 after v1: docs/new-plan.md
@@ -156,6 +167,15 @@ check 'no commit: the table has only its total' \
 total           0         0         0         0         0         0         0         0' "$(part 'net lines')"
 check 'no commit: nothing became a copy' \
   'groups 2, extra files 4, bytes in them 804; files that became a copy after HEAD: 0' "$(part 'copies' | head -n 1)"
+
+# A git grep that fails is an error, not a tree with no name in it.
+mkdir "$tmp/bin"
+# shellcheck disable=SC2016 # the stub expands $a when it runs
+printf '%s\n' '#!/usr/bin/env bash' 'for a; do [ "$a" != grep ] || exit 128; done' "exec $(command -v git) \"\$@\"" >"$tmp/bin/git"
+chmod +x "$tmp/bin/git"
+code=0
+out=$(PATH="$tmp/bin:$PATH" bash "$growth" HEAD 2>&1) || code=$?
+[ "$code" -ne 0 ] || fail 'a failure of git grep does not fail the script' "$out"
 
 code=0
 err=$(bash "$growth" 2>&1) || code=$?

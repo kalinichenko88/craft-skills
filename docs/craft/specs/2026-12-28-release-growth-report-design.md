@@ -24,10 +24,11 @@ misses 480 KB of copied files inside growth that looks fair.
   runs by hand with any ref too, as `growth.sh v2.0.0`.
 - One reader on Opus says for each place that grew what the growth bought,
   or what to remove and why. It judges by five rules:
-  - a text of a skill: a new capability, or a measured failure;
+  - a text of a skill: what ADR 0009 and ADR 0014 let into a text;
   - a test: it catches a break that no other test catches;
   - a fixture: one copy, and a test reads it;
-  - an eval: its question is still open;
+  - an eval: `CONTRIBUTING.md` says when to run it, and no other eval
+    counts the same;
   - a document: a file names it.
 - The report and the verdict come at step 3 of `/release`, where the person
   already says yes to the level. They add no stop and stop no release.
@@ -79,8 +80,17 @@ misses 480 KB of copied files inside growth that looks fair.
   pull request of a commit, whose number ends the subject, and its issue
   hold the runs of a measured failure.
 - A copy is `cut` only when the reader names what reads each copy, and
-  shows that they can read one file. The question of an eval is open while
-  an open issue names the eval or `CONTRIBUTING.md` says when to run it.
+  shows that they can read one file.
+- A cut that the review of a pull request declined is no `cut`: the reader
+  answers `bought`, with the reason that the `## Review` gives. In the
+  trial, the reader asked to cut the equal files of the samples of the
+  judge, which the review of the pull request that added them had declined.
+- An eval is `bought` while `CONTRIBUTING.md` says when to run it and no
+  other eval counts the same. The tree holds no sign of a closed question:
+  each of the 28 evals has such a line.
+- A text of a skill is `bought` by what ADR 0009 and ADR 0014 let into a
+  text: also a house choice of the person, a corrected false fact, and a
+  case of data loss or of a security hole.
 - A clone of code is `cut` only when the three conditions of *Shared code
   or a copy* in `craft:architecture` hold, and the window added its lines.
 - A place can get two answers, each for a part: a folder of fixtures can
@@ -88,8 +98,17 @@ misses 480 KB of copied files inside growth that looks fair.
 - The trial is one run, with a lens written before it. A lens that changes
   after the run is tried once more on `v2.13.0..v2.14.0`, a window that it
   did not see.
-- No folder is an exception for a document with no name. The header of
-  `growth.sh` names this design.
+- A design under `docs/craft/specs/` is no document with no name: PDR 0025
+  keeps each design, and `skills/product/design.md` asks no file to name
+  it. The script leaves that folder out, so the count holds only what can
+  be waste.
+- `filing.md` of `craft:github` gives the label of each issue: `debt` for a
+  copy or a redundant test, and its own rule for another kind.
+- The `Verdict:` line of the reader counts each answer. The step shows the
+  counts after the answers that the tree did not bear out are dropped.
+- A move is not followed: a moved file counts as new. 2 of the 38 release
+  windows up to 2026-12-28 moved a file, one each, so the header of the
+  script names the limit, and what to do when a release moves a folder.
 - This design is in `docs/craft/specs/`, the place that PDR 0025 gives. It
   is the first file there, so `docs/ARCHITECTURE.md` gets the folder.
 
