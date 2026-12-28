@@ -3,6 +3,8 @@ paths:
   - "tests/*_eval.sh"
   - "tests/fixtures/**"
   - "tests/fake_gh.sh"
+  - "tests/flows_checks.sh"
+  - "tests/flows_edits.sh"
   - "tests/go_conventions_checks.sh"
   - "tests/go_conventions_log.sh"
   - "tests/go_conventions_harness.sh"

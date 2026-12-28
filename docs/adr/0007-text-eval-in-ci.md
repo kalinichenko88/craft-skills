@@ -11,6 +11,8 @@
 - 2026-12-29 #652: Context. Was: "as it asks for the live eval `tests/scenarios_eval.sh`. #281 and #257 changed the files after which it asks for a live run".
 - 2026-12-29 #652: Options considered. Was: "as the live eval shows for the line in `CONTRIBUTING.md`".
 - 2026-12-29 #652: Decision. Was: "The live eval of the take-in, `tests/scenarios_eval.sh`, stays a run by hand".
+- 2026-12-29 #652: Options considered. Added the live eval of the take-in as a run by hand, the choice until this date, with the reason that it left.
+- 2026-12-29 #652: Consequences, Bad. Added the three sentences on the take-in with no eval of its own.
 
 ## Context
 
@@ -51,6 +53,14 @@ to 109 row runs in those 15 days, about $12 to $21 a week.
   which the `check` job installs too.
 - An API key with a cost cap, as #307 names: the same job, but each run is
   paid apart from the subscription that the work already uses.
+- The live eval of the take-in, `tests/scenarios_eval.sh`, kept as a run by
+  hand next to the job: the choice of this ADR until 2026-12-29. Its last
+  whole run was on 2026-11-12, at $67.84 and 25 minutes for three rounds of
+  its 36 cases (#321). 11 later commits changed `skills/github/take-in.md`,
+  `skills/github/continue.md` or the scripts of the github skill, and no
+  pull request records a whole run after it. 22 of its 37 recorded runs
+  passed its own checks. It checked 37 of the 231 scenarios. The person
+  removed it, and #652 asks for a real run of each scenario file.
 
 ## Decision
 
@@ -85,7 +95,12 @@ a file that a changed line names (#393). A change in another paragraph that
 names no such file can drop an item, and the job stays green. A renamed file
 of a row gives the base no line, so no item that it produces can be LOST in
 that pull request; no file of a row was renamed up to 2026-11-10. A push runs
-every changed row again, also when it changes only a test.
+every changed row again, also when it changes only a test. Since 2026-12-29
+no eval runs the scenarios of the take-in one by one: the flows eval starts
+each case with the take-in of an issue and has no item on it. A run that
+skips a step which the text still states is then found only in a real
+session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
+for a real run of each scenario file.
 
 ## Invariants
 

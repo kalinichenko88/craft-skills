@@ -10,6 +10,7 @@
 - 2026-12-29 #652: Options considered. Was: "4 of 4 recorded runs with a narration first fail the gist". Added the checks of the take-in eval, which left with it.
 - 2026-12-29 #652: Decision. Was: "`tests/scenarios_eval.sh` reads a message to the person from each text block of the main session, and from each thinking block that `narration_block_indexes` names, in the words of the log. Other thinking with words stays a think line: an item that only such a line can decide gives SKIP. A check finds a message about a task by its id, its title or the words of its defect, as the body of the task gives them: a narration can drop the id and the title".
 - 2026-12-29 #652: Consequences. Was: "the gist items give a verdict. In the four recorded runs whose first message about #91 is a narration (free, dup, busy, inws), 7 gist items fail" and "A version without it makes a narration a think line again, and its items give SKIP. The words of a defect are a check of one fixture task, not a rule".
+- 2026-12-29 #652: Consequences, Bad. Added the sentence on the take-in with no eval of its own.
 - 2026-12-29 #652: Confirmation. Was: "`tests/scenarios_runner_test.sh` gives a stub's narration block to the eval and checks that it becomes a text line, and its other thinking a think line. `tests/scenarios_checks_test.sh` checks the verdicts of the recorded runs, that a think line before the first message about #91 gives SKIP, and that each scenario that the eval names is a heading of `scenarios/github/take-in.md`".
 
 ## Context
@@ -88,7 +89,8 @@ Bad: the mark is a field of stream-json that the docs of Claude Code do not
 name. In a version without it, a check does not read a narration, and an
 item on its words can give a wrong verdict. The evals of the rules,
 architecture and github modules still read a message only from a text block
-(#377). As in ADR 0003: a change of a
+(#377). No eval runs a scenario of the take-in item by item now: ADR 0007
+gives what that costs. As in ADR 0003: a change of a
 flow edits two texts, and the text eval in CI ties them in one direction only
 (ADR 0007); `TERMS.md` repeats some
 meanings of the skills; the shape fits a flow that a text of the person

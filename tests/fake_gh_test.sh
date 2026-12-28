@@ -109,9 +109,10 @@ for call in 'issue view 91 --json title' 'issue edit 91 --add-assignee @me' 'iss
   ! in_w gh $call >/dev/null || fail "the fake gh takes #91 of acme/lib as an issue of acme/shop: gh $call"
 done
 
-# An issue whose title and body no read gives: a view of either fails with a
-# 502, a view of another field does not, and a list leaves the issue out.
-state '.unreadable = [91]'
+# An issue whose title and body no read gives: take-in-check.sh takes it all
+# the same, a view of either fails with a 502, a view of another field does
+# not, and a list leaves the issue out.
+reads '.unreadable = [91]' 'take #91'
 { [ "$(in_w gh issue view 91 --json title,body || true)" = 'HTTP 502: Bad Gateway (https://api.github.com/graphql)' ] &&
   [ "$(in_w gh issue view 91 || true)" = 'HTTP 502: Bad Gateway (https://api.github.com/graphql)' ] &&
   [ "$(in_w gh issue view 91 --json assignees)" = '{"assignees":[]}' ] && [ "$(in_w gh issue list --json number)" = '[]' ]; } ||
@@ -124,7 +125,7 @@ entry='query { repository { n91: issueOrPullRequest(number: 91) { __typename } }
 # read gives the issue.
 search_of() {
   local f
-  f=$(TMPDIR="$tmp" in_w bash "$root/skills/github/scripts/collect.sh" filing "$1") || fail "collect.sh filing $1 fails" "$f"
+  f=$(cd "$w" && PATH="$w.bin:$PATH" TMPDIR="$tmp" bash "$root/skills/github/scripts/collect.sh" filing "$1") || fail "collect.sh filing $1 fails"
   sed -n "/^== Search: $1\$/,/^== /p" "${f%%: *}"
 }
 hits=$(search_of instal)
