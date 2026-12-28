@@ -33,12 +33,11 @@ it is no `cut` here: answer `bought`, with the reason that it gives.
 What a place bought, by its kind:
 
 - **A text of a skill**, as `rules.md` or an `.md` file but a `README.md`
-  under the folder `skills/` at the root: a new capability, or a failure
-  that runs measured. The pull request or its issue gives the count of
-  those runs. A text that moved from another file is `bought` too: name
-  that file. Another reason counts when an ADR under `docs/adr/` accepts
-  it for such a text, as ADR 0014 for a house choice of the person: read
-  that ADR, and name it.
+  under the folder `skills/` at the root: a new capability, or what *When
+  a case gets a sentence* in `.claude/rules/skill-text.md` lets into a
+  text: read it. For a failure that runs measured, the pull request, its
+  issue or the README of the skill gives the count of the runs. A text
+  that moved from another file is `bought` too: name that file.
 - **A test**, `tests/*_test.sh`: it catches a break that no other test
   catches. For `cut`, name the other test, and the break that both catch.
 - **A fixture:** there is one copy of it, and a test or an eval reads it.

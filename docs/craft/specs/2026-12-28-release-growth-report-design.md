@@ -76,8 +76,8 @@ misses 480 KB of copied files inside growth that looks fair.
   request shows what the growth bought; `not judged`, for a kind with no
   rule, as a script or a scenario. Only `cut` becomes an issue.
 - The proof comes from the tree, from `git` and from reads with `gh`: the
-  pull request of a commit, whose number ends the subject, and its issue
-  hold the runs of a measured failure.
+  pull request of a commit, whose number ends the subject, its issue or
+  the README of the skill hold the runs of a measured failure.
 - A copy is `cut` only when the reader names what reads each copy, and
   shows that they can read one file.
 - A cut that the review of a pull request declined is no `cut`: the reader
@@ -88,9 +88,10 @@ misses 480 KB of copied files inside growth that looks fair.
   it and no other eval counts the same. The reader cannot search the
   issues: it reads only an issue whose number it has.
 - A text of a skill is also `bought` when it moved from another file, and
-  by a reason that an ADR accepts for such a text, as ADR 0014 for a house
-  choice of the person. The lens does not repeat the ADRs: the reader
-  reads the one that it names.
+  by what *When a case gets a sentence* in `.claude/rules/skill-text.md`
+  lets into a text, which sums up ADR 0009 and ADR 0014. The lens does not
+  repeat them: the reader reads that file.
+- A fixture that only an eval reads counts as read.
 - A clone of code is `cut` only when the three conditions of *Shared code
   or a copy* in `craft:architecture` hold, and the window added its lines.
 - A place can get two answers, each for a part: a folder of fixtures can

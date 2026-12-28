@@ -37,8 +37,8 @@ cd "$(git rev-parse --show-toplevel)"
 # color.ui=false keeps the colours of a person's configuration out.
 # ponytail: a path with a quote, a backslash, a tab or a newline still comes
 # out quoted, and counts under that name. In the names, where git grep gives
-# a path as it is, one with a tab or a newline is lost. -z and NUL records
-# in each part if one turns up.
+# a path as it is, a tab or a newline in a path breaks its record. -z and
+# NUL records in each part if one turns up.
 # ponytail: a move is not followed, so a moved file counts as new lines, and
 # as a new copy or a new document with no name: 2 of the 38 release windows
 # up to 2026-12-28 moved a file, one each; -M and a map of the moves if a
