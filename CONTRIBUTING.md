@@ -159,3 +159,10 @@ marketplace entry and `.codex-plugin/plugin.json`, writes the `CHANGELOG.md`
 section, merges them through a pull request of its own after the checks pass,
 tags the merge commit `vX.Y.Z` and publishes a GitHub release with that
 section as its notes.
+
+Before the yes on the level, `/release` shows what the repository gained
+since the last tag, and one reader says for each place what the growth
+bought. No number is a limit, and the report stops no release: a part to
+remove becomes an issue. The header of
+`.claude/skills/release/scripts/growth.sh` says what the report counts, and
+how to run it by hand for a longer window.

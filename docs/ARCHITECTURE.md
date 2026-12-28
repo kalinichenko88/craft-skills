@@ -98,6 +98,7 @@ size is not its recorded size (ADR 0009, ADR 0010).
   a skill's name. An area whose tests read no recorded data has no folder.
 - `docs/<skill>/` — the pictures that a README links, and the brief they
   are drawn from. `docs/superpowers/` — the specs and plans of past work.
+  `docs/craft/specs/` — the designs that `skills/product/design.md` asks for.
   `docs/research/` — the studies that ADRs and issues cite.
 - `docs/migrating-from-kalinichenko.md` — the steps for those who installed
   the plugin under its old name.
@@ -137,7 +138,8 @@ module too: the text that the flows are checked against.
 | readme | `skills/readme/` | text only |
 | scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, `tests/flows_eval.sh`, which runs craft alone on the flows of `scenarios/product/build.md`, with its checks in `tests/flows_checks.sh`, its hook `tests/flows_edits.sh`, which records what had changed when each call started, their test `tests/flows_checks_test.sh` and its app in `tests/fixtures/flows/`, and `tests/scenarios_take_in.sh`, what the take-in cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
-| release, infographic | `.claude/skills/<name>/` | none |
+| release | `.claude/skills/release/` | `tests/release_growth_test.sh`, the test of `scripts/growth.sh` |
+| infographic | `.claude/skills/infographic/` | none |
 | plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude and `tests/zcode.sh` with a stub ZCode CLI |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
