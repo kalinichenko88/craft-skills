@@ -32,10 +32,11 @@ set -euo pipefail
   exit 2
 }
 cd "$(git rev-parse --show-toplevel)"
-# core.quotePath=false keeps a non-ASCII path as it is, not as "\320...".
+# core.quotePath=false keeps a non-ASCII path as it is, not as "\320...", and
+# color.ui=false keeps the colours of a person's configuration out.
 # ponytail: a path with a quote, a backslash, a tab or a newline still comes
 # out quoted, and counts under that name; -z and NUL records if one turns up.
-g() { git -c core.quotePath=false "$@"; }
+g() { git -c core.quotePath=false -c color.ui=false "$@"; }
 # One SHA for each end: a fetch during the run moves a name.
 from=$(g rev-parse --verify -q --end-of-options "$1^{commit}") || {
   echo "${0##*/}: $1 is no commit of this repository" >&2
@@ -50,14 +51,14 @@ new=$(g ls-tree -r -l "$head")
 names() {
   local list
   list=$(awk -F'\t' '$2 ~ /^docs\// { sub(/.*\//, "", $2); print $2 }' <<<"$2" | LC_ALL=C sort -u)
-  [ -z "$list" ] || g grep --no-color -I -o -F -f - "$1" -- . <<<"$list" || true
+  [ -z "$list" ] || g grep -I -o -F -f - "$1" -- . <<<"$list" || true
 }
 
 {
   echo '== log'
-  g log --no-color --no-merges --no-renames --numstat --format='@%s' "$from..$head"
+  g log --no-merges --no-renames --numstat --format='@%s' "$from..$head"
   echo '== diff'
-  g diff --no-color --no-renames --numstat "$from" "$head"
+  g diff --no-renames --numstat "$from" "$head"
   echo '== old'
   printf '%s\n' "$old"
   echo '== new'
@@ -147,7 +148,7 @@ names() {
   part == "log" {
     if ($0 ~ /^@/) {
       t = substr($0, 2)
-      if (t ~ /^[a-z]+(\([^)]*\))?!?: /) sub(/[(:!].*/, "", t)
+      sub(/[(:!].*/, "", t)
       if (!(t in known)) t = "other"
       commits[t]++; all++
     } else if (NF == 3 && $1 != "-") {
