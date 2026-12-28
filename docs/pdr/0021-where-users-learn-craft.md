@@ -4,6 +4,10 @@
 - Level: project
 - Date: 2026-12-07
 
+## Updates
+
+- 2026-12-28 #336: Decision. Was: "When both are live, the repository's homepage points to the page, and craft goes to the Claude plugin directory and to awesome-claude-code."
+
 ## Decision
 
 We will show craft to new users through a project page and one post on
@@ -13,8 +17,11 @@ overview pictures and the three hosts, and sends the reader to the README to
 install. The post shows one scenario from an issue to the merge, with its date
 and the craft version. The README and the README of each skill stay the
 source of the details. When both are live, the repository's homepage points
-to the page, and craft goes to the Claude plugin directory and to
-awesome-claude-code.
+to the page, and craft goes to awesome-claude-code. craft does not go to the
+Claude plugin directory while that directory takes command hooks and scripts
+only from a Verified organization: craft keeps its hooks and its scripts.
+Until then the plugin keeps the name `craft` (ADR 0002), which the directory
+holds for a connector of another owner.
 
 ## Rests on
 
@@ -37,12 +44,31 @@ awesome-claude-code.
 - On 2026-12-07 both product readers, Fable and Codex, each with a web
   search, gave "do it another way" with this option first. The person chose
   it the same day.
+- The Claude plugin directory does not take craft as it is. On 2026-12-28
+  its Validate read `main` at `b2a3dbb` and gave 4 blocking findings that do
+  not depend on the name: it takes command hooks, scripts, manifest fields
+  outside its lists and a plugin that it cannot read completely only from a
+  Verified organization (#336). craft gives its rules through 6 command
+  hooks, and `hooks/` and `skills/` hold 28 scripts. The person chose the
+  same day to keep both, as what sets craft apart, and to put the directory
+  off. A request for the Verified status "needs a paid plan and a proven
+  domain, and a person at Anthropic decides it"
+  (https://claude.com/docs/directory/publish.md).
+- A new name opens no channel while the directory is closed. The same
+  Validate said that `craft` is the name of a connector in the directory,
+  and that only its owner can publish under it. On 2026-12-28, 12 other
+  plugin manifests on GitHub had the name `craft`, by `gh api`, and no
+  person is known who looked for craft and found another plugin (#502).
 
 ## Revisit when
 
 In the 14 days after the post, kalinichenko.dev brings at least 20 unique
 visitors to the repository by its traffic referrers, or people other than
 the author open 5 issues.
+
+For the Claude plugin directory and the name `craft`: the organization is
+Verified, or the directory takes command hooks and scripts from any
+organization. A submission then needs another name of the plugin.
 
 ## Options considered
 
@@ -56,8 +82,16 @@ the author open 5 issues.
   first step when the condition to revisit comes.
 - Nothing: no work, and the README already says what craft is, whom it is
   for and how to start, but a new user has no way to find craft.
+- The Claude plugin directory when the page and the post are live, the
+  choice until 2026-12-28: the directory takes command hooks and scripts
+  only from a Verified organization, and craft without them is another
+  product.
+- A new name of the plugin and the repository in the release that drops
+  superpowers (#502): 93 files in the first rename (#220), a rerun of the
+  evals that name the prefix and a move by hand in ZCode, for a directory
+  that stays closed.
 
 ## Links
 
-PDR 0015, PDR 0019, PDR 0020,
+PDR 0015, PDR 0019, PDR 0020, ADR 0002, #336, #502,
 [kalinichenko88/kalinichenko88.github.io#117](https://github.com/kalinichenko88/kalinichenko88.github.io/issues/117)

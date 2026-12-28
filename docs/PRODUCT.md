@@ -36,6 +36,8 @@ The first user is the author.
   needs one (#185).
 - Add a config format of its own: the project's instruction file holds the
   settings.
+- Drop its command hooks or its scripts to enter a catalog: they set craft
+  apart, so the Claude plugin directory waits (PDR 0021).
 
 ## Constraints
 
@@ -82,7 +84,7 @@ None.
 - [0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, errgroup, testify, moq and GoReleaser](pdr/0018-go-stack.md) — accepted; revisit when: a Go release that a library of the stack does not build with, a licence file in repeater, or a security advisory against a library of the stack with no fixed release in 30 days
 - [0019 The readme skill builds a repository's front on a call and before the review, one file at a time when it is needed](pdr/0019-repository-front.md) — accepted; revisit when: the author writes a prompt by hand to fix a README or a CONTRIBUTING that the skill made, in 2 of the next 5 repositories
 - [0020 craft supports three hosts: Claude Code, Codex and ZCode](pdr/0020-hosts.md) — accepted; revisit when: a whole task in ZCode merges a known defect that the same task in Claude Code fixes, twice after #548, #549 and #550 close; or a release of ZCode stops reading `.claude-plugin/` or the hooks of a Claude Code plugin
-- [0021 A new user learns craft from a page and a post on the author's blog, not from a site of its own](pdr/0021-where-users-learn-craft.md) — accepted; revisit when: in the 14 days after the post, kalinichenko.dev brings at least 20 unique visitors to the repository by its traffic referrers, or people other than the author open 5 issues
+- [0021 A new user learns craft from a page and a post on the author's blog, not from a site of its own](pdr/0021-where-users-learn-craft.md) — accepted; revisit when: in the 14 days after the post, kalinichenko.dev brings at least 20 unique visitors to the repository by its traffic referrers, or people other than the author open 5 issues; for the Claude plugin directory and the name `craft`: the organization is Verified, or the directory takes command hooks and scripts from any organization
 - [0022 A size limit is a signal: only a new job is split out of a file past it](pdr/0022-size-limit-gate-or-signal.md) — accepted; revisit when: a file that a check prints as a signal takes a second job in a change that the review does not flag, twice; or a person asks twice for a size limit that fails again
 - [0023 The debt map reads the tests of its hotspots, with one Opus reader per area](pdr/0023-tests-in-the-debt-map.md) — accepted; revisit when: the person closes the tests issue of a debt map as not planned, or Sonnet, on the areas of a real suite where Opus names hollow tests, names at least two thirds of them
 - [0024 The person chooses a code or a whole review of another person's pull request](pdr/0024-the-depth-of-a-review-of-another-persons-pull-request.md) — accepted; revisit when: on five requests in a row with no depth, the person answers with the same depth
