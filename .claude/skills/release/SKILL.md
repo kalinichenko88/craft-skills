@@ -50,7 +50,33 @@ commit hash) into every later command.
    | patch | anything else, reverts included |
 
    Bump `${last#v}` by that level — a minor resets the patch, a major resets
-   both. Show the subjects, the level and the new version, and wait for a yes.
+   both.
+
+   Then read what the repository gained. It has no limit, and it stops no
+   release. `$report` is a new file in the scratchpad:
+
+   ```sh
+   { bash .claude/skills/release/scripts/growth.sh "$last"; echo; echo '== clones of 15 lines or more, on the whole tree'; bash skills/debt/scripts/clones.sh .; } >"$report"
+   ```
+
+   When `clones.sh` fails, the report has no clones: say so. When the report
+   gives a place that gained lines, or a file after `$last`, send one `Agent`
+   call with `model: "opus"` and this prompt:
+
+   ```
+   Read .claude/skills/release/growth-lens.md and do what it says.
+   Ref: <the tag>
+   Report: <the file>
+   You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
+   ```
+
+   Read the proof of each `cut` answer in the tree, and drop an answer that
+   the tree does not bear out.
+
+   Show the subjects, the level and the new version. Then show the table of
+   the net lines, the two lines that count the copies and the documents with
+   no name, and each answer of the reader that is not `bought`. Wait for a
+   yes: it is for the level.
 4. **Write the changelog section.** Insert it into `CHANGELOG.md` above the
    previous version's `## ` heading, under a heading `## $version - YYYY-MM-DD`
    with today's date. One line per subject from step 2, in `git log` order,
@@ -151,4 +177,8 @@ commit hash) into every later command.
    step 6, then run this again. A failed `gh release create` leaves nothing to
    undo: fix the cause and run it again.
 8. **Report** the new tag, the pull request, the release URL and the update steps from the
-   README's *Update* section, the trust in `/hooks` included.
+   README's *Update* section, the trust in `/hooks` included. Before it, file
+   the `cut` answers of step 3 that the tree bears out, at most the three
+   with the most lines, each as an issue with the label `debt` through
+   `craft:github`. The report names them, and each other answer that is not
+   `bought`.
