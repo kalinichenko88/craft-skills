@@ -67,6 +67,11 @@ zcode plugins install craft@kalinichenko
 
 ZCode has no step to trust the hooks.
 
+`craft` needs no other plugin. When you have
+[superpowers](https://github.com/obra/superpowers), uninstall it first: both
+plugins start a design and a review at the same moments, and `craft` does not
+support the two together.
+
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
 
@@ -129,10 +134,6 @@ starts and what you get.
 
 ## Integrations
 
-- **[superpowers](https://github.com/obra/superpowers)**: the rules send its
-  review steps through `craft:review-loop`, `craft:product` joins its
-  brainstorming at a fork, and `craft:architecture` before it proposes a
-  technology or the place of new code.
 - **ponytail**: `craft:review-loop` runs its over-engineering review before
   the first round, and `craft:debt` adds its audit to the debt map.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
@@ -165,8 +166,6 @@ starts and what you get.
   installed, so the code of a project goes to no other model provider.
 - **The ponytail plugin**: the over-engineering review and audit. Without
   it, those steps are skipped, and the summary says so.
-- **The superpowers plugin**: brainstorming, specs and plans. The rules work
-  without it.
 - **A browser tool**: the Playwright MCP or Claude in Chrome, for the walk of
   the review loop. For a desktop app, or with neither of them, the `run`
   skill that Claude Code ships takes their place. Without a tool, the walk is
@@ -182,6 +181,9 @@ starts and what you get.
 An installed plugin updates at a release, when the plugin's `version`
 changes, not at each push to `main`. A new install takes `main` as it is,
 under the last version.
+
+2.15.0 is the last version made to work beside superpowers. When you have
+superpowers, uninstall it before the update, or stay on 2.15.0.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:

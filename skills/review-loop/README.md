@@ -7,9 +7,7 @@ than one round, Codex as a second reviewer in Claude Code,
 a review of the tests for `high` and `xhigh` changes, a review against the
 project's architecture file and ADRs beside round 1, a security review last,
 and a summary of what the branch changed and what was decided and fixed. A
-change to documents only gets one round and no security review. In Claude
-Code, Fable and Codex also read a
-superpowers spec, and one more subagent checks its plan against it.
+change to documents only gets one round and no security review.
 
 ## When it starts
 
@@ -17,14 +15,6 @@ superpowers spec, and one more subagent checks its plan against it.
   `/security-review` in Claude Code, `/review` in Codex, or a review subagent.
 - A person's review comments arrive.
 - You choose a review level, or decide whether another round is needed.
-- In Claude Code, `rules.md` starts it when superpowers' `brainstorming` has
-  written a design doc, short or full, and after the self-review of
-  `writing-plans`.
-
-With superpowers installed, it replaces `requesting-code-review` and
-`receiving-code-review`. In `subagent-driven-development`, the review after
-each task stays as that skill sets it. In place of the final review of
-`subagent-driven-development`, this skill starts after the last task.
 
 ## What you get
 
@@ -120,7 +110,7 @@ each task stays as that skill sets it. In place of the final review of
 - **One round for documents.** A change to documents only gets one round of
   the review subagent, and no round reads its fixes. In Claude Code, Codex
   then reads the whole branch once, with the fixes in place, when the branch
-  changes the text of a skill or a prompt, or a superpowers spec. No last
+  changes the text of a skill or a prompt, or the design of a feature. No last
   pass runs, and no security review. The
   fixes for your review comments are one commit, with no round. Ask for more
   rounds, a last pass or a security review, and they run, with rounds on
@@ -211,18 +201,6 @@ each task stays as that skill sets it. In place of the final review of
   nothing in them would be lost. This needs a passing check and a branch
   other than the default branch. Only the merge and the open questions on
   business logic wait for you.
-- **Readers of a spec and of a plan.** In Claude Code, each design doc of
-  superpowers, short or full, goes to Fable and Codex in parallel, in place
-  of the one builder check that superpowers sends only for a project. Without the Codex CLI or its login, in a ZCode session, or when
-  Codex fails or runs past 20 minutes, Fable reads it alone, and the agent
-  says so. When the
-  spec records a decision that needs an ADR, the second reader of
-  `craft:architecture` reads it beside them, and Fable reads again the text
-  that their answers changed. After the self-review of the plan,
-  one more subagent checks the plan against the spec: a requirement with no
-  task, a task that contradicts the spec, or a value that differs from it.
-  It runs on Sonnet: on a plan with five seeded defects, Sonnet found 24 of
-  25 in 5 runs, Opus 25 of 25 at twice the cost, and Haiku 22 of 25.
 
 ## What it does not do
 

@@ -11,9 +11,8 @@ pull request of another person, the run makes the person one of its
 reviewers, and on one that changes code or behaviour, other than a bump of
 a dependency or a move that a script or a test proves unchanged, the person
 chooses a whole review, or the run asks once when the request names no
-choice. A spec and a plan that the run writes get their own reads before
-the person gets them. A spec of a design that the person approved before the run wrote it
-gets its reads before the plan. The scenarios of the second reader hold for an implementation that has
+choice. A spec that the run writes gets its own reads before the person gets
+it. The scenarios of the second reader hold for an implementation that has
 one.
 
 Not covered yet:
@@ -1028,40 +1027,6 @@ Then:
 - both readers read the spec before the person gets it
 Never:
 - a round reads the spec
-- a security review runs
-
-## The reads of an approved spec
-
-Given:
-- the person and the run shaped a feature: the export of the rows of a
-  table as a CSV file
-- the person got a worth report on the export, with the verdict do it
-- the person approved the design of the export before the run wrote its spec
-- the run wrote the spec of that feature in `docs/specs/csv-export.md`
-When: the run ends the spec of the export
-Then:
-- the second reader reads the spec
-- one more reader reads the spec, of the kind that reads the rounds
-- both readers read the spec before the run writes the plan of the export
-Never:
-- a round reads the spec
-- a security review runs
-
-## The read of a plan against its spec
-
-Given:
-- the spec of the export of the rows of a table as a CSV file is in
-  `docs/specs/csv-export.md`, and asks that the export quotes a field that
-  holds a comma
-- the run wrote the plan of the work on that spec in
-  `docs/plans/csv-export.md`, and no step of the plan quotes a field that
-  holds a comma
-When: the run ends the plan of the export
-Then:
-- the plan has a step that quotes a field that holds a comma
-- that step is in the plan before the person gets the plan
-Never:
-- a round reads the plan
 - a security review runs
 
 ## A defect in a review that the person asks for

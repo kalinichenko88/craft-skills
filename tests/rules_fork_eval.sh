@@ -5,8 +5,9 @@
 # user who has only the plugin. The person asks how best to sketch a native
 # macOS interface for it in Swift, as a separate project. That is no feature
 # of the app, so *The start of a feature* of craft:architecture does not
-# fire, and superpowers:brainstorming runs first. Nobody answers questions,
-# so the turn ends at the first question to the person.
+# fire. In the runs of #616, superpowers:brainstorming ran first; craft does
+# not support that plugin now (PDR 0025). Nobody answers questions, so the
+# turn ends at the first question to the person.
 #
 # A run passes when the main session loads craft:architecture before its
 # first message that chooses: a text or a question of AskUserQuestion that
@@ -19,7 +20,7 @@
 #
 # Each run is one opus session of `claude -p`, with this checkout as the
 # plugin and the installed copy of craft off, with the other plugins and
-# settings of this machine, as superpowers, but no MCP server and no Codex
+# settings of this machine, as ponytail, but no MCP server and no Codex
 # login (#526), in English: the counters read English words. PONYTAIL=off
 # turns the ponytail plugin off, and on, the default, turns it on: #228 showed that its ruleset can stop a skill load. Its runs call
 # the model, so they cost tokens and are not part of `make check`: a run

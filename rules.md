@@ -64,14 +64,6 @@ review comments arrive, invoke the `craft:review-loop` skill. A read-only
 review subagent does not load it. Whoever acts on a finding, with the skill
 or without it, first verifies it against the real code.
 
-`craft:review-loop` replaces `superpowers:requesting-code-review` and
-`superpowers:receiving-code-review`. In
-`superpowers:subagent-driven-development`, the review after each task stays as
-that skill sets it, without `craft:review-loop`. Invoke review-loop
-after the last task, in place of the final review. In Claude Code, invoke it
-also when `superpowers:brainstorming` has written a design doc, short or full,
-and after the self-review of `superpowers:writing-plans`.
-
 ## Worth before work
 
 Before the first edit of a feature — a new capability, or a change of what the

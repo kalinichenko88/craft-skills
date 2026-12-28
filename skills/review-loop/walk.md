@@ -4,9 +4,8 @@
 *The findings* is a section there too.
 
 1. **The flow.** Take what the change must do from the issue taken into
-   work, the spec and the plan of this branch in `docs/superpowers/`, the
-   pull request's description and the issue it links, or else the diff and
-   the session.
+   work, the spec of this branch in `docs/craft/specs/`, the pull request's
+   description and the issue it links, or else the diff and the session.
 2. **The app.** Start it in the background from the working tree of the
    branch, as the project's README or its scripts say, on local or test
    data, never on a production account. Walk the address that this start
