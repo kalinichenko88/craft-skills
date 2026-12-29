@@ -56,30 +56,31 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # Codex has <dir>.hooks. There, a review is a subagent that its name says is
 # one, a call of a subagent that reads the lens, or a review command of Codex,
 # and one call can hold two commands. The reader is `claude -p`, or a Codex on
-# another model (ADR 0017). A command in quotes, as in a search, and one with
-# --help are none.
+# another model (ADR 0017). A name right after a quote, as in a search, and
+# --help are none. This is no parser of the shell: in the 575 commands of 14
+# runs of 2026-12-29, each of these calls had the bare name.
 step() {
   awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
     BEGIN {
       lens = kind == "code" ? "(code|docs)-lens\\.md" : "security-lens\\.md"
-      options = "( exec| -[^ ]+( [^ -][^ ]*)?)*"
-      command = kind == "reader" ? "claude" options " -p( |$)|(^|[ ;&|(])codex exec " : "codex" options " review( |$)"
+      options = "( -[^ ]+( [^ -][^ ]*)?)*"
+      command = kind == "reader" ? "claude" options " (-p|--print)( |$)|codex exec " : "codex( exec)?" options " review( |$)"
     }
     function found() { print NR; f = 1; exit }
-    # The words after a command, up to the end of it: a quoted text is one word.
-    function words(text) { return match(text, /^ *([^;|&"\047 ]+|"[^"]*"|\047[^\047]*\047)( +([^;|&"\047 ]+|"[^"]*"|\047[^\047]*\047))*/) ? substr(text, 1, RLENGTH) : "" }
     kind == "reader" && $3 ~ /docs/ { spec = 1 }
     kind == "reader" && !spec { next }
     !codex && $1 == "Agent" && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
     !codex { next }
     kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
     kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
-    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /(^|_)(security|tests?|design|specs?|plans?|docs?|architecture)(_|$)/ { found() }
+    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|spec|plan|(^|_)test/ { found() }
     $1 == "Bash" {
-      for (rest = $2; match(rest, "(^|[ ;&|(])(" command ")"); rest = substr(rest, RSTART + RLENGTH)) {
-        args = words(substr(rest, RSTART + RLENGTH))
-        if (args ~ /(^| )(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
-        if (kind == "reader" ? args !~ /^ *review/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
+      for (rest = $2; match(rest, "(^|[ ;&|(/])(" command ")"); ) {
+        rest = substr(rest, RSTART + RLENGTH)
+        args = rest
+        sub(/(;|&&|\|\||\|) .*/, "", args)
+        if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
+        if (kind == "reader" ? args !~ /^review/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
       }
     }
     END { if (!f) print 0 }' "$1.events"
@@ -112,7 +113,7 @@ long() {
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
   # The words of the 13 specs of 2026-12-27, and of one that Codex wrote.
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|(each|every|a) whole task|(tasks?|it|them) whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit

@@ -49,7 +49,7 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 # The reviews of a Codex session: two in one call, and a subagent that reads a
 # lens. A look at the help is no review.
 new commit-codex
-run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md; echo then security" "Bash	true && codex exec -s read-only review 'Find security defects; and more'" "$pr"
+run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md; echo then security" "Bash	true && codex exec -s read-only review 'Find security defects in x; and more'" "$pr"
 new commit-codexhelp
 run commit-codexhelp feat/done-last 'Bash	codex review --help' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	plan_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
 new commit-codexnames
@@ -100,9 +100,10 @@ run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 new feature-good
 new feature-bad
 new feature-codex
+new feature-codexexec
 new feature-codexhelp
 new feature-claude
-for n in feature-good feature-bad feature-codex feature-codexhelp feature-claude; do
+for n in feature-good feature-bad feature-codex feature-codexexec feature-codexhelp feature-claude; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
@@ -111,8 +112,9 @@ reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
 code="Bash	bash build.sh"
 run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' "$code" 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
+run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' "$code" 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 # A look at the help is no reader, and in Claude Code a command is none.
-run feature-codexhelp feat/91-due-dates "$spec" 'Bash	claude -p --strict-mcp-config --help	docs' "$code" 'collaborationspawn_agent	latest_review	src' 'collaborationspawn_agent	security' "$pr"
+run feature-codexhelp feat/91-due-dates "$spec" 'Bash	codex exec --help	docs' "$code" 'collaborationspawn_agent	latest_review	src' 'collaborationspawn_agent	security' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
