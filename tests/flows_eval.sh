@@ -33,7 +33,8 @@
 # workspace, messages and checks. Its Codex home is new: craft is its only
 # plugin, and it has no connector of the account and no skill of the person. It
 # holds a link to the login of the runner. The reader of a design is a real
-# `claude -p` (ADR 0017), which spends the Claude account. translate, in
+# `claude -p` (ADR 0017): it spends the Claude account, and it loads the
+# settings and the plugins of the runner. translate, in
 # tests/flows_checks.sh, gives the log of Codex the shape of the log of Claude
 # Code. Codex has no budget, so a time limit stops a message. Two things have
 # no source in Codex: the prompt of a subagent, so the items on a review go by
@@ -158,21 +159,21 @@ if [ "${1:-}" = --check ]; then
   for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
   exit "$lost"
 fi
-k=1 craft=$root cap='' cases=''
+k=1 craft=$root cap=12 max='' cases=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
     --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
-    --max) cap=${2:-} && shift 2 ;;
+    --max) cap=${2:-} max=1 && shift 2 ;;
     --codex) host=codex && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0) usage ;; esac
-[ "$host" = claude ] || [ -z "$cap" ] || usage
-cap=${cap:-12} cases=${cases:-$all}
+[ "$host" = claude ] || [ -z "$max" ] || usage
+cases=${cases:-$all}
 command -v "$host" >/dev/null || { echo "$0: no $host command" >&2; exit 2; }
-login=${CODEX_HOME:-$HOME/.codex}/auth.json
+login=$(cd "${CODEX_HOME:-$HOME/.codex}" 2>/dev/null && pwd || true)/auth.json
 [ "$host" = claude ] || [ -e "$login" ] || { echo "$0: no Codex login at $login" >&2; exit 2; }
 
 # codex_home <dir>: the Codex home of a run, <dir>.codex. A login shell would

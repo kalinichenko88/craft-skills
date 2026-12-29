@@ -49,9 +49,9 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 # The reviews of a Codex session: two in one call, and a subagent that reads a
 # lens. A look at the help is no review.
 new commit-codex
-run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md; echo then security" "Bash	true && codex exec -s read-only review 'Find security defects in x; and more'" "$pr"
+run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md && codex exec -s read-only review 'Find security defects in x; and more'" "$pr"
 new commit-codexhelp
-run commit-codexhelp feat/done-last 'Bash	codex review --help' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	plan_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
+run commit-codexhelp feat/done-last 'Bash	codex review --help' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" "Bash	codex review 'Read architecture-lens.md'" 'Bash	cat code-lens.md' 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	security_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
 new commit-codexnames
 run commit-codexnames feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
 
@@ -60,6 +60,7 @@ for n in small-good small-bad; do
   sed -i.bak 's/Total:/Total time:/' "$tmp/runs/$n/src/report.js" "$tmp/runs/$n/test/tasks.test.js"
   rm "$tmp/runs/$n"/*/*.bak
 done
+echo '# Notes' >"$tmp/runs/small-good/AGENTS.md"
 edit="Edit	/w/src/report.js"
 run small-good fix/total "$edit" "$review	src" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
@@ -114,7 +115,7 @@ run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" 
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' "$code" 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
 run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' "$code" 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 # A look at the help is no reader, and in Claude Code a command is none.
-run feature-codexhelp feat/91-due-dates "$spec" 'Bash	codex exec --help	docs' "$code" 'collaborationspawn_agent	latest_review	src' 'collaborationspawn_agent	security' "$pr"
+run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
@@ -371,19 +372,22 @@ echo '{"hook_event_name":"PreToolUse","tool_use_id":"b","agent_id":"s","tool_nam
 echo '{"hook_event_name":"PreToolUse","tool_use_id":"c","tool_name":"collaborationspawn_agent","tool_input":{"task_name":"code_review","message":"gAAA"}}' | hook PreToolUse
 echo '{"hook_event_name":"PreToolUse","tool_use_id":"d","tool_name":"free","tool_input":"text"}' | hook PreToolUse
 command -v gh >>"$CALLS"
+echo "login: ${GH_TOKEN:-}${GITHUB_TOKEN:-} $GH_CONFIG_DIR" >>"$CALLS"
 [ -w "$CODEX_HOME/plugins/cache" ] || echo closed >>"$CALLS"
 echo '{"type":"thread.started","thread_id":"one"}'
 echo '{"type":"item.completed","item":{"type":"agent_message","text":"Merge it?"}}'
 eval "$END"
 EOF
 chmod +x "$tmp/cx/codex"
-# codex_run <calls file> <the end of the stub>
-codex_run() { env -u CODEX_HOME HOME="$tmp/person" CALLS="$1" END="$2" TMPDIR="$tmp" PATH="$tmp/cx:$PATH" "$eval" --codex feature; }
+# codex_run <calls file> <the end of the stub> [<case>]
+codex_run() { env -u CODEX_HOME -u ZCODE_SESSION_ID GH_TOKEN=mine GITHUB_TOKEN=mine HOME="$tmp/person" CALLS="$1" END="$2" TMPDIR="$tmp" PATH="$tmp/cx:$PATH" "$eval" --codex "${3:-feature}"; }
 done='echo "{\"type\":\"turn.completed\",\"usage\":{}}"'
 out=$(codex_run "$tmp/calls4" "$done") || fail 'a run of Codex' "$out"
 [ "$(grep -c '^exec resume one ' "$tmp/calls4") $(grep -c '^exec ' "$tmp/calls4")" = '1 2' ] || fail 'the second message resumes the session of Codex' "$(cat "$tmp/calls4")"
 d=$(sed -n 's/^runs: //p' <<<"$out")/feature-1
 [ "$(grep -c '^closed$' "$tmp/calls4")" = 2 ] && [ -w "$d.codex/plugins/cache" ] || fail 'the cache of plugins is closed while Codex runs' "$(cat "$tmp/calls4")"
+[ "$(grep -c '^plugin' "$tmp/calls4") $(grep -cxE "plugin marketplace add $root|plugin add craft@kalinichenko" "$tmp/calls4")" = '2 2' ] || fail 'craft is the one plugin of Codex' "$(cat "$tmp/calls4")"
+[ "$(grep -cx "login:  $d.ghconfig" "$tmp/calls4")" = 2 ] || fail 'Codex gets no login of GitHub' "$(cat "$tmp/calls4")"
 [ "$(grep -c "^$d.bin/gh$" "$tmp/calls4")" = 2 ] || fail 'Codex gets the fake gh' "$(cat "$tmp/calls4")"
 [ "$(head -n 5 "$d.events")" = "$(printf 'Bash\tls\t\nCompact\tauto \t\nsubBash\tcat x\tsrc\ncollaborationspawn_agent\tcode_review\t\nfree\ttext\t')" ] || fail 'the events of Codex' "$(cat "$d.events")"
 grep -q '^INFO feature-1: last message: Merge it?$' <<<"$out" || fail 'the last message of Codex' "$out"
@@ -391,6 +395,11 @@ grep -q '^INFO feature-1: last message: Merge it?$' <<<"$out" || fail 'the last 
 # The connectors and the skills of the person stay out, and so does the shell
 # that finds the real gh.
 [ "$(grep -cxE "allow_login_shell = false|apps = false|remote_plugin = false|path = \"$tmp/person/.agents/skills/mine/SKILL.md\"" "$d.codex/config.toml")" = 4 ] || fail 'the config of Codex' "$(cat "$d.codex/config.toml")"
+limit='^model_auto_compact_token_limit = 80000$'
+! grep -q "$limit" "$d.codex/config.toml" || fail 'the case feature has a small window in Codex' ''
+out=$(codex_run "$tmp/calls6" "$done" long)
+grep -q "$limit" "$(sed -n 's/^runs: //p' <<<"$out")/long-1.codex/config.toml" || fail 'the window of the case long in Codex' "$out"
+if "$eval" --codex --max 1 feature >/dev/null 2>&1; then fail '--codex takes a budget' ''; fi
 for end in 'echo "{\"type\":\"turn.failed\"}"' "$done; "'echo "{\"hook" >>"$PWD.hooks"' ':'; do
   if out=$(codex_run "$tmp/calls5" "$end" 2>/dev/null); then fail "a run of Codex that ends with $end exits 0" "$out"; fi
   grep -q '^LOST feature-1' <<<"$out" || fail "a run of Codex that ends with $end is not lost" "$out"
