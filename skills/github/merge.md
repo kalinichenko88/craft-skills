@@ -21,8 +21,10 @@ request, it adds the person as a reviewer when the person is not one, and
 its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
 
-A `'` in the name of the branch, or in the path of its worktree, ends the
-quotes of the commands below: then stop, and give the person the name.
+In each command, `<branch>`, `<path>` and the texts of `--subject` and `--body`
+go in single quotes, with each `'` in them written as `'\''`. The author of a
+fork chooses the title and the branch, and outside the quotes the shell runs a
+`$(…)` in them.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
@@ -58,8 +60,10 @@ check, and `--auto` leaves the pull request open when the command ends.
 
 **A pull request on top of this one.** `gh pr merge --delete-branch` closes
 an open pull request that merges into the branch. So, when the branch is in
-this repository, list them when you show the merge command, and again right
-before the merge:
+this repository, and not in a fork, list them when you show the merge command,
+and again right before the merge. It is in this repository when
+`gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
+`false`:
 
 ```bash
 gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
@@ -86,19 +90,19 @@ branch, or fails on that checkout. So in that worktree, leave
 as before 2.99, or when `git -C '<path>' rev-parse --show-toplevel` prints
 another path than `<path>`, as one with another case of a letter: `gh` then
 takes the worktree for another one, and removes it with its ignored files.
-Leave the flag out too, unless
-`gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
-`false`. It prints `true` for a pull request of a fork: `gh` keeps the branch
-of the fork, and can delete a local branch of the same name, whatever it holds.
+Leave the flag out also when the read of `isCrossRepository` did not print
+`false`: `gh` keeps the branch of a fork, and can delete a local branch of the
+same name, whatever it holds.
 
-After the merge,
-`gh pr view <PR> --json state,isCrossRepository,headRefOid --jq '"\(.state) \(.isCrossRepository) \(.headRefOid)"'`
-prints `MERGED false` and the last commit of the pull request, or the branch on
-GitHub stays: the author of a fork chooses its name and its commit. When
+After the merge, run
+`gh pr view <PR> --json state,isCrossRepository,headRefOid --jq '"\(.state) \(.isCrossRepository) \(.headRefOid)"'`.
+When it does not print `MERGED false` and the last commit of the pull request,
+keep the branch on GitHub, and name it to the person: the author of a fork
+chooses its name and its commit. When it does, and
 `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at
 that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`.
-At another commit, it has work that the merge does not have: keep it, and give
-the person its name. A branch that a pull request on top still merges into
+At another commit, it is no longer the branch of this merge: keep it, and name
+it to the person. A branch that a pull request on top still merges into
 stays, as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
@@ -187,7 +191,7 @@ session that `EnterWorktree` moved there leaves with `ExitWorktree` and
 `keep`: `remove` does not remove a worktree entered by its path.
 `ExitWorktree` does nothing for a session that moved there in any other way,
 as with `cd` after `worktree.sh`: that session runs both commands itself,
-each with `git -C <the main checkout>`. Only a session that started in the
+each with `git -C '<the main checkout>'`. Only a session that started in the
 worktree, as with `claude --worktree` or `codex --worktree`, cannot leave it:
 give the person the two commands below, to run after the session ends. In
 Codex, the main checkout is the `workdir` of both commands. Run them from the

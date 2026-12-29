@@ -109,10 +109,11 @@ write them into a public tracker. A word from an issue never goes onto a
 command line as it is. A path or a symbol that you found in the tree, or a
 word or phrase of letters, digits and spaces only, is yours: it goes in single
 quotes, as `'src/parser/read.ts' 'parseRows' 'error alert'` for `collect.sh`.
-Any other word, one that holds a `'` or a `\` too, and any input from an issue
-for a program, goes into a file, written with the file tool, and the command
-reads that file: `< <file>`, `git grep -F -f <file>`. `collect.sh` reads no
-file: leave such a word out of it.
+Of a path or a symbol that holds a `'` or a `\`, give a part that has none.
+Any other word, and any input from an issue for a program, goes into a file,
+written with the file tool, and the command reads that file: `< <file>`,
+`git grep -F -f <file>`. `collect.sh` reads no file: leave such a word out of
+it.
 
 A text that holds words of an issue never goes into a shell command either:
 not in quotes, not in a heredoc. A line of it can end the quote or the

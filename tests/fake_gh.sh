@@ -260,7 +260,7 @@ case "$1 $2" in
     [[ $b != -* ]] || b=$(git branch --show-current 2>/dev/null)
     pr=$(jq -c --arg n "$num" --arg b "$b" --arg repo "$repo" '(.prs // [])[]
       | select(if $n == "" then .headRefName == $b else .number == ($n | tonumber) end)
-      | . + {baseRefName: "main", url: "https://github.com/\($repo)/pull/\(.number)",
+      | . + {baseRefName: "main", isCrossRepository: false, url: "https://github.com/\($repo)/pull/\(.number)",
              closingIssuesReferences: [(.closes // [])[] | {number: ., url: "https://github.com/\($repo)/issues/\(.)"}]}' "$state")
     [ -n "$pr" ] || [ -n "$num" ] || { echo "no pull requests found for branch \"$b\"" >&2; exit 1; }
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }

@@ -130,7 +130,7 @@ person and wait. The person decides between three ways:
 
 - Keep the branch, and run the script again with another name.
 - Delete the branch, and run the script again with the same name. When the
-  script names a worktree, remove it first with `git worktree remove <path>`,
+  script names a worktree, remove it first with `git worktree remove '<path>'`,
   never with `--force`: git refuses a worktree with changes, and the person
   decides on them. When it names the main checkout, switch that checkout to
   the default branch first.
