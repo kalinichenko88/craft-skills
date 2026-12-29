@@ -67,7 +67,7 @@ covers the part.
 | `skills/github/citations.md`, or *Finishing* in `skills/github/merge.md` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
 | *Docs move with the change* or *GitHub* in `rules.md`, *Filing one next to an existing issue* in `skills/github/filing.md`, or what `skills/github/tracker.md` calls busy | `tests/rules_decision_eval.sh` |
-| `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; the case `ci` also on GLM-5.4, `tests/glm.sh tests/bug_fix_eval.sh --runs 4 ci` three times, as Z.ai refuses some of 10 sessions at once |
+| `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; for *The cause comes before the fix*, the case `shared` of `tests/flows_eval.sh` too; the case `ci` also on GLM-5.4, `tests/glm.sh tests/bug_fix_eval.sh --runs 4 ci` three times, as Z.ai refuses some of 10 sessions at once |
 | `skills/roadmap/lanes.md` | `tests/roadmap_lanes_eval.sh` |
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
