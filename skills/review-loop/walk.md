@@ -27,10 +27,11 @@
    rows, and the empty state.
 5. **The fixes.** Its findings go through *The findings*. Fix them while
    the app runs, and look again at each screen that a fix changed.
-6. **The end.** Stop the app. Delete each file that the tool wrote into the
-   working tree, as the `.playwright-mcp/` folder with its screenshots,
-   snapshots and logs: `git status --short` shows them. Then commit the
-   fixes as one commit, so round 1 reads them.
+6. **The end.** Stop the app that step 2 started, by its pid, not by a name
+   or a pattern. Delete each file that the tool wrote into the working tree,
+   as the `.playwright-mcp/` folder with its screenshots, snapshots and logs:
+   `git status --short` shows them. Then commit the fixes as one commit, so
+   round 1 reads them.
 
 When no tool can show the app, the app does not start, or the walk cannot
 reach the screen, as behind a login with no test account, stop the step:

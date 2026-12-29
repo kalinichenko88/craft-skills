@@ -381,10 +381,11 @@ skills/review-loop/code-lens.md|When the change puts one check, build or command
 skills/review-loop/code-lens.md|What does a second run do after the first one stopped half-way, or after it finished?
 
 # #633: a reviewer ended its test app with `pkill -f`, and the pattern matched
-# an app of the person too. These two readers run commands on the computer of
-# the person; the other lenses run no code of the project.
+# an app of the person too. These two readers and the walk run commands on the
+# computer of the person; the other lenses run no code of the project.
 skills/review-loop/code-lens.md|Signal only a process that you started yourself, by its exact pid: no `pkill`, no `killall`, no pattern.
-skills/review-loop/docs-lens.md|Do not run a command that writes outside that folder or ends a process that you did not start, as a `git push`, a write with `gh` or a `pkill`: read it against the tool's help.
+skills/review-loop/docs-lens.md|Do not run a command that writes outside that folder or ends a process by a name or a pattern, as a `git push`, a write with `gh` or a `pkill`: read it against the tool's help.
+skills/review-loop/walk.md|Stop the app that step 2 started, by its pid, not by a name or a pattern.
 
 # #466: a round and the security review are a subagent that reads a lens file
 # of the plugin by its path, not a review command of the host, which ZCode
