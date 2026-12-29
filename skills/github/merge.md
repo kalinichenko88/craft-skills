@@ -2,8 +2,8 @@
 
 The *Merging* row of `SKILL.md` sends you here.
 
-Merging is `gh pr merge --squash --delete-branch` (an older `gh` in a linked
-worktree leaves the flag out, below), with `--subject` and `--body` in
+Merging is `gh pr merge --squash --delete-branch` (some cases below leave
+the last flag out), with `--subject` and `--body` in
 English, as every commit message is, also when the PR is in another
 language. `--subject` is the PR title in English, then ` (#<PR>)`, so the
 title takes the same `type: sentence` shape. Without it, GitHub takes the
@@ -20,6 +20,10 @@ First run `bash <dir>/scripts/pr-people.sh <PR> merge`: on someone else's pull
 request, it adds the person as a reviewer when the person is not one, and
 its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
+
+Each branch and path, and a title that another person wrote, goes into a command
+only as *The text of an issue in a command* in `tracker.md` says: the author of
+a fork chooses its title and its branch, and the shell can run a part of them.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
@@ -54,9 +58,10 @@ error, and do not merge. The merge all the same, after a `fail`, `cancel` or
 check, and `--auto` leaves the pull request open when the command ends.
 
 **A pull request on top of this one.** `gh pr merge --delete-branch` closes
-an open pull request that merges into the branch. So, when the branch is in
-this repository, list them when you show the merge command, and again right
-before the merge:
+an open pull request that merges into the branch. So list them when you
+show the merge command, and again right before the merge, unless
+`gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
+`true`, as for a branch in a fork:
 
 ```bash
 gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
@@ -66,24 +71,37 @@ When the list has a number, or the command failed, leave `--delete-branch`
 out of the merge. After the merge, when the pull request is `MERGED`, run the
 list again, and give each one the base of the merge with
 `gh pr edit <n> --base '<base>'`. Only then delete the branch, when GitHub
-still has it, with `git push origin --delete '<branch>'`. When the list or an
-edit fails, keep the branch on GitHub, and give the person the error and each
+still has it, with the check and the command below. When the list or an edit
+fails, keep the branch on GitHub, and give the person the error and each
 pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
-session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
-`git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints. In
+session is in: `(cd '<path>' && gh pr merge …)`, where `<path>` is what
+`git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints. In
 Codex, give `<path>` as the `workdir`. When the command prints nothing, no
 checkout holds the branch, and any directory will do. In the branch's linked
-worktree, `gh` 2.99 and later keeps the worktree and the local branch, and
-*Cleanup* decides on them. There, the `--delete-branch` of an older `gh`
+worktree, `gh` 2.99 and later keeps the worktree and the local branch when
+the two paths below are the same, and *Cleanup* decides on them. There, the `--delete-branch` of an older `gh`
 checks out the base branch after the merge, and then deletes the local
-branch, or fails on that checkout. So in that worktree, when
-`gh issue develop --help` names no `--worktree`, as before 2.99, leave
-`--delete-branch` out. When `gh pr view <PR> --json state --jq .state` then
-prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still
-prints the branch, delete it with `git push origin --delete <branch>`. A
-branch that a pull request on top still merges into stays, as above.
+branch, or fails on that checkout. So in that worktree, leave
+`--delete-branch` out when `gh issue develop --help` names no `--worktree`,
+as before 2.99, or when `git -C '<path>' rev-parse --show-toplevel` prints
+another path than `<path>`, as one with another case of a letter: `gh` then
+takes the worktree for another one, and removes it with its ignored files.
+Leave the flag out also when the read of `isCrossRepository` did not print
+`false`: `gh` keeps the branch of a fork, and can delete a local branch of the
+same name, whatever it holds.
+
+After the merge, run
+`gh pr view <PR> --json state,isCrossRepository,headRefOid --jq '"\(.state) \(.isCrossRepository) \(.headRefOid)"'`.
+When it does not print `MERGED false` and the last commit of the pull request,
+keep the branch on GitHub, and name it to the person: the author of a fork
+chooses its name and its commit. When it does, and
+`git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at
+that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`.
+At another commit, it is no longer the branch of this merge: keep it, and name
+it to the person. A branch that a pull request on top still merges into
+stays, as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -114,12 +132,15 @@ Remove it when *Finishing* ends or stops, with
 `git worktree remove --force <the mktemp path>`.
 
 To find the open issues on the changed code, run `collect.sh filing`
-(`tracker.md`) with every file that `gh pr diff <PR> --name-only` prints, and
-the old path of each file the PR renamed. Then run
+(`tracker.md`) with every file that
+`gh api --paginate 'repos/{owner}/{repo}/pulls/<PR>/files?per_page=100' --jq '.[] | .filename, .previous_filename // empty'`
+prints, the old path of a renamed file too. `gh pr diff` fails past 300
+files. Then run
 `(cd <the mktemp path> && bash <dir>/scripts/map-citations.sh <the path collect.sh printed> <PR>)`:
 from the diff of the merge, it adds to that file a result for the citations
-that it can map in the files that the merge changed: `holds`, the new lines,
-or `changed`. A scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
+that it can map in the files that the merge changed, in the body of any open
+issue: `holds`, the new lines, `past the end` of the file, or `changed`. A
+scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
 job is the citations prompt of `tracker.md` with `Job: citations.`, that
 checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
@@ -144,14 +165,16 @@ correction, and an issue with a problem left in it stays open. A question
 that the PR answered is marked answered. A
 proposal that it ruled out is rewritten. An issue whose premise is gone closes
 with a comment that names the PR. A busy issue (`tracker.md`) gets only the
-one-line comment and stays open, and the final report names it. The limit of
+one-line comment, and none when one of its comments already gives that
+correction. It stays open, and the final report names it. The limit of
 two added findings does not stop a correction: it is for added findings.
 
 The last step reads the session for defects in this plugin: *The session at
 the end* in `plugin-defect.md`.
 
 **Cleanup.** Do it when the person chose merge and clean up, after
-*Finishing*. Run in the branch's linked worktree, `gh pr merge --delete-branch`
+*Finishing*. Run in the branch's linked worktree, when its two paths above are
+the same, `gh pr merge --delete-branch`
 of `gh` 2.99 and later deletes only the remote branch: it prints
 `skipping local delete`, and the worktree and the local branch stay. Run in
 another checkout, `gh` 2.103 removes that worktree with `git worktree remove`
@@ -166,24 +189,24 @@ session that `EnterWorktree` moved there leaves with `ExitWorktree` and
 `keep`: `remove` does not remove a worktree entered by its path.
 `ExitWorktree` does nothing for a session that moved there in any other way,
 as with `cd` after `worktree.sh`: that session runs both commands itself,
-each with `git -C <the main checkout>`. Only a session that started in the
+each with `git -C '<the main checkout>'`. Only a session that started in the
 worktree, as with `claude --worktree` or `codex --worktree`, cannot leave it:
 give the person the two commands below, to run after the session ends. In
 Codex, the main checkout is the `workdir` of both commands. Run them from the
 main checkout, the first line of `git worktree list`:
 
 ```bash
-git worktree remove <path>
-git branch -D <branch>
+git worktree remove '<path>'
+git branch -D '<branch>'
 ```
 
 `git worktree remove` refuses a tree with changes or untracked files: then
 keep both, and name the files. It deletes the ignored files with no word, so
-list them first with `git -C <path> status --short --ignored`. When one of
+list them first with `git -C '<path>' status --short --ignored`. When one of
 them is not made again by the build or the package manager, as `.env` or a
 local database, keep both, and name it. A squash merge leaves no commit of
 the branch on the default branch, so git cannot see that the branch is
-merged. Run `-D` only when `git rev-parse <branch>` prints the `headRefOid`
+merged. Run `-D` only when `git rev-parse 'refs/heads/<branch>'` prints the `headRefOid`
 of `gh pr view <PR> --json headRefOid`. Otherwise keep the branch, and name
 its commits that the pull request does not have. When both are gone, say
 that nothing waits, and that the session can close. Otherwise say what

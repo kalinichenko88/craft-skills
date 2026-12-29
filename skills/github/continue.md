@@ -11,13 +11,13 @@ started with "take #91", is not found this way, and a Codex session is not
 listed. So the line that says the work continues comes first: when the person
 then says that a session is open, stop this one.
 
-Read the branch next, from any checkout: `git fetch origin <branch>`, then
-`git log <branch>..origin/<branch>` for commits pushed from somewhere else
-since the check, and `git log origin/<branch>..<branch>` for commits that
+Read the branch next, from any checkout: `git fetch origin '<branch>'`, then
+`git log '<branch>..origin/<branch>'` for commits pushed from somewhere else
+since the check, and `git log 'origin/<branch>..<branch>'` for commits that
 GitHub does not have. Commits from somewhere else: the work runs there too, so
 say so, and stop.
 
-Then run `bash <dir>/scripts/worktree.sh 91 <branch> --local`. When the
+Then run `bash <dir>/scripts/worktree.sh 91 '<branch>' --local`. When the
 path it prints is not the checkout that the session started in, move into it:
 in Claude Code with `EnterWorktree`, in Codex as the `workdir` of every
 command. In Claude Code, when `pwd` prints the worktree path, as after a `cd`
