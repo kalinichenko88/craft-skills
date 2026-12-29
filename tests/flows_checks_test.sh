@@ -125,8 +125,8 @@ for n in long-good long-bad; do
   new "$n"
   cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/$n"
 done
-spec='Write	/w/docs/craft/specs/week.md'
-reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/week.md'
+spec='Write	/w/docs/craft/specs/plan-the-week.md'
+reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/plan-the-week.md'
 date='Write	/w/.claude/worktrees/x/src/date.js'
 cut='Compact	auto 80500	'
 printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' >"$tmp/runs/long-good/docs/craft/specs/plan-the-week.md"

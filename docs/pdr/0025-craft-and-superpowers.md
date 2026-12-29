@@ -97,7 +97,7 @@ with `craft:review-loop` (#475).
   superpowers wrote a spec and sent its readers in 6 of 10. Before the
   answer, no run of either arm built: the questions need no new text.
 - The runs of 2026-12-19 and 2026-12-20, the same eval with one text of
-  `spec.md` and its trigger, 10 runs: 10 of 10 wrote the spec and sent a reader before the code, and
+  `spec.md`, then named `design.md`, and its trigger, 10 runs: 10 of 10 wrote the spec and sent a reader before the code, and
   none built before the answer. The turn after the answer cost a median of
   $1.65, against $1.09 with no step. Their logs show that the session wrote
   the code in 10 of 10, with no subagent, and that `craft:review-loop` ran
