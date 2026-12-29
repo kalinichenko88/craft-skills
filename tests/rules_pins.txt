@@ -292,8 +292,8 @@ skills/review-loop/summary.md|show the `gh pr merge` command that `merge.md` in 
 # path of `git worktree list`, which git keeps as it was typed when the
 # worktree was made, with --show-toplevel, which has the case of the disk. On
 # a difference, gh 2.108 removed the worktree that it ran in, with its ignored
-# files.
-skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files. When `gh pr view <PR> --json state --jq .state` then prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still prints the branch, delete it with `git push origin --delete <branch>`.
+# files. The branch of a fork can have the name of another branch of origin.
+skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files. When the branch is in this repository, not in a fork, `gh pr view <PR> --json state --jq .state` then prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still prints the branch, delete it with `git push origin --delete <branch>`.
 
 # take-in said to go on after a failed read of the task; 3 of 3 runs
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line

@@ -40,7 +40,17 @@
   "title": "evals: each eval session leaves a folder in ~/.claude/projects, and the Codex reader of craft:product leaves one in the machine's temp folder"
  },
  {
-  "body": "**Where.** At 5ed8f55, `made-up/move.sh:11` was the old call: the line names a commit, so the scout reads it.\n\n**Now.** `made-up/move.sh:10` is above the two added lines, `:11` below them, and `made-up/move.sh:5-15` holds them. The deletion takes `made-up/move.sh:20`, and `:30` is past both. `:45` is past the line that the merge adds after line 40. `once.sh:3` names its file by its name alone; `move.sh:12` names two files, as `made-up/a/move.sh` has that name too. `made-up/gone.sh:5` is in a file that the merge renames, but `other.go:7` and `:9` are lines of another repository. `made-up/move.sh:10` comes twice in this issue.\n\nThe parent has 400 lines: `made-up/move.sh:400` is the last one, and `:401`, `:399-402` and `made-up/gone.sh:401` are past its end.\n\n`:31` starts a paragraph, so no path comes before it.\n\n`made-up/move.sh` opens the list below, and gives its items no path:\n\n- `made-up/move.sh:12-13` and `:15`.\n  `once.sh` is named on a line under the item.\n- `:16` has no path in its item.\n\nAt 5ed8f55, before the merge, the list below gave the old lines:\n\n- `made-up/move.sh:12` was the old call.\n\n```bash\nsed -n 11p made-up/move.sh:11\n```\n\n==> #901 A line of the body that reads as the entry of another issue [bug] open\n\n`made-up/move.sh:12` is still in #900.",
+  "body": "`made-up/one.sh:1` is the only line of its file, so `:2` is past its end.\n```bash\nmake check",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "number": 901,
+  "title": "A made-up issue that ends in an open code block"
+ },
+ {
+  "body": "`:1` starts the body, so no path comes before it.\r\n\r\n**Where.** At 5ed8f55, `made-up/move.sh:11` was the old call: the line names a commit, so the scout reads it.\r\n\r\n**Now.** `made-up/move.sh:10` is above the two added lines, `:11` below them, and `made-up/move.sh:5-15` holds them. The deletion takes `made-up/move.sh:20`, and `:30` is past both. `:45` is past the line that the merge adds after line 40. `once.sh:3` names its file by its name alone; `move.sh:12` names two files, as `made-up/a/move.sh` has that name too. `made-up/gone.sh:5` is in a file that the merge renames, but `other.go:7` and `:9` are lines of another repository. `made-up/move.sh:10` comes twice in this issue.\r\n\r\nThe parent has 400 lines: `made-up/move.sh:400` is the last one, and `:401`, `:399-402` and `made-up/gone.sh:401` are past its end.\r\n\r\n`:31` starts a paragraph, so no path comes before it.\r\n\r\n`made-up/move.sh` opens the list below, and gives its items no path:\r\n\r\n- `made-up/move.sh:12-13` and `:15`.\r\n  `once.sh` is named on a line under the item.\r\n- `:16` has no path in its item.\r\n\r\nAt 5ed8f55, before the merge, the list below gave the old lines:\r\n\r\n- `made-up/move.sh:12` was the old call.\r\n\r\n```bash\r\nsed -n 11p made-up/move.sh:11\r\n```\r\n\r\n==> #902 A line of the body that reads as the entry of another issue [bug] open\r\n\r\n`made-up/move.sh:12` is still in #900.",
   "labels": [
    {
     "name": "bug"

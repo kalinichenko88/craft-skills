@@ -83,8 +83,9 @@ branch, or fails on that checkout. So in that worktree, leave
 as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
 another path than `<path>`, as one with another case of a letter: `gh` then
 takes the worktree for another one, and removes it with its ignored files.
-When `gh pr view <PR> --json state --jq .state` then
-prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still
+When the branch is in this repository, not in a fork,
+`gh pr view <PR> --json state --jq .state` then prints `MERGED`, and
+`git ls-remote --heads origin refs/heads/<branch>` still
 prints the branch, delete it with `git push origin --delete <branch>`. A
 branch that a pull request on top still merges into stays, as above.
 

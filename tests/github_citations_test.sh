@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs map-citations.sh of the github skill on the bodies of four issues as
 # they were before the merge of #537, and on the hunks of that merge, both
-# recorded in tests/fixtures/github/citations-537.*. #900 and the files under
-# made-up/ are made up, for the rules that those bodies do not show.
+# recorded in tests/fixtures/github/citations-537.*. #900, #901 and the files
+# under made-up/ are made up, for the rules that those bodies do not show.
 # Each line of #318, #376, #377 and #527 that the script moves is the line
 # that was corrected by hand after that merge (#538).
 
@@ -23,6 +23,7 @@ git init -q "$repo"
   mkdir -p "$repo/$(dirname "$f")"
   awk 'BEGIN { for (i = 1; i <= 400; i++) print "line " i }' >"$repo/$f"
 done
+echo 'line 1' >"$repo/made-up/one.sh"
 # The merge deletes line 20 of made-up/move.sh, which reads as a file
 # header in the diff, as "--- note", and its next hunk is still its own.
 sed -i.bak '20s/.*/-- note/' "$repo/made-up/move.sh" && rm "$repo/made-up/move.sh.bak"
@@ -58,6 +59,7 @@ out=$(map)
 check 'map-citations.sh gives each citation of a changed file its new line' "$(cat "$fixtures/citations-537.out")" "$out"
 check 'map-citations.sh appends what it prints to the file' \
   "$(cat "$tmp/full"; echo; echo "$out")" "$(cat "$tmp/collected")"
+grep -q '^issue list --state open --limit 100000 ' "$tmp/calls" || fail 'map-citations.sh lists each open issue, not the 30 that gh gives'
 (cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
 
 # A PR with no merge commit, and a merge commit that the checkout does not
@@ -75,5 +77,8 @@ done
 oid "$merge"
 out=$(export FAKE_FAIL='issue list'; map) && fail 'map-citations.sh exits 0 when gh cannot list the issues' "$out"
 cmp -s "$tmp/full" "$tmp/collected" || fail 'map-citations.sh changes the file when gh cannot list the issues'
+
+out=$(cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/no-file" 537 2>&1) && fail 'map-citations.sh exits 0 with no file of collect.sh' "$out"
+[ ! -e "$tmp/no-file" ] || fail 'map-citations.sh makes the file that it does not find'
 
 echo 'github_citations_test: ok'

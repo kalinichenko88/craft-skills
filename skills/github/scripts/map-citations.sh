@@ -34,6 +34,7 @@ usage() {
 
 [ $# -eq 2 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
 file=$1 pr=${2#\#}
+[ -f "$file" ] || { echo "$file is no file: give the path that collect.sh printed" >&2; exit 1; }
 
 merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
 [ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
