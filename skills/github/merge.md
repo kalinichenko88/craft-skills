@@ -21,10 +21,9 @@ request, it adds the person as a reviewer when the person is not one, and
 its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
 
-In each command, `<branch>`, `<path>` and the texts of `--subject` and `--body`
-go in single quotes, with each `'` in them written as `'\''`. The author of a
-fork chooses the title and the branch, and outside the quotes the shell runs a
-`$(…)` in them.
+Each branch and path, and a title that another person wrote, goes into a command
+only as *The text of an issue in a command* in `tracker.md` says: the author of
+a fork chooses its title and its branch, and the shell can run a part of them.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
@@ -59,11 +58,10 @@ error, and do not merge. The merge all the same, after a `fail`, `cancel` or
 check, and `--auto` leaves the pull request open when the command ends.
 
 **A pull request on top of this one.** `gh pr merge --delete-branch` closes
-an open pull request that merges into the branch. So, when the branch is in
-this repository, and not in a fork, list them when you show the merge command,
-and again right before the merge. It is in this repository when
+an open pull request that merges into the branch. So list them when you
+show the merge command, and again right before the merge, unless
 `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
-`false`:
+`true`, as for a branch in a fork:
 
 ```bash
 gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'

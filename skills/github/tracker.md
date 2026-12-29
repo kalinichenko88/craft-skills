@@ -109,7 +109,7 @@ write them into a public tracker. A word from an issue never goes onto a
 command line as it is. A path or a symbol that you found in the tree, or a
 word or phrase of letters, digits and spaces only, is yours: it goes in single
 quotes, as `'src/parser/read.ts' 'parseRows' 'error alert'` for `collect.sh`.
-Of a path or a symbol that holds a `'` or a `\`, give a part that has none.
+So does the name of a branch or a folder. Write each `'` in them as `'\''`.
 Any other word, and any input from an issue for a program, goes into a file,
 written with the file tool, and the command reads that file: `< <file>`,
 `git grep -F -f <file>`. `collect.sh` reads no file: leave such a word out of
