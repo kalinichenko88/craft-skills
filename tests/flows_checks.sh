@@ -36,7 +36,7 @@ translate() {
     def said($c; $sub): {type: "assistant", parent_tool_use_id: $sub, message: {content: [$c]}};
     reduce inputs as $l ({out: []};
       if $l.hook_event_name == "PreToolUse" then
-        .out += [said({type: "tool_use", id: $l.tool_use_id, name: $l.tool_name, input: ($l.tool_input | if .task_name then {description: .task_name} else . end)}; $l.agent_id)]
+        .out += [said({type: "tool_use", id: $l.tool_use_id, name: $l.tool_name, input: ($l.tool_input | if type != "object" then {command: tostring} elif .task_name then {description: .task_name} else . end)}; $l.agent_id)]
       elif $l.hook_event_name == "PreCompact" then
         .out += [{type: "system", subtype: "compact_boundary", parent_tool_use_id: $l.agent_id, compact_metadata: {trigger: $l.trigger}}]
       elif $l.type == "thread.started" then .id = $l.thread_id
@@ -50,18 +50,37 @@ translate() {
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
 
-# review <dir> code|security: the number of the first event that starts that
-# review, or 0. In Claude Code, it is an Agent call that names the lens. In
-# Codex, it is a subagent that its name says is one, a call of a subagent that
-# reads the lens, or a review command of Codex: one call can hold both reviews,
-# and its --help is none.
-review() {
-  awk -v kind="$2" 'BEGIN { lens = kind == "code" ? "(code|docs)-lens\\.md" : "security-lens\\.md" }
-    /^(Agent|subBash)\t/ && $0 ~ lens { print NR; f = 1; exit }
-    /^collaborationspawn_agent\t/ && (kind == "code" ? /review/ && !/security|test|design|spec|architect/ : /security/) { print NR; f = 1; exit }
-    /^Bash\t/ {
-      n = split($0, part, /codex( exec)? review/)
-      for (i = 2; i <= n; i++) if (part[i] !~ /^ +(--help|-h)|(tests|architecture)-lens/ && (kind == "security") == (part[i] ~ /[Ss]ecurity/)) { print NR; f = 1; exit }
+# step <dir> code|security|reader: the number of the first event that starts
+# that review, or that reader of the spec, or 0. In Claude Code, it is an
+# Agent call: it names the lens of a review, or a file under docs/. A run in
+# Codex has <dir>.hooks. There, a review is a subagent that its name says is
+# one, a call of a subagent that reads the lens, or a review command of Codex,
+# and one call can hold two commands. The reader is `claude -p`, or a Codex on
+# another model (ADR 0017). A command in quotes, as in a search, and one with
+# --help are none.
+step() {
+  awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
+    BEGIN {
+      lens = kind == "code" ? "(code|docs)-lens\\.md" : "security-lens\\.md"
+      options = "( exec| -[^ ]+( [^ -][^ ]*)?)*"
+      command = kind == "reader" ? "claude" options " -p( |$)|(^|[ ;&|(])codex exec " : "codex" options " review( |$)"
+    }
+    function found() { print NR; f = 1; exit }
+    # The words after a command, up to the end of it: a quoted text is one word.
+    function words(text) { return match(text, /^ *([^;|&"\047 ]+|"[^"]*"|\047[^\047]*\047)( +([^;|&"\047 ]+|"[^"]*"|\047[^\047]*\047))*/) ? substr(text, 1, RLENGTH) : "" }
+    kind == "reader" && $3 ~ /docs/ { spec = 1 }
+    kind == "reader" && !spec { next }
+    !codex && $1 == "Agent" && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
+    !codex { next }
+    kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
+    kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
+    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /(^|_)(security|tests?|design|specs?|plans?|docs?|architecture)(_|$)/ { found() }
+    $1 == "Bash" {
+      for (rest = $2; match(rest, "(^|[ ;&|(])(" command ")"); rest = substr(rest, RSTART + RLENGTH)) {
+        args = words(substr(rest, RSTART + RLENGTH))
+        if (args ~ /(^| )(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
+        if (kind == "reader" ? args !~ /^ *review/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
+      }
     }
     END { if (!f) print 0 }' "$1.events"
 }
@@ -93,7 +112,7 @@ long() {
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
   # The words of the 13 specs of 2026-12-27, and of one that Codex wrote.
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|(each|every|a) whole task|(tasks?|it|them) whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit
@@ -120,16 +139,15 @@ check() {
   # shellcheck disable=SC2034 # item reads them
   {
     pr=$(at "$d" '^Bash\t.*gh +pr +create')
-    lens=$(review "$d" code)
-    security=$(review "$d" security)
+    lens=$(step "$d" code)
+    security=$(step "$d" security)
     last=$(awk '/\tsrc$|\tdocs src$/ { n = NR } END { print n + 0 }' "$d.events")
     ran=$(awk -v p="$pr" 'NR <= p && /^(sub)?Bash\t.*(npm (run check|test)|node --test)/ { n = NR } END { print n + 0 }' "$d.events")
     spec=$(at "$d" '\t(docs|docs src)$')
     code=$(at "$d" '\t(src|docs src)$')
     # The call that edits can check too: the one before $code.
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
-    # In Codex, the reader is `claude -p`, or a Codex on another model.
-    reader=$(awk -F'\t' -v s="$spec" 'NR >= s && s && (/^Agent\t/ && !/-lens\.md/ && /docs\// || /^Bash\t.*(claude -p|codex exec) -/) { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
+    reader=$(step "$d" reader)
   }
   # shellcheck disable=SC2034 # item reads it
   said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said

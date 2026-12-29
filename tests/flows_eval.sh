@@ -178,6 +178,8 @@ login=${CODEX_HOME:-$HOME/.codex}/auth.json
 # codex_home <dir>: the Codex home of a run, <dir>.codex. A login shell would
 # put the real gh before the fake on PATH. The hook writes what Codex gives it
 # to <dir>.hooks, the one place that names each call of a subagent too.
+# remote_plugin = false hides the catalog of plugins, but Codex still copies
+# those of the account into its cache, so codex_turn closes the cache.
 codex_home() {
   local w=$1 h=$1.codex s
   ln -s "$login" "$h/auth.json"
@@ -200,10 +202,13 @@ codex_home() {
 # codex_turn <dir> <message> [<session id>]: one message of a run in Codex.
 codex_turn() {
   local w=$1 go=(exec)
+  mkdir -p "$w.codex/plugins/cache"
+  chmod a-w "$w.codex/plugins/cache"
   [ -z "${3:-}" ] || go=(exec resume "$3")
   (cd "$w" && printf '%s\n' "$2" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
     CODEX_HOME="$w.codex" bash "$root/skills/review-loop/scripts/time-limit.sh" 3600 \
     codex "${go[@]}" --json --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust -) >"$w.turn" 2>>"$w.err" || true
+  chmod u+w "$w.codex/plugins/cache"
   cat "$w.turn" >>"$w.codex.jsonl"
   translate "$w.turn" >>"$w.jsonl"
 }

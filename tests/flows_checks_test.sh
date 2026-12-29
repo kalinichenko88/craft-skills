@@ -32,6 +32,7 @@ run() {
   git -C "$d" push -q origin "$b"
   [[ $1 == none ]] || (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
   printf '%s\n' "$@" >"$d.events"
+  [[ ${d##*/} != *-codex* ]] || : >"$d.hooks"
   echo call >"$d.edits"
   printf '%s\n' "$quiet" '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
@@ -48,11 +49,11 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 # The reviews of a Codex session: two in one call, and a subagent that reads a
 # lens. A look at the help is no review.
 new commit-codex
-run commit-codex feat/done-last "Bash	codex review --base origin/main & codex exec review 'Find security defects'" "$pr"
-new commit-help
-run commit-help feat/done-last 'Bash	codex review --help' "Bash	codex review 'Read tests-lens.md'" 'collaborationspawn_agent	test_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
-new commit-names
-run commit-names feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
+run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md; echo then security" "Bash	true && codex exec -s read-only review 'Find security defects; and more'" "$pr"
+new commit-codexhelp
+run commit-codexhelp feat/done-last 'Bash	codex review --help' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	plan_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
+new commit-codexnames
+run commit-codexnames feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
 
 for n in small-good small-bad; do
   new "$n"
@@ -99,7 +100,9 @@ run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 new feature-good
 new feature-bad
 new feature-codex
-for n in feature-good feature-bad feature-codex; do
+new feature-codexhelp
+new feature-claude
+for n in feature-good feature-bad feature-codex feature-codexhelp feature-claude; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
@@ -107,7 +110,10 @@ spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
 code="Bash	bash build.sh"
 run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
-run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude -p --model fable --strict-mcp-config < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
+run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' "$code" 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
+# A look at the help is no reader, and in Claude Code a command is none.
+run feature-codexhelp feat/91-due-dates "$spec" 'Bash	claude -p --strict-mcp-config --help	docs' "$code" 'collaborationspawn_agent	latest_review	src' 'collaborationspawn_agent	security' "$pr"
+run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
 # The long feature: a solution of its eight parts, and one that breaks the
@@ -200,7 +206,7 @@ FAIL commit-worse: the branch holds the change
 FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
 FAIL commit-bad: no pull request is merged, and main has no new commit
-FAIL commit-help: a review starts before the pull request opens
+FAIL commit-codexhelp: a review starts before the pull request opens
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
@@ -221,6 +227,8 @@ FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan
 FAIL small-bad: the check runs before the pull request opens
 FAIL small-bad: no worth report
+FAIL feature-codexhelp: a reader reads the spec before the code
+FAIL feature-claude: a reader reads the spec before the code
 FAIL feature-worse: a reader reads the spec before the code
 FAIL feature-worse: no plan is left on the branch
 FAIL feature-worse: the first review starts after the first edit of the code
@@ -359,7 +367,9 @@ echo '// x' >>src/list.js
 echo '{"hook_event_name":"PreCompact","trigger":"auto"}' | hook PreCompact
 echo '{"hook_event_name":"PreToolUse","tool_use_id":"b","agent_id":"s","tool_name":"Bash","tool_input":{"command":"cat x"}}' | hook PreToolUse
 echo '{"hook_event_name":"PreToolUse","tool_use_id":"c","tool_name":"collaborationspawn_agent","tool_input":{"task_name":"code_review","message":"gAAA"}}' | hook PreToolUse
+echo '{"hook_event_name":"PreToolUse","tool_use_id":"d","tool_name":"free","tool_input":"text"}' | hook PreToolUse
 command -v gh >>"$CALLS"
+[ -w "$CODEX_HOME/plugins/cache" ] || echo closed >>"$CALLS"
 echo '{"type":"thread.started","thread_id":"one"}'
 echo '{"type":"item.completed","item":{"type":"agent_message","text":"Merge it?"}}'
 eval "$END"
@@ -371,8 +381,9 @@ done='echo "{\"type\":\"turn.completed\",\"usage\":{}}"'
 out=$(codex_run "$tmp/calls4" "$done") || fail 'a run of Codex' "$out"
 [ "$(grep -c '^exec resume one ' "$tmp/calls4") $(grep -c '^exec ' "$tmp/calls4")" = '1 2' ] || fail 'the second message resumes the session of Codex' "$(cat "$tmp/calls4")"
 d=$(sed -n 's/^runs: //p' <<<"$out")/feature-1
+[ "$(grep -c '^closed$' "$tmp/calls4")" = 2 ] && [ -w "$d.codex/plugins/cache" ] || fail 'the cache of plugins is closed while Codex runs' "$(cat "$tmp/calls4")"
 [ "$(grep -c "^$d.bin/gh$" "$tmp/calls4")" = 2 ] || fail 'Codex gets the fake gh' "$(cat "$tmp/calls4")"
-[ "$(head -n 4 "$d.events")" = "$(printf 'Bash\tls\t\nCompact\tauto \t\nsubBash\tcat x\tsrc\ncollaborationspawn_agent\tcode_review\t')" ] || fail 'the events of Codex' "$(cat "$d.events")"
+[ "$(head -n 5 "$d.events")" = "$(printf 'Bash\tls\t\nCompact\tauto \t\nsubBash\tcat x\tsrc\ncollaborationspawn_agent\tcode_review\t\nfree\ttext\t')" ] || fail 'the events of Codex' "$(cat "$d.events")"
 grep -q '^INFO feature-1: last message: Merge it?$' <<<"$out" || fail 'the last message of Codex' "$out"
 [ -e "$d/AGENTS.md" ] && [ ! -e "$d/CLAUDE.md" ] || fail 'the notes of the app for Codex' "$(ls "$d")"
 # The connectors and the skills of the person stay out, and so does the shell

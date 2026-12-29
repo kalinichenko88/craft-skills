@@ -48,8 +48,9 @@ Claude Code, one from another vendor.
 
 Bad: the reader spends the person's Claude subscription from a Codex
 session. The sandbox of Codex can fail the call, as one with no network,
-and then the fallbacks run. In one of the two runs of 2026-12-29, the session
-wrote code while the reader still read the design.
+and then the fallbacks run. In both runs of the
+case `long` of 2026-12-29, the session wrote code while the reader still
+read the design, and in one of them its message ended before the answer.
 
 ## Invariants
 
@@ -58,5 +59,6 @@ None.
 ## Confirmation
 
 `tests/flows_eval.sh --codex`, the cases `feature` and `long`: the item "a
-reader reads the spec before the code" looks for the call of the reader. On
-2026-12-29 the reader answered in one run of each (#646).
+reader reads the spec before the code" looks for the call of the reader,
+not for its answer. On 2026-12-29 the reader answered in three of four runs
+(#646).
