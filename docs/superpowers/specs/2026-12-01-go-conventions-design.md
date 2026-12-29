@@ -811,7 +811,8 @@ The rules of the inventory:
    can get the result `kept` instead (Q12): it gets no sentence, and its
    tasks stay, so each later stage counts it again. A `kept` line that a
    task breaks in 3 of 10 runs goes to the person again, in the list of
-   rule 5.
+   rule 5. Since 2026-12-29, a `kept` line of the judge has the tasks `none`,
+   and no stage counts it again (#654).
 4. A line with the tasks `none` goes to the person in the same list: a new
    task, or `out`. In the plan, the terminal UI and server-sent events have no
    task.
