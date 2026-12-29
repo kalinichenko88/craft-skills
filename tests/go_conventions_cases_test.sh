@@ -171,14 +171,9 @@ grep -v '"type":"result"' "$runs/service-2.jsonl" >"$tmp/no-result.jsonl"
 got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
-# The Makefile of each judge sample is a copy of reference/Makefile, and the
-# Makefile of a release sample, which adds the targets of the release, has the
-# check, test and lint-install of reference/Makefile.
+# The Makefile of a release sample, which adds the targets of the release, has
+# the check, test and lint-install of reference/Makefile.
 recipe() { awk -v t="$1:" '$1 == t { on = 1; next } on && /^\t/ { print; next } on { exit }' "$2"; }
-for dir in judge/service-negative judge/{cli,client,library}-{positive,negative}; do
-  cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
-    fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
-done
 for dir in judge/release-positive judge/release-negative; do
   for target in check test lint-install; do
     [ -n "$(recipe "$target" "$fixtures/reference/Makefile")" ] &&

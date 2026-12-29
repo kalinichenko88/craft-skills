@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Sourced by tests/go_conventions_eval.sh: the judge of a run or of a sample
-# of tests/fixtures/go_conventions. It reads rules, task, logs and start of
-# the eval.
-# shellcheck disable=SC2154 # rules, task, logs and start are set by the eval
+# of tests/fixtures/go_conventions. It reads root, fixtures, rules, task, logs
+# and start of the eval.
+# shellcheck disable=SC2154 # the eval sets root, fixtures, rules, task, logs and start
 
 # lines <task>: the judge lines of the inventory whose tasks name <task>, as
 # "<id>: <rule>".
@@ -90,15 +90,33 @@ $1
 </RULES>"
 }
 
-# sample <name> <tree> <kept> <ids>: the judge on a sample, its reply in
-# <logs>/<name>.out/. Prints how many ids of the list <ids> get the verdict
-# kept <kept>, then each id that does not, with its verdict. Exits 1 when an
-# id does not, or the reply holds no verdicts list, and 2, before the call,
-# when the sample or its ids are missing.
+# build <sample> <folder>: the whole tree of <sample> in <folder>, a new
+# folder. A sample in judge/ holds only the files that differ from
+# reference/. A sample of cli or of library is a module of its own, with the
+# Makefile of reference/. Each other one is a copy of reference/ with the
+# files of the sample over it; service-negative has no mock of the clock. The
+# config of golangci-lint is the one of the skill, with the module path of the
+# sample, and a cli or library sample has no go.sum, which files leaves out.
+build() {
+  case ${1##*/} in
+    cli-* | library-*) mkdir "$2" && cp "$fixtures/reference/Makefile" "$2" ;;
+    service-negative) cp -R "$fixtures/reference" "$2" && rm -r "$2/internal/sqlite/mocks" ;;
+    *) cp -R "$fixtures/reference" "$2" ;;
+  esac && cp -R "$1/." "$2" &&
+    sed "s|example\.com/module|$(sed -n 's/^module //p' "$2/go.mod")|" "$root/skills/go-conventions/golangci.yml" >"$2/.golangci.yml"
+}
+
+# sample <name> <sample> <kept> <ids>: the judge on a sample, built in
+# <logs>/<name>/, its reply in <logs>/<name>.out/. Prints how many ids of the
+# list <ids> get the verdict kept <kept>, then each id that does not, with its
+# verdict. Exits 1 when an id does not, or the reply holds no verdicts list,
+# and 2, before the call, when the sample or its ids are missing, or the
+# sample does not build.
 sample() {
   local found
   [ -d "$2" ] && [ -n "$4" ] || { echo "$0: no $1 sample $2, or no id for it" >&2; exit 2; }
-  judge "$2" "$logs/$1.out"
+  build "$2" "$logs/$1" || { echo "$0: the $1 sample $2 does not build" >&2; exit 2; }
+  judge "$logs/$1" "$logs/$1.out"
   found=$(verdicts "$logs/$1.out") || { echo "== judge on the $1 sample: judge.json holds no verdicts list"; return 1; }
   IDS=$4 awk -v name="$1" -v want="$3" '{ got[$1] = $2 }
     END {

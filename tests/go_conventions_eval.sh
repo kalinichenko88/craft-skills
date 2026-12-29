@@ -11,9 +11,10 @@
 # First the judge, Opus with no tools, reads the two samples of the task in
 # tests/fixtures/go_conventions: reference/ and judge/service-negative/ for
 # service, judge/<task>-positive/ and judge/<task>-negative/ for cli, client,
-# library and release. The positive
-# must keep each judge line of the task, and the negative must break each id
-# of its .ids file, one id a line. Else the eval exits 1 before the sessions.
+# library and release. A sample in judge/ holds only the files that differ
+# from reference/, and the eval builds its whole tree in the logs folder. The
+# positive must keep each judge line of the task, and the negative must break
+# each id of its .ids file, one id a line. Else the eval exits 1 before the sessions.
 # Then the sessions run, JOBS at once (default 5). After them, one run at a
 # time, the Go tools run on the module of the run, and the judge reads the
 # files of each run with a result. A session and the tools of its run get
