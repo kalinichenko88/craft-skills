@@ -113,6 +113,8 @@ starts and what you get.
 - [`craft:writing`](skills/writing/README.md) — a pull request description,
   a README or a post that says only what its input holds, with the list of
   what each claim stands on.
+- [`craft:skill-text`](skills/skill-text/README.md) — a run that fails before
+  a skill gets a new sentence, and the same run again with it.
 - [`craft:readme`](skills/readme/README.md) — the front of a repository: a
   README that tells a visitor what it is and why to use it, a CONTRIBUTING
   with the steps, the licence, the description and the topics.

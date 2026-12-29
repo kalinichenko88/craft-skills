@@ -9,7 +9,8 @@ paths:
 `rules.md`, each `SKILL.md` and each side file, a `.md` file beside a
 `SKILL.md` that the skill sends the agent to read, are the product: a model
 reads them in each run. A `README.md` is not one. These rules apply to each
-edit of them. The sources and the measurements are in
+edit of them, and where `craft:skill-text` differs, these win. The
+sources and the measurements are in
 `docs/research/2026-11-15-skill-text-breadth.md`. Before a run of an eval,
 read `.claude/rules/evals.md`.
 
