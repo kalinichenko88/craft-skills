@@ -31,7 +31,7 @@ counts; check one or two of its payloads yourself.
    as the fix.
 2. Go back from the wrong result to the first step that goes wrong. Look at
    the real values in a run or a log: the code alone gives a guess.
-3. Before the edit, write the cause in one sentence. It explains each fact of
+3. Before the fix, write the cause in one sentence. It explains each fact of
    the report, and why the other inputs work. When a fact is left over, go on
    with step 2.
 4. Fix it where the cause is. When several callers go through that place, the

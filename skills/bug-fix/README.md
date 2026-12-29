@@ -17,7 +17,7 @@ to the cause, and ships with the test that would have caught the bug.
   hole is fixed also with a count of zero.
 - **The cause before the fix.** The agent makes the bug happen, follows the
   real values back to the first step that goes wrong, and writes the cause in
-  one sentence before the edit. The fix goes where the cause is: into the
+  one sentence before the fix. The fix goes where the cause is: into the
   shared code, when several callers go through it. When the agent cannot make
   the bug happen, it says so, adds what will show the bug the next time, and
   gives no guess as the fix. After two fixes that do not remove the bug, it
