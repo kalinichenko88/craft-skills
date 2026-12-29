@@ -4,7 +4,7 @@
 # address, the key and the model of each alias from the environment, so the
 # eval's own --model opus, fable, sonnet or haiku reaches GLM_MODEL, and no
 # eval changes. With no wrapper, each eval runs on the models of Anthropic.
-# This measures the model, not ZCode: tests/zcode.sh runs the ZCode CLI.
+# This measures the model, not the host ZCode.
 #
 # The key comes only from ZAI_API_KEY, a Z.ai Coding Plan API key. Each
 # session of the command gets it as ANTHROPIC_AUTH_TOKEN, so a tool call of

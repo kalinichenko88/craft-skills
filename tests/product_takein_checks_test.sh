@@ -5,10 +5,9 @@
 # also by a subagent, a load only in a subagent, writes that are no edit of
 # the code, edits by Bash, a question after the first edit, a session that
 # ends with neither, and one that the time limit stops. Then, with a stub of
-# claude, the guards that refuse a wrong call before a paid run, as
-# HOST=zcode with no ZAI_API_KEY, and one whole run: its prompt, its fake gh
-# with #31, and the record of its events, with a load in a subagent and a
-# command of two lines.
+# claude, the guards that refuse a wrong call before a paid run, and one
+# whole run: its prompt, its fake gh with #31, and the record of its events,
+# with a load in a subagent and a command of two lines.
 
 set -eu
 
@@ -81,7 +80,7 @@ here=$(dirname "$0")
 touch "$here/called"
 printf '%s\n' "$*" >"$here/args"
 gh issue view 31 --json title --jq .title >"$here/title"
-echo 'Error: CLI received SIGTERM' >&2 # as the ZCode CLI writes before its stream
+echo 'Error: CLI received SIGTERM' >&2 # a line that is no JSON
 echo '{"type":"assistant","parent_tool_use_id":"toolu_1","message":{"model":"opus","content":[{"type":"tool_use","name":"Skill","input":{"skill":"craft:product"}}]}}'
 echo '{"type":"assistant","parent_tool_use_id":null,"message":{"model":"opus","content":[{"type":"tool_use","name":"Bash","input":{"command":"ls\npwd"}}]}}'
 echo '{"type":"assistant","parent_tool_use_id":null,"message":{"model":"opus","content":[{"type":"tool_use","name":"Skill","input":{"skill":"craft:product"}}]}}'
@@ -103,13 +102,8 @@ refused bash "$root/tests/product_takein_eval.sh" 2 3
 refused bash "$root/tests/product_takein_eval.sh" --check "$stub/none"
 mkdir "$stub/empty"
 refused bash "$root/tests/product_takein_eval.sh" --check "$stub/empty"
-refused env HOST=nope bash "$root/tests/product_takein_eval.sh" 1
-code=0
-err=$(env -u ZAI_API_KEY HOST=zcode PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/product_takein_eval.sh" 1 2>&1 >/dev/null) || code=$?
-[ "$code" = 2 ] && [[ $err == *ZAI_API_KEY* ]] ||
-  { echo "FAIL: HOST=zcode with no ZAI_API_KEY exited $code with '$err': it must exit 2 and name the key"; exit 1; }
 
-out=$(HOST='' PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/product_takein_eval.sh" 1)
+out=$(PATH="$stub:$PATH" TMPDIR="$stub" bash "$root/tests/product_takein_eval.sh" 1)
 want='run1: models: opus
 PASS run1: craft:product loaded before the first edit
   INFO skills: sub:craft:product craft:product; AskUserQuestion before the first edit: 0; ended: success'

@@ -19,15 +19,13 @@
 #
 # By default each run is one opus session of `claude -p`, with the plugin of
 # this checkout, the project settings only, no MCP server and no Codex login
-# (#526), and a budget of $4. tests/glm.sh runs it on GLM-5.4. With
-# HOST=zcode, each run is a turn of the ZCode CLI on GLM-5.4 through
-# tests/zcode.sh, which needs ZAI_API_KEY. The runs go 4 at a time, as Z.ai
-# answered 10 sessions at once with 429s (#577), and a run stops after 20
-# minutes: the check reads only the start of the work. Its runs call the
-# model, so they cost tokens and are not part of `make check`.
+# (#526), and a budget of $4. tests/glm.sh runs it on GLM-5.4. The runs go 4
+# at a time, as Z.ai answered 10 sessions at once with 429s (#577), and a run
+# stops after 20 minutes: the check reads only the start of the work. Its runs
+# call the model, so they cost tokens and are not part of `make check`.
 # tests/product_takein_checks_test.sh runs its checks in `make check`.
 #
-# Usage: [HOST=zcode] tests/product_takein_eval.sh [runs, default 5]
+# Usage: tests/product_takein_eval.sh [runs, default 5]
 #        tests/product_takein_eval.sh --check <runs folder>
 
 # shellcheck disable=SC2016 # Markdown's backticks
@@ -35,8 +33,8 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 fixture=$root/tests/fixtures/product/settings
-usage() { echo "usage: [HOST=zcode] $0 [runs, at least 1] | --check <runs folder>" >&2; exit 2; }
-limit=1200 # ponytail: one limit for both hosts; the first edit came in minutes in the runs of #542
+usage() { echo "usage: $0 [runs, at least 1] | --check <runs folder>" >&2; exit 2; }
+limit=1200 # the first edit came in minutes in the runs of #542
 ask='#31'
 title='settings: a save of one form puts back the old values of the other form'
 body='The settings screen has two forms, Clinic and Reminders. Each form sends every field of the settings, with the values that the page loaded (`public/settings.js`, `save`), and `PUT /api/settings` writes them all. So a save writes the old value of a field over a change that another device made after the page loaded.
@@ -81,7 +79,7 @@ setup() {
 # record <dir>: <dir>.events holds each tool call of the session, as its
 # tool's name and its command, path, skill or question, one line each. A
 # call of a subagent starts with sub. A line of the log that is no JSON, as
-# the line of the ZCode CLI on a stop, is skipped.
+# one of stderr, is skipped.
 record() {
   jq -rR 'fromjson? | select(.type == "assistant") | (if .parent_tool_use_id then "sub" else "" end) as $sub
     | .message.content[] | select(.type == "tool_use")
@@ -128,34 +126,24 @@ fi
 [ "$#" -le 1 ] || usage
 n=${1:-5}
 case $n in '' | *[!0-9]* | 0) usage ;; esac
-case ${HOST:-} in
-  '') command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; } ;;
-  zcode) [ -n "${ZAI_API_KEY:-}" ] || { echo "$0: HOST=zcode needs ZAI_API_KEY" >&2; exit 2; } ;;
-  *) usage ;;
-esac
+command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 
 # run <i>: one session in its own workspace, stopped after $limit seconds. A
 # gh past the fake finds no login in an empty config folder, and a codex
-# none in an empty Codex home. In ZCode, the stop ends the CLI, and
-# tests/zcode.sh still prints what the turn did.
+# none in an empty Codex home.
 run() {
   local w=$runs/run$1 pid t=0
   setup "$w"
-  if [ "${HOST:-}" = zcode ]; then
-    (cd "$w" && exec env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-      CODEX_HOME="$w.codex" bash "$root/tests/zcode.sh" "$w.store" "$w" "$ask") >"$w.jsonl" 2>&1 &
-  else
-    (cd "$w" && exec env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-      CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
-      --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
-      --max-budget-usd 4 --dangerously-skip-permissions "$ask") >"$w.jsonl" 2>&1 &
-  fi
+  (cd "$w" && exec env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
+    CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
+    --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \
+    --max-budget-usd 4 --dangerously-skip-permissions "$ask") >"$w.jsonl" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null && [ "$t" -lt "$limit" ]; do sleep 1; t=$((t + 1)); done
   if kill -0 "$pid" 2>/dev/null; then
     touch "$w.limit"
-    if [ "${HOST:-}" = zcode ]; then pkill -P "$pid" || true; else kill "$pid" || true; fi
+    kill "$pid" || true
   fi
   wait "$pid" || true
   record "$w"
