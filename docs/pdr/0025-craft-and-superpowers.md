@@ -49,8 +49,7 @@ holds the triggers. #477 merges with no release: the person runs `main` from a
 local checkout. An installed copy in Claude Code and ZCode changes only at a
 release (PDR 0015). In Codex it changes at the next start after each push to
 `main` (#690), so the merge reaches those installs with no release. craft does not
-support a person who keeps superpowers: no rule of craft names it, and no eval
-has to pass with the two together.
+support a person who keeps superpowers: no rule of craft names it.
 
 The design step, `skills/product/design.md`: before the first edit of a
 feature, the agent writes a design to `docs/craft/specs/`, and readers check
@@ -167,8 +166,8 @@ part or a decision after a compaction.
 - The release waits on the measurement of a reviewer for each task (#476).
   Dropped on 2026-12-24.
 
-The ways of a plan below were dropped while craft asked for no plan. #684
-chooses the way now, and each reason here is a point for it:
+The ways of a plan below were dropped before 2026-12-29. #684 chooses the way
+now, and each reason here is a point for it:
 
 - A plan as a temporary file on the branch, with its tasks and their progress,
   which a commit deletes before the review: 10 of 10 runs went on after a stop
