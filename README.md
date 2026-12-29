@@ -182,8 +182,9 @@ An installed plugin updates at a release, when the plugin's `version`
 changes, not at each push to `main`. A new install takes `main` as it is,
 under the last version.
 
-2.15.0 is the last version made to work beside superpowers. When you have
-superpowers, uninstall it before the update, or stay on 2.15.0.
+The release 2.15.0 is the last one made to work beside superpowers. When you
+have superpowers, uninstall it before the next update or a new install, or
+keep the 2.15.0 that you have.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:
