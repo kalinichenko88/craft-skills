@@ -181,14 +181,16 @@ starts and what you get.
 
 ## Update
 
-An installed plugin updates at a release, when the plugin's `version`
-changes, not at each push to `main`. A new install takes `main` as it is,
-under the last version.
+In Claude Code and ZCode, an installed plugin updates at a release, when the
+plugin's `version` changes, not at each push to `main`. Codex takes `main` in
+the background at its next start after a push, and a new install in each tool
+takes `main` too, both under the last version.
 
 The release 2.15.0 is the last one made to work beside superpowers. When you
 have superpowers, uninstall it before the next update or a new install, or
-keep the 2.15.0 that you have. Codex, and Claude Code with auto-update on,
-take the next release by themselves: there, uninstall superpowers now.
+keep the 2.15.0 that you have. In Codex, uninstall it now: Codex does not
+keep the old version. Claude Code with auto-update on takes the next release
+by itself: uninstall superpowers before it.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:
@@ -204,7 +206,7 @@ codex plugin marketplace upgrade kalinichenko
 ```
 
 Then open `/hooks` and trust the hooks again. Codex 0.164.0 and later binds
-the trust to every file of the plugin, and each release changes files of the
+the trust to every file of the plugin, and each update changes files of the
 plugin, so Codex skips the hooks until you do.
 
 ZCode: refresh the marketplace and check for updates in Settings → Plugins,

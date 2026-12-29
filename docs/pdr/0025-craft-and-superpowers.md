@@ -20,15 +20,19 @@
 - 2026-12-29 #683: Decision. Was: "Each flow that #478 lists passes on both hosts, on the draft of #477, before its merge."
 - 2026-12-29 #683: Decision. Was: "The session builds the feature itself: with no plan, there is no task to give to a cheaper model."
 - 2026-12-29 #683: Rests on. Was: "Each release of superpowers can move a step that a trigger of craft waits on" and "no run of craft checks it yet".
+- 2026-12-29 #683: Decision. Was: "no rule of craft names it, and no run checks the two together."
 
 ## Decision
 
 We will make craft do a feature from its design to its merge with no
 superpowers. craft takes over these skills of superpowers, which the sessions
-of its author use: the design (#472), the plan with its build (#684), the test
-of a feature before its code (#685), the root cause of a bug (#686), a
-worktree for work with no issue (#687), and the writing of a skill (#688).
-Each is a short text of craft's own, not a copy. craft takes over no
+of its author use and for which craft had no text, or a part of one: the
+design (#472), the plan with its build (#684), the test of a feature before
+its code (#685), the root cause of a bug (#686), a worktree for work with no
+issue (#687), and the writing of a skill (#688). Each is a short text of
+craft's own, not a copy. The finish of a branch, the two skills on code review
+and the check before a claim that the work is done have a text of craft
+already. craft takes over no
 `dispatching-parallel-agents` and no `diagnosing-superpowers`, with one call
 and none in 30 days, and no `using-superpowers`, which superpowers loads into
 each session by itself.
@@ -42,10 +46,11 @@ sentence of such a text that the person did not choose is a practice, and ADR
 
 A step of craft goes into `main` with its trigger, and no draft pull request
 holds the triggers. #477 merges with no release: the person runs `main` from a
-local checkout, and an installed copy changes only at a release (PDR 0015).
-craft does not support a person who keeps superpowers: no rule of craft names
-it, and a run with the two together only compares them with craft alone
-(#478).
+local checkout. An installed copy in Claude Code and ZCode changes only at a
+release (PDR 0015). In Codex it changes at the next start after each push to
+`main` (#690), so the merge reaches those installs at once. craft does not
+support a person who keeps superpowers: no rule of craft names it, and no eval
+has to pass with the two together.
 
 The design step, `skills/product/design.md`: before the first edit of a
 feature, the agent writes a design to `docs/craft/specs/`, and readers check
@@ -77,7 +82,9 @@ with `craft:review-loop` (#475).
   days to 2026-12-29, with no eval run (#683): `brainstorming` 158,
   `writing-plans` 121, `test-driven-development` 90, `executing-plans` 75,
   `using-git-worktrees` 43, `systematic-debugging` 29, `writing-skills` 26,
-  `subagent-driven-development` 26, `dispatching-parallel-agents` 1 and
+  `subagent-driven-development` 26, `finishing-a-development-branch` 24,
+  `receiving-code-review` 4, `requesting-code-review` 2,
+  `dispatching-parallel-agents` 1, `verification-before-completion` 0 and
   `diagnosing-superpowers` 0. A call shows that the skill loaded, not that the
   result needed it.
 - Against the plan and the text on the root cause: with craft alone and
@@ -106,10 +113,10 @@ with `craft:review-loop` (#475).
   with its reviews. Not measured: a weaker model, and an issue that does not
   name its parts.
 - With rules for both plugins, each release of superpowers could move a step
-  that a trigger of craft waited on: brainstorming 7.0.2 sends its builder check only for a design that it
-  sizes as a project, and #568 had to move the readers of craft to each
-  design doc. superpowers 7.1.0 came on 2026-12-12, and no run of craft
-  checked it.
+  that a trigger of craft waited on: brainstorming 7.0.2 sends its builder
+  check only for a design that it sizes as a project, and #568 had to move the
+  readers of craft to each design doc. superpowers 7.1.0 came on 2026-12-12,
+  and no run of craft checked it.
 - A person who keeps superpowers for its other skills, as test-driven
   development or systematic debugging, loses craft's support for them
   together. obra/superpowers had 340,646 stars on 2026-12-19: that cost is
@@ -119,8 +126,8 @@ with `craft:review-loop` (#475).
   the plan is not needed after its execution, and took #476 off the way to
   the release. On 2026-12-27, after the runs, the person took out the plan
   and the tasks for a cheaper model. On 2026-12-29 the person took both back,
-  with each other skill of superpowers that the sessions use, and let a step
-  go into `main` with its trigger. The known risk with no reviewer for each
+  with the other skills of superpowers that the *Decision* names, and let a
+  step go into `main` with its trigger. The known risk with no reviewer for each
   task: a defect of an early task shows only in the final review.
 
 ## Revisit when
@@ -144,14 +151,15 @@ part or a decision after a compaction.
   that it replaces. The person now runs `main` in a profile with no
   superpowers, so no step runs twice there.
 - Hold the triggers in the draft of #477 until the release that drops
-  superpowers: the decision of 2026-12-18. The wait kept the new steps from the
-  installed copies, and a merge with no release does that too. Only a new
-  install takes `main` at once (PDR 0015), and the README says to uninstall
-  superpowers before it. Dropped on 2026-12-29.
-- Take over only the steps that a measured run needs (ADR 0009): the decision
-  of 2026-12-24. By it, the plan (#475) and a text on the root cause (#474)
-  stayed out on 2026-12-27. Dropped on 2026-12-29: the person wants each skill that the sessions
-  use.
+  superpowers: the decision of 2026-12-18. The wait kept the new steps from
+  each installed copy. A merge with no release does that in Claude Code and
+  ZCode, but not in Codex and not in a new install (PDR 0015): the README says
+  to uninstall superpowers there first. Dropped on 2026-12-29.
+- Take over only the steps that a measured run needs (ADR 0009): the first
+  decision of this record. By it, the plan (#475) and a text on the root cause
+  (#474) stayed out on 2026-12-27. Dropped on 2026-12-29: the person wants the
+  skills that the sessions use, except the three that the *Decision* leaves
+  out.
 - After the readers of the design, stop for the person's approval, as
   superpowers does: a second stop asks what the person answered before the
   design. In the run, it stopped 6 of 10 runs of the arm with superpowers.

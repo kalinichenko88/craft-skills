@@ -345,8 +345,8 @@ hold 10. A new number needs an ADR.
 - **Release.** `/release` alone moves `version` and writes `CHANGELOG.md`.
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
-  `.codex-plugin/plugin.json`, and each host updates the plugin only when it
-  changes (PDR 0015). `make lint` fails when the three differ.
+  `.codex-plugin/plugin.json`. Claude Code and ZCode update the plugin only
+  when it changes, and Codex takes each push to `main` (PDR 0015). `make lint` fails when the three differ.
 - **CI.** `make check` on Ubuntu 26.04 with mawk and ShellCheck 0.11.0, and
   a gitleaks scan. On a pull request from this repository, a third job runs
   `tests/scenarios_text_eval.sh --changed` with the secret

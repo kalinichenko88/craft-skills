@@ -7,16 +7,18 @@
 ## Updates
 
 - 2026-12-06 #482: Rests on. Was: "(the research doc, *The demand and the cost*)". That section holds the counts of the tracker; the request of the user is in the first paragraph of the research doc.
+- 2026-12-29 #690: Decision. Was: "Claude Code, Codex and ZCode then update craft at a release. A push to `main` with no release updates no install, in Claude Code too, where each push was an update before."
 
 ## Decision
 
 We will give the plugin one `version`, the same in `.claude-plugin/plugin.json`,
 in the plugin's entry of `.claude-plugin/marketplace.json` and in
-`.codex-plugin/plugin.json`, and only `/release` moves it. Claude Code, Codex
-and ZCode then update craft at a release. A push to `main` with no release
-updates no install, in Claude Code too, where each push was an update before.
-A new install takes `main` as it is, under the last version.
-`make check` fails when the three fields differ.
+`.codex-plugin/plugin.json`, and only `/release` moves it. Claude Code
+and ZCode then update craft at a release: a push to `main` with no release
+updates no install there, in Claude Code too, where each push was an update
+before. Codex reads no version: it takes `main` at its next start after each
+push, and #690 decides whether that stays. A new install takes `main` as it
+is, under the last version. `make check` fails when the three fields differ.
 
 ## Rests on
 
@@ -36,6 +38,11 @@ A new install takes `main` as it is, under the last version.
   marketplace entry, and the commit SHA only when neither is set
   ([Versions and updates](https://code.claude.com/docs/en/plugins/loading.md#versions-and-updates)).
   So no form gives ZCode a version and keeps each push for Claude Code.
+- Codex compares the git revision of the marketplace, and after an upgrade
+  installs its plugins again with no check of the version (S: `openai/codex`
+  at `rust-v0.180.0`, `codex-rs/core-plugins/src/marketplace_upgrade.rs` and
+  `manager.rs:3461`). On 2026-12-29 an installed copy named 2.15.0 was equal
+  to `main` at `7cad377`, not to the tag `v2.15.0`.
 - A release came every 1 to 4 days: 19 tags from 2026-10-22 to 2026-11-19.
 - One user asked for craft in ZCode, as that user's project allows no other
   agent (the research doc, its first paragraph).

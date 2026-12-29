@@ -312,8 +312,8 @@ skills/review-loop/summary.md|a failing hit marked `new` fails the check.
 # The read waits first.
 skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 
-# Only these two sentences send a feature to its design step (#472): without
-# them, 0 of 10 runs wrote a design, and with them 10 of 10.
+# Only these two sentences send a feature to its design step (#472). With no
+# `design.md` and no trigger, 0 of 10 runs wrote a design; with both, 10 of 10.
 skills/product/SKILL.md|*The run*; `design.md` before the first edit
 skills/product/SKILL.md|At a feature, `design.md` comes first, before the first edit.
 
@@ -329,7 +329,8 @@ skills/product/design.md|When the design records a decision that needs an ADR (`
 skills/product/design.md|a point that step 8 gives to the person is the person's.
 skills/product/design.md|When the piles changed the design, one reader that read it reads the changed design once more, with the same prompt.
 
-# #464: an install updates only at a release (PDR 0015), so a version names
+# #464: an install in Claude Code or ZCode updates only at a release, and one
+# in Codex takes each push to `main` (PDR 0015, #690), so a version names
 # every commit up to the next release, and an update does not bring a fix
 # that is only on `main`. A defect report gives the commit of the copy that
 # runs: a Claude Code record names the last install, which a running session
