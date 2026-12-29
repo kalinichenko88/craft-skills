@@ -9,6 +9,7 @@
 - 2026-12-28 #336: Decision. Was: "When both are live, the repository's homepage points to the page, and craft goes to the Claude plugin directory and to awesome-claude-code."
 - 2026-12-28 #641: Rests on. Was: "Scenario pictures exist for 2 of the 12 skills".
 - 2026-12-29 #690: Options considered. Was: "it shows `main` while an install holds a release (PDR 0015)".
+- 2026-12-30 #688: Rests on. Was: "Scenario pictures exist for 2 of the 13 skills".
 
 ## Decision
 
@@ -37,7 +38,7 @@ holds for a connector of another owner.
 - A site of its own is a second copy of a text that changes often: from
   2026-10-06 to 2026-12-05, `README.md` changed in 69 commits (PDR 0019)
   and `skills/*/README.md` in 86, by `git log`.
-- Scenario pictures exist for 2 of the 13 skills, 9 files in `docs/github/`
+- Scenario pictures exist for 2 of the 14 skills, 9 files in `docs/github/`
   and `docs/roadmap/`; a site that shows each skill with pictures needs about
   30 to 50 more.
 - The blog already has a projects section of 4 pages that lists the related

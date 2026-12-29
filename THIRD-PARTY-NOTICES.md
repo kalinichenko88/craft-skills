@@ -19,7 +19,7 @@ source.
 
 ## The MIT licence
 
-Each of the four copyright lines above stands over this text:
+Each copyright line above stands over this text:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
