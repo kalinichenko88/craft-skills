@@ -6,7 +6,8 @@
 # with a linter or a formatter that skills/go-conventions/golangci.yml enables
 # and a regex that jq can compile; its tasks or none; its result; and its rule.
 # A line whose result is out <reason> has the tasks none, and its lint:<name>
-# can name a linter that the config no longer enables.
+# can name a linter that the config no longer enables. A judge line whose
+# result is kept has the tasks none too, so the judge does not read it.
 # First checks the shape check on shape-rules.txt, with one fault in each bad
 # line, then the inventory, then the samples of the judge in
 # tests/fixtures/go_conventions: each id of a .ids file is a judge line of its
@@ -93,6 +94,7 @@ shape() {
         fault("the file " $3 " is not a file of the skill")
       out = ($6 ~ /^out /)
       if (out && $5 != "none") fault("an out line has the tasks " $5 ", not none")
+      if ($4 == "judge" && $6 ~ /^kept / && $5 != "none") fault("a kept line of the judge has the tasks " $5 ", not none")
       if ($4 ~ /^lint:/) {
         name = substr($4, 6)
         sub(/:.*/, "", name)
@@ -243,11 +245,11 @@ live STUB_JUDGE='{"verdicts": []}' -- 1
 judged '{"verdicts": []}, which gives the positive no verdict,' "$(batches service)"
 
 # The prompts of the judge on the reference hold the judge line
-# goroutine-owner after its id, and its system prompt main.go after its path
+# boundary-interface after its id, and its system prompt main.go after its path
 # with its lines numbered, but not go.sum. The call gives the judge no tool,
 # and keeps no session.
 first=$(head -n 1 "$fixtures/reference/main.go")
-if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/system" ||
+if ! grep -q '^boundary-interface: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/system" ||
   [ "$(grep -A 1 -x '== main.go' "$stub/system" | tail -n 1)" != $'     1\t'"$first" ]; then
   fail "the judge's prompts on the reference lack a judge line or main.go with its numbered lines, or hold go.sum" "$(head -n 30 "$stub/system")"
 fi
