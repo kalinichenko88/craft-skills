@@ -12,7 +12,8 @@ holds:
   this branch".
 - The work is on changes that only this checkout holds, in a commit or not, or
   it goes on with the branch that is checked out.
-- There is no `origin`, or it has no commit yet to start from.
+- There is no `origin`, or it has no commit yet to start from. The script
+  stops at both.
 
 Else:
 
@@ -29,7 +30,8 @@ Else:
    and prints the path to work in as its last line. It stops when a local
    branch has that name, and lists its commits that are on no remote. When
    the branch holds this work, run it again with `--local`; else take another
-   name. At any other error, give it to the person and stop, with no edit.
+   name. At any other error that the list above does not name, give it to the
+   person and stop, with no edit.
 3. Move there, when the path is not the checkout that the session is in. In
    Claude Code, wait until each subagent that you sent returns, and then call
    `EnterWorktree` with the path. It refuses the folder that the session is

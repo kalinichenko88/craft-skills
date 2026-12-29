@@ -154,7 +154,7 @@ fi
 # go to the default branch.
 if [ -z "$n$keep" ]; then
   main=$(default_branch)
-  [ -n "$main" ] || { echo 'origin has no commit to start from' >&2; exit 1; }
+  [ -n "$main" ] || { echo 'origin names no default branch, as when it has no commit' >&2; exit 1; }
   run git fetch -q origin "$main"
 fi
 

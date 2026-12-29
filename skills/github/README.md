@@ -106,6 +106,7 @@ ran on the text.
 `bash`, `git`, `awk` and `gh`, authenticated against a GitHub remote, and
 `pgrep`, which stops the watch of the checks before a merge at its time
 limit, with each process under it. When `gh` is not logged in, or the remote is
-not on GitHub, the skill skips its GitHub steps and says so. A defect in this
+not on GitHub, the skill skips its GitHub steps and says so. The worktree of a
+change with no issue needs only `git`, `awk` and an `origin`. A defect in this
 plugin needs only `gh` logged in to github.com. Without it, you get the draft
 of the issue and a link to file it by hand.

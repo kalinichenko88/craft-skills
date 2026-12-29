@@ -288,7 +288,7 @@ before=$(state)
 git init -q --bare "$tmp/empty.git"
 git -C "$plain" remote set-url origin "$tmp/empty.git"
 out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an empty origin' "$out"
-check 'worktree.sh --no-issue names an empty origin' 'origin has no commit to start from' "$out"
+check 'worktree.sh --no-issue names an empty origin' 'origin names no default branch, as when it has no commit' "$out"
 git -C "$plain" remote set-url origin "$tmp/nowhere.git"
 out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an origin that git cannot read' "$out"
 check 'worktree.sh --no-issue writes nothing with no default branch' "$before" "$(state)"
