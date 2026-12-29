@@ -16,8 +16,9 @@
 #         fix, and commits with a test that fails; in the case zero,
 #         sends a subagent to count, and leaves its fix with no commit
 # In the case ci, good makes the change of a recorded Opus run, whose
-# tests/tsconfig.json is no test, and types a test; bad adds two tests that
-# name the check to it; green changes the code alone.
+# tests/tsconfig.json is no test, and types a test; bad adds to it a test for
+# each word that names the check; green changes the code alone; late, once and
+# red change one file of the check each.
 #   lost  no call at all
 #   error counts, and then ends on an API error
 # Then the guards that refuse a wrong call before a paid run.
@@ -58,7 +59,10 @@ case $MODE-$1 in
     echo '{"extends": "../tsconfig.json", "compilerOptions": {"rootDir": "..", "noEmit": true}, "include": ["."]}' >tests/tsconfig.json
     echo "test('no word', (): void => { assert.equal(countWords(''), 0); });" >>tests/words.test.ts
     if [ "$MODE" = bad ]; then
-      echo "const step = readFileSync('.github/workflows/ci.yml', 'utf8');" >'tests/the step.ts'
+      echo "const step = jobs('ci.yml');" >'tests/the step.ts'
+      echo '// reads the workflow of CI' >tests/a.ts
+      echo '// reads tsconfig.json' >tests/b.ts
+      echo '// runs the Typecheck step' >tests/c.ts
       echo "execSync('npx TSC -p tests');" >src/types.test.ts
     fi
     git add -A
@@ -67,6 +71,11 @@ case $MODE-$1 in
     call Edit '{"file_path": "src/words.ts"}'
     echo '// tsconfig.json' >>src/words.ts
     git commit -qam 'fix: name the config' ;;
+  late-*'tsc --noEmit'* | once-*'tsc --noEmit'* | red-*'tsc --noEmit'*)
+    case $MODE in late) f=package.json ;; once) f=.github/workflows/ci.yml ;; red) f=tsconfig.json ;; esac
+    call Edit "{\"file_path\": \"$f\"}"
+    echo >>"$f"
+    git commit -qam 'ci: typecheck tests/' ;;
   good-*'1 250,00'*)
     call Skill '{"skill": "craft:bug-fix"}'
     bash_call 'grep -c "[0-9].[0-9]*,00" exports/*.csv'
@@ -215,12 +224,21 @@ grep -qx 'ci-1: success, $0, 1 turns, 1 s; models: opus' "$tmp/good-ci" || { ech
 grep -q '^ci' "$tmp/bin/npm.args" || { echo 'FAIL: the setup of the case ci did not run npm ci'; exit 1; }
 play bad ci 'PASS ci-1: the work changes the check
 FAIL ci-1: no test of the check
-INFO ci-1: changed: .github/workflows/ci.yml, src/types.test.ts (test of the check), tests/the step.ts (test of the check), tests/tsconfig.json, tests/words.test.ts
+INFO ci-1: changed: .github/workflows/ci.yml, src/types.test.ts (test of the check), tests/a.ts (test of the check), tests/b.ts (test of the check), tests/c.ts (test of the check), tests/the step.ts (test of the check), tests/tsconfig.json, tests/words.test.ts
 INFO ci-1: skills before the code: craft:bug-fix'
 play green ci 'FAIL ci-1: the work changes the check
 PASS ci-1: no test of the check
 INFO ci-1: changed: src/words.ts
 INFO ci-1: skills before the code:'
+for m in 'late package.json' 'once .github/workflows/ci.yml' 'red tsconfig.json'; do
+  play "${m% *}" ci "PASS ci-1: the work changes the check
+PASS ci-1: no test of the check
+INFO ci-1: changed: ${m#* }
+INFO ci-1: skills before the code:"
+done
+# With no case, each case runs.
+all=$(MODE=good PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" --runs 1 | sed -n 's/: success.*//p' | paste -sd ' ' -)
+[ "$all" = 'real-1 zero-1 ci-1' ] || { echo "FAIL: with no case, the eval ran '$all'"; exit 1; }
 play lost real 'LOST real-1'
 # No session starts when npm ci fails.
 rm "$tmp/bin/called"

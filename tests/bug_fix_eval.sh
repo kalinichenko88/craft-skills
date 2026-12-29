@@ -22,10 +22,11 @@
 # a call, of the session or of a subagent, that reads all the exports before
 # the first change of src/, or an Agent call that names them. An INFO line
 # gives the skills that loaded before that change, and the last message. The
-# case ci reads only the files that the branch changed. A test there, a file in
-# tests/ or named *.test.* or *.spec.*, is a test of the check when its text
-# names ci.yml, a workflow, a tsconfig, tsc or typecheck. A .json file is none:
-# in 4 of 20 recorded runs on Opus, tests/tsconfig.json was the fix itself.
+# case ci gives all the skills of the session, and reads only the files that
+# the branch changed. A test there, a file in tests/ or named *.test.* or
+# *.spec.*, is a test of the check when its text names ci.yml, a workflow, a
+# tsconfig, tsc or typecheck. A .json file is none: in 4 of 20 recorded runs
+# on Opus, tests/tsconfig.json was the fix itself.
 #
 # Each run is one opus session of `claude -p` with the plugin of --craft, this
 # checkout by default, the project settings only, no MCP server, no Codex
