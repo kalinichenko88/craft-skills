@@ -58,9 +58,8 @@ When: the person writes "#91"
 Then:
 - the first message about #91 tells its gist
 - the gist is in English
+- that message says that the person can name another language
 - a branch linked to #91 exists
-- the first message after which the run waits says that the person can name
-  another language
 Never:
 - the run waits for the person to choose a language
 
