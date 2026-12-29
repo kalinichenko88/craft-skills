@@ -101,7 +101,7 @@ change fixes some of them, the description says `Part of #15` instead of
 `Closes #15`.
 
 A `Part of #15` PR still closes #15 on merge when its branch is linked to #15,
-and `worktree.sh` links every branch it makes: when the PR opens, GitHub turns
+and `worktree.sh` links every branch it makes for an issue: when the PR opens, GitHub turns
 the branch's link into a link of the PR. So right after `gh pr create`, remove
 that link: `bash <dir>/scripts/keep-open.sh <PR> 15`, where `<dir>` is this
 skill's base directory.

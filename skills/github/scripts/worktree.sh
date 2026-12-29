@@ -82,6 +82,10 @@ esac
 # commits never pushed. gh would check its commits out as this work, and exit 0
 # when it cannot fast-forward them, so the script stops before it writes.
 path=$(git for-each-ref --format='%(worktreepath)' "refs/heads/$branch")
+if [ -n "$path" ] && [ ! -d "$path" ]; then
+  echo "$branch is checked out in $path, and that folder is gone. git worktree prune makes git forget it." >&2
+  exit 1
+fi
 if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
   {
     echo "${n:+#$n has no linked branch, and }the local branch $branch exists: it can hold other work."

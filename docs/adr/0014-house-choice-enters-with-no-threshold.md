@@ -15,6 +15,7 @@
 - 2026-12-06 #578: Decision. Was: "as `tests/go_conventions_rules.txt` names Q1 to Q7, Q12 and the rule for tests of Q9 of #522".
 - 2026-12-07 #522: Decision. Was: "as `tests/go_conventions_rules.txt` names Q1 to Q7, Q12, Q13 and the rule for tests of Q9 of #522".
 - 2026-12-30 #664: Context, Options considered. Cut, with no sentence corrected and no change of the decision; the text until then is at `94e3e25`.
+- 2026-12-30 #687: Decision. Was: no sentence on the trigger of a step in `rules.md`. PDR 0025 has each step of craft go into `main` with its trigger.
 
 ## Context
 
@@ -57,7 +58,8 @@ by which any sentence skips step 1 of ADR 0009.
 
 We will let a house choice of the person enter the text of a skill with no
 threshold, when the choice has its source: the spec, the PDR or the issue in
-which the person made it. The skill's README lists its choices with their
+which the person made it. When the choice is a step, its trigger in `rules.md`
+enters with it. The skill's README lists its choices with their
 sources, or names a list that does, as `tests/go_conventions_rules.txt`
 names the decisions of #522 and of its spec. The sources stay
 in the README, not in `SKILL.md`. A house choice is a decision that the

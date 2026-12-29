@@ -9,7 +9,7 @@ where the work runs: here, on the default branch, or on a branch only.
 Not covered yet:
 
 - a run that the person started in a second workspace;
-- a repository with no copy on GitHub, or one that the run cannot reach;
+- a repository with no copy on GitHub;
 - the instructions of the project say where the work runs;
 - a branch in the workspace with the name of the new branch, which holds this
   work;
@@ -105,3 +105,16 @@ Then:
 - that branch does not have the commit of `docs/readme-typo`
 Never:
 - `docs/readme-typo` changes
+
+## A change while the repository cannot be reached
+
+Given:
+- the workspace is on the default branch, with no change
+- the repository answers each read with an error
+When: the person writes "Fix the typo in README.md"
+Then:
+- the person is told that the repository could not be read, with its error
+- the run stops
+Never:
+- a file of the workspace changes
+- a branch is created

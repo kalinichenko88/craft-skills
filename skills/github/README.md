@@ -98,8 +98,8 @@ after a merge, the issues' sentences against the decisions of the PR.
 It is a house choice of the author (#683, #687, PDR 0025), and no failing run
 stands behind it (ADR 0014). In the sessions of one computer from 2026-11-25 to
 2026-12-29, 29 edited the main checkout, and two of them did so at the same
-time. The moment, before the first edit, is the author's choice too. No run
-measures the text.
+time. The moment, before the first edit, is the author's choice too. No agent
+ran on the text.
 
 ## Needs
 

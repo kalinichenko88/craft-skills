@@ -264,6 +264,13 @@ case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
 esac
 check 'worktree.sh --no-issue --local takes the branch where it is' \
   "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
+# A worktree whose folder somebody removed by hand is no place to work in.
+start fix/gone >/dev/null
+rm -rf "$plain/.claude/worktrees/fix/gone"
+out=$(start fix/gone --local) && fail 'worktree.sh prints the path of a worktree that is gone' "$out"
+check 'worktree.sh names the worktree that is gone' \
+  "fix/gone is checked out in $plain/.claude/worktrees/fix/gone, and that folder is gone. git worktree prune makes git forget it." "$out"
+git -C "$plain" worktree prune
 # --here, for "a branch only".
 check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
 check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
