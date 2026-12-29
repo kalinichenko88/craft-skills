@@ -2,19 +2,19 @@
 
 The *Merging* row of `SKILL.md` sends you here.
 
-Merging is `gh pr merge --squash --delete-branch` (in a linked worktree, an
-older `gh` or a path in another letter case leaves the flag out, below), with
-`--subject` and `--body` in English, as every commit message is, also when the
-PR is in another language. `--subject` is the PR title in English, then `
-(#<PR>)`, so the title takes the same `type: sentence` shape. Without it,
-GitHub takes the title, or a one-commit branch's subject, as it is. `--body`
-is one list in the shape of *Commits* in `SKILL.md` — at most five bullets —
-that sums up every commit on the branch, not just the first: without it GitHub
-fills the squash commit from a repository setting, by default every branch
-commit's full message in turn. One commit per PR keeps `main` readable, and
-the branch has nothing left to say once it is in. A closing word before a
-number in the subject or the `--body` closes that issue when the commit lands,
-and `closingIssuesReferences` does not show it: write both without one.
+Merging is `gh pr merge --squash --delete-branch` (three cases below leave
+the last flag out), with `--subject` and `--body` in
+English, as every commit message is, also when the PR is in another
+language. `--subject` is the PR title in English, then ` (#<PR>)`, so the
+title takes the same `type: sentence` shape. Without it, GitHub takes the
+title, or a one-commit branch's subject, as it is. `--body` is one list in the shape of
+*Commits* in `SKILL.md` — at most five bullets — that sums up every commit on
+the branch, not just the first: without it GitHub fills the squash commit from
+a repository setting, by default every branch commit's full message in turn.
+One commit per PR keeps `main` readable, and the branch has nothing left to say
+once it is in. A closing word before a number in
+the subject or the `--body` closes that issue when the commit lands, and
+`closingIssuesReferences` does not show it: write both without one.
 
 First run `bash <dir>/scripts/pr-people.sh <PR> merge`: on someone else's pull
 request, it adds the person as a reviewer when the person is not one, and
@@ -71,22 +71,22 @@ edit fails, keep the branch on GitHub, and give the person the error and each
 pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
-session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what `git
-for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints. In Codex,
-give `<path>` as the `workdir`. When the command prints nothing, no checkout
-holds the branch, and any directory will do. In the branch's linked worktree,
-`gh` 2.99 and later keeps the worktree and the local branch when the two paths
-below are the same, and *Cleanup* decides on them. There, the
-`--delete-branch` of an older `gh` checks out the base branch after the merge,
-and then deletes the local branch, or fails on that checkout. So in that
-worktree, leave `--delete-branch` out when `gh issue develop --help` names no
-`--worktree`, as before 2.99, or when `git -C <path> rev-parse
---show-toplevel` prints another path than `<path>`, as one with another letter
-case: `gh` then takes the worktree for another one, and removes it with its
-ignored files. When `gh pr view <PR> --json state --jq .state` then prints
-`MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still prints
-the branch, delete it with `git push origin --delete <branch>`. A branch that
-a pull request on top still merges into stays, as above.
+session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
+`git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints. In
+Codex, give `<path>` as the `workdir`. When the command prints nothing, no
+checkout holds the branch, and any directory will do. In the branch's linked
+worktree, `gh` 2.99 and later keeps the worktree and the local branch when
+the two paths below are the same, and *Cleanup* decides on them. There, the `--delete-branch` of an older `gh`
+checks out the base branch after the merge, and then deletes the local
+branch, or fails on that checkout. So in that worktree, leave
+`--delete-branch` out when `gh issue develop --help` names no `--worktree`,
+as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
+another path than `<path>`, as one with another case of a letter: `gh` then
+takes the worktree for another one, and removes it with its ignored files.
+When `gh pr view <PR> --json state --jq .state` then
+prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still
+prints the branch, delete it with `git push origin --delete <branch>`. A
+branch that a pull request on top still merges into stays, as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -159,14 +159,15 @@ the end* in `plugin-defect.md`.
 
 **Cleanup.** Do it when the person chose merge and clean up, after
 *Finishing*. Run in the branch's linked worktree, when its two paths above are
-the same, `gh pr merge --delete-branch` of `gh` 2.99 and later deletes only
-the remote branch: it prints `skipping local delete`, and the worktree and the
-local branch stay. Run in another checkout, `gh` 2.103 removes that worktree
-with `git worktree remove` and the local branch with `git branch -D`. `gh`
-does not list the ignored files or check the branch head, and when the removal
-succeeds, it prints nothing without a TTY. That is why the merge runs in the
-worktree. When the branch has no linked worktree, `gh` deletes the local
-branch itself, or prints why it keeps it.
+the same, `gh pr merge --delete-branch`
+of `gh` 2.99 and later deletes only the remote branch: it prints
+`skipping local delete`, and the worktree and the local branch stay. Run in
+another checkout, `gh` 2.103 removes that worktree with `git worktree remove`
+and the local branch with `git branch -D`. `gh` does not list the ignored files
+or check the branch head, and when the removal succeeds, it prints nothing
+without a TTY. That is why the merge runs in the worktree. When the branch has
+no linked worktree, `gh` deletes the local branch itself, or prints why it
+keeps it.
 
 First leave the worktree, the way the session came in. In Claude Code, a
 session that `EnterWorktree` moved there leaves with `ExitWorktree` and
