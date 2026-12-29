@@ -11,23 +11,24 @@
 - 2026-12-27 #639: Context. Was: "They hold for the rules that stay:".
 - 2026-12-30 #688: Decision. Was: "A new skill is worth it only when the rules and its description together get shorter (#639)."
 - 2026-12-30 #688: Decision. Was: "A new sentence needs a failing run first (ADR 0009)."
-- 2026-12-30 #664: Context, Options considered, Decision, Consequences, Confirmation. Shortened, with no change of the decision. The whole text, with the list of the parts that left `rules.md` with no new place, is at `94e3e25`.
+- 2026-12-30 #664: Context, Options considered, Decision, Consequences, Confirmation. Cut, with no sentence corrected and no change of the decision. The cut text, with the list of the parts that left `rules.md` with no new place, is at `94e3e25`.
 
 ## Context
 
-`hooks/rules.sh` gives all of `rules.md` to each session and each subagent
-(ADR 0004), but not to an `Explore` subagent of Claude Code (PDR 0012). In
-the 14 days to 2026-11-15 that was about 35 M characters, an estimate from
-2,980 transcripts. About a third of the 11,672 characters of the file was
-neither the trigger of a skill nor a habit for each turn (#413).
+`hooks/rules.sh` gives all of `rules.md` on SessionStart and on SubagentStart
+(ADR 0004), but not to an `Explore` subagent of Claude Code (PDR 0012). At
+the 11,672 characters of 2026-11-15 in each of the 2,980 transcripts of the
+14 days before, that is about 35 M characters: an estimate, with no
+compaction counted. About a third of the text was neither the trigger of a
+skill nor a habit for each turn (#413).
 
 `rules.md` does not go away. One sentence in it moved #253 from 0 of 7 runs
 to 5 of 5. A skill that only its description calls was not invoked in 56 %
 of the eval cases of Vercel
 (https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals).
 
-The reasons of the rules are here, not in the text. The first two are for
-`craft:bug-fix`:
+These are the reasons and the stories that left the text. They hold for the
+rules that stay, and the first two for `craft:bug-fix`:
 
 - **The count before a bug fix.** Red-then-green proves that the test runs
   the code, not that the case exists. A bug was filed from a hand-written

@@ -14,7 +14,7 @@
 - 2026-12-05 #563: Confirmation. Was: "Review only, and the kind of each line of the inventory,".
 - 2026-12-06 #578: Decision. Was: "as `tests/go_conventions_rules.txt` names Q1 to Q7, Q12 and the rule for tests of Q9 of #522".
 - 2026-12-07 #522: Decision. Was: "as `tests/go_conventions_rules.txt` names Q1 to Q7, Q12, Q13 and the rule for tests of Q9 of #522".
-- 2026-12-30 #664: Context, Options considered. Shortened, with no change of the decision; the whole text is at `94e3e25`.
+- 2026-12-30 #664: Context, Options considered. Cut, with no sentence corrected and no change of the decision; the text until then is at `94e3e25`.
 
 ## Context
 
@@ -30,12 +30,16 @@ the two Go tasks of the eval. So the threshold measures whether the model
 knows the choice, and it would admit each preference of a long conventions
 document too.
 
-The person decided this on 2026-12-01 for #522 and on 2026-12-05 for #563.
-One reader of the second decision named its risk: "house choice" becomes a
-label by which any sentence skips step 1 of ADR 0009. The reports are in *The
-worth of the task* of
+On 2026-12-01 the two readers of `craft:product` found that the threshold
+does not tell a house choice from a defect, and the person chose their
+option 1 for #522: a house choice is no case of the threshold. On 2026-12-05
+the readers gave "do it another way" and "defer until a run fails" for #563,
+and the person chose the skill. The reports of the readers are in *The worth
+of the task* of
 [the spec of #522](../superpowers/specs/2026-12-01-go-conventions-design.md)
 and of [the spec of #563](../superpowers/specs/2026-12-05-readme-skill-design.md).
+One reader of this decision named its risk: "house choice" becomes a label
+by which any sentence skips step 1 of ADR 0009.
 
 ## Options considered
 

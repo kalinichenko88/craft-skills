@@ -369,7 +369,8 @@ status of an ADR that is not accepted.
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
 - [0014 A house choice of the person enters the text of a skill with no
   threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)
-- [0015 The scripts stay in bash 3.2 and awk, with no install step, and stay
-  fast by fewer calls](adr/0015-script-speed-on-a-large-repository.md)
+- [0015 A script stays fast on a large repository by fewer calls, in bash
+  and awk](adr/0015-script-speed-on-a-large-repository.md)
 - [0016 The size limits I-8 and I-9 are signals, not gates](adr/0016-size-limits-gate-or-signal.md)
 - [0017 In Codex, the reader of a spec is Claude Code through `claude -p`, or a model of the setup that costs more](adr/0017-a-reader-that-codex-lacks.md)
+- [0018 A script of the plugin runs on bash 3.2 and calls no jq, so a user has no install step for it](adr/0018-what-a-script-may-need.md)

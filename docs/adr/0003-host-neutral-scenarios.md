@@ -6,10 +6,12 @@
 ## Updates
 
 - 2026-12-30 #664: Status. Was: "superseded by 0008". The decision never stopped: ADR 0008 repeated it, and adds only how a check reads a run. The person chose `accepted`.
-- 2026-12-30 #664: Decision. Was: "`tests/scenarios_eval.sh` checks craft against three of them", and the paragraph on the probe of 2026-11-03. That eval left with #652.
-- 2026-12-30 #664: Consequences. Was: "The probe checks what the script tests cannot: the model's writes, their order, and the messages that end a run", "only the review ties them", "A message before a tool call cannot be checked from a Claude Code log", "The shape fits a flow that a message of the person starts; a flow that the run starts itself, as the filing of a finding, needs a When of another kind" and "The first file covers only the take-in of the github skill".
-- 2026-12-30 #664: Confirmation. Was: "`tests/scenarios_checks_test.sh` checks that each scenario that the eval names is a heading of `scenarios/github/take-in.md`" and "The person chose no check of the words of a scenario for now (#231)".
-- 2026-12-30 #664: Context. Shortened; the whole text is at `94e3e25`.
+- 2026-12-30 #664: Context. Cut, with no sentence corrected; the text until then is at `94e3e25`.
+- 2026-12-30 #664: Decision. Was: "`tests/scenarios_eval.sh` checks craft against three of them". That eval left on 2026-12-29 (PR #673).
+- 2026-12-30 #664: Decision. Cut the paragraph on the probe of 2026-11-03, which is at `94e3e25`. It ended: "In that case the log cannot show what it told: the two checks of the gist of the free task gave no verdict." ADR 0008 holds what a check reads now.
+- 2026-12-30 #664: Consequences, Good. Was: "The probe checks what the script tests cannot: the model's writes, their order, and the messages that end a run."
+- 2026-12-30 #664: Consequences, Bad. Was: "only the review ties them", "A message before a tool call cannot be checked from a Claude Code log", "The shape fits a flow that a message of the person starts; a flow that the run starts itself, as the filing of a finding, needs a When of another kind" (`scenarios/README.md` has a When of the run now) and "The first file covers only the take-in of the github skill".
+- 2026-12-30 #664: Confirmation. Was: "`tests/scenarios_checks_test.sh` checks that each scenario that the eval names is a heading of `scenarios/github/take-in.md`. The rest is review only. A grep in the `lint` target of the `Makefile` is the place for the rule that a scenario names no agent host" and "The person chose no check of the words of a scenario for now (#231): it comes with the check of the shape".
 
 ## Context
 
@@ -76,4 +78,5 @@ None. `scenarios/` holds Markdown, which the checks read as data.
 ## Confirmation
 
 The `scenarios` target of the `Makefile` checks the shape and the host words
-of each scenario file. The rest is review only.
+of each scenario file. The text eval in CI fails when a change of a skill
+drops an item of its scenario (ADR 0007). The rest is review only.

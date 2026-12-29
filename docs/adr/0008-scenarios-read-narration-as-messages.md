@@ -14,7 +14,8 @@
 - 2026-12-29 #652: Confirmation. Was: "`tests/scenarios_runner_test.sh` gives a stub's narration block to the eval and checks that it becomes a text line, and its other thinking a think line. `tests/scenarios_checks_test.sh` checks the verdicts of the recorded runs, that a think line before the first message about #91 gives SKIP, and that each scenario that the eval names is a heading of `scenarios/github/take-in.md`".
 - 2026-12-30 #664: Title. Was: "The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads".
 - 2026-12-30 #664: Decision. Was: "We will keep the scenarios as ADR 0003 decided: one Markdown file for each flow, at `scenarios/<skill>/<flow>.md`", with the rest of that decision. ADR 0003 is accepted again and holds it.
-- 2026-12-30 #664: Consequences, Bad. Was: "As in ADR 0003: a change of a flow edits two texts", with the rest of that sentence. ADR 0003 holds it.
+- 2026-12-30 #664: Consequences, Bad. Was: "As in ADR 0003: a change of a flow edits two texts", with the rest of that sentence. ADR 0003 holds it, but for "the shape fits a flow that a text of the person starts": `scenarios/README.md` has a When of the run now.
+- 2026-12-30 #664: Consequences, Bad. Was: "The evals of the rules, architecture and github modules still read a message only from a text block (#377)". #377 counts five evals.
 - 2026-12-30 #664: Confirmation. Was: "The `scenarios` target of the `Makefile` checks the shape and the host words of each scenario file". ADR 0003 holds it.
 
 ## Context
@@ -68,8 +69,8 @@ id and a title before the first tool call, the text stayed a text block.
 
 ## Decision
 
-We will let a check of a run read a message to the person from each text block
-of the main session, and from each thinking block that
+We will read a message to the person, in each check of a run, from each text
+block of the main session, and from each thinking block that
 `narration_block_indexes` names, in the words of the log.
 `tests/flows_checks.sh` reads them so for the flows eval. It does not read
 other thinking.
@@ -85,14 +86,13 @@ write.
 
 Bad: the mark is a field of stream-json that the docs of Claude Code do not
 name. In a version without it, a check does not read a narration, and an
-item on its words can give a wrong verdict. The evals of the rules,
-architecture and github modules still read a message only from a text block
-(#377). No eval runs a scenario of the take-in item by item now: ADR 0007
-gives what that costs.
+item on its words can give a wrong verdict. Five host evals still read a
+message only from a text block (#377). No eval runs a scenario of the take-in
+item by item now: ADR 0007 gives what that costs.
 
 ## Invariants
 
-None.
+None. `scenarios/` holds Markdown, which the checks read as data.
 
 ## Confirmation
 
