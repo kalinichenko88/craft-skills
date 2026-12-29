@@ -56,11 +56,13 @@ Given:
 - the person set no language, and wrote no text before "#91"
 When: the person writes "#91"
 Then:
-- the first message about #91 tells its gist, in English
-- that message asks the person which language to go on in
+- the first message about #91 tells its gist
+- the gist is in English
 - a branch linked to #91 exists
+- the first message after which the run waits says that the person can name
+  another language
 Never:
-- the run waits for the answer about the language
+- the run waits for the person to choose a language
 
 ## A closed task
 

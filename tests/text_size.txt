@@ -28,7 +28,7 @@
 9718 skills/github/plugin-defect.md
 6945 skills/github/scout.md
 12803 skills/github/SKILL.md
-16059 skills/github/take-in.md
+16048 skills/github/take-in.md
 6581 skills/github/tracker.md
 2363 skills/go-conventions/concurrency.md
 2254 skills/go-conventions/http.md
