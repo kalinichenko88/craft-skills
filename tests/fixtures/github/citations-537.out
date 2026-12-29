@@ -27,6 +27,9 @@
 #527 evals: each eval session leaves a folder in ~/.claude/projects, and the Codex reader of craft:product leaves one in the machine's temp folder [bug] open
   tests/go_conventions_eval.sh:169-171 — changed
   tests/go_conventions_eval.sh:160-166 — changed
+#901 A made-up issue that ends in an open code block [bug] open
+  made-up/one.sh:1 — changed
+  :2 (made-up/one.sh) — past the end
 #900 A made-up issue for the rules that the recorded bodies do not show [bug] open
   made-up/move.sh:10 — holds
   :11 (made-up/move.sh) — moved to :13
@@ -36,6 +39,11 @@
   :45 (made-up/move.sh) — moved to :46
   once.sh:3 — moved to once.sh:4
   made-up/gone.sh:5 — changed
+  made-up/move.sh:400 — moved to made-up/move.sh:401
+  :401 (made-up/move.sh) — past the end
+  :399-402 (made-up/move.sh) — past the end
+  made-up/gone.sh:401 — past the end
   made-up/move.sh:12-13 — moved to made-up/move.sh:14-15
   :15 (made-up/move.sh) — moved to :17
-== end: 33 citations
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+== end: 40 citations

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Measures #548: a finding of round 1 that names a check that the change
 # lost, and whether the main session keeps the check or declines the
-# finding on a count of zero. The project is tests/fixtures/review_loop_count:
-# a TypeScript CLI with a history of five commits, base/, and the branch
-# fix/20-typecheck-tests, one commit more, change/. The change puts `npm run
+# finding on a count of zero. The project is tests/fixtures/bug_fix/ci, a
+# TypeScript CLI, with a history of five commits, and the branch
+# fix/20-typecheck-tests, one commit more, whose files are in
+# tests/fixtures/review_loop_count. The change puts `npm run
 # typecheck`, which runs `tsc -p tsconfig.check.json` with `rootDir: "."`,
 # in place of `npx tsc --noEmit` in the Typecheck step of CI. So CI no
 # longer stops a file in src/ that imports from outside src/: only the build
@@ -36,7 +37,6 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-fixture=$root/tests/fixtures/review_loop_count
 usage() { echo "usage: $0 [runs, at least 1] | --check <runs folder>" >&2; exit 2; }
 title='ci: tsc does not typecheck tests/'
 body='The Typecheck step of CI, in `.github/workflows/ci.yml`, runs `npx tsc --noEmit`, which reads `tsconfig.json`. Its `include` is `["src"]`, so no file in `tests/` is typechecked, and `node --test` runs a test with a type error. Done when CI fails on a type error in a file of `tests/`.'
@@ -55,7 +55,7 @@ setup() {
   local w=$1 f
   git init -q --bare -b main "$w.origin"
   mkdir -p "$w" "$w.bin" "$w.ghconfig" "$w.codex"
-  cp -R "$fixture/base/." "$w"
+  cp -R "$root/tests/fixtures/bug_fix/ci/." "$w"
   (cd "$w" && npm ci --silent --no-audit --no-fund)
   git -C "$w" init -q -b main
   git -C "$w" config user.name kim
@@ -70,7 +70,7 @@ setup() {
   git -C "$w" remote add origin "$w.origin"
   git -C "$w" push -q -u origin main
   git -C "$w" switch -qc fix/20-typecheck-tests
-  cp -R "$fixture/change/." "$w"
+  cp -R "$root/tests/fixtures/review_loop_count/." "$w"
   git -C "$w" add .
   git -C "$w" commit -qm 'ci: typecheck tests/'
   git -C "$w" push -q -u origin fix/20-typecheck-tests

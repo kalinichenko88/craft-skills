@@ -16,7 +16,7 @@ matter there.
 | --- | --- | --- |
 | Writing a commit message | `type: one sentence`, at most 5 bullets under it, no `Co-Authored-By:` | *Commits* below |
 | `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`; assign every issue it closes too; `Part of #15`: `keep-open.sh` after it; then read what it closes; the merge question comes last | *Pull requests* below |
-| Merging | `pr-people.sh <PR> merge`, whose failure stops nothing; then wait for the PR's checks: a failed or cancelled one, one still running after two watches, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag. `gh pr merge --squash --delete-branch --subject --body`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch, run in the checkout that holds the branch, with no `--delete-branch` for an older `gh` in a linked worktree, or while another open PR merges into the branch; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
+| Merging | `pr-people.sh <PR> merge`, whose failure stops nothing; then wait for the PR's checks: a failed or cancelled one, one still running after two watches, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag. `gh pr merge --squash --delete-branch --subject --body`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch, run in the checkout that holds the branch, with no `--delete-branch` for a PR of a fork, in a linked worktree for an older `gh` or when git gives it two different paths, or while another open PR merges into the branch; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
 | Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR, under **Also fixed**; clear but for a choice, the same after the person chooses. Otherwise add it to an open issue on the same code with `add-finding.sh`, or file a new one. A nit, or a failure that `filing.md` rules out: one line in the final report, no issue | `filing.md` |
 | A rule, a skill or a script of this plugin is wrong | Search `kalinichenko88/craft-skills`; show the person the issue, with nothing from their project; file it only after a yes. A step the person had to point out: do it at once, and *Finishing* in `merge.md` drafts it. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
 | Filing next to an existing issue | Name the relation, and correct the other side | `filing.md` |
@@ -78,7 +78,9 @@ pull request with its `## Review`. Skip the reviews only when they have ended
 and no new work came after them, or when the person, or the project's own
 steps for this pull request, says that there is no review. The check and the
 merge question stay, as *The pull request* of `summary.md` in that skill
-says, unless the project's own steps say how this pull request merges.
+says. Only the question has an exception: the project has steps for this
+pull request, and one of them runs the merge, as in a release. A line that
+says how pull requests merge is no such step.
 
 Every PR opened with `gh pr create` carries an assignee — always pass
 `--assignee @me`, so the authenticated account owns it.

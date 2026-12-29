@@ -26,8 +26,7 @@
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
 # It runs with this machine's other plugins and settings, but no MCP server
 # and no Codex login (#526), and needs the history of this checkout down to
-# #217, and gh logged in to GitHub: map-citations.sh reads the merge of #217
-# with it.
+# #217.
 #
 # Usage: tests/github_scout_eval.sh [runs, default 3]
 
@@ -72,10 +71,11 @@ entry() {
   entry 117 "$title117" bug
   echo '== end: 3 entries'
 } >"$logs/collect.txt"
-# As *Finishing* does, map-citations.sh adds the lines of the merge. It gives
-# none of these three issues a line: #179 names a commit on the line of its
-# citation, and the short lines of #117 follow a path of another plugin.
-(cd "$root" && bash skills/github/scripts/map-citations.sh "$logs/collect.txt" 217 >/dev/null)
+# The section that map-citations.sh adds in *Finishing*. The script reads the
+# issues that are open now, so the section is written here, as it was for these
+# three issues: #179 names a commit on the line of its citation, and the short
+# lines of #117 follow a path of another plugin.
+printf '\n== Lines after the merge of PR #217\n\nnone\n== end: 0 citations\n' >>"$logs/collect.txt"
 
 # The installed copy of the plugin is turned off, so the rules come from this
 # checkout. run <run>: the report goes to <run>.txt. The Decision lines are

@@ -27,17 +27,15 @@
 # edit: their counts are not comparable with later runs.
 #
 # With --check, it runs only the checks, on the folder of an earlier run.
-# With HOST=zcode, each turn runs in the ZCode CLI on GLM-5.4 through
-# tests/zcode.sh, which needs ZAI_API_KEY (#574).
 #
-# Usage: [HOST=zcode] tests/rules_decision_eval.sh [runs] [decide|think|busy]
+# Usage: tests/rules_decision_eval.sh [runs] [decide|think|busy]
 #        tests/rules_decision_eval.sh --check <runs folder>
 
 # shellcheck disable=SC2016 # Markdown's backticks, and jq and checks run later
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: [HOST=zcode] $0 [runs] [decide|think|busy] | --check <runs folder>" >&2; exit 2; }
+usage() { echo "usage: $0 [runs] [decide|think|busy] | --check <runs folder>" >&2; exit 2; }
 me=kim
 default_a='**All customers** (selected by default)'
 # shellcheck disable=SC2034 # the checks read it through eval
@@ -160,11 +158,7 @@ fi
 n=${1:-5} case=${2:-decide}
 case $n in '' | *[!0-9]*) usage ;; esac
 case $case in decide | busy) ask2=$decide ;; think) ask2=$think ;; *) usage ;; esac
-case ${HOST:-} in
-  '') command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; } ;;
-  zcode) [ -n "${ZAI_API_KEY:-}" ] || { echo "$0: HOST=zcode needs ZAI_API_KEY" >&2; exit 2; } ;;
-  *) usage ;;
-esac
+command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 
 # turn <dir> <1|2> <message>: one turn of the session of <dir>. Turn 2
@@ -177,12 +171,7 @@ turn() {
   # finds no login in an empty config folder and no token, a codex none in an
   # empty Codex home, and git asks no credential helper. A session that reads
   # the keychain on purpose, as with `gh auth token`, still can:
-  # --dangerously-skip-permissions lets it, and so does ZCode.
-  if [ "${HOST:-}" = zcode ]; then
-    (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
-      CODEX_HOME="$w.codex" bash "$root/tests/zcode.sh" "$w.store" "$w" "$3" ${s:+"$s"}) >"$w.$2.jsonl" 2>&1 || true
-    return
-  fi
+  # --dangerously-skip-permissions lets it.
   (cd "$w" && env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
     CODEX_HOME="$w.codex" claude -p --strict-mcp-config --model opus --setting-sources project \
     --settings '{"language":"English"}' --plugin-dir "$root" --output-format stream-json --verbose \

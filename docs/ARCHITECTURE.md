@@ -64,15 +64,11 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github, review-loop, product, bug-fix
-  and scenarios put first on `PATH`, so a change to it changes the six; what differs from one eval
-  to another, as the labels and the visibility, is in that JSON.
-  `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
-  model (#574): the first runs a whole eval through `claude -p` on the
-  address of Z.ai, and the second runs one turn in the ZCode CLI and prints
-  it as the stream-json of `claude -p`, so the checks of an eval read it.
-  `tests/rules_decision_eval.sh` and `tests/product_takein_eval.sh` run each
-  turn with it under `HOST=zcode`.
+  tracker that the evals of rules, github, review-loop and scenarios put
+  first on `PATH`, so a change to it changes the four; what differs from one
+  eval to another, as the labels and the visibility, is in that JSON.
+  `tests/glm.sh` — the runner of an eval on a GLM model (#574): it runs a
+  whole eval through `claude -p` on the address of Z.ai.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/go_conventions_judge.sh` and `tests/skill_load_ts_checks.sh` — the
   parts of an eval in files of their own: its checks, the reads of its log,
@@ -127,8 +123,8 @@ module too: the text that the flows are checked against.
 | review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/debt_suite_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
-| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/product_takein_eval.sh` and `tests/product_takein_checks_test.sh`, the load of `craft:product` at the take-in of a bug fix that changes business logic, in `claude -p` or in ZCode (#550), `tests/design_eval.sh` and `tests/design_checks_test.sh`, the questions, the design and its readers before the code of a feature, with craft alone and with superpowers (#472), `tests/fixtures/product/` |
-| bug-fix | `skills/bug-fix/` | `tests/bug_fix_eval.sh` and `tests/bug_fix_checks_test.sh`, whether the real payloads are counted before a report is believed and whether the test of the fix fails first (#639); the eval takes its hook and the read of its log from `tests/flows_edits.sh` and `tests/flows_checks.sh`; `tests/rules_ci_eval.sh` and `tests/rules_ci_checks_test.sh`, whether a fix of the project's own check gets a test of that check (#549); `tests/fixtures/bug_fix/`, `tests/fixtures/rules_ci/` |
+| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/design_eval.sh` and `tests/design_checks_test.sh`, the questions, the design and its readers before the code of a feature, with craft alone and with superpowers (#472), `tests/fixtures/product/` |
+| bug-fix | `skills/bug-fix/` | `tests/bug_fix_eval.sh` and `tests/bug_fix_checks_test.sh`, whether the real payloads are counted before a report is believed, whether the test of the fix fails first (#639), and whether a fix of the project's own check gets a test of that check (#549); the eval takes its hook and the read of its log from `tests/flows_edits.sh` and `tests/flows_checks.sh`; `tests/fixtures/bug_fix/`, whose `ci/` `tests/review_loop_count_eval.sh` reads too |
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the three tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`, `tests/go_conventions_judge_test.sh`, the batches of the judge (#529); `tests/go_conventions_version_test.sh`, the test of `scripts/go-version.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
@@ -137,7 +133,7 @@ module too: the text that the flows are checked against.
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release | `.claude/skills/release/` | `tests/release_growth_test.sh`, the test of `scripts/growth.sh` |
 | infographic | `.claude/skills/infographic/` | none |
-| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude and `tests/zcode.sh` with a stub ZCode CLI |
+| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
 trigger, the header of each script in `scripts/`, and each file or section
@@ -330,7 +326,7 @@ hold 10. A new number needs an ADR.
   20,000 characters, what Claude Code keeps of a skill after a compaction;
   `tests/rules_test.sh` checks it, with a debt list of the files over the
   cap, each at its size there (ADR 0006). ADR 0009 holds the rule that
-  admits a sentence for a case into the text of a skill, and the size
+  admits a sentence for a case into the text of a skill, the rule for a cut, and the size
   targets of a `SKILL.md`, a side file and `rules.md`: review
   only. `rules.md`, each `SKILL.md` and each side file
   have a recorded size in `tests/text_size.txt`, which also names the files
@@ -365,7 +361,7 @@ status of an ADR that is not accepted.
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
 - [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)
 - [0008 The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
-- [0009 A case gets a sentence in skill text only after a failing run, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
+- [0009 A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
 - [0010 The recorded size of a text is its exact size, and a flow is a list of files](adr/0010-recorded-size-is-exact.md)
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line that sends a subagent to rules.md into the prompt of each subagent but Explore](adr/0012-zcode-subagent-reads-rules.md)

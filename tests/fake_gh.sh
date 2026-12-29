@@ -22,7 +22,8 @@
 #                give, none if absent: each with number, title, state, author
 #                as {login}, headRefName (a branch on the origin) and closes,
 #                the numbers of the issues it closes; it can have body. Both
-#                add baseRefName, always main, and `gh pr view` adds url and
+#                add baseRefName, always main, and `gh pr view` adds url,
+#                isCrossRepository, false if absent, and
 #                closingIssuesReferences, from closes. `gh pr edit` with a
 #                body sets closes from its closing keywords and the issues
 #                linked to its branch. `gh pr create` adds one, from a branch
@@ -260,7 +261,7 @@ case "$1 $2" in
     [[ $b != -* ]] || b=$(git branch --show-current 2>/dev/null)
     pr=$(jq -c --arg n "$num" --arg b "$b" --arg repo "$repo" '(.prs // [])[]
       | select(if $n == "" then .headRefName == $b else .number == ($n | tonumber) end)
-      | . + {baseRefName: "main", url: "https://github.com/\($repo)/pull/\(.number)",
+      | {isCrossRepository: false} + . + {baseRefName: "main", url: "https://github.com/\($repo)/pull/\(.number)",
              closingIssuesReferences: [(.closes // [])[] | {number: ., url: "https://github.com/\($repo)/issues/\(.)"}]}' "$state")
     [ -n "$pr" ] || [ -n "$num" ] || { echo "no pull requests found for branch \"$b\"" >&2; exit 1; }
     [ -n "$pr" ] || { echo "GraphQL: Could not resolve to a PullRequest with the number of $num. (repository.pullRequest)" >&2; exit 1; }

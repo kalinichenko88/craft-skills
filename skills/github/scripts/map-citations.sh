@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # After a squash merge, gives the new line of each path:line citation in the
-# open issues of a collect.sh file: it maps the line through the diff of the
-# merge, from its parent to the merge commit. It appends the section
-# "== Lines after the merge" to the file, and prints it. Run it in a checkout
-# of the repository that holds the merge commit, as after git fetch origin.
+# open issues of the repository: it maps the line through the diff of the
+# merge, from its parent to the merge commit. It reads the body of every open
+# issue from GitHub, as a file of collect.sh stops at a limit. It appends the
+# section "== Lines after the merge" to <file>, a file of collect.sh, and
+# prints it. Run it in a checkout of the repository that holds the merge
+# commit, as after git fetch origin.
 # It only reads: no command here changes GitHub, git or any file but <file>.
 #
 #   map-citations.sh <file> <pr>
@@ -14,10 +16,11 @@
 # it no path.
 # A path is a file of the merge's parent, as written or by its last parts, as
 # read.ts for src/parser/read.ts. Each citation of a file that the merge
-# changed gets one line: holds, moved to its new lines, or changed, when a
-# hunk changes a cited line or adds a line inside a cited range. The section
+# changed gets one line: holds, moved to its new lines, changed, when a hunk
+# changes a cited line or adds a line inside a cited range, or past the end,
+# when the file has no such line at the merge's parent. The section
 # gives no line to the other citations: of a file that the merge did not
-# change, in a comment or a code block, or on a line that names a commit, or
+# change, in a code block, or on a line that names a commit, or
 # in a list item under a line that names one, as "At 3f2a1c9:".
 #
 # Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
@@ -31,6 +34,7 @@ usage() {
 
 [ $# -eq 2 ] && [[ ${2#\#} =~ ^[0-9]+$ ]] || usage
 file=$1 pr=${2#\#}
+[ -f "$file" ] || { echo "$file is no file: give the path that collect.sh printed" >&2; exit 1; }
 
 merge=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // empty')
 [ -n "$merge" ] || { echo "PR #$pr has no merge commit: it is not merged" >&2; exit 1; }
@@ -50,8 +54,19 @@ clean() {
 finished=
 trap clean EXIT
 git -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
-git -c core.quotePath=false diff -U0 --no-renames --no-color --no-ext-diff \
-  --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge" >"$tmp/diff"
+hunks() {
+  git -c core.quotePath=false diff "$1" --no-renames --no-color --no-ext-diff \
+    --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge"
+}
+hunks -U0 >"$tmp/diff"
+# With all of its lines as context, a file has one hunk: its old count is the
+# number of lines at the parent.
+hunks -U99999999 >"$tmp/whole"
+# Without --search, gh pages past 1,000: the limit only has to be high. A body
+# line that starts as an entry gets a space.
+gh issue list --state open --limit 100000 --json number,title,labels,body --jq '.[]
+  | ("==> #\(.number) \(.title)\([.labels[].name] | if length > 0 then " [" + join(", ") + "]" else "" end) open" | gsub("[\r\n]"; " ")),
+    (.body | gsub("\r"; "") | split("\n")[] | if startswith("==> ") then " " + . else . end)' >"$tmp/issues"
 
 # ponytail: a short :N takes the nearest path before it, so in a line that
 # pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. When
@@ -72,8 +87,15 @@ section=$(PR=$pr LC_ALL=C awk '
     }
     next
   }
-  # The files of the parent, and each tail of a path after a slash.
+  # The last line of each old path.
   FILENAME == ARGV[2] {
+    if (/^diff --git /) { head = 1; path = "" }
+    else if (head && /^--- /) path = substr($0, 7)
+    else if (head && /^@@ /) { head = 0; split($2, o, ","); last_line[path] = substr(o[1], 2) + ((2 in o) ? o[2] : 1) - 1 }
+    next
+  }
+  # The files of the parent, and each tail of a path after a slash.
+  FILENAME == ARGV[3] {
     is[$0] = 1
     s = $0
     while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0 }
@@ -114,7 +136,8 @@ section=$(PR=$pr LC_ALL=C awk '
     s = e = lines
     if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
     s += 0; e += 0
-    if (touched(r, s, e)) res = "changed"
+    if (e > last_line[r]) res = "past the end"
+    else if (touched(r, s, e)) res = "changed"
     else {
       ns = s + shift(r, s); ne = e + shift(r, e)
       res = ns == s ? "holds" : "moved to " path ":" ns (e != s ? "-" ne : "")
@@ -147,13 +170,8 @@ section=$(PR=$pr LC_ALL=C awk '
       if (lines != "" && !sha && r in changed) cite(path, lines, r)
     }
   }
-  # The bodies of the open issues: an entry ends at its first comment, or
-  # at the next line that starts with ==.
-  /^==> / { open = $0 ~ /^==> #[0-9]+ / && $0 ~ / open$/; num = $2; hdr = substr($0, 5); shown = 0; body = 0; next }
-  /^==/ { open = 0; next }
-  !open { next }
-  !body { if ($0 == "") { body = 1; fence = 0; last = ""; leadsha = 0 }; next }
-  /^-- comment by / { open = 0; next }
+  # The bodies of the open issues.
+  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
   # A paragraph and a list item start with no path. A list item takes the
@@ -169,7 +187,7 @@ section=$(PR=$pr LC_ALL=C awk '
   END {
     printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count
-  }' "$tmp/diff" "$tmp/files" "$file")
+  }' "$tmp/diff" "$tmp/whole" "$tmp/files" "$tmp/issues")
 printf '\n%s\n' "$section" >>"$file"
 echo "$section"
 finished=1
