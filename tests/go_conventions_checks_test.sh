@@ -155,7 +155,7 @@ for name in service-negative {cli,client,library,release}-{positive,negative}; d
   copies=$(LC_ALL=C comm -12 <(sums "$fixtures/reference") <(sums "$fixtures/judge/$name")
     find "$fixtures/judge/$name" -name go.sum -o -name .golangci.yml)
   [ -z "$copies" ] || fail "judge/$name holds files that build takes from another place, or that the judge does not read" "$copies"
-  build "$fixtures/judge/$name" "$tmp/$name" || fail "judge/$name does not build" ''
+  build "$fixtures/judge/$name" "$tmp/$name" && [ -s "$tmp/$name/Makefile" ] || fail "judge/$name does not build, or its tree has no Makefile" ''
   config "$tmp/$name" "judge/$name"
 done
 
