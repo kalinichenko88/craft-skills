@@ -155,8 +155,15 @@ for name in service-negative {cli,client,library,release}-{positive,negative}; d
   copies=$(LC_ALL=C comm -12 <(sums "$fixtures/reference") <(sums "$fixtures/judge/$name")
     find "$fixtures/judge/$name" -name go.sum -o -name .golangci.yml)
   [ -z "$copies" ] || fail "judge/$name holds files that build takes from another place, or that the judge does not read" "$copies"
-  build "$fixtures/judge/$name" "$tmp/$name" && [ -s "$tmp/$name/Makefile" ] || fail "judge/$name does not build, or its tree has no Makefile" ''
+  build "$fixtures/judge/$name" "$tmp/$name" || fail "judge/$name does not build" ''
   config "$tmp/$name" "judge/$name"
+  # A release sample adds targets to the Makefile, and
+  # go_conventions_cases_test.sh checks its recipes.
+  case $name in release-*) continue ;; esac
+  cmp -s "$fixtures/reference/Makefile" "$tmp/$name/Makefile" || fail "the tree of judge/$name does not have the Makefile of reference/" ''
+  case $name in cli-* | library-*)
+    [ ! -e "$tmp/$name/internal/api" ] || fail "the tree of judge/$name, a module of its own, has the files of reference/" "$(ls "$tmp/$name")" ;;
+  esac
 done
 
 # It exits 1 for service-5, cli-3 and cli-2: expected.txt gives the reasons.
@@ -289,6 +296,13 @@ if ! grep -qx '== go.mod' "$stub/system" || ! grep -qx '== Makefile' "$stub/syst
   fail 'the judge does not read the built tree of the negative sample' "$(grep -x '== .*' "$stub/system")"
 fi
 rm -rf "$logs"
+
+# A sample that does not build, here with no Makefile to copy, costs no call.
+mv "$checkout/tests/fixtures/go_conventions/reference/Makefile" "$tmp/Makefile"
+live TASK=cli -- 1
+[ "$code" = 2 ] && grep -q 'does not build' <<<"$out" && [ ! -e "$stub/called" ] ||
+  fail "a sample that does not build exited $code: the eval must exit 2, say so, and call no claude" "$out"
+mv "$tmp/Makefile" "$checkout/tests/fixtures/go_conventions/reference/Makefile"
 
 # With NEGATIVE, the 3 sessions run in waves of 2, so session 3 starts last,
 # then the tools of each run, and the judge of each run with a result: only

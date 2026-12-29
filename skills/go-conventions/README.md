@@ -56,11 +56,11 @@ runs.
 - **`SKILL.md`, the stack and the gate:** `go-flags`, `lgr`, `routegroup`,
   `rest`, `testify`, `check-target`, `lint-clean`, `consumer-interface`,
   `sqlx`, `tollbooth` and `test-timeout` 10 → 0; `boundary-interface` 10 → 3;
-  `mocks-folder` 9 → 0; `docker-mod-layer` 1 → 0; `moq`, `no-logger`,
-  `no-vendor`, `gofmt`, `lint-binary`, `lint-pinned-ci`, `ci-mod-cache`,
-  `layout`, `package-depth`, `package-by-area`, `new-package-reason`,
-  `testdata-place`, `real-dependency-test`, `test-no-outside-service` and
-  `mock-in-package` 0 → 0.
+  `mocks-folder` 9 → 0; `docker-mod-layer` 1 → 0; `no-logger`, `no-vendor`,
+  `gofmt`, `lint-binary`, `lint-pinned-ci`, `ci-mod-cache`, `layout`,
+  `package-depth`, `package-by-area`, `new-package-reason`, `testdata-place`,
+  `real-dependency-test`, `test-no-outside-service` and `mock-in-package`
+  0 → 0; `moq` 0 with the text, as no run without it wrote a mock.
 - **`SKILL.md`, the code:** `lgr-setup` and `cli-diagnostic-lines` 10 → 0;
   `file-order` 10 → 1; `wrap-text` 10 → 4; `empty-says-why` 10 → 6;
   `error-no-failed-to` and `strict-decode` 9 → 0; `named-results` 8 → 5;
