@@ -17,12 +17,13 @@ description: Use when the text of a skill is written or changed — a SKILL.md, 
 
 Runs cost money: the person agrees to the price first.
 
-1. Give a real task to a new session, with no text or with the text as it is
-   now. Write down what goes wrong. When nothing goes wrong, write nothing.
+1. Give a real task to a new session: with no text for a new skill, else with
+   the text as it is now. Write down what goes wrong. When nothing goes wrong,
+   write nothing.
 2. Find why. Stop at the first that holds:
-   - The test itself gives the failure: correct the test.
-   - The skill did not load: correct its description or what points to it, not
-     its rules.
+   - The test itself gives the failure: correct the test, and start again.
+   - The skill exists but did not load: correct its description or what points
+     to it, not its rules.
    - A script or a hook can check it: write that, and no prose.
    - A rule covers it but is unclear: rewrite that rule in place.
 3. Else write the shortest text that removes the failure: what to do, and
@@ -34,6 +35,6 @@ Runs cost money: the person agrees to the price first.
 
 - More than one run with the text, and the same number without it.
 - The session saw neither this talk nor the expected answer. A subagent, or a
-  session in the project's folder, reads the project's instructions, so a rule
-  that is also there cannot fail.
+  session in the project's folder, reads the project's instructions, and can
+  pass because of them.
 - Before "no failures" counts, show that the check finds a known failure.
