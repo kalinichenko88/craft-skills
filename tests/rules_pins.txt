@@ -312,6 +312,11 @@ skills/review-loop/summary.md|a failing hit marked `new` fails the check.
 # The read waits first.
 skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 
+# Only these two sentences send a feature to its design step (#472): without
+# them, 0 of 10 runs wrote a design, and with them 10 of 10.
+skills/product/SKILL.md|*The run*; `design.md` before the first edit
+skills/product/SKILL.md|At a feature, `design.md` comes first, before the first edit.
+
 # At the check of a design, a design with four decisions that need an ADR got
 # no second reader of step 8 of craft:architecture in 10 of 10 runs, and the
 # text that the piles changed got no second read in 10 of 10. With these

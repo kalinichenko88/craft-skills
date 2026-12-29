@@ -18,7 +18,7 @@
 17539 skills/architecture/SKILL.md
 1180 skills/bug-fix/SKILL.md
 3550 skills/debt/instructions-lens.md
-19848 skills/debt/SKILL.md
+19807 skills/debt/SKILL.md
 2473 skills/debt/suite-lens.md
 8291 skills/docker/SKILL.md
 5808 skills/github/citations.md

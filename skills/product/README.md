@@ -54,11 +54,12 @@ product ships or sends to a model counts as a change of behaviour.
   fact is corrected in place, and a decision that you change is rewritten in
   its own file, with a dated line under `## Updates` that keeps the old
   words.
-- **A design that others read before the code.** At a feature, after your
-  answer, the agent writes the design to `docs/craft/specs/`, and readers that
-  did not see the conversation check it: Fable and Codex in Claude Code, and
-  in Codex, Claude Code through `claude -p`, by the person's decision (ADR
-  0017). A question that only you can answer comes to you. Then you get the
+- **A design that others read before the code.** At a feature, after the
+  report, and after your answer when it asks a question, the agent writes the
+  design to `docs/craft/specs/`, and readers that did not see the conversation
+  check it: Fable and Codex in Claude Code, and in Codex, Claude Code through
+  `claude -p`, by the person's decision (ADR 0017). When no such reader can
+  run, the agent reads the design itself and says so. A question that only you can answer comes to you. Then you get the
   path of the design, with what you decided and what the agent decided for
   you, and the work goes on: nobody asks you to approve it. The design stays
   in the repository. The check comes in part from `obra/superpowers`

@@ -35,6 +35,11 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 
 ## Install
 
+`craft` needs no other plugin. When you have
+[superpowers](https://github.com/obra/superpowers), uninstall it first: both
+plugins start a design and a review at the same moments, and `craft` does not
+support the two together.
+
 The repository is its own marketplace for each of the three tools.
 
 Claude Code:
@@ -66,11 +71,6 @@ zcode plugins install craft@kalinichenko
 ```
 
 ZCode has no step to trust the hooks.
-
-`craft` needs no other plugin. When you have
-[superpowers](https://github.com/obra/superpowers), uninstall it first: both
-plugins start a design and a review at the same moments, and `craft` does not
-support the two together.
 
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
@@ -161,9 +161,12 @@ starts and what you get.
   `TMPDIR` that other users cannot write, or none: then it uses `~/.cache`.
   Without them, the debt map has no copies, and the report says so.
 - **The Codex CLI**, logged in: the second reader in the review loop, the
-  debt map and the product panel. Without it, each of them goes on with its
+  debt map, the product panel and the design of a feature. Without it, each of them goes on with its
   first reader, and says why. A ZCode session runs no Codex, also when it is
   installed, so the code of a project goes to no other model provider.
+- **The Claude Code CLI**, logged in, for a session in Codex: the reader of
+  the design of a feature (ADR 0017). Without it, a Codex model that costs
+  more than the session's reads the design, or the session reads it itself.
 - **The ponytail plugin**: the over-engineering review and audit. Without
   it, those steps are skipped, and the summary says so.
 - **A browser tool**: the Playwright MCP or Claude in Chrome, for the walk of
@@ -184,7 +187,8 @@ under the last version.
 
 The release 2.15.0 is the last one made to work beside superpowers. When you
 have superpowers, uninstall it before the next update or a new install, or
-keep the 2.15.0 that you have.
+keep the 2.15.0 that you have. Codex, and Claude Code with auto-update on,
+take the next release by themselves: there, uninstall superpowers now.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:
