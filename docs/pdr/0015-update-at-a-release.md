@@ -1,4 +1,4 @@
-# 0015 An update of craft reaches each host at a release, not at a push
+# 0015 An update of craft reaches Claude Code and ZCode at a release, not at a push
 
 - Status: accepted
 - Level: project
@@ -7,6 +7,7 @@
 ## Updates
 
 - 2026-12-06 #482: Rests on. Was: "(the research doc, *The demand and the cost*)". That section holds the counts of the tracker; the request of the user is in the first paragraph of the research doc.
+- 2026-12-29 #690: Title. Was: "An update of craft reaches each host at a release, not at a push".
 - 2026-12-29 #690: Decision. Was: "Claude Code, Codex and ZCode then update craft at a release. A push to `main` with no release updates no install, in Claude Code too, where each push was an update before."
 
 ## Decision
@@ -16,8 +17,8 @@ in the plugin's entry of `.claude-plugin/marketplace.json` and in
 `.codex-plugin/plugin.json`, and only `/release` moves it. Claude Code
 and ZCode then update craft at a release: a push to `main` with no release
 updates no install there, in Claude Code too, where each push was an update
-before. Codex reads no version: it takes `main` at its next start after each
-push, and #690 decides whether that stays. A new install takes `main` as it
+before. Codex compares no version at an upgrade: it takes `main` at its next
+start after each push, and #690 decides whether that stays. A new install takes `main` as it
 is, under the last version. `make check` fails when the three fields differ.
 
 ## Rests on

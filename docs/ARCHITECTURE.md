@@ -299,7 +299,7 @@ hold 10. A new number needs an ADR.
   the reader of a design goes to `claude -p` first, and to the session
   itself last (ADR 0017). Codex
   0.164.0 and later binds the trust of the hooks to every file of the
-  plugin. So Codex users trust the hooks again after each release, and the
+  plugin. So Codex users trust the hooks again after each update, and the
   release level does not depend on `hooks/`. Claude Code and Codex run every
   hook, but
   Codex fails a hook run whose output has a field that Codex does not know,

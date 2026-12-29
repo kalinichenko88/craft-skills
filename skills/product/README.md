@@ -59,8 +59,8 @@ product ships or sends to a model counts as a change of behaviour.
   design to `docs/craft/specs/`, and readers that did not see the conversation
   check it: Fable and Codex (Codex not in ZCode, which runs none), and in
   Codex, Claude Code through `claude -p`, by the person's decision (ADR 0017).
-  When that fails, a Codex model that costs more than the session's reads it,
-  and with no such model the agent reads it itself and says so. A question
+  When a reader cannot run, `design.md` names the next one. The last is the
+  agent itself, which says so. A question
   that only you can answer comes to you. Then you get the path of the design,
   with what you decided and what the agent decided for you, and the work goes
   on: nobody asks you to approve it. The design stays in the repository. The

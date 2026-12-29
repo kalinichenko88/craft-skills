@@ -1,4 +1,4 @@
-# 0025 craft works without superpowers, takes over the skills of it that its author uses, and does not support a person who keeps it
+# 0025 craft works without superpowers, takes over the skills of it that its author uses and craft lacks, and does not support a person who keeps it
 
 - Status: accepted
 - Level: project
@@ -37,8 +37,8 @@ already. craft takes over no
 and none in 30 days, and no `using-superpowers`, which superpowers loads into
 each session by itself.
 
-The last five of these texts enter by this decision of the person, not after
-a failing run (ADR 0009). ADR 0014 covers them as it is written: the step
+The texts of #684 to #688 enter by this decision of the person, not after a
+failing run (ADR 0009). ADR 0014 covers them as it is written: the step
 itself, and each point of it that the person chose, is a house choice, whose
 source is this PDR or the issue, and the README of the skill names it. A
 sentence of such a text that the person did not choose is a practice, and ADR
@@ -48,7 +48,7 @@ A step of craft goes into `main` with its trigger, and no draft pull request
 holds the triggers. #477 merges with no release: the person runs `main` from a
 local checkout. An installed copy in Claude Code and ZCode changes only at a
 release (PDR 0015). In Codex it changes at the next start after each push to
-`main` (#690), so the merge reaches those installs at once. craft does not
+`main` (#690), so the merge reaches those installs with no release. craft does not
 support a person who keeps superpowers: no rule of craft names it, and no eval
 has to pass with the two together.
 
@@ -126,8 +126,8 @@ with `craft:review-loop` (#475).
   the plan is not needed after its execution, and took #476 off the way to
   the release. On 2026-12-27, after the runs, the person took out the plan
   and the tasks for a cheaper model. On 2026-12-29 the person took both back,
-  with the other skills of superpowers that the *Decision* names, and let a
-  step go into `main` with its trigger. The known risk with no reviewer for each
+  added the texts of #685 to #688, and let a step go into `main` with its
+  trigger. The known risk with no reviewer for each
   task: a defect of an early task shows only in the final review.
 
 ## Revisit when
@@ -153,13 +153,13 @@ part or a decision after a compaction.
 - Hold the triggers in the draft of #477 until the release that drops
   superpowers: the decision of 2026-12-18. The wait kept the new steps from
   each installed copy. A merge with no release does that in Claude Code and
-  ZCode, but not in Codex and not in a new install (PDR 0015): the README says
-  to uninstall superpowers there first. Dropped on 2026-12-29.
+  ZCode, but not in Codex and not in a new install (PDR 0015): there the new
+  steps can run beside superpowers until the person uninstalls it. Dropped on
+  2026-12-29.
 - Take over only the steps that a measured run needs (ADR 0009): the first
   decision of this record. By it, the plan (#475) and a text on the root cause
   (#474) stayed out on 2026-12-27. Dropped on 2026-12-29: the person wants the
-  skills that the sessions use, except the three that the *Decision* leaves
-  out.
+  texts of #684 to #688.
 - After the readers of the design, stop for the person's approval, as
   superpowers does: a second stop asks what the person answered before the
   design. In the run, it stopped 6 of 10 runs of the arm with superpowers.

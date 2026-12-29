@@ -23,8 +23,9 @@ The first user is the author.
 - **Current goal:** M8 · craft works without Superpowers. A person does a
   feature with craft alone, with the discipline that superpowers gives
   today. craft takes over the skills of superpowers that the sessions of its
-  author use, each as a short text of its own, and a step goes into `main`
-  with its trigger. craft does not support a person who keeps superpowers (PDR 0025).
+  author use and craft lacks, each as a short text of its own, and a step
+  goes into `main` with its trigger. craft does not support a person who
+  keeps superpowers (PDR 0025).
   The `Done when` of the milestone names the issues that the goal needs.
 
 ## What it will not do
@@ -76,7 +77,7 @@ None.
 - [0012 An Explore subagent of Claude Code gets no rules](pdr/0012-explore-subagent-gets-no-rules.md) — accepted; revisit when: a transcript of an `Explore` subagent shows a write of `gh`, a commit or a push that its prompt did not ask for, or 10 of 100 subagents in 14 days are `Plan`
 - [0013 A review agent's guess about a case that the text of a skill does not name is declined until a run shows the failure](pdr/0013-unseen-case-declined.md) — accepted; revisit when: a gap that the loop declined fails in at least 3 of 10 runs later, twice, or a person asks twice in a month for a declined case to be run and added
 - [0014 The hook shows the number and the title of an issue that a prompt names alone](pdr/0014-hook-shows-issue-title.md) — accepted; revisit when: Claude Code stops giving a message before a tool call as a narration, or a take-in from a prompt that is not the issue alone shows a narration with no title, twice
-- [0015 An update of craft reaches each host at a release, not at a push](pdr/0015-update-at-a-release.md) — accepted; revisit when: a fix waits on `main` for more than 7 days with no release, twice, or a person asks for the update of each push in Claude Code
+- [0015 An update of craft reaches Claude Code and ZCode at a release, not at a push](pdr/0015-update-at-a-release.md) — accepted; revisit when: a fix waits on `main` for more than 7 days with no release, twice, or a person asks for the update of each push in Claude Code
 - [0016 The first data store of its kind gets an ADR for that alone](pdr/0016-adr-for-a-first-store.md) — rejected; revisit when: the `store` task gets no ADR in at least 3 of 10 runs with the skill; or a real project has to migrate a first store that got no ADR, twice
 - [0017 The plugin reviews with its own texts, in every host](pdr/0017-own-review-texts.md) — accepted; revisit when: the lens names fewer confirmed defects than the review command of a host on three new cases, or a text of the plugin cannot be kept at the level of a host's command for its cost
 - [0018 The Go skill sets one stack: go-flags, lgr, routegroup, rest, tollbooth, sqlx, errgroup, testify, moq and GoReleaser](pdr/0018-go-stack.md) — accepted; revisit when: a Go release that a library of the stack does not build with, a licence file in repeater, or a security advisory against a library of the stack with no fixed release in 30 days
@@ -86,4 +87,4 @@ None.
 - [0022 A size limit is a signal: only a new job is split out of a file past it](pdr/0022-size-limit-gate-or-signal.md) — accepted; revisit when: a file that a check prints as a signal takes a second job in a change that the review does not flag, twice; or a person asks twice for a size limit that fails again
 - [0023 The debt map reads the tests of its hotspots, with one Opus reader per area](pdr/0023-tests-in-the-debt-map.md) — accepted; revisit when: the person closes the tests issue of a debt map as not planned, or Sonnet, on the areas of a real suite where Opus names hollow tests, names at least two thirds of them
 - [0024 The person chooses a code or a whole review of another person's pull request](pdr/0024-the-depth-of-a-review-of-another-persons-pull-request.md) — accepted; revisit when: on five requests in a row with no depth, the person answers with the same depth
-- [0025 craft works without superpowers, takes over the skills of it that its author uses, and does not support a person who keeps it](pdr/0025-craft-and-superpowers.md) — accepted; revisit when: a person other than the author asks, in an issue of craft, to use craft beside superpowers, twice; or #478 shows craft alone below both plugins on the last release before the switch; or a real build with craft alone loses a part or a decision after a compaction
+- [0025 craft works without superpowers, takes over the skills of it that its author uses and craft lacks, and does not support a person who keeps it](pdr/0025-craft-and-superpowers.md) — accepted; revisit when: a person other than the author asks, in an issue of craft, to use craft beside superpowers, twice; or #478 shows craft alone below both plugins on the last release before the switch; or a real build with craft alone loses a part or a decision after a compaction

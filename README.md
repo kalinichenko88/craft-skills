@@ -188,9 +188,9 @@ takes `main` too, both under the last version.
 
 The release 2.15.0 is the last one made to work beside superpowers. When you
 have superpowers, uninstall it before the next update or a new install, or
-keep the 2.15.0 that you have. In Codex, uninstall it now: Codex does not
-keep the old version. Claude Code with auto-update on takes the next release
-by itself: uninstall superpowers before it.
+keep the 2.15.0 that you have. In Codex, uninstall superpowers now: Codex
+does not keep the old version of craft. Claude Code with auto-update on takes
+the next release by itself: uninstall superpowers before it.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:
