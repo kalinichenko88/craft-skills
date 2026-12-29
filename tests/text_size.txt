@@ -16,7 +16,7 @@
 11140 skills/architecture/first-file.md
 5205 skills/architecture/invariants.md
 17539 skills/architecture/SKILL.md
-1180 skills/bug-fix/SKILL.md
+1951 skills/bug-fix/SKILL.md
 3550 skills/debt/instructions-lens.md
 19848 skills/debt/SKILL.md
 2473 skills/debt/suite-lens.md
