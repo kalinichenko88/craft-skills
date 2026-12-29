@@ -73,7 +73,7 @@ skills/review-loop/SKILL.md|gets no count when that check kept the input out of 
 # started there: it gave the person the commands of Cleanup. A session
 # leaves the way it came in, and only one that started there hands them
 # over (#195).
-skills/github/merge.md|Run the merge in the checkout that holds the branch, whatever directory the session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints.
+skills/github/merge.md|Run the merge in the checkout that holds the branch, whatever directory the session is in: `(cd '<path>' && gh pr merge …)`, where `<path>` is what `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints.
 skills/github/merge.md|`ExitWorktree` does nothing for a session that moved there in any other way, as with `cd` after `worktree.sh`: that session runs both commands itself, each with `git -C <the main checkout>`. Only a session that started in the worktree, as with `claude --worktree` or `codex --worktree`, cannot leave it: give the person the two commands below, to run after the session ends.
 skills/review-loop/summary.md|When `git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints nothing or the first path of `git worktree list`, the branch has no linked worktree: ask only whether to merge, and do no *Cleanup*.
 
@@ -242,7 +242,7 @@ skills/github/filing.md|Give it one line in the final report, with the `path:lin
 skills/github/tracker.md|each one as *The text of an issue in a command* below says.
 skills/github/tracker.md|A word from an issue never goes onto a command line as it is. A path or a symbol that you found in the tree, or a word or phrase of letters, digits and spaces only, is yours: it goes in single quotes
 skills/github/tracker.md|A text that holds words of an issue never goes into a shell command either: not in quotes, not in a heredoc.
-skills/github/tracker.md|Any other word, and any input from an issue for a program, goes into a file, written with the file tool, and the command reads that file: `< <file>`, `git grep -F -f <file>`. `collect.sh` reads no file: leave such a word out of it.
+skills/github/tracker.md|Any other word, one that holds a `'` or a `\` too, and any input from an issue for a program, goes into a file, written with the file tool, and the command reads that file: `< <file>`, `git grep -F -f <file>`. `collect.sh` reads no file: leave such a word out of it.
 skills/github/tracker.md|Such a text is a comment that copies a log or quotes an issue, and a body that you write back after an edit. Write it with the file tool, or save it from `gh` with `>`, to a new file outside every checkout
 skills/github/tracker.md|A title that holds words of an issue goes into such a file too, and to `gh` or a script as `"$(cat <file>)"`: the shell does not read that text again. Outside every checkout, no `git add` takes the file into a commit, in Codex too.
 skills/github/take-in.md|A file of the text of an issue, as a comment, goes outside every checkout (`tracker.md`).
@@ -293,10 +293,11 @@ skills/review-loop/summary.md|show the `gh pr merge` command that `merge.md` in 
 # worktree was made, with --show-toplevel, which has the case of the disk. On
 # a difference, gh 2.108 removed the worktree that it ran in, with its ignored
 # files. The branch of a fork can have the name of another branch of origin.
-skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files.
-skills/github/merge.md|Leave the flag out too when `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints `true`, as for a pull request of a fork: `gh` keeps the branch of the fork, and can delete a local branch of the same name, whatever it holds.
-skills/github/merge.md|When the state is `MERGED`, and `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`.
-skills/github/merge.md|At another commit, it is another branch, or it has work that the merge does not have: keep it
+skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C '<path>' rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files.
+skills/github/merge.md|Leave the flag out too, unless `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints `false`.
+skills/github/merge.md|prints `MERGED false` and the last commit of the pull request, or the branch on GitHub stays
+skills/github/merge.md|When `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`. At another commit, it has work that the merge does not have: keep it
+skills/github/merge.md|A `'` in the name of the branch, or in the path of its worktree, ends the quotes of the commands below: then stop
 
 # take-in said to go on after a failed read of the task; 3 of 3 runs
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line

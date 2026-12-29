@@ -21,8 +21,8 @@ request, it adds the person as a reviewer when the person is not one, and
 its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
 
-A `'` in the name of the branch ends the quotes of the commands below: then
-stop, and give the person the name.
+A `'` in the name of the branch, or in the path of its worktree, ends the
+quotes of the commands below: then stop, and give the person the name.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
@@ -74,7 +74,7 @@ fails, keep the branch on GitHub, and give the person the error and each
 pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
-session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
+session is in: `(cd '<path>' && gh pr merge …)`, where `<path>` is what
 `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints. In
 Codex, give `<path>` as the `workdir`. When the command prints nothing, no
 checkout holds the branch, and any directory will do. In the branch's linked
@@ -83,23 +83,23 @@ the two paths below are the same, and *Cleanup* decides on them. There, the `--d
 checks out the base branch after the merge, and then deletes the local
 branch, or fails on that checkout. So in that worktree, leave
 `--delete-branch` out when `gh issue develop --help` names no `--worktree`,
-as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
+as before 2.99, or when `git -C '<path>' rev-parse --show-toplevel` prints
 another path than `<path>`, as one with another case of a letter: `gh` then
 takes the worktree for another one, and removes it with its ignored files.
-Leave the flag out too when
+Leave the flag out too, unless
 `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
-`true`, as for a pull request of a fork: `gh` keeps the branch of the fork,
-and can delete a local branch of the same name, whatever it holds.
+`false`. It prints `true` for a pull request of a fork: `gh` keeps the branch
+of the fork, and can delete a local branch of the same name, whatever it holds.
 
 After the merge,
-`gh pr view <PR> --json state,headRefOid --jq '"\(.state) \(.headRefOid)"'`
-prints the state and the last commit of the pull request. When the state is
-`MERGED`, and `git ls-remote --heads origin 'refs/heads/<branch>'` still
-prints the branch at that commit, delete it with
-`git push origin --delete 'refs/heads/<branch>'`. At another commit, it is another
-branch, or it has work that the merge does not have: keep it, and give the
-person its name. A branch that a pull request on top still merges into stays,
-as above.
+`gh pr view <PR> --json state,isCrossRepository,headRefOid --jq '"\(.state) \(.isCrossRepository) \(.headRefOid)"'`
+prints `MERGED false` and the last commit of the pull request, or the branch on
+GitHub stays: the author of a fork chooses its name and its commit. When
+`git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at
+that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`.
+At another commit, it has work that the merge does not have: keep it, and give
+the person its name. A branch that a pull request on top still merges into
+stays, as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -194,13 +194,13 @@ Codex, the main checkout is the `workdir` of both commands. Run them from the
 main checkout, the first line of `git worktree list`:
 
 ```bash
-git worktree remove <path>
+git worktree remove '<path>'
 git branch -D '<branch>'
 ```
 
 `git worktree remove` refuses a tree with changes or untracked files: then
 keep both, and name the files. It deletes the ignored files with no word, so
-list them first with `git -C <path> status --short --ignored`. When one of
+list them first with `git -C '<path>' status --short --ignored`. When one of
 them is not made again by the build or the package manager, as `.env` or a
 local database, keep both, and name it. A squash merge leaves no commit of
 the branch on the default branch, so git cannot see that the branch is
