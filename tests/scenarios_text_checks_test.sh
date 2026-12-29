@@ -18,6 +18,7 @@
 # that is missing in the working tree, also in a later row before any run,
 # and runs with no answer; and it gives the base's text and the working
 # tree's to the two sides, no line of a file that the base does not have, the
+# text that a renamed file has on the base under its old name, the
 # recorded items for the recorded scenario file, and the scenario file of the
 # row in its output. With --changed, it runs only the rows with a skill file
 # that differs from the base, committed, changed or untracked, and none when
@@ -222,6 +223,16 @@ printf '%s\n' 'A first paragraph, as scout.md says,' 'on two lines.' '' 'A list:
 refused 'no answer' "$take" 1 HEAD
 [ "$(tr '\n' ' ' <"$tmp/logs/near.txt")" = "$(for l in 1 2 4 5 6 8 10 11 12; do printf 'skills/github/continue.md:%s ' "$l"; done)skills/github/scout.md:* " ] || fail 'near.txt does not hold the changed paragraphs and the named file' "$(cat "$tmp/logs/near.txt")"
 git -C "$repo" checkout -q -- skills/github/continue.md
+# A file that the change renames (#682): the base side gets the text that it
+# has there under the old name, and near.txt the paragraph that changed.
+git -C "$repo" mv skills/github/continue.md skills/github/go-on.md
+commit 'the old name'
+git -C "$repo" mv skills/github/go-on.md skills/github/continue.md
+sed -i.bak '1s/.*/A first paragraph, changed,/' "$repo/skills/github/continue.md" && rm "$repo/skills/github/continue.md.bak"
+refused 'no answer' "$take" 1 HEAD
+grep -qxF 'skills/github/continue.md:1: A first paragraph,' "$tmp/logs/base.prompt" || fail 'the base side lacks the text of a renamed file'
+[ "$(tr '\n' ' ' <"$tmp/logs/near.txt")" = 'skills/github/continue.md:1 skills/github/continue.md:2 ' ] || fail 'near.txt does not hold the changed paragraph of a renamed file' "$(cat "$tmp/logs/near.txt")"
+commit 'the new name'
 
 # --changed, on copies whose second row shares a skill file with the take-in
 # row, runs each row with a skill file that differs from the base, and no

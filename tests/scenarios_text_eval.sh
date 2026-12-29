@@ -64,9 +64,9 @@ rows=(
   'scenarios/github/take-in.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/github/tracker.md skills/github/scout.md skills/github/citations.md'
   'scenarios/github/filing.md rules.md skills/github/SKILL.md skills/github/filing.md skills/github/tracker.md skills/github/scout.md skills/github/plugin-defect.md'
   'scenarios/github/pull-request.md rules.md skills/github/SKILL.md skills/github/merge.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/filing.md skills/github/take-in.md skills/github/tracker.md skills/github/citations.md skills/github/plugin-defect.md'
-  'scenarios/review-loop/review.md skills/review-loop/SKILL.md skills/review-loop/documents.md skills/review-loop/walk.md skills/review-loop/architecture-and-tests.md skills/review-loop/codex.md skills/review-loop/summary.md skills/product/design.md skills/github/SKILL.md skills/github/merge.md skills/github/filing.md'
+  'scenarios/review-loop/review.md skills/review-loop/SKILL.md skills/review-loop/documents.md skills/review-loop/walk.md skills/review-loop/architecture-and-tests.md skills/review-loop/codex.md skills/review-loop/summary.md skills/product/spec.md skills/github/SKILL.md skills/github/merge.md skills/github/filing.md'
   'scenarios/product/worth.md rules.md skills/product/SKILL.md skills/product/reader.md skills/product/store.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/take-in.md skills/roadmap/SKILL.md'
-  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/design.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
+  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
   'scenarios/roadmap/next.md skills/roadmap/SKILL.md skills/roadmap/lanes.md skills/roadmap/planning.md'
   'scenarios/roadmap/milestone.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/later.md skills/roadmap/SKILL.md'
@@ -182,13 +182,18 @@ items() {
     END { flush() }' "$root/$scenario"
 }
 
+# was <file>: its path on the base, another one when the change renames it.
+was() {
+  git -C "$root" diff -M --diff-filter=R --name-status "$base" |
+    awk -F'\t' -v f="$1" '$3 == f { old = $2 } END { print (old == "" ? f : old) }'
+}
 # lines <side>: the skill's files on that side, each line with its path and
 # number. A file that the base does not have, as a new one, gives the base no
 # line.
 lines() {
   local f
   for f in "${files[@]}"; do
-    if [ "$1" = base ]; then git -C "$root" show "$base:$f" 2>/dev/null; else cat "$root/$f"; fi |
+    if [ "$1" = base ]; then git -C "$root" show "$base:$(was "$f")" 2>/dev/null; else cat "$root/$f"; fi |
       awk -v f="$f" '{ print f ":" FNR ": " $0 }'
   done
 }
@@ -198,13 +203,15 @@ lines() {
 # to it. A blank line ends a paragraph, and a list item or a table row starts
 # one. An insertion touches the lines on each side of it.
 near() {
-  { git -C "$root" diff -U0 --no-prefix --no-color --no-ext-diff "$base" -- "${files[@]}"; echo '=== base'; lines base; } |
+  local f old=()
+  for f in "${files[@]}"; do old+=("$(was "$f")"); done
+  { git -C "$root" diff -M -U0 --no-prefix --no-color --no-ext-diff "$base" -- "${files[@]}" "${old[@]}"; echo '=== base'; lines base; } |
     awk -v files="${files[*]}" 'function flush(k) { if (touched) for (k = 1; k <= m; k++) print para[k]; m = touched = 0 }
       BEGIN { split(files, fs, " "); for (i in fs) { b = fs[i]; sub(/.*\//, "", b); file[fs[i]] = b } }
       !text && /^=== base$/ { text = 1; next }
-      !text && /^--- / { cur = substr($0, 5); next }
+      !text && /^(---|\+\+\+) / { cur = substr($0, 5); next }
       !text && /^@@ / { split(substr($2, 2), r, ","); n = r[2] == "" ? 1 : r[2] == 0 ? 2 : r[2]; for (k = r[1]; k < r[1] + n; k++) hit[cur, k]; next }
-      !text { if (/^[-+]/ && !/^\+\+\+ /) for (g in file) if (index($0, file[g])) named[g]; next }
+      !text { if (/^[-+]/) for (g in file) if (index($0, file[g])) named[g]; next }
       { match($0, /:[0-9]+: /); f = substr($0, 1, RSTART - 1); l = substr($0, RSTART + 1, RLENGTH - 3) + 0; t = substr($0, RSTART + RLENGTH) }
       f != pf || t ~ /^[ \t]*$/ || t ~ /^ *([-*+] |[0-9]+\. |\|)/ { flush(); pf = f }
       t !~ /^[ \t]*$/ { para[++m] = f ":" l; if ((f, l) in hit) touched = 1 }

@@ -37,7 +37,7 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 
 `craft` needs no other plugin. When you have
 [superpowers](https://github.com/obra/superpowers), uninstall it first: both
-plugins start a design and a review at the same moments, and `craft` does not
+plugins start a spec and a review at the same moments, and `craft` does not
 support the two together.
 
 The repository is its own marketplace for each of the three tools.
@@ -163,12 +163,12 @@ starts and what you get.
   `TMPDIR` that other users cannot write, or none: then it uses `~/.cache`.
   Without them, the debt map has no copies, and the report says so.
 - **The Codex CLI**, logged in: the second reader in the review loop, the
-  debt map, the product panel and the design of a feature. Without it, each of them goes on with its
+  debt map, the product panel and the spec of a feature. Without it, each of them goes on with its
   first reader, and says why. A ZCode session runs no Codex, also when it is
   installed, so the code of a project goes to no other model provider.
 - **The Claude Code CLI**, logged in, for a session in Codex: the reader of
-  the design of a feature (ADR 0017). Without it, a Codex model that costs
-  more than the session's reads the design, or the session reads it itself.
+  the spec of a feature (ADR 0017). Without it, a Codex model that costs
+  more than the session's reads the spec, or the session reads it itself.
 - **The ponytail plugin**: the over-engineering review and audit. Without
   it, those steps are skipped, and the summary says so.
 - **A browser tool**: the Playwright MCP or Claude in Chrome, for the walk of

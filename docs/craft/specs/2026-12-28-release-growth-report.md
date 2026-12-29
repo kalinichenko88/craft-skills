@@ -99,10 +99,10 @@ misses 480 KB of copied files inside growth that looks fair.
 - The trial is one run, with a lens written before it. A lens that changes
   after the run is tried once more on `v2.13.0..v2.14.0`, a window that it
   did not see.
-- A design under `docs/craft/specs/` is no document with no name: PDR 0025
-  keeps each design, and `skills/product/design.md` asks no file to name
+- A spec under `docs/craft/specs/` is no document with no name: PDR 0025
+  keeps each spec, and `skills/product/spec.md` asks no file to name
   it. The script leaves that folder out, so the count holds only what can
-  be waste, and the lens says the same for a design among the ten places.
+  be waste, and the lens says the same for a spec among the ten places.
 - `filing.md` of `craft:github` gives the label of each issue.
 - The `Verdict:` line of the reader counts each answer. The step shows the
   counts after the answers that the tree did not bear out are dropped.
@@ -120,7 +120,7 @@ misses 480 KB of copied files inside growth that looks fair.
 - A copy of a fixture is `bought` when what reads it cannot read the other
   file. A clone of code is no `cut` when a rule of `docs/ARCHITECTURE.md`
   asks for the copy, as its pattern for the functions of a script.
-- This design is in `docs/craft/specs/`, the place that PDR 0025 gives. It
+- This spec is in `docs/craft/specs/`, the place that PDR 0025 gives. It
   is the first file there, so `docs/ARCHITECTURE.md` gets the folder.
 
 ## Ways

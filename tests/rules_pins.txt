@@ -337,28 +337,28 @@ skills/review-loop/summary.md|a failing hit marked `new` fails the check.
 # The read waits first.
 skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 
-# Only these two sentences send a feature to its design step (#472). With no
-# `design.md` and no trigger, 0 of 10 runs wrote a design; with both, 10 of 10.
-skills/product/SKILL.md|*The run*; `design.md` before the first edit
-skills/product/SKILL.md|At a feature, `design.md` comes first, before the first edit.
+# Only these two sentences send a feature to its spec step (#472). With no
+# `spec.md` and no trigger, 0 of 10 runs wrote a spec; with both, 10 of 10.
+skills/product/SKILL.md|*The run*; `spec.md` before the first edit
+skills/product/SKILL.md|At a feature, `spec.md` comes first, before the first edit.
 
-# In Codex, the reader of a design is `claude -p`, which asks no trust question
+# In Codex, the reader of a spec is `claude -p`, which asks no trust question
 # for the folder (#620). In a repository with a SessionStart hook in
 # .claude/settings.json and in .claude/settings.local.json, both hooks ran
 # with no `--setting-sources user`, and none with it, on 2026-12-29.
-skills/product/design.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
+skills/product/spec.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
 
-# At the check of a design, a design with four decisions that need an ADR got
+# At the check of a spec, a spec with four decisions that need an ADR got
 # no second reader of step 8 of craft:architecture in 10 of 10 runs, and the
 # text that the piles changed got no second read in 10 of 10. With these
-# sentences: 10 of 10 and 9 of 10, and a design with no such decision got no
-# third reader in 5 of 5 (#434, measured with the design step of superpowers).
+# sentences: 10 of 10 and 9 of 10, and a spec with no such decision got no
+# third reader in 5 of 5 (#434, measured with the spec step of superpowers).
 # Step 8 gives the person each point on which the agent and that reader do not
 # agree, but a choice of a technology that the person left to the agent; the
 # pile *A call* would settle such a point with no person.
-skills/product/design.md|When the design records a decision that needs an ADR (`adrs.md` of `craft:architecture`), send the second reader of step 8 of that skill, with its brief and its model, in the same message.
-skills/product/design.md|a point that step 8 gives to the person is the person's.
-skills/product/design.md|When the piles changed the design, one reader that read it reads the changed design once more, with the same prompt.
+skills/product/spec.md|When the spec records a decision that needs an ADR (`adrs.md` of `craft:architecture`), send the second reader of step 8 of that skill, with its brief and its model, in the same message.
+skills/product/spec.md|a point that step 8 gives to the person is the person's.
+skills/product/spec.md|When the piles changed the spec, one reader that read it reads the changed spec once more, with the same prompt.
 
 # #464: an install in Claude Code or ZCode updates only at a release, and one
 # in Codex takes each push to `main` (PDR 0015, #690), so a version names
