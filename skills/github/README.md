@@ -80,7 +80,9 @@ time.
   only when you name that flag. After a stop at round 3, more rounds is one
   more answer. With `gh` older than 2.99, whose `--delete-branch` tries to
   check out the base branch in the worktree, and fails or deletes the local
-  branch, the agent merges there without that flag. When the PR is merged
+  branch, the agent merges there without that flag. It does the same when
+  git keeps the path of the worktree in another letter case than the disk, as
+  `gh` then removes that worktree. When the PR is merged
   and its branch is still on GitHub, the agent deletes that branch itself. An
   open PR that merges into that branch gets the base of the merge first, so
   GitHub does not close it.
