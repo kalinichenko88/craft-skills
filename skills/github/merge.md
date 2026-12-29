@@ -2,7 +2,7 @@
 
 The *Merging* row of `SKILL.md` sends you here.
 
-Merging is `gh pr merge --squash --delete-branch` (three cases below leave
+Merging is `gh pr merge --squash --delete-branch` (some cases below leave
 the last flag out), with `--subject` and `--body` in
 English, as every commit message is, also when the PR is in another
 language. `--subject` is the PR title in English, then ` (#<PR>)`, so the
