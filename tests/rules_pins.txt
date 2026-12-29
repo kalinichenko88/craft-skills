@@ -257,7 +257,7 @@ skills/github/SKILL.md|commit the work on a branch of its own, and invoke `craft
 # The exception for a release read as one for each project that says how it
 # merges, as "squash merge after CI": the check and the merge question then
 # had no place there (#637).
-skills/github/SKILL.md|The check always stays. The merge question, as *The pull request* of `summary.md` in that skill says, stays too, unless the project's own steps merge this pull request themselves, as a release does.
+skills/github/SKILL.md|The check and the merge question stay, as *The pull request* of `summary.md` in that skill says. Only the question has an exception: the project has steps for this pull request, and one of them runs the merge, as in a release. A line that says how pull requests merge is no such step.
 
 # A push that the repository refused did not stop `gh pr create`: 5 of 5
 # Opus runs put both in one command, after `git push … | tail -3;`. With

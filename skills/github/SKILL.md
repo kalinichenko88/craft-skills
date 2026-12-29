@@ -76,10 +76,11 @@ branch of its own, and invoke `craft:review-loop` before `gh pr create`.
 After its reviews and its check, that skill sends you back here to open the
 pull request with its `## Review`. Skip the reviews only when they have ended
 and no new work came after them, or when the person, or the project's own
-steps for this pull request, says that there is no review. The check always
-stays. The merge question, as *The pull request* of `summary.md` in that skill
-says, stays too, unless the project's own steps merge this pull request
-themselves, as a release does.
+steps for this pull request, says that there is no review. The check and the
+merge question stay, as *The pull request* of `summary.md` in that skill
+says. Only the question has an exception: the project has steps for this
+pull request, and one of them runs the merge, as in a release. A line that
+says how pull requests merge is no such step.
 
 Every PR opened with `gh pr create` carries an assignee — always pass
 `--assignee @me`, so the authenticated account owns it.
