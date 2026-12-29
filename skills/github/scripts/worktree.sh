@@ -78,27 +78,30 @@ case $'\n'$linked$'\n' in
     ;;
 esac
 
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+path=$(git for-each-ref --format='%(refname) %(worktreepath)' "refs/heads/$branch" |
+  awk -v r="refs/heads/$branch " 'index($0, r) == 1 { print substr($0, length(r) + 1) }')
+# git keeps the path of a worktree whose folder is moved, deleted or on a disk
+# that is not mounted. Its record holds the staged changes, so the person
+# decides on it.
+gone=''
+if [ -n "$path" ] && [ "$(git -C "$path" rev-parse --path-format=absolute --git-common-dir --symbolic-full-name HEAD 2>/dev/null)" != "$common"$'\n'"refs/heads/$branch" ]; then
+  gone="That worktree is not there. When it is moved: git worktree repair <its new path>. When it is deleted for good: git worktree remove $(printf %q "$path")"
+fi
 # A local branch of the name, on an issue with no linked branch, can be other
 # work: a merged pull request's branch that stayed, in its worktree or not, or
 # commits never pushed. gh would check its commits out as this work, and exit 0
 # when it cannot fast-forward them, so the script stops before it writes.
-path=$(git for-each-ref --format='%(worktreepath)' "refs/heads/$branch")
 if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
   {
     echo "${n:+#$n has no linked branch, and }the local branch $branch exists: it can hold other work."
-    [ -z "$path" ] || echo "It is checked out in $path."
+    [ -z "$path" ] || echo "It is checked out in $path.${gone:+ $gone}"
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
   } >&2
   exit 1
 fi
-# git keeps the path of a worktree whose folder is moved, deleted or on a disk
-# that is not mounted. Its record holds the staged changes, so the person
-# decides on it.
-if [ -n "$path" ] && [ "$(git -C "$path" symbolic-ref -q HEAD 2>/dev/null)" != "refs/heads/$branch" ]; then
-  echo "$branch is checked out in $path, and that worktree is not there. When it is moved: git worktree repair <its new path>. When it is deleted for good: git worktree remove '$path'" >&2
-  exit 1
-fi
+[ -z "$gone" ] || { echo "$branch is checked out in $path. $gone" >&2; exit 1; }
 
 default_branch() {
   if [ -n "$n" ]; then
@@ -107,7 +110,6 @@ default_branch() {
     git ls-remote --symref origin HEAD | awk '/^ref:/ { sub("refs/heads/", "", $2); print $2 }'
   fi
 }
-common=$(git rev-parse --path-format=absolute --git-common-dir)
 # A linked worktree with changes, or with commits that the default branch of
 # origin does not have, holds other work, as another session's pull request:
 # a switch there would move that work to this branch. The script reads it

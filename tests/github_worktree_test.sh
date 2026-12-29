@@ -275,19 +275,25 @@ before=$(state; git -C "$plain" worktree list)
 for there in nothing rest checkout; do
   case $there in
     rest) mkdir "$gone" && echo rest >"$gone/rest" ;;
-    checkout) git clone -q "$tmp/origin.git" "$gone" ;;
+    checkout) git clone -q "$tmp/origin.git" "$gone" && git -C "$gone" switch -q -c fix/gone ;;
   esac
   out=$(start fix/gone --local) && fail "worktree.sh takes a worktree that is not there, with $there in its folder" "$out"
-  case $out in "fix/gone is checked out in $gone, and that worktree is not there"*) ;;
+  case $out in "fix/gone is checked out in $gone. That worktree is not there."*) ;;
     *) fail "worktree.sh names the worktree that is not there, with $there in its folder" "$out" ;;
   esac
   rm -rf "$gone"
 done
 out=$(start fix/gone) && fail 'worktree.sh takes a local branch whose worktree is not there' "$out"
-case $out in 'the local branch fix/gone exists'*) ;; *) fail 'worktree.sh stops on the name first' "$out" ;; esac
+case $out in 'the local branch fix/gone exists'*'That worktree is not there.'*) ;;
+  *) fail 'worktree.sh stops on the name, and says that the worktree is not there' "$out" ;;
+esac
 check 'worktree.sh leaves the record of a worktree that is not there' "$before" "$(state; git -C "$plain" worktree list)"
 mv "$tmp/moved" "$gone"
 check 'the staged change of a moved worktree is there when it is back' 'A  staged' "$(git -C "$gone" status --short)"
+# A branch below the name is another branch, with a worktree of its own.
+start feat/x >/dev/null
+out=$(start feat --local) || true
+case $out in *feat/x*) fail 'worktree.sh takes feat/x for feat' "$out" ;; esac
 # --here, for "a branch only".
 check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
 check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
