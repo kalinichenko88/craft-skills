@@ -48,10 +48,12 @@ README, is not a case either: it enters with no run (ADR 0014).
 
 ## When a sentence goes out
 
-A cut, each removal of a sentence from `rules.md`, a `SKILL.md` or a side
-file, needs the eval of its part on the base and on the branch, and the
-result on the branch is no worse than on the base: ADR 0009 says what counts
-as a cut, and what to run when no eval covers the part.
+A cut, each removal of a sentence or of a part of one from `rules.md`, a
+`SKILL.md` or a side file, except a false fact, needs the eval of its part on
+the base and on the branch, and the result on the branch is no worse than on
+the base. Before the first run, the person agrees to its price and to the
+measure of "worse". ADR 0009 gives the rest, as what to run when no eval
+covers the part.
 
 ## A candidate that step 1 declines
 

@@ -365,7 +365,7 @@ status of an ADR that is not accepted.
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
 - [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)
 - [0008 The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
-- [0009 A case gets a sentence in skill text only after a failing run, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
+- [0009 A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
 - [0010 The recorded size of a text is its exact size, and a flow is a list of files](adr/0010-recorded-size-is-exact.md)
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line that sends a subagent to rules.md into the prompt of each subagent but Explore](adr/0012-zcode-subagent-reads-rules.md)

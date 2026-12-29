@@ -1,4 +1,4 @@
-# 0009 A case gets a sentence in skill text only after a failing run, and each text has a size budget
+# 0009 A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget
 
 - Status: accepted
 - Date: 2026-11-15
@@ -20,6 +20,7 @@
 - 2026-11-24 #485: Decision. Was: "We will record the size of each `SKILL.md`, each side file and `rules.md` in the repository, and of each flow that has a named list of its files." and "A text that grows past its recorded size fails `make check` until the same pull request changes the record. This narrows one point of ADR 0006: there, a `SKILL.md` under the cap can grow up to 20,000 characters with no decision. The cap of ADR 0006, its count and its debt list hold."
 - 2026-11-24 #485: Confirmation. Was: "as ADR 0010 narrows it".
 - 2026-11-25 #466: Decision. Was: the steps, with the 10 runs of step 1, for each text: "We will admit a sentence for a case into the text of a skill, a side file or `rules.md` by these steps."
+- 2026-12-29 #680: Title. Was: "A case gets a sentence in skill text only after a failing run, and each text has a size budget".
 - 2026-12-29 #680: Decision. Added the rule for a cut, with its reason in *Context*, its declined options in *Options considered*, its cost in *Consequences* and its line in *Confirmation*.
 
 ## Context
@@ -89,6 +90,10 @@ item. After a split of side files, that check found two lost items (PR #438).
 - An exception for a cut that the person decides by name: such a cut changed
   the steps of a debt issue too, and its runs showed it (PR #681). Declined
   on 2026-12-29 (#680).
+- For a cut, one number of runs and one threshold for each eval, as 10 runs
+  a side and a fall in 3 of them: the price of a run differs from eval to
+  eval. Or no measure, only "no worse": two reviewers can then judge one
+  result in two ways. Declined on 2026-12-29 (#680).
 
 ## Decision
 
@@ -124,15 +129,21 @@ three runs of each case with known defects. A part of such a lens joins
 only with a gain that the sums of all passes of a text show, since three
 runs of one case tell apart only a large effect (ADR 0013).
 
-A cut, each removal of a sentence from `rules.md`, a `SKILL.md` or a side
-file, needs the eval of its part on the base and on the branch, and the
-result on the branch is no worse than on the base. The removal is a cut when
-the sentence is a repeat, retells a script or moves to another file too, not
-only when it alone gives a rule. The table of `CONTRIBUTING.md` names the
-evals. When no eval covers the part, the pull request brings runs of the case
-that the sentence serves, on both sides. The rule has no exception, also for
-a cut that the person decides by name. The correction of a false fact is not
-a cut.
+A cut, each removal of a sentence or of a part of one from `rules.md`, a
+`SKILL.md` or a side file, except a false fact, needs the eval of its part on
+the base and on the branch, and the result on the branch is no worse than on
+the base:
+
+- A repeat, a retelling of a script and a move to another file are cuts too.
+  The rule has no exception, also for a cut that the person decides by name.
+- The table of `CONTRIBUTING.md` names the evals. An eval covers the part
+  when it can show the loss of the behaviour that the text gives. When none
+  does, the pull request brings runs of the case that the text serves, on
+  both sides.
+- Before the first run, the person agrees to the price of one run and to the
+  measure: the counts that decide, the number of runs on each side, and the
+  difference that means "worse". The pull request records them. The check in
+  CI runs with no such consent (ADR 0007).
 
 We will keep these budgets, in characters as `jq -Rs length` counts them:
 
@@ -171,9 +182,9 @@ record of sizes changes in most pull requests that edit a skill, and two
 branches that edit one text conflict on its line. review-loop keeps only
 a part of the admission rule, as PDR 0013 says. The rule
 moves cases into evals and tests, and those have defects of their own.
-Each cut costs the runs of two sides, and a paid run needs the consent of the
-person, so the pull request gives the price of one run first. The two sides
-differ by noise too: a small difference proves nothing.
+Each cut costs the runs of two sides, and an answer of the person before
+them. The two sides differ by noise too, and a measure can leave out a change
+that the cut makes, as the longer steps of a debt issue in PR #681.
 
 ## Invariants
 
