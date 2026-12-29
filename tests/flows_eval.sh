@@ -24,10 +24,9 @@
 # message: read it for the items on what the person is told, which no pattern
 # counts. A review is an Agent call that names a lens of craft:review-loop.
 #
-# A session loads craft from --craft, this checkout by default; the worktree
-# of the draft of #477 holds the triggers of the steps that wait there. It
-# loads no other plugin (--setting-sources project), no MCP server, and an
-# empty Codex home, so no second reader runs.
+# A session loads craft from --craft, this checkout by default. It loads no
+# other plugin (--setting-sources project), no MCP server, and an empty Codex
+# home, so no second reader runs.
 #
 # With --codex, each session is one of `codex exec` (#646), with the same
 # workspace, messages and checks. Its Codex home is new: craft is its only

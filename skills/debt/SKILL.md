@@ -148,10 +148,9 @@ start there.
    goes into a `package.json`.
 5. **Instruction files.** When the list of step 1 of `instructions-lens.md`
    is empty in `<tree>`, skip this step and say so. Otherwise send two
-   readers right after you make `<tree>`, beside the subagent of step 3, as for
-   a spec in
-   `craft:review-loop`: in one message, an `Agent` call with
-   `model: "fable"`, and Codex in the background from the root of `<tree>`.
+   readers right after you make `<tree>`, beside the subagent of step 3: in one
+   message, an `Agent` call with `model: "fable"`, and Codex in the background
+   from the root of `<tree>`.
    Both get this prompt:
 
    ```

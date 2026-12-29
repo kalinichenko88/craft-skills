@@ -8,6 +8,7 @@
 
 - 2026-12-28 #336: Decision. Was: "When both are live, the repository's homepage points to the page, and craft goes to the Claude plugin directory and to awesome-claude-code."
 - 2026-12-28 #641: Rests on. Was: "Scenario pictures exist for 2 of the 12 skills".
+- 2026-12-29 #690: Options considered. Was: "it shows `main` while an install holds a release (PDR 0015)".
 
 ## Decision
 
@@ -83,7 +84,8 @@ for each other finding that the scan refuses (#336).
   release, with no proof that it brings readers.
 - A documentation site on GitHub Pages, built from the README files: no
   second copy, but 1 to 2 days for the build and CI, no readers by itself,
-  and it shows `main` while an install holds a release (PDR 0015). The
+  and it shows `main` while an install in Claude Code or ZCode holds a
+  release (PDR 0015). The
   first step when the condition to revisit comes.
 - Nothing: no work, and the README already says what craft is, whom it is
   for and how to start, but a new user has no way to find craft.

@@ -5,20 +5,6 @@
 # The comment above a group of pins gives their reason. A new pin goes here
 # with its reason, so the test does not grow (#399).
 
-# superpowers' review skills start at the same moments as review-loop and
-# give other steps, and subagent-driven-development's per-task reviewer is a
-# review subagent too. The rules must say which skill wins, keep review-loop
-# out of the per-task review, and invoke review-loop after the last task: the
-# review there is not the first review of the change, so the trigger in
-# rules.md does not fire.
-rules.md|`craft:review-loop` replaces `superpowers:requesting-code-review` and `superpowers:receiving-code-review`.
-rules.md|. In `superpowers:subagent-driven-development`, the review after each task stays as that skill sets it, without `craft:review-loop`. Invoke review-loop after the last task, in place of the final review.
-
-# The checks of a spec and a plan are not a review of a change, so the
-# trigger above does not fire there. The steps live in review-loop, and only
-# this sentence starts it (#101).
-rules.md|In Claude Code, invoke it also when `superpowers:brainstorming` has written a design doc, short or full, and after the self-review of `superpowers:writing-plans`.
-
 # architecture and review-loop file a debt issue through filing.md. With no
 # `debt` label in the repository, "never invent a new label" left it `bug` or
 # unlabelled (#133). Each place that gives the labels rule, for a new issue or
@@ -331,7 +317,6 @@ skills/review-loop/SKILL.md|Its subagent and its prompt, beside round 1 | `archi
 skills/review-loop/SKILL.md|The review of the tests | `architecture-and-tests.md`
 skills/review-loop/SKILL.md|Codex reads the whole branch | `codex.md`
 skills/review-loop/SKILL.md|the pull request and the merge question | `summary.md`
-skills/review-loop/SKILL.md|with no rounds | `spec-and-plan.md`
 skills/review-loop/SKILL.md|After the cuts of *Over-engineering first*, and before round 1, walk a change that alters what a user sees or does on a screen
 skills/review-loop/SKILL.md|This step needs an architecture file or an ADR folder on the branch, where `craft:architecture` finds them
 skills/review-loop/SKILL.md|With no architecture file and no ADR folder, the step does not run.
@@ -352,21 +337,33 @@ skills/review-loop/summary.md|a failing hit marked `new` fails the check.
 # The read waits first.
 skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 
-# At the spec check, a spec with four decisions that need an ADR got no
-# second reader of step 8 of craft:architecture in 10 of 10 runs, and the
-# text that the piles changed got no read before the handover in 10 of 10.
-# With these sentences: 10 of 10 and 9 of 10, and a spec with no such
-# decision got no third reader in 5 of 5 (#434). Step 8 gives the person
-# each point on which the agent and that reader do not agree, but a choice of
-# a technology that the person left to the agent; the Minor pile of
-# brainstorming would settle such a point with no person.
-skills/review-loop/spec-and-plan.md|When the spec records a decision that needs an ADR (`<dir>/../architecture/adrs.md` of `craft:architecture`), send the second reader of step 8 of that skill, with its brief and its model, in the same message as the two readers
-skills/review-loop/spec-and-plan.md|a point that step 8 gives to the person is Theirs.
-skills/review-loop/spec-and-plan.md|After those piles change the spec, one `Agent` call with `model: "fable"` and the prompt of the builder check reads the changed text before the handover.
+# Only these two sentences send a feature to its design step (#472). With no
+# `design.md` and no trigger, 0 of 10 runs wrote a design; with both, 10 of 10.
+skills/product/SKILL.md|*The run*; `design.md` before the first edit
+skills/product/SKILL.md|At a feature, `design.md` comes first, before the first edit.
 
-# #464: an install updates only at a release (PDR 0015), so a version names
-# every commit up to the next release, and an update does not bring a fix
-# that is only on `main`. A defect report gives the commit of the copy that
+# In Codex, the reader of a design is `claude -p`, which asks no trust question
+# for the folder (#620). In a repository with a SessionStart hook in
+# .claude/settings.json and in .claude/settings.local.json, both hooks ran
+# with no `--setting-sources user`, and none with it, on 2026-12-29.
+skills/product/design.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
+
+# At the check of a design, a design with four decisions that need an ADR got
+# no second reader of step 8 of craft:architecture in 10 of 10 runs, and the
+# text that the piles changed got no second read in 10 of 10. With these
+# sentences: 10 of 10 and 9 of 10, and a design with no such decision got no
+# third reader in 5 of 5 (#434, measured with the design step of superpowers).
+# Step 8 gives the person each point on which the agent and that reader do not
+# agree, but a choice of a technology that the person left to the agent; the
+# pile *A call* would settle such a point with no person.
+skills/product/design.md|When the design records a decision that needs an ADR (`adrs.md` of `craft:architecture`), send the second reader of step 8 of that skill, with its brief and its model, in the same message.
+skills/product/design.md|a point that step 8 gives to the person is the person's.
+skills/product/design.md|When the piles changed the design, one reader that read it reads the changed design once more, with the same prompt.
+
+# #464: an install in Claude Code or ZCode updates only at a release, and one
+# in Codex takes each push to `main` (PDR 0015, #690), so a version names
+# every commit up to the next release, and in Claude Code and ZCode an update
+# does not bring a fix that is only on `main`. A defect report gives the commit of the copy that
 # runs: a Claude Code record names the last install, which a running session
 # may not have loaded, so it is matched by its `installPath`. The version
 # comes from the manifest of the root, in each host and in a checkout.

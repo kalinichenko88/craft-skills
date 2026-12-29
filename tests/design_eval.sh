@@ -149,7 +149,7 @@ reply='Take your recommended default for each open question.'
 
 # A to-do app of one screen, with no architecture file and no product store
 # by the choice of its CLAUDE.md, so that no offer of a first file stops the
-# run. The same app as in tests/superpowers_eval.sh.
+# run.
 fixture() {
   local work=$1
   mkdir -p "$work/src"

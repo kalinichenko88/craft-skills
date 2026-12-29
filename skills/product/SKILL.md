@@ -14,7 +14,7 @@ whether to build it, and what.
 
 | Moment | Depth | Read first |
 | --- | --- | --- |
-| A feature starts: a new capability, or a change of what the product does for its users | full; none when a report for it exists (*The trace*) | *The run* |
+| A feature starts: a new capability, or a change of what the product does for its users | full; none when a report for it exists (*The trace*) | *The run*; `design.md` before the first edit |
 | A bug fix that changes business logic: a rule, a calculation, a state, a permission, the data | light | *The run* |
 | A review of someone else's branch or pull request that changes code or behaviour | full at a `whole` review of `craft:review-loop`; none at a `code` review | *The trace* |
 | A review of one's own branch that adds a capability or changes what the product does | none when a report for it exists; else the depth of its start | *The trace* |
@@ -27,11 +27,11 @@ One's own bug fix that changes no business logic gets no run, nor does someone
 else's change of documents only, a dependency bump or a move that a script or
 a test proves unchanged. The text of a skill or a prompt that the product
 ships or sends to a model, as a `SKILL.md`, is no document here: it changes
-behaviour. `reader.md` and `store.md` sit next to this file, in this skill's
-base directory `<dir>`. Read `reader.md` before the first run: it holds the
-criteria, the checks and the shape of the report, for the readers of the panel
-and for the light depth. Read `store.md` before the first read or write of the
-store.
+behaviour. `reader.md`, `store.md` and `design.md` sit next to this file, in
+this skill's base directory `<dir>`. Read `reader.md` before the first run: it
+holds the criteria, the checks and the shape of the report, for the readers of
+the panel and for the light depth. Read `store.md` before the first read or
+write of the store.
 
 **Light.** The main session alone, with no web search. It reads the index of
 `PRODUCT.md`, the PDRs that the task touches and the roadmap. The report has
@@ -132,7 +132,8 @@ After the answer:
 - The decision goes into the store, by `store.md`: a new PDR, the PDR that
   it changes rewritten, or a line in *Got in the way* or *Checked* of an
   existing one. The work then builds what the option that the person took
-  says, and nothing of the options that the person did not take.
+  says, and nothing of the options that the person did not take. At a
+  feature, `design.md` comes first, before the first edit.
 - `defer until <condition>`: after a yes, the issue goes to Later with
   `plan.sh later` of `craft:roadmap`, and the condition goes into the
   issue's text.

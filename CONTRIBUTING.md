@@ -51,7 +51,6 @@ covers the part.
 | --- | --- |
 | `rules.md`, the description of a skill, or the text of a conventions skill | `tests/skill_load_eval.sh` |
 | `skills/review-loop/`, or its section in `rules.md` | `tests/review_loop_eval.sh` |
-| The spec check of `skills/review-loop/`, or its trigger in `rules.md`; an update of superpowers | `tests/superpowers_eval.sh` and `CASE=approved tests/superpowers_eval.sh` |
 | *The pull request* of `skills/review-loop/summary.md`, or *Pull requests* of `skills/github/SKILL.md` | `tests/review_loop_pr_eval.sh` |
 | The definition of a defect in the text of a skill in `skills/review-loop/SKILL.md`, or `docs-lens.md` | `tests/review_loop_text_eval.sh`, each of its four cases |
 | `skills/review-loop/architecture-lens.md`, `skills/architecture/invariants.md`, `skills/architecture/adrs.md`, or the parts of `skills/architecture/SKILL.md` that it reads | `tests/review_loop_lens_eval.sh` |
@@ -62,7 +61,7 @@ covers the part.
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
-| `skills/product/design.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone`; until #477 merges, from the worktree of its draft pull request, which holds the trigger |
+| `skills/product/design.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone` |
 | `skills/product/reader.md`, or *The panel* or *The merge* of `skills/product/SKILL.md` | `tests/product_constraint_eval.sh 10` and `CASE=panel tests/product_constraint_eval.sh 10` |
 | *Worth before work* in `rules.md`, or the description of `craft:architecture` | `tests/rules_fork_eval.sh 10` and `PONYTAIL=off tests/rules_fork_eval.sh 10` |
 | `skills/github/citations.md`, or *Finishing* in `skills/github/merge.md` | `tests/github_scout_eval.sh` |

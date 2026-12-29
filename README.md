@@ -35,6 +35,11 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 
 ## Install
 
+`craft` needs no other plugin. When you have
+[superpowers](https://github.com/obra/superpowers), uninstall it first: both
+plugins start a design and a review at the same moments, and `craft` does not
+support the two together.
+
 The repository is its own marketplace for each of the three tools.
 
 Claude Code:
@@ -129,10 +134,6 @@ starts and what you get.
 
 ## Integrations
 
-- **[superpowers](https://github.com/obra/superpowers)**: the rules send its
-  review steps through `craft:review-loop`, `craft:product` joins its
-  brainstorming at a fork, and `craft:architecture` before it proposes a
-  technology or the place of new code.
 - **ponytail**: `craft:review-loop` runs its over-engineering review before
   the first round, and `craft:debt` adds its audit to the debt map.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
@@ -160,13 +161,14 @@ starts and what you get.
   `TMPDIR` that other users cannot write, or none: then it uses `~/.cache`.
   Without them, the debt map has no copies, and the report says so.
 - **The Codex CLI**, logged in: the second reader in the review loop, the
-  debt map and the product panel. Without it, each of them goes on with its
+  debt map, the product panel and the design of a feature. Without it, each of them goes on with its
   first reader, and says why. A ZCode session runs no Codex, also when it is
   installed, so the code of a project goes to no other model provider.
+- **The Claude Code CLI**, logged in, for a session in Codex: the reader of
+  the design of a feature (ADR 0017). Without it, a Codex model that costs
+  more than the session's reads the design, or the session reads it itself.
 - **The ponytail plugin**: the over-engineering review and audit. Without
   it, those steps are skipped, and the summary says so.
-- **The superpowers plugin**: brainstorming, specs and plans. The rules work
-  without it.
 - **A browser tool**: the Playwright MCP or Claude in Chrome, for the walk of
   the review loop. For a desktop app, or with neither of them, the `run`
   skill that Claude Code ships takes their place. Without a tool, the walk is
@@ -179,9 +181,16 @@ starts and what you get.
 
 ## Update
 
-An installed plugin updates at a release, when the plugin's `version`
-changes, not at each push to `main`. A new install takes `main` as it is,
-under the last version.
+In Claude Code and ZCode, an installed plugin updates at a release, when the
+plugin's `version` changes, not at each push to `main`. Codex takes `main` in
+the background at its next start after a push, and a new install in each tool
+takes `main` too, both under the last version.
+
+The release 2.15.0 is the last one made to work beside superpowers. When you
+have superpowers, uninstall it before the next update or a new install, or
+keep the 2.15.0 that you have. In Codex, uninstall superpowers now: Codex
+does not keep the old version of craft. Claude Code with auto-update on takes
+the next release by itself: uninstall superpowers before it.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:
@@ -197,7 +206,7 @@ codex plugin marketplace upgrade kalinichenko
 ```
 
 Then open `/hooks` and trust the hooks again. Codex 0.164.0 and later binds
-the trust to every file of the plugin, and each release changes files of the
+the trust to every file of the plugin, and each update changes files of the
 plugin, so Codex skips the hooks until you do.
 
 ZCode: refresh the marketplace and check for updates in Settings → Plugins,

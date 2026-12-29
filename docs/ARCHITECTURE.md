@@ -120,7 +120,7 @@ module too: the text that the flows are checked against.
 | rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_fork_eval.sh` and `tests/rules_fork_checks_test.sh`, whether `craft:architecture` loads before brainstorming chooses a technology or the place of new code (#616), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
 | github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
 | roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/roadmap_lanes_eval.sh`, `tests/roadmap_lanes_checks_test.sh`, `tests/fixtures/roadmap/`, `docs/roadmap/` |
-| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/superpowers_eval.sh`, which runs the spec check with the superpowers plugin of the machine (#471), `tests/superpowers_checks_test.sh`, the test of its count, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
+| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
 | debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/debt_suite_eval.sh`, `tests/fixtures/debt/` |
 | architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
 | product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/design_eval.sh` and `tests/design_checks_test.sh`, the questions, the design and its readers before the code of a feature, with craft alone and with superpowers (#472), `tests/fixtures/product/` |
@@ -295,7 +295,7 @@ hold 10. A new number needs an ADR.
   the reader of a design goes to `claude -p` first, and to the session
   itself last (ADR 0017). Codex
   0.164.0 and later binds the trust of the hooks to every file of the
-  plugin. So Codex users trust the hooks again after each release, and the
+  plugin. So Codex users trust the hooks again after each update, and the
   release level does not depend on `hooks/`. Claude Code and Codex run every
   hook, but
   Codex fails a hook run whose output has a field that Codex does not know,
@@ -341,8 +341,8 @@ hold 10. A new number needs an ADR.
 - **Release.** `/release` alone moves `version` and writes `CHANGELOG.md`.
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
-  `.codex-plugin/plugin.json`, and each host updates the plugin only when it
-  changes (PDR 0015). `make lint` fails when the three differ.
+  `.codex-plugin/plugin.json`. Claude Code and ZCode update the plugin only
+  when it changes, and Codex takes each push to `main` (PDR 0015). `make lint` fails when the three differ.
 - **CI.** `make check` on Ubuntu 26.04 with mawk and ShellCheck 0.11.0, and
   a gitleaks scan. On a pull request from this repository, a third job runs
   `tests/scenarios_text_eval.sh --changed` with the secret
