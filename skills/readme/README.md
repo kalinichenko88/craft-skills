@@ -18,28 +18,18 @@ front, and the skill does not touch it.
 
 ## What you get
 
-- **A README for a visitor.** Its first screen says what it is, whom it is
-  for, the problem it solves and how to start. A detail that changes with
-  each feature stays in its own file, and the README links it, so a feature
-  does not have to rewrite the README.
-- **A CONTRIBUTING with the steps.** How to set up, the check, how to send a
-  pull request and the release, not a description of each test.
-- **Only the files that the repository needs now.** README, description and
-  topics always; a licence in a public repository, after `craft:product`
-  helps you choose it; a CONTRIBUTING when there are steps that a user does
-  not run. A code of conduct, a security policy or a template only when you
-  ask.
-- **A plan before the writes.** On a call, the skill shows what it will make,
-  rewrite, move or cut, and the new description and topics, and waits for
-  your yes. Then it sets the description and the topics with `gh repo edit`.
-- **Quiet edits in the work cycle.** The skill corrects the passages that the
-  change touches, with no question. A passage that is out of its file's job,
-  and a new description or new topics, come as proposals in the final
-  report.
-- **Badges and pictures on request.** For badges, the skill proposes a list
-  from the facts of the repository, as a workflow, the licence or a release,
-  and you pick. For pictures, you give the files, and the skill places them
-  with an alt text.
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
+
+- **A README for a visitor.** Its first screen says what the project is, whom
+  it is for and how to start. Details stay in files that it links.
+- **A CONTRIBUTING with the steps**, not a description of each test.
+- **Only the files that the repository needs now**, with the description and
+  the topics.
+- **A plan before the writes.** On a call, the skill waits for your yes. In the
+  work cycle, it corrects only what the change touches, and the final report
+  proposes the rest.
+- **Badges and pictures on request.** You pick the badges and give the
+  pictures.
 
 ## What it does not do
 

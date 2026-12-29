@@ -11,21 +11,16 @@ to the cause, and ships with the test that would have caught the bug.
 
 ## What you get
 
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
+
 - **A count before the fix.** The agent counts how many of a sample of real
-  payloads have the shape that the report gives. None: the fix does not need
-  to exist, and the agent says so. A report of data loss or of a security
-  hole is fixed also with a count of zero.
-- **The cause before the fix.** The agent makes the bug happen, follows the
-  real values back to the first step that goes wrong, and writes the cause in
-  one sentence before the fix. The fix goes where the cause is: into the
-  shared code, when several callers go through it. When the agent cannot make
-  the bug happen, it says so, adds what will show the bug the next time, and
-  gives no guess as the fix. After two fixes that do not remove the bug, it
-  stops and gives you what it knows.
-- **A test that failed first.** The test is written before the fix, fails on
-  the code before it, and passes after it. Its input is a recorded payload.
-- **Each surface.** The test guards each place where the bug shows, not only
-  the one that the report names.
+  payloads have the shape of the report. When the sample holds none, nothing
+  is fixed, and the agent says so, except for data loss or a security hole.
+- **The cause before the fix.** The agent makes the bug happen, and writes its
+  cause in one sentence before the fix. When it cannot make the bug happen, or
+  two fixes do not remove it, it says so and gives no guess as the fix.
+- **A test that failed first**, on a recorded payload where one exists, for
+  each place where the bug shows.
 
 ## What it does not do
 

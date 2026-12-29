@@ -13,22 +13,15 @@ release, pinned exactly, on the smallest base that runs the app.
 
 ## What you get
 
-- **A version looked up today, not recalled.** The agent reads the release
-  lines and the registry tags, and confirms that the tag resolves. The
-  project's runtime pin chooses the line. A pre-release is never used.
-- **An exact pin.** `node:<x.y.z>-alpine`, never `node:<x>-alpine`, `latest`
-  or a bare name. The OS release stays out of the tag, so updaters can keep
-  moving it. An image without version tags is pinned by digest.
-- **Something that bumps the pin.** Renovate or Dependabot covers every file
-  the change touched. On GitHub, the missing Dependabot entries go into the
-  same change.
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
+
+- **A version looked up today, not recalled**, on the line that the project's
+  runtime pin chooses. Never a pre-release.
+- **An exact pin**, as `node:<x.y.z>-alpine`, and Renovate or Dependabot to
+  bump it.
 - **No surprise migrations.** An image that the task is not about keeps its
-  major and its variant. A database keeps the major and the distribution that
-  its volume was made with. The agent asks before it moves either.
-- **The smallest base.** Distroless for a static binary. `-alpine` for Node,
-  Python, Ruby and compose services. `-slim` only when a dependency ships
-  glibc-only binaries, with a comment that names it.
-- **A `.dockerignore` next to every `COPY . .`.** It keeps out secrets, `.git`,
-  installed dependencies and build output.
-- **A clean stop.** The server gets SIGTERM, through `init: true`, `tini` or
-  its own handler. An entrypoint script ends with `exec`.
+  major and its variant, and a database keeps the major and the distribution
+  of its volume.
+- **The smallest base that runs the app.**
+- **A `.dockerignore`** that keeps secrets, `.git` and build output out.
+- **A clean stop.** The server gets SIGTERM.

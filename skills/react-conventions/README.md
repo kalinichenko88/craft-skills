@@ -29,30 +29,15 @@ yield.
 
 ## The rules
 
-- **Layers import downward only:** `app → features → shared → ui → core`. When
-  a lower layer must know a feature, the lower layer owns an extension point
-  and the feature registers itself, or `app` wires the two together.
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
+
+- **Layers import downward only:** `app → features → shared → ui → core`.
 - **A feature uses another only through its `index.ts`, in one direction.**
-  Before the agent adds an import from another feature, it searches the files
-  of that feature for imports back, deep imports too, and through a third
-  feature too. When it finds one, a file that may import both, as `app`, gives
-  the value to the feature as a prop. A generic helper is never part of a
-  feature's API: it moves down to `shared` before a second feature imports it.
-- **A part's own files live in its folder.** A sub-component with a hook,
-  helper or constant file of its own is a folder. A file that two parts use
-  goes to their nearest common folder. The page's own files sit at the feature
-  root.
-- **A request's state is one union:** `idle`, `loading`, `failed` or `done`,
-  not three flags that can disagree. A data library that the project already
-  has holds this state instead.
+- **A part's own files live in its folder**, and a file that two parts use in
+  their nearest common folder.
+- **A request's state is one union**, not three flags that can disagree,
+  unless a data library of the project holds it.
 - **A component with two jobs gives each one a hook.** A job is a request and
-  its state. The component calls the hooks, connects them and renders. The
-  text of an input is not kept in a job's hook. Count the jobs, not the lines:
-  a component with one job can keep its request.
-- **Render reads props, state and context, not refs.** A ref change schedules
-  no render. `usePrevious` keeps the previous value in state.
-- **The app root and each route have an error boundary.** A boundary at the
-  app level, always, and one inside the layout around each route's content
-  when the app has routes. A change to the root, the layout or the routes adds
-  the missing level. The router's own mechanism comes first, where the router
-  has one.
+  its state: count the jobs, not the lines.
+- **Render reads props, state and context, not refs.**
+- **The app root and each route have an error boundary.**
