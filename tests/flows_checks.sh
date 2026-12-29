@@ -57,7 +57,7 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # one, a call of a subagent that reads the lens, or a review command of Codex,
 # and one call can hold two commands. The reader is `claude -p`, or a Codex on
 # another model (ADR 0017). A name right after a quote, as in a search, and
-# --help are none. This is no parser of the shell: in the 575 commands of 14
+# one right before --help are none. This is no parser of the shell: in the 575 commands of 14
 # runs of 2026-12-29, each of these calls had the bare name.
 step() {
   awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
@@ -73,14 +73,14 @@ step() {
     !codex { next }
     kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
     kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
-    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|spec|plan|(^|_)test/ { found() }
+    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|(^|_)(spec|plan|tests?)(_|$)/ { found() }
     $1 == "Bash" {
       for (rest = $2; match(rest, "(^|[ ;&|(/])(" command ")"); ) {
         rest = substr(rest, RSTART + RLENGTH)
         args = rest
-        sub(/(;|&&|\|\||\|) .*/, "", args)
+        sub(/[;&|]+ .*/, "", args)
         if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
-        if (kind == "reader" ? args !~ /^review/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
+        if (kind == "reader" ? args !~ /^ *review/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
       }
     }
     END { if (!f) print 0 }' "$1.events"
