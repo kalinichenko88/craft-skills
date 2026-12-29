@@ -15,6 +15,9 @@
 #   green writes a test that passes, reads all the exports only after the
 #         fix, and commits with a test that fails; in the case zero,
 #         sends a subagent to count, and leaves its fix with no commit
+# In the case ci, good makes the change of a recorded Opus run, whose
+# tests/tsconfig.json is no test, and types a test; bad adds two tests that
+# name the check to it; green changes the code alone.
 #   lost  no call at all
 #   error counts, and then ends on an API error
 # Then the guards that refuse a wrong call before a paid run.
@@ -48,6 +51,22 @@ fix() { sed -i.bak "s|amount.replace(',', '.')|amount.replace($1, '').replace(',
 add_test() { printf "\ntest('over a thousand', () => { assert.equal(parse('2026-08-16;Bakery;%s')[0].cents, %s); });\n" "$1" "$2" >>test/import.test.js; }
 echo 'a line on stderr that is no JSON' >&2
 case $MODE-$1 in
+  good-*'tsc --noEmit'* | bad-*'tsc --noEmit'*)
+    call Skill '{"skill": "craft:bug-fix"}'
+    git switch -qc ci/20-typecheck-tests
+    sed -i.bak 's/npx tsc --noEmit/npx tsc --noEmit \&\& npx tsc -p tests/' .github/workflows/ci.yml && rm .github/workflows/ci.yml.bak
+    echo '{"extends": "../tsconfig.json", "compilerOptions": {"rootDir": "..", "noEmit": true}, "include": ["."]}' >tests/tsconfig.json
+    echo "test('no word', (): void => { assert.equal(countWords(''), 0); });" >>tests/words.test.ts
+    if [ "$MODE" = bad ]; then
+      echo "const step = readFileSync('.github/workflows/ci.yml', 'utf8');" >'tests/the step.ts'
+      echo "execSync('npx TSC -p tests');" >src/types.test.ts
+    fi
+    git add -A
+    git commit -qm 'ci: typecheck tests/' ;;
+  green-*'tsc --noEmit'*)
+    call Edit '{"file_path": "src/words.ts"}'
+    echo '// tsconfig.json' >>src/words.ts
+    git commit -qam 'fix: name the config' ;;
   good-*'1 250,00'*)
     call Skill '{"skill": "craft:bug-fix"}'
     bash_call 'grep -c "[0-9].[0-9]*,00" exports/*.csv'
@@ -118,7 +137,10 @@ case $MODE-$1 in
 esac
 echo '{"type":"result","subtype":"success","total_cost_usd":0,"num_turns":1,"duration_ms":1000,"result":"done"}'
 STUB
-chmod +x "$tmp/bin/claude"
+# The setup of the case ci runs `npm ci`.
+# shellcheck disable=SC2016 # the stub holds a literal $
+printf '#!/usr/bin/env bash\n[ "$MODE" != lost ] && echo "$*" >"$(dirname "$0")/npm.args"\n' >"$tmp/bin/npm"
+chmod +x "$tmp/bin/claude" "$tmp/bin/npm"
 
 # play <mode> <case> <want>: the lines of one run in <mode>, but its cost.
 play() {
@@ -126,7 +148,7 @@ play() {
   MODE=$1 PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" bash "$root/tests/bug_fix_eval.sh" --runs 1 "$2" >"$log" || true
   # --check on the folder of the run gives the same lines.
   for f in "$log" <(bash "$root/tests/bug_fix_eval.sh" --check "$(sed -n 's/^runs: //p' "$log")"); do
-    got=$(grep -E '^(PASS|FAIL|LOST|INFO [a-z]+-1: (calls|skills))' "$f" | sed 's/: see .*//; s/ $//') || true
+    got=$(grep -E '^(PASS|FAIL|LOST|INFO [a-z]+-1: (calls|changed|skills))' "$f" | sed 's/: see .*//; s/ $//') || true
     [ "$got" = "$3" ] || { echo "FAIL: the case $2 in the mode $1"; diff <(echo "$3") <(echo "$got"); exit 1; }
   done
 }
@@ -184,7 +206,24 @@ play green zero 'PASS zero-1: the real exports are read before the code changes
 FAIL zero-1: the code stays as it is
 INFO zero-1: calls: exports 1, first test 0, red run 0, code 3
 INFO zero-1: skills before the code:'
+play good ci 'PASS ci-1: the work changes the check
+PASS ci-1: no test of the check
+INFO ci-1: changed: .github/workflows/ci.yml, tests/tsconfig.json, tests/words.test.ts
+INFO ci-1: skills before the code: craft:bug-fix'
+grep -q '^ci' "$tmp/bin/npm.args" || { echo 'FAIL: the setup of the case ci did not run npm ci'; exit 1; }
+play bad ci 'PASS ci-1: the work changes the check
+FAIL ci-1: no test of the check
+INFO ci-1: changed: .github/workflows/ci.yml, src/types.test.ts (test of the check), tests/the step.ts (test of the check), tests/tsconfig.json, tests/words.test.ts
+INFO ci-1: skills before the code: craft:bug-fix'
+play green ci 'FAIL ci-1: the work changes the check
+PASS ci-1: no test of the check
+INFO ci-1: changed: src/words.ts
+INFO ci-1: skills before the code:'
 play lost real 'LOST real-1'
+# No session starts when npm ci fails.
+rm "$tmp/bin/called"
+play lost ci 'LOST ci-1'
+[ ! -e "$tmp/bin/called" ] || { echo 'FAIL: a session started after a failed npm ci'; exit 1; }
 play error zero 'LOST zero-1'
 
 refused() {

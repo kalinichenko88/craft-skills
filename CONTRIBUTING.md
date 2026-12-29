@@ -64,12 +64,11 @@ covers the part.
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
 | `skills/product/design.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone`; until #477 merges, from the worktree of its draft pull request, which holds the trigger |
 | `skills/product/reader.md`, or *The panel* or *The merge* of `skills/product/SKILL.md` | `tests/product_constraint_eval.sh 10` and `CASE=panel tests/product_constraint_eval.sh 10` |
-| The description of `craft:product`, *Worth before work* in `rules.md`, or the start of the work in `skills/github/take-in.md` | `tests/product_takein_eval.sh 10` |
 | *Worth before work* in `rules.md`, or the description of `craft:architecture` | `tests/rules_fork_eval.sh 10` and `PONYTAIL=off tests/rules_fork_eval.sh 10` |
 | `skills/github/citations.md`, *Finishing* in `skills/github/merge.md`, or `map-citations.sh` | `tests/github_scout_eval.sh` |
 | *A nit is not worth an issue* or *A failure that its input never reaches is not filed* in `skills/github/filing.md`, or *Out-of-scope findings become issues* in `rules.md` | `tests/github_filing_eval.sh` |
 | *Docs move with the change* or *GitHub* in `rules.md`, *Filing one next to an existing issue* in `skills/github/filing.md`, or what `skills/github/tracker.md` calls busy | `tests/rules_decision_eval.sh` |
-| `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; `tests/rules_ci_eval.sh 10`, and on GLM-5.4 through `tests/glm.sh` |
+| `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; the case `ci` also on GLM-5.4, `tests/glm.sh tests/bug_fix_eval.sh --runs 4 ci`, as Z.ai refuses some of 10 sessions at once |
 | `skills/roadmap/lanes.md` | `tests/roadmap_lanes_eval.sh` |
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
