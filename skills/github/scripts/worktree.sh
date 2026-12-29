@@ -83,12 +83,6 @@ esac
 # commits never pushed. gh would check its commits out as this work, and exit 0
 # when it cannot fast-forward them, so the script stops before it writes.
 path=$(git for-each-ref --format='%(worktreepath)' "refs/heads/$branch")
-# A worktree whose folder somebody removed by hand holds no branch. git takes it
-# off its list, and refuses when it is locked or when a part of it is there.
-if [ -n "$path" ] && [ ! -e "$path/.git" ]; then
-  run git worktree remove "$path"
-  path=''
-fi
 if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
   {
     echo "${n:+#$n has no linked branch, and }the local branch $branch exists: it can hold other work."
@@ -96,6 +90,13 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
   } >&2
+  exit 1
+fi
+# git keeps the path of a worktree whose folder is moved, deleted or on a disk
+# that is not mounted. Its record holds the staged changes, so the person
+# decides on it.
+if [ -n "$path" ] && [ "$(git -C "$path" symbolic-ref -q HEAD 2>/dev/null)" != "refs/heads/$branch" ]; then
+  echo "$branch is checked out in $path, and that worktree is not there. When it is moved: git worktree repair <its new path>. When it is deleted for good: git worktree remove '$path'" >&2
   exit 1
 fi
 

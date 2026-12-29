@@ -263,19 +263,31 @@ case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
 esac
 check 'worktree.sh --no-issue --local takes the branch where it is' \
   "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
-# A worktree whose folder somebody removed by hand holds no branch: --local
-# makes a new one, and the stop on the name does not send anyone there. With a
-# part of the folder left, git refuses, and nothing prints its path.
+# A worktree that is not in its folder can be moved, or on a disk that is not
+# mounted: the script stops, and leaves its record and its staged changes. The
+# folder can also hold a rest of it, or another checkout.
 start fix/gone >/dev/null
-rm -rf "$plain/.claude/worktrees/fix/gone"
-out=$(start fix/gone) && fail 'worktree.sh takes a local branch whose worktree is gone' "$out"
-case $out in *'checked out in'*) fail 'worktree.sh names a worktree that is gone' "$out" ;; esac
-start fix/gone --local >/dev/null 2>&1
-check 'worktree.sh --local makes a worktree again when its folder is gone' 'fix/gone' \
-  "$(git -C "$plain/.claude/worktrees/fix/gone" branch --show-current)"
-rm "$plain/.claude/worktrees/fix/gone/.git"
-echo rest >"$plain/.claude/worktrees/fix/gone/rest"
-out=$(start fix/gone --local) && fail 'worktree.sh prints the path of half a worktree' "$out"
+gone=$plain/.claude/worktrees/fix/gone
+echo staged >"$gone/staged"
+git -C "$gone" add staged
+mv "$gone" "$tmp/moved"
+before=$(state; git -C "$plain" worktree list)
+for there in nothing rest checkout; do
+  case $there in
+    rest) mkdir "$gone" && echo rest >"$gone/rest" ;;
+    checkout) git clone -q "$tmp/origin.git" "$gone" ;;
+  esac
+  out=$(start fix/gone --local) && fail "worktree.sh takes a worktree that is not there, with $there in its folder" "$out"
+  case $out in "fix/gone is checked out in $gone, and that worktree is not there"*) ;;
+    *) fail "worktree.sh names the worktree that is not there, with $there in its folder" "$out" ;;
+  esac
+  rm -rf "$gone"
+done
+out=$(start fix/gone) && fail 'worktree.sh takes a local branch whose worktree is not there' "$out"
+case $out in 'the local branch fix/gone exists'*) ;; *) fail 'worktree.sh stops on the name first' "$out" ;; esac
+check 'worktree.sh leaves the record of a worktree that is not there' "$before" "$(state; git -C "$plain" worktree list)"
+mv "$tmp/moved" "$gone"
+check 'the staged change of a moved worktree is there when it is back' 'A  staged' "$(git -C "$gone" status --short)"
 # --here, for "a branch only".
 check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
 check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
