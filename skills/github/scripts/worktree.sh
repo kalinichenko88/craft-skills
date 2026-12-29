@@ -45,7 +45,8 @@ usage() {
   exit 2
 }
 { [ $# -ge 2 ] && [ -n "$1" ]; } || usage
-n=${1#--no-issue} branch=$2 here='' keep=''
+n=$1 branch=$2 here='' keep=''
+[ "$n" != --no-issue ] || n=''
 shift 2
 for flag; do
   case $flag in --here) here=1 ;; --local) keep=1 ;; *) usage ;; esac
@@ -155,7 +156,7 @@ fi
 if [ -z "$n$keep" ]; then
   main=$(default_branch)
   [ -n "$main" ] || { echo 'origin names no default branch, as when it has no commit' >&2; exit 1; }
-  run git fetch -q origin "$main"
+  run git fetch -q origin "+refs/heads/$main:refs/remotes/origin/$main"
 fi
 
 if [ -n "$here" ]; then

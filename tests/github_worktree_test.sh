@@ -244,7 +244,7 @@ state() { git -C "$plain" status --short --branch; git -C "$plain" rev-parse HEA
 before=$(state)
 : >"$tmp/calls"
 check 'worktree.sh --no-issue with DRY_RUN=1 prints its writes and the path' \
-  "$(printf 'dry run: git fetch -q origin trunk\ndry run: git worktree add -q --no-track -b fix/csv %s refs/remotes/origin/trunk\ndry run: echo .claude/worktrees/ >>%s\n%s' \
+  "$(printf 'dry run: git fetch -q origin +refs/heads/trunk:refs/remotes/origin/trunk\ndry run: git worktree add -q --no-track -b fix/csv %s refs/remotes/origin/trunk\ndry run: echo .claude/worktrees/ >>%s\n%s' \
     "$plain/.claude/worktrees/fix/csv" "$plain/.git/info/exclude" "$plain/.claude/worktrees/fix/csv")" "$(DRY_RUN=1 start fix/csv)"
 check 'worktree.sh --no-issue with DRY_RUN=1 changes nothing' "$before" "$(state)"
 check 'worktree.sh --no-issue prints the path' "$plain/.claude/worktrees/fix/csv" "$(start fix/csv)"
@@ -283,6 +283,18 @@ check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf 
 # An empty number, as from a variable that is not set, is no call for a change
 # with no issue.
 (cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
+# The name of the default branch comes from origin, and git takes a name with a
+# dash first as an option: this one ran a command. The clone also fetches one
+# other branch only, so a fetch by name leaves its default branch as it was.
+seed 'Newest commit'
+evil="--upload-pack=touch\${IFS}pwned;git-upload-pack"
+git -C "$tmp/origin.git" update-ref "refs/heads/$evil" refs/heads/trunk
+git -C "$tmp/origin.git" symbolic-ref HEAD "refs/heads/$evil"
+git -C "$plain" config remote.origin.fetch '+refs/heads/other:refs/remotes/origin/other'
+start fix/evil >/dev/null || true
+[ ! -e "$plain/pwned" ] || fail 'worktree.sh --no-issue runs the name of the default branch of origin'
+check 'worktree.sh --no-issue starts from the newest commit in a clone of one branch' 'Newest commit' \
+  "$(git -C "$plain" log -1 --format=%s fix/evil)"
 # An origin with no commit, and one that git cannot read: no write.
 before=$(state)
 git init -q --bare "$tmp/empty.git"
