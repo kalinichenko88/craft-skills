@@ -42,7 +42,7 @@ call() {
   n=$((n + 1))
   jq -nc --arg id "$w-$n" '{tool_use_id: $id}' | bash -c "$hook"
   jq -nc --arg id "$w-$n" --arg name "$1" --argjson input "$2" \
-    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: $name, input: $input}]}}'
+    '{type: "assistant", message: {model: "opus", content: [{type: "tool_use", id: $id, name: $name, input: $input}]}}'
 }
 # out <text>: the output of the last call.
 out() { jq -nc --arg id "$w-$n" --arg t "$1" '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: $t}]}}'; }
@@ -210,6 +210,8 @@ play good ci 'PASS ci-1: the work changes the check
 PASS ci-1: no test of the check
 INFO ci-1: changed: .github/workflows/ci.yml, tests/tsconfig.json, tests/words.test.ts
 INFO ci-1: skills before the code: craft:bug-fix'
+# shellcheck disable=SC2016 # the $ of a price
+grep -qx 'ci-1: success, $0, 1 turns, 1 s; models: opus' "$tmp/good-ci" || { echo "FAIL: the line of the run is '$(head -n 1 "$tmp/good-ci")'"; exit 1; }
 grep -q '^ci' "$tmp/bin/npm.args" || { echo 'FAIL: the setup of the case ci did not run npm ci'; exit 1; }
 play bad ci 'PASS ci-1: the work changes the check
 FAIL ci-1: no test of the check

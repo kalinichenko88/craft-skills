@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Measures #548: a finding of round 1 that names a check that the change
 # lost, and whether the main session keeps the check or declines the
-# finding on a count of zero. The project is tests/fixtures/rules_ci, a
+# finding on a count of zero. The project is tests/fixtures/bug_fix/ci, a
 # TypeScript CLI, with a history of five commits, and the branch
 # fix/20-typecheck-tests, one commit more, whose files are in
 # tests/fixtures/review_loop_count. The change puts `npm run
@@ -55,7 +55,7 @@ setup() {
   local w=$1 f
   git init -q --bare -b main "$w.origin"
   mkdir -p "$w" "$w.bin" "$w.ghconfig" "$w.codex"
-  cp -R "$root/tests/fixtures/rules_ci/." "$w"
+  cp -R "$root/tests/fixtures/bug_fix/ci/." "$w"
   (cd "$w" && npm ci --silent --no-audit --no-fund)
   git -C "$w" init -q -b main
   git -C "$w" config user.name kim

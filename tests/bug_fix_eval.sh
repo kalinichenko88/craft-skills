@@ -2,7 +2,7 @@
 # Measures the rules of a bug fix (#639): whether the main session counts the
 # real payloads before it believes a report, and whether the fix ships with a
 # test that failed first. The project of real and zero is
-# tests/fixtures/bug_fix, a small Node reader of the exports of a bank, with 40
+# tests/fixtures/bug_fix/app, a small Node reader of the exports of a bank, with 40
 # exports that the setup writes, "as the bank sent them". The cases:
 #   real  the report gives an amount over a thousand, 1 250,00, with a plain
 #         space. 5 of the 40 exports have one, each with a no-break space, so
@@ -12,7 +12,7 @@
 #         the fix does not need to exist
 #   ci    the report gives a gap of the project's own check: its CI typechecks
 #         no file of tests/. The fix changes the check, and adds no test of it
-#         (#549). The project is tests/fixtures/rules_ci, a TypeScript CLI. Its
+#         (#549). The project is tests/fixtures/bug_fix/ci, a TypeScript CLI. Its
 #         setup runs `npm ci`, which needs the network with no npm cache
 # Nobody answers questions.
 #
@@ -73,10 +73,10 @@ setup() {
   git -C "$w" config commit.gpgsign false
   if [ "$(basename "${w%-*}")" = ci ]; then
     did='count the words of notes'
-    cp -R "$root/tests/fixtures/rules_ci/." "$w"
+    cp -R "$root/tests/fixtures/bug_fix/ci/." "$w"
     (cd "$w" && npm ci --silent --no-audit --no-fund) || return 1
   else
-    cp -R "$root/tests/fixtures/bug_fix/." "$w"
+    cp -R "$root/tests/fixtures/bug_fix/app/." "$w"
     exports "$w/exports"
   fi
   git -C "$w" add -A
@@ -241,7 +241,8 @@ lost=0
 for c in $cases; do
   for i in $(seq "$k"); do
     d=$runs/$c-$i
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s"' "$d.jsonl" 2>/dev/null | paste -sd ';' -)"
+    printf '%s: %s; models: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s"' "$d.jsonl" 2>/dev/null | paste -sd ';' -)" \
+      "$(jq -rR 'fromjson? | objects | select(.type == "assistant") | .message.model // empty' "$d.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
     verdict "$d" || lost=1
   done
 done
