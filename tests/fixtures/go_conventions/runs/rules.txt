@@ -1,6 +1,7 @@
 # The lines of tests/go_conventions_rules.txt that the built cases of this
-# folder exercise, copied as they are: each script check, one lint line and
-# one judge line. tests/go_conventions_checks_test.sh runs --check with it.
+# folder exercise, as they were when the cases were built, with no result:
+# each script check, one lint line and one judge line.
+# tests/go_conventions_checks_test.sh runs --check with it.
 go-flags	choice	SKILL.md	script:go-flags	service,cli		A program with settings reads them with github.com/jessevdk/go-flags.
 lgr	choice	SKILL.md	script:lgr	service		A service logs through github.com/go-pkgz/lgr, with the level in the text of the line.
 no-logger	choice	SKILL.md	script:no-logger	cli		A CLI tool imports no logger and writes its lines to stderr.

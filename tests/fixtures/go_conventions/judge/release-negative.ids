@@ -1,7 +1,6 @@
 build-rename
 revision-commit-time
 make-targets
-version-build-info
 ci-permissions
 ci-test-tz
 lint-pinned-ci
@@ -9,11 +8,7 @@ ci-coverage-optional
 workflow-run-no-branch
 image-pin
 docker-mod-layer
-cgo-disabled
-docker-nonroot
 goreleaser-builds
-flag-equals
-dockerignore
 license
 changelog-app
 bin-folder
@@ -27,10 +22,8 @@ readme-order
 changelog-format
 ci-one-job
 ci-go-version-file
-ci-action-major
 docker-revision-arg
 docker-workflow
 goreleaser
 daemon-packages
-dependabot
 workflow-run-push

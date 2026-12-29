@@ -69,8 +69,8 @@ change to documents only gets one round and no security review.
   `docs-lens.md`, with no limit on its report: it reads the text against the
   code and the rules that it cites, follows each flow across the files, and
   tries the commands and patterns that the change adds or changes on a small
-  sample, in a temporary folder, except a command that writes outside it or
-  runs the project's code.
+  sample, in a temporary folder, except a command that writes outside it,
+  ends a process that the subagent did not start, or runs the project's code.
   When a skill's or a prompt's text comes with
   code, the code review takes the level of the code, and the subagent reviews
   the text.
@@ -79,9 +79,11 @@ change to documents only gets one round and no security review.
   no step runs a review command of the host, so the review is the same in
   Claude Code and in ZCode, and you can read and change each rule of it. The
   code lens reads the diff four times, each time with one question, and the
-  level says which of the readings it makes. Its report ends with a count of
-  its findings: `scripts/report-check.sh` takes a report with no count line,
-  or one that says it read nothing, as a read that failed. A
+  level says which of the readings it makes. This reader can run code, and
+  it ends only a process that it started, by its pid. The report of each of
+  the two ends with a count of its findings: `scripts/report-check.sh` takes
+  a report with no count line, or one that says it read nothing, as a read
+  that failed. A
   session in Codex reviews with `/review` until its own run (#498).
 - **Rounds that read less.** The first round reads the whole branch, with the
   docs that the change made false already fixed. Each round of fixes is one

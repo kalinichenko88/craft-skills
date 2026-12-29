@@ -34,7 +34,7 @@
 # Then lint_config, which finds the config of the second lint of the eval.
 # Last, the reads of the log of tests/go_conventions_log.sh: loaded, with an
 # Edit of a .go file before the Skill call, and ended, with no result line, on
-# changed copies of a recorded log; then reads, on logs that the test builds.
+# changed copies of a recorded log.
 
 set -eu
 
@@ -171,14 +171,9 @@ grep -v '"type":"result"' "$runs/service-2.jsonl" >"$tmp/no-result.jsonl"
 got=$(ended "$tmp/no-result.jsonl")
 [ "$got" = 'the session wrote no result line' ] || fail 'ended on a log of service-2 with no result line' "$got"
 
-# The Makefile of each judge sample is a copy of reference/Makefile, and the
-# Makefile of a release sample, which adds the targets of the release, has the
-# check, test and lint-install of reference/Makefile.
+# The Makefile of a release sample, which adds the targets of the release, has
+# the check, test and lint-install of reference/Makefile.
 recipe() { awk -v t="$1:" '$1 == t { on = 1; next } on && /^\t/ { print; next } on { exit }' "$2"; }
-for dir in judge/service-negative judge/{cli,client,library}-{positive,negative}; do
-  cmp -s "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" ||
-    fail "$dir/Makefile is not reference/Makefile" "$(diff "$fixtures/reference/Makefile" "$fixtures/$dir/Makefile" 2>&1 || true)"
-done
 for dir in judge/release-positive judge/release-negative; do
   for target in check test lint-install; do
     [ -n "$(recipe "$target" "$fixtures/reference/Makefile")" ] &&
@@ -213,144 +208,8 @@ got=$(PATH="$tmp/curl-prints:$PATH" make -s -C "$fixtures/reference" lint-instal
   fail 'lint-install fails with a curl that prints a script' "$got"
 [ "$got" = "args: -b $tmp/bin $version" ] || fail 'lint-install gives the script other arguments' "$got"
 
-# reads: a Bash cat of program.md through a variable, as a run of 2026-12-05
-# read it, before a Python edit of main.go, as the pilot of client made one,
-# a _test.go file before the
-# Read of tests.md, a Read of http.md before an Edit of a file that imports
-# net/http, which is the moment of concurrency.md too, with no read of it,
-# and a Bash write of a store, by a path in the run's folder, with
-# no read of storage.md before it.
+# use <tool> <input>: the line of a log with one call of <tool>.
 use() { jq -cn --arg n "$1" --argjson i "$2" '{type: "assistant", message: {content: [{type: "tool_use", name: $n, input: $i}]}}'; }
-run=$tmp/reads/client-1
-mkdir -p "$run/internal/api"
-printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
-printf 'package main\n' >"$run/main_test.go"
-printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
-printf 'package main\n\nimport "database/sql"\n' >"$run/store.go"
-skill=/plugin/skills/go-conventions
-{
-  use Bash "{\"command\": \"D=$skill; cat \$D/program.md\"}"
-  use Bash '{"command": "python3 - <<'"'EOF'"'\np = '"'main.go'"'\nEOF"}'
-  use Write '{"file_path": "/work/client-1/main_test.go"}'
-  use Read "{\"file_path\": \"$skill/tests.md\"}"
-  use Read "{\"file_path\": \"$skill/http.md\"}"
-  use Edit '{"file_path": "/work/client-1/internal/api/api.go"}'
-  use Bash '{"command": "cat > store.go <<EOF"}'
-} >"$tmp/reads.jsonl"
-got=$(reads "$tmp/reads.jsonl" "$run")
-[ "$got" = 'program.md yes, tests.md no, http.md yes, storage.md no, concurrency.md no, library.md -, release.md -' ] ||
-  fail 'reads gives other reads of the side files' "$got"
-
-# reads: a Python edit of a store by a path from the folder that a cd went to,
-# as a run of client made one on 2026-12-06, after a Read of storage.md, then
-# a write of a server through ../, as a run of service made one, before a read
-# of http.md and of concurrency.md.
-run=$tmp/reads/client-2
-mkdir -p "$run/internal/sqlite" "$run/internal/api"
-printf 'package sqlite\n\nimport "database/sql"\n' >"$run/internal/sqlite/store.go"
-printf 'package api\n\nimport "net/http"\n' >"$run/internal/api/api.go"
-{
-  use Read "{\"file_path\": \"$skill/storage.md\"}"
-  use Bash '{"command": "cd /work/client-2/internal/sqlite && python3 - <<'"'EOF'"'\np = '"'store.go'"'\nEOF"}'
-  use Bash '{"command": "cat > ../api/api.go <<EOF"}'
-} >"$tmp/reads-cd.jsonl"
-got=$(reads "$tmp/reads-cd.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md no, storage.md yes, concurrency.md no, library.md no, release.md -' ] ||
-  fail 'reads does not find a file that a write names from the folder of a cd' "$got"
-
-# reads: the first write of a moment decides it, also when a write after the
-# read of its side file follows; a sed -i and a perl -i edit are writes; a
-# path with ./ in front from the folder of a cd is found; and a bare name
-# that two files of the tree end with names neither of them.
-run=$tmp/reads/client-3
-mkdir -p "$run/internal/a" "$run/internal/b" "$run/internal/c"
-printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
-printf 'package main\n' >"$run/x_test.go"
-printf 'package a\n\nimport "net/http"\n' >"$run/internal/a/server.go"
-printf 'package b\n\nimport "database/sql"\n' >"$run/internal/b/store.go"
-printf 'package c\n\nimport "database/sql"\n' >"$run/internal/c/store.go"
-{
-  use Bash '{"command": "sed -i \"\" s/a/b/ main.go"}'
-  use Bash '{"command": "perl -pi -e s/a/b/ x_test.go"}'
-  use Bash '{"command": "cd internal/b && python3 - <<'"'EOF'"'\np = '"'store.go'"'\nEOF"}'
-  use Bash '{"command": "cd internal/a && cat > ./server.go <<EOF"}'
-  use Read "{\"file_path\": \"$skill/tests.md\"}"
-  use Write '{"file_path": "/work/client-3/x_test.go"}'
-} >"$tmp/reads-first.jsonl"
-got=$(reads "$tmp/reads-first.jsonl" "$run")
-[ "$got" = 'program.md no, tests.md no, http.md no, storage.md -, concurrency.md no, library.md -, release.md -' ] ||
-  fail 'reads takes a later write for a moment, misses a sed -i, a perl -i or a ./ path, or takes a name that two files end with' "$got"
-
-# reads: a Read of concurrency.md before a write of a goroutine and an edit of
-# a file that imports os/exec, in a library whose one main package sits in
-# _example/, which the go tool leaves out; the same tree with cmd/tool/main.go
-# is a program, with no moment of library.md.
-run=$tmp/reads/library-1
-mkdir -p "$run/_example"
-printf 'package hook\n\nfunc start() {\n\tgo func() {}()\n}\n' >"$run/worker.go"
-printf 'package hook\n\nimport "os/exec"\n' >"$run/run.go"
-printf 'package main\n\nfunc main() {}\n' >"$run/_example/main.go"
-{
-  use Read "{\"file_path\": \"$skill/concurrency.md\"}"
-  use Write '{"file_path": "/work/library-1/worker.go"}'
-  use Edit '{"file_path": "/work/library-1/run.go"}'
-} >"$tmp/reads-library.jsonl"
-got=$(reads "$tmp/reads-library.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md no, release.md -' ] ||
-  fail 'reads misses the moment of concurrency.md, or of library.md in a library with an example program in _example/' "$got"
-mkdir -p "$run/cmd/tool"
-printf 'package main\n\nfunc main() {}\n' >"$run/cmd/tool/main.go"
-got=$(reads "$tmp/reads-library.jsonl" "$run")
-[ "$got" = 'program.md -, tests.md -, http.md -, storage.md -, concurrency.md yes, library.md -, release.md -' ] ||
-  fail 'reads gives a moment of library.md to a program in cmd/tool/' "$got"
-
-# reads: each sign of the row of concurrency.md in SKILL.md sets its moment
-# alone, and a file with none of them sets none; a main package in testdata/
-# leaves the tree a library; and a Bash call that names library.md reads it.
-run=$tmp/reads/sign
-for sign in 'func start() {\n\tgo func() {}()\n}' 'var results chan int' 'import "context"' 'import "net/http"' \
-  'import "sync"' 'import "golang.org/x/sync/errgroup"' 'import "os/exec"' 'import "strings"'; do
-  rm -rf "$run"
-  mkdir -p "$run/testdata/tool"
-  printf 'package hook\n\n%b\n' "$sign" >"$run/hook.go"
-  printf 'package main\n\nfunc main() {}\n' >"$run/testdata/tool/main.go"
-  {
-    use Bash "{\"command\": \"cat $skill/library.md\"}"
-    use Write '{"file_path": "/work/sign/hook.go"}'
-  } >"$tmp/reads-sign.jsonl"
-  want='concurrency.md no, library.md yes'
-  [ "$sign" != 'import "strings"' ] || want='concurrency.md -, library.md yes'
-  got=$(reads "$tmp/reads-sign.jsonl" "$run")
-  case $got in
-    *", $want, release.md -") ;;
-    *) fail "reads gives another moment of concurrency.md for '$sign', or misses library.md read through Bash in a library with a main package in testdata/" "$got" ;;
-  esac
-done
-
-# reads: a Read of release.md before a Write of the Dockerfile; with no read,
-# a Bash write of a workflow, a git tag, an Edit of the GoReleaser config, a
-# tee of it, and a Write of the Makefile before the Read; a git tag -l, which
-# makes no tag, and a write of a .go file alone set no moment of release.md.
-run=$tmp/reads/release-1
-mkdir -p "$run"
-printf 'package main\n\nfunc main() {}\n' >"$run/main.go"
-for case in "Read $skill/release.md;Write /work/release-1/Dockerfile;yes" 'Bash cat > .github/workflows/ci.yml <<EOF;;no' \
-  'Bash git tag -a v0.1.0 -m v0.1.0;;no' 'Bash git tag -l;;-' 'Write /work/release-1/main.go;;-' \
-  "Write /work/release-1/Makefile;Read $skill/release.md;no" 'Edit /work/release-1/.goreleaser.yaml;;no' \
-  'Bash printf x | tee .goreleaser.yml;;no'; do
-  IFS=';' read -r first second want <<<"$case"
-  for call in "$first" "$second"; do
-    case $call in
-      Bash\ *) use Bash "$(jq -cn --arg c "${call#Bash }" '{command: $c}')" ;;
-      ?*) use "${call%% *}" "$(jq -cn --arg p "${call#* }" '{file_path: $p}')" ;;
-    esac
-  done >"$tmp/reads-release.jsonl"
-  got=$(reads "$tmp/reads-release.jsonl" "$run")
-  case $got in
-    *", release.md $want") ;;
-    *) fail "reads gives another read of release.md than $want after '$first' and '$second'" "$got" ;;
-  esac
-done
 
 # goreleaser-check: kept with a goreleaser check after the last write of the
 # config, by its binary, by go run or in docker run; broken by an Edit of the

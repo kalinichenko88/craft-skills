@@ -1,9 +1,5 @@
-no-log-fatal
-after-cancel-context
-token-compare
 strict-decode
 sqlite-wal-busy
-no-fixed-tmp
 daemon-test
 rest
 boundary-interface

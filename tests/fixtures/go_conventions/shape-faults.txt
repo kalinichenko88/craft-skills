@@ -16,4 +16,5 @@
 24: the rule is empty
 25: the check lint:gosec:G30( has a regex that jq cannot compile
 26: the check lint:funlen:^G30 names no linter or formatter that golangci.yml enables
-27: has 0 fields, not 7
+27: a kept line of the judge has the tasks service, not none
+28: has 0 fields, not 7
