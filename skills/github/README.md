@@ -85,8 +85,8 @@ time.
   with the flag, `gh` would remove that worktree. For a PR of a
   fork, the flag could delete a local branch of the same name, so the agent
   leaves it out too, and keeps the branch of the fork. When the PR is merged
-  and its branch is still in this repository, with no newer commit, the agent
-  deletes that branch itself. An
+  and its branch is still in this repository, at the last commit of the PR, the
+  agent deletes that branch itself. An
   open PR that merges into that branch gets the base of the merge first, so
   GitHub does not close it.
   Clean up removes the worktree and the local branch after the merge, when

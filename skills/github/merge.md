@@ -22,7 +22,7 @@ its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
 
 A `'` in the name of the branch ends the quotes of the commands below: then
-run none of them, and give the person the name.
+stop, and give the person the name.
 
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
@@ -96,7 +96,7 @@ After the merge,
 prints the state and the last commit of the pull request. When the state is
 `MERGED`, and `git ls-remote --heads origin 'refs/heads/<branch>'` still
 prints the branch at that commit, delete it with
-`git push origin --delete '<branch>'`. At another commit, it is another
+`git push origin --delete 'refs/heads/<branch>'`. At another commit, it is another
 branch, or it has work that the merge does not have: keep it, and give the
 person its name. A branch that a pull request on top still merges into stays,
 as above.
@@ -180,7 +180,7 @@ and the local branch with `git branch -D`. `gh` does not list the ignored files
 or check the branch head, and when the removal succeeds, it prints nothing
 without a TTY. That is why the merge runs in the worktree. When the branch has
 no linked worktree, `gh` deletes the local branch itself, or prints why it
-keeps it. With no `--delete-branch`, it stays: name it.
+keeps it.
 
 First leave the worktree, the way the session came in. In Claude Code, a
 session that `EnterWorktree` moved there leaves with `ExitWorktree` and
