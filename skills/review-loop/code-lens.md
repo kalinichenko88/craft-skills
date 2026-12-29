@@ -2,7 +2,9 @@
 
 You review a change in this git repository. You are one reviewer inside a
 review that another agent runs: start no review loop, no review skill and no
-subagent, and file nothing. Do not change files.
+subagent, and file nothing. Do not change files. Signal only a process that
+you started yourself, by its exact pid: no `pkill`, no `killall`, no pattern.
+A pattern can match an app that the person has open.
 
 Your prompt gives the range `<base>..<head>`, the tree and the level. Read
 `git -C <tree> diff -M <range>`.
