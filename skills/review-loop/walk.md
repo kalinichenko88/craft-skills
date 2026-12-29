@@ -27,8 +27,9 @@
    rows, and the empty state.
 5. **The fixes.** Its findings go through *The findings*. Fix them while
    the app runs, and look again at each screen that a fix changed.
-6. **The end.** Stop the app. Delete each file that the tool wrote into the
-   working tree, as the `.playwright-mcp/` folder with its screenshots,
+6. **The end.** Stop each app that you started for the walk, by its pid, not
+   by a name, a port or a pattern. Delete each file that the tool wrote into
+   the working tree, as the `.playwright-mcp/` folder with its screenshots,
    snapshots and logs: `git status --short` shows them. Then commit the
    fixes as one commit, so round 1 reads them.
 
