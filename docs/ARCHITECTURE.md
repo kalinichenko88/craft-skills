@@ -64,8 +64,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `tests/<name>_test.sh` — the tests that `make check` runs.
   `tests/<name>_eval.sh` — the evals. They call the model, except in the
   runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github, review-loop, product and
-  scenarios put first on `PATH`, so a change to it changes the five; what differs from one eval
+  tracker that the evals of rules, github, review-loop, product, bug-fix
+  and scenarios put first on `PATH`, so a change to it changes the six; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
   `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
   model (#574): the first runs a whole eval through `claude -p` on the
@@ -74,13 +74,10 @@ size is not its recorded size (ADR 0009, ADR 0010).
   `tests/rules_decision_eval.sh` and `tests/product_takein_eval.sh` run each
   turn with it under `HOST=zcode`.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
-  `tests/go_conventions_judge.sh`, `tests/skill_load_ts_checks.sh` and
-  `tests/scenarios_take_in.sh` — the parts of an eval in files of their own:
-  its checks, the reads of its log, its judge, or what its cases share.
-  `tests/go_conventions_eval.sh` sources the first three,
-  `tests/skill_load_eval.sh` sources the fourth, and
-  `tests/scenarios_eval.sh` runs the last with `bash`. The last sources each
-  case, `tests/scenarios_take_in/<case>.sh`. The tests of an eval reach the
+  `tests/go_conventions_judge.sh` and `tests/skill_load_ts_checks.sh` — the
+  parts of an eval in files of their own: its checks, the reads of its log,
+  or its judge. `tests/go_conventions_eval.sh` sources the first three, and
+  `tests/skill_load_eval.sh` sources the fourth. The tests of an eval reach the
   same files, directly, through the eval or through a harness, so a change
   to one of them changes the eval and its tests.
   `tests/<module>_harness.sh`, as `tests/architecture_harness.sh`,
@@ -136,7 +133,7 @@ module too: the text that the flows are checked against.
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the three tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`, `tests/go_conventions_judge_test.sh`, the batches of the judge (#529); `tests/go_conventions_version_test.sh`, the test of `scripts/go-version.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
 | readme | `skills/readme/` | text only |
-| scenarios | `scenarios/` | `tests/scenarios_eval.sh`, which runs craft on each take-in scenario with the fake `gh` of `tests/fake_gh.sh`, `tests/flows_eval.sh`, which runs craft alone on the flows of `scenarios/product/build.md`, with its checks in `tests/flows_checks.sh`, its hook `tests/flows_edits.sh`, which records what had changed when each call started, their test `tests/flows_checks_test.sh` and its app in `tests/fixtures/flows/`, and `tests/scenarios_take_in.sh`, what the take-in cases share: the base of each Given, the snapshot of the git state and the helpers of the checks; `tests/scenarios_take_in/<case>.sh`, one file for each case, with its line, its Given, its checks, the verdicts of its recorded run that are not PASS and the changed copies of that run, so a new case is a new file and its recorded run; `tests/scenarios_checks_test.sh`, which runs those copies and also reads the headings of `scenarios/github/take-in.md`, `tests/scenarios_given_test.sh`, which sets up the Given of each case with the fake `gh`, and `tests/scenarios_runner_test.sh`, which runs the eval with no model; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios/`, with the recorded runs and the tree of the CSV parser that four Givens copy, `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
+| scenarios | `scenarios/` | `tests/flows_eval.sh`, which runs craft alone on the flows of `scenarios/product/build.md`, with its checks in `tests/flows_checks.sh`, its hook `tests/flows_edits.sh`, which records what had changed when each call started, their test `tests/flows_checks_test.sh` and its app in `tests/fixtures/flows/`; `tests/fake_gh.sh`, the fake `gh` of the evals, and its test `tests/fake_gh_test.sh`; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release | `.claude/skills/release/` | `tests/release_growth_test.sh`, the test of `scripts/growth.sh` |
 | infographic | `.claude/skills/infographic/` | none |
@@ -292,8 +289,7 @@ hold 10. A new number needs an ADR.
   Check: lines 330 in `.`.
 - **I-9.** A folder past 10 code files of its own is a signal, as for I-8.
   `tests/` and its folders are out of the check: its test scripts stay at
-  its top, because the Makefile finds a test only as `tests/<name>_test.sh`,
-  and `tests/scenarios_take_in/` holds one file for each case of the eval.
+  its top, because the Makefile finds a test only as `tests/<name>_test.sh`.
   Check: files 10 in `.` except `tests`.
 
 ## Cross-cutting concerns

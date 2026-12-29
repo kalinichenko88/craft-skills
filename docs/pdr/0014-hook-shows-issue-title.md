@@ -4,6 +4,12 @@
 - Level: feature
 - Date: 2026-11-16
 
+## Updates
+
+- 2026-12-29 #652: Decision. Was: "`tests/scenarios_eval.sh` keeps the notice as a line of its own: the gist items take the title from it, and still need a message of the run with the words of the defect from the body of the task, before the first change" and "The item of the eval that looks for the word "continues" keeps its FAIL".
+- 2026-12-29 #652: Options considered. Was: "But the gist items of the eval fail in 14 cases" and "an item of the eval that also takes a verb of the work".
+- 2026-12-29 #652: Links. Was: "`tests/scenarios_eval.sh`".
+
 ## Decision
 
 We will show the person the number and the whole title of an issue from a
@@ -12,16 +18,12 @@ as `#91` or its URL, `hooks/session-title.sh` names the session, as before,
 and also returns a `systemMessage`: `#91 <the title>`. Claude Code shows it
 as `UserPromptSubmit says: #91 <the title>`. The gist of
 `skills/github/take-in.md` stays as it is, for Codex and for a prompt as
-"take #91". `tests/scenarios_eval.sh` keeps the notice as a line of its
-own: the gist items take the title from it, and still need a message of
-the run with the words of the defect from the body of the task, before
-the first change.
+"take #91".
 
 On a continue, the line that says that the work continues stays as it is.
 The narration of it names the branch and says that the run works there, as
 "I'm fixing it on branch `fix/91-typo`", so the person reads where the work
-goes on. The item of the eval that looks for the word "continues" keeps its
-FAIL.
+goes on.
 
 ## Rests on
 
@@ -59,11 +61,11 @@ not the issue alone shows a narration with no title, twice.
 - `CLAUDE_CODE_THINKING_DISPLAY_UPDATES=0` in the person's settings: a
   plugin cannot set it, and it changes how the person sees each session.
 - Close: the person wrote the number, and the name of the session holds a
-  short form of the title. But the gist items of the eval fail in 14 cases.
-- For the continue line, an item of the eval that also takes a verb of the
-  work: a check made to fit the words of a narration.
+  short form of the title. But the gist items of the take-in eval failed in
+  14 cases (#317).
+- For the continue line, an item of the take-in eval that also takes a verb
+  of the work: a check made to fit the words of a narration.
 
 ## Links
 
-#317, #349, ADR 0008, `hooks/session-title.sh`, `tests/hooks_scripts_test.sh`,
-`tests/scenarios_eval.sh`
+#317, #349, ADR 0008, `hooks/session-title.sh`, `tests/hooks_scripts_test.sh`

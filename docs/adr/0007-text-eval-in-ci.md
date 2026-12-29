@@ -8,6 +8,11 @@
 - 2026-11-11 #324: Consequences, Bad. Was: "nothing makes the merge wait for the job: `main` has no required check, and the merge of `craft:github` reads no check (#309)".
 - 2026-11-11 #335: Consequences, Bad. Was: "A LOST item can be noise of the model, though in the measure of the eval's header no item outside the cut lines was LOST at five runs: rerun the job".
 - 2026-11-19 #393: Consequences, Bad. Added the two sentences on an item whose line on the base is near the change, and on a change in another paragraph.
+- 2026-12-29 #652: Context. Was: "as it asks for the live eval `tests/scenarios_eval.sh`. #281 and #257 changed the files after which it asks for a live run".
+- 2026-12-29 #652: Options considered. Was: "as the live eval shows for the line in `CONTRIBUTING.md`".
+- 2026-12-29 #652: Decision. Was: "The live eval of the take-in, `tests/scenarios_eval.sh`, stays a run by hand".
+- 2026-12-29 #652: Options considered. Added the live eval of the take-in as a run by hand, the choice until this date, with the reason that it left.
+- 2026-12-29 #652: Consequences, Bad. Added the three sentences on the take-in with no eval of its own.
 
 ## Context
 
@@ -16,9 +21,10 @@ scenario, and only the review ties them. `tests/scenarios_text_eval.sh` (#243,
 #294) closes the gap in one direction: it reads the skill's files against the
 scenario file of each row, and gives LOST for an item that a change of the
 skill drops. But it calls the model, so `make check` runs only its checks on
-recorded runs (I-7), and `CONTRIBUTING.md` asks a person to run it, as it asks
-for the live eval `tests/scenarios_eval.sh`. #281 and #257 changed the files
-after which it asks for a live run, and neither records one (#307). Since #288
+recorded runs (I-7), and `CONTRIBUTING.md` asks a person to run it, as it
+asked for the live eval of the take-in, `tests/scenarios_eval.sh`. #281 and
+#257 changed the files after which it asked for a live run, and neither
+records one (#307). Since #288
 added the text eval, five merged pull requests changed a file of a row, all
 of them scenario files only: #299 to #302 record a run by hand, and #308 does
 not.
@@ -39,13 +45,22 @@ to 109 row runs in those 15 days, about $12 to $21 a week.
 - A Claude Code hook before `gh pr create`: no secret, but a Codex session, a
   person and each push after the pull request opens get no run.
 - A line in `.claude/CLAUDE.md` and `AGENTS.md`: no code, but a step that an
-  agent can skip, as the live eval shows for the line in `CONTRIBUTING.md`.
+  agent can skip, as the live eval of the take-in showed for the line in
+  `CONTRIBUTING.md`.
 - `anthropics/claude-code-action` with a prompt that runs the eval: the same
   secret, but an agent session on top of the ten runs of a row, with tokens of
   its own and a step that a model can do wrong. The eval needs only the CLI,
   which the `check` job installs too.
 - An API key with a cost cap, as #307 names: the same job, but each run is
   paid apart from the subscription that the work already uses.
+- The live eval of the take-in, `tests/scenarios_eval.sh`, kept as a run by
+  hand next to the job: the choice of this ADR until 2026-12-29. Its last
+  whole run was on 2026-11-12, at $67.84 and 25 minutes for three rounds of
+  its 36 cases (#321). 11 later commits changed `skills/github/take-in.md`,
+  `skills/github/continue.md` or the scripts of the github skill, and no
+  pull request records a whole run after it. 22 of its 37 recorded runs
+  passed its own checks. It checked 37 of the 231 scenarios. The person
+  removed it, and #652 asks for a real run of each scenario file.
 
 ## Decision
 
@@ -57,8 +72,8 @@ its owner. It fails when the eval gives a LOST item. `--changed` runs each row
 with a skill file that differs between the merge base with `origin/main` and
 the tree of the pull request. A change of a scenario file alone runs no row:
 both sides read the scenario file of the working tree, so its run gives no
-LOST but noise. The live eval of the take-in, `tests/scenarios_eval.sh`, stays
-a run by hand.
+LOST but noise. The eval of the flows, `tests/flows_eval.sh`, stays a run by
+hand.
 
 ## Consequences
 
@@ -80,7 +95,13 @@ a file that a changed line names (#393). A change in another paragraph that
 names no such file can drop an item, and the job stays green. A renamed file
 of a row gives the base no line, so no item that it produces can be LOST in
 that pull request; no file of a row was renamed up to 2026-11-10. A push runs
-every changed row again, also when it changes only a test.
+every changed row again, also when it changes only a test. Since 2026-12-29
+no eval runs the scenarios of the take-in one by one: four of the seven
+cases of the flows eval start with the take-in of #91, and none has an item
+on it. A run that
+skips a step which the text still states is then found only in a real
+session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
+for a real run of each scenario file.
 
 ## Invariants
 

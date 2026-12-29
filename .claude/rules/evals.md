@@ -2,9 +2,9 @@
 paths:
   - "tests/*_eval.sh"
   - "tests/fixtures/**"
-  - "tests/scenarios_take_in.sh"
-  - "tests/scenarios_take_in/**"
   - "tests/fake_gh.sh"
+  - "tests/flows_checks.sh"
+  - "tests/flows_edits.sh"
   - "tests/go_conventions_checks.sh"
   - "tests/go_conventions_log.sh"
   - "tests/go_conventions_harness.sh"
@@ -25,5 +25,5 @@ A result counts only against a control that ran in the same way.
    for a lens file of the review, `code-lens.md` or `security-lens.md`,
    three runs of each case of `tests/review_loop_reader_eval.sh`, compared
    by the sums of all passes.
-4. Do not edit a skill while a batch runs: `tests/scenarios_eval.sh` reads
-   the text of the checkout in each round.
+4. Do not edit a skill while a batch runs: an eval that loads craft from
+   the checkout reads its text in each run.
