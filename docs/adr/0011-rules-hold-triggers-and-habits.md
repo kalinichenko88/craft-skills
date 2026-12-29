@@ -11,62 +11,47 @@
 - 2026-12-27 #639: Context. Was: "They hold for the rules that stay:".
 - 2026-12-30 #688: Decision. Was: "A new skill is worth it only when the rules and its description together get shorter (#639)."
 - 2026-12-30 #688: Decision. Was: "A new sentence needs a failing run first (ADR 0009)."
+- 2026-12-30 #664: Context, Options considered, Decision, Consequences, Confirmation. Shortened, with no change of the decision. The whole text, with the list of the parts that left `rules.md` with no new place, is at `94e3e25`.
 
 ## Context
 
-`hooks/rules.sh` gives all of `rules.md` on SessionStart (startup, clear and
-compact) and on SubagentStart (ADR 0004), but not to an `Explore` subagent
-of Claude Code (PDR 0012). In the 14 days to 2026-11-15, the
-count of `.claude/skills/sessions` gives 2,980 transcripts. At the 11,672
-characters of 2026-11-15 in each, that is about 35 M characters, with no
-compaction counted: an estimate, since the file grew from 9,664 characters
-in those days. ADR 0009 gives it a budget of 6,000 characters.
-
-About a third of the text was neither the trigger of a skill nor a habit for
-each turn (#413). *The Boy Scout Rule* repeated *In the task's module and
-clear* of `skills/github/filing.md`. *A bug fix ships with its test* held a
-story and the steps of the count. *GitHub* repeated parts of `filing.md`.
-The rest of the cut, to about half of the text, shortens the rules that
-stay.
+`hooks/rules.sh` gives all of `rules.md` to each session and each subagent
+(ADR 0004), but not to an `Explore` subagent of Claude Code (PDR 0012). In
+the 14 days to 2026-11-15 that was about 35 M characters, an estimate from
+2,980 transcripts. About a third of the 11,672 characters of the file was
+neither the trigger of a skill nor a habit for each turn (#413).
 
 `rules.md` does not go away. One sentence in it moved #253 from 0 of 7 runs
 to 5 of 5. A skill that only its description calls was not invoked in 56 %
 of the eval cases of Vercel
 (https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals).
 
-These are the reasons and the stories that left the text. They hold for the
-rules that stay, and the first two for `craft:bug-fix`:
+The reasons of the rules are here, not in the text. The first two are for
+`craft:bug-fix`:
 
 - **The count before a bug fix.** Red-then-green proves that the test runs
-  the code, not that the case exists. A "list items run together" bug was
-  filed from a hand-written `<li>a</li><li>b</li>`, tested green and shipped.
-  The sources never gave two block tags with no whitespace between them, 0 of
-  100 bodies. So the fix changed no table that it claimed to fix, and put a
-  blank line inside 6 of 10 real lists.
-- **A guard on each surface.** A fix of the surface that the report named,
-  with its siblings left, is how the bug comes back under a new name.
+  the code, not that the case exists. A bug was filed from a hand-written
+  `<li>a</li><li>b</li>`, tested green and shipped. The sources never gave
+  that shape, 0 of 100 bodies, and the fix put a blank line inside 6 of 10
+  real lists.
+- **A guard on each surface.** A fix of only the surface that the report
+  named is how the bug comes back under a new name.
 - **The platform first.** Runtimes ship faster than training data, so the
-  check reads the current docs: `Intl.NumberFormat`, not a hand-written
-  currency formatter; `structuredClone`, not a deep-clone package.
-- **Code speaks English.** Mixed-language symbols are ungreppable, and split
-  a codebase into dialects. `git log` and `git blame` are read long after the
-  team that wrote them. A key stays `greeting.ru`; the string that it holds
-  does not have to be English.
-- **An issue by its title.** The person does not keep the tracker in mind,
-  and a bare number sends them to GitHub.
-- **The Boy Scout Rule** is the Scouts' campground rule as Robert C. Martin
-  put it in *Clean Code*: each check-in leaves the module a little better
-  than the check-out found it, and a codebase that only gets that care does
-  not rot.
+  check reads the current docs.
+- **Code speaks English.** Mixed-language symbols are ungreppable, and
+  `git log` is read long after the team that wrote it.
+- **An issue by its title.** A bare number sends the person to GitHub.
+- **The Boy Scout Rule** is the campground rule of *Clean Code*: each
+  check-in leaves the module a little better than the check-out found it.
 
 ## Options considered
 
 - Give each sentence one label, and keep only the triggers and the habits:
-  the text goes under its budget.
+  the text got about half its size.
 - Shorten in place, as PR #163 did: it frees a few hundred characters, and
   the next rules fill them.
-- Move the general habits into skills, as ADR 0004 considered: a habit that
-  must hold in each turn then fires only when a description matches.
+- Move the general habits into skills: a habit that must hold in each turn
+  then fires only when a description matches.
 - Keep a procedure whose moment has no skill in `rules.md`, as one sentence:
   the choice of 2026-11-15. Dropped on 2026-12-27 (#639): the bug fix kept
   188 of the 1,088 words, and each session and subagent read them with no bug
@@ -78,9 +63,9 @@ rules that stay, and the first two for `craft:bug-fix`:
   for the same work loaded in 8 of 24 sessions that edited a `SKILL.md`.
 - A short part for an `Explore` or `Plan` subagent only (#414): it cuts the
   cost of one kind of subagent, and needs a trimmed text first.
-- A machine check in place of the trailer rule (ADR 0009, step 4): Claude
-  Code's setting for the trailer is the person's, not the plugin's, and a
-  hook that refuses such a commit is a change of its own.
+- A machine check in place of the trailer rule: Claude Code's setting for the
+  trailer is the person's, not the plugin's, and a hook that refuses such a
+  commit is a change of its own.
 
 ## Decision
 
@@ -114,31 +99,10 @@ A sentence that `tests/rules_test.sh` pins stays word for word. A new
 sentence needs a failing run first (ADR 0009), except the trigger of a skill
 that enters by a decision of the person (PDR 0025).
 
-The rest of the cut shortens the rules that stay. These parts left with no
-new place:
-
-- the gate: the sentence that "should pass" is not a result;
-- the bug fix: "not the internals of the fix", "pretty-printing", "not a
-  string typed to make the assertion pass", and the brief of the counting
-  subagent: the sample size and the shape, "the count and the ids", "write
-  the case against one";
-- the platform: "(context7, the release notes)", "the newest API the pinned
-  version actually supports", and its examples;
-- English code: its examples;
-- an issue by its title: "or which area it touches", the column of a table,
-  the goal of a milestone;
-- the docs: the follow-up for a broader sweep, and of the brief of the
-  subagent: the sentence and why, "none" with the files that it read, and
-  "The edits are yours";
-- the review: "It sets every step, from the level to the pull request";
-- GitHub: "Do not derail the task", twice;
-- the mark `(always)` on each heading: the whole file is always on.
-
 ## Consequences
 
-Good: after the cut, `rules.md` had 5,894 characters, under the 6,000 of
-ADR 0009, about half of what each session and each subagent got before.
-`tests/text_size.txt` holds its size now. The rules that stay
+Good: after the cut of 2026-11-15, `rules.md` had 5,894 characters, about
+half of what each session and each subagent got before. The rules that stay
 are the ones that a session needs before a skill loads.
 
 Bad: a habit has fewer words and no examples, so its behaviour can change in
@@ -152,8 +116,5 @@ None: no `Check:` line sees a `.md` file.
 
 ## Confirmation
 
-Review only for the labels. `tests/text_size.txt` records the size of
-`rules.md`, and `tests/text_size_test.sh` checks it; `tests/rules_test.sh`
-holds the sentences that it pins. The evals
-that `CONTRIBUTING.md` names for the changed sections ran on the base and on
-the new text; the pull request of #413 gives their counts.
+Review only for the labels. `tests/rules_test.sh` holds the sentences that it
+pins.

@@ -1,29 +1,28 @@
 # 0003 The flows are specified as host-neutral scenarios in scenarios/
 
-- Status: superseded by 0008
+- Status: accepted
 - Date: 2026-11-03
+
+## Updates
+
+- 2026-12-30 #664: Status. Was: "superseded by 0008". The decision never stopped: ADR 0008 repeated it, and adds only how a check reads a run. The person chose `accepted`.
+- 2026-12-30 #664: Decision. Was: "`tests/scenarios_eval.sh` checks craft against three of them", and the paragraph on the probe of 2026-11-03. That eval left with #652.
+- 2026-12-30 #664: Consequences. Was: "The probe checks what the script tests cannot: the model's writes, their order, and the messages that end a run", "only the review ties them", "A message before a tool call cannot be checked from a Claude Code log", "The shape fits a flow that a message of the person starts; a flow that the run starts itself, as the filing of a finding, needs a When of another kind" and "The first file covers only the take-in of the github skill".
+- 2026-12-30 #664: Confirmation. Was: "`tests/scenarios_checks_test.sh` checks that each scenario that the eval names is a heading of `scenarios/github/take-in.md`" and "The person chose no check of the words of a scenario for now (#231)".
+- 2026-12-30 #664: Context. Shortened; the whole text is at `94e3e25`.
 
 ## Context
 
-The flow skills (github, roadmap, review-loop, product) say what they do only
-as instructions to an agent in Claude Code or Codex: send a subagent, run
-`gh`, run `/code-review`. Nothing says what a flow does apart from how one
-host does it (#231).
-
-The take-in of the github skill shows the cost. `skills/github/take-in.md`
-changed in 15 commits from 2026-10-19 to 2026-11-03. `tests/github_scripts_test.sh`
-runs `take-in-check.sh` on 12 states of an issue, but no test checks what
-the model does with them: the messages to the person, and the order of the
-writes. The evals that do run the model mix what the person sees with how
-one host does it: `tests/review_loop_eval.sh` checks "at most three rounds"
-and "/security-review in a subagent" side by side.
+The flow skills (github, roadmap, review-loop, product) said what they do
+only as instructions to an agent in Claude Code or Codex: send a subagent,
+run `gh`, run `/code-review`. Nothing said what a flow does apart from how
+one host does it (#231). The evals mixed the two: `tests/review_loop_eval.sh`
+checked "at most three rounds" and "/security-review in a subagent" side by
+side.
 
 The person intends a second implementation of the flows: an agent loop on a
 server, with no shell, which keeps its own tasks and reaches GitHub through a
-connector. No repository or date records it yet.
-
-The README of a skill and the pictures in `docs/<skill>/` already show a flow
-to a reader, in sections named "scenario", with Claude Code words in them.
+connector.
 
 ## Options considered
 
@@ -53,40 +52,22 @@ We will keep the scenarios in `scenarios/`, one file for each flow, at
 `scenarios/<skill>/<flow>.md`, in the shape that `scenarios/README.md` gives.
 A scenario takes the words for a thing that an implementation keeps in its
 own way from `scenarios/TERMS.md`, and names no agent host, no command and
-no subagent. craft is one implementation of them, and
-`tests/scenarios_eval.sh` checks craft against three of them. Where the
-README of a skill or a picture differs from a scenario, the scenario holds.
-The conventions skills get no scenarios: their text depends on no host
-already.
-
-A probe ran on 2026-11-03, before this decision: three take-in scenarios,
-one `claude -p` run each, with a fake `gh` over a JSON tracker. Each run
-cost $0.28 to $0.80. The fake reached the session. The eval checks each of
-the 17 Then and Never items of the three scenarios, one check each, from the
-tracker, the branches, the workspace, the tool calls and the messages. 15 of
-the 17 checks gave a verdict. A message that ends a run was in its log as
-text. A message that comes before a tool call can reach the log only as
-thinking in other words, without the task's id and title, as #206 found.
-In that case the log cannot show what it told: the two checks of the gist of the
-free task gave no verdict.
+no subagent. craft is one implementation of them. Where the README of a skill
+or a picture differs from a scenario, the scenario holds. The conventions
+skills get no scenarios: their text depends on no host already.
 
 ## Consequences
 
 Good: a pull request that changes what a flow does can change its skill, its
 scenario and its test together. Another implementation has a text to follow
-that names nothing of craft. The probe checks what the script tests cannot:
-the model's writes, their order, and the messages that end a run. A move
-into a repository of its own stays cheap, with `git subtree split`.
+that names nothing of craft. A move into a repository of its own stays cheap,
+with `git subtree split`.
 
-Bad: a change of a flow now edits two texts, and only the review ties them.
-`TERMS.md` repeats some meanings that a skill holds too, as *busy* in
-`skills/github/tracker.md`: another implementation reads only `scenarios/`.
-A message before a tool call cannot be checked from a Claude Code log. The
-shape fits a flow that a message of the person starts; a flow that the run
-starts itself, as the filing of a finding, needs a When of another kind. The
-word "scenario" also names the picture sections of the READMEs. The first
-file covers only the take-in of the github skill, and the folder installs
-with the plugin.
+Bad: a change of a flow edits two texts, and the text eval in CI ties them in
+one direction only (ADR 0007). `TERMS.md` repeats some meanings that a skill
+holds too, as *busy* in `skills/github/tracker.md`: another implementation
+reads only `scenarios/`. The word "scenario" also names the picture sections
+of the READMEs. The folder installs with the plugin.
 
 ## Invariants
 
@@ -94,9 +75,5 @@ None. `scenarios/` holds Markdown, which the checks read as data.
 
 ## Confirmation
 
-`tests/scenarios_checks_test.sh` checks that each scenario that the eval
-names is a heading of `scenarios/github/take-in.md`. The rest is review
-only. A grep in the `lint` target of the `Makefile` is the place for the
-rule that a scenario names no agent host, as for the other forms that a set
-of files may not hold. The person chose no check of the words of a scenario
-for now (#231): it comes with the check of the shape.
+The `scenarios` target of the `Makefile` checks the shape and the host words
+of each scenario file. The rest is review only.
