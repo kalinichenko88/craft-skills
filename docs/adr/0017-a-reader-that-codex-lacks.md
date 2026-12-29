@@ -7,6 +7,7 @@
 
 - 2026-12-29 #646: Consequences, Bad. Was: "No run in Codex has checked the step yet".
 - 2026-12-29 #646: Confirmation. Was: "Review only, until a run in Codex reads the output of the hooks there (#477)".
+- 2026-12-29 #477: Decision. Was: "`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`".
 
 ## Context
 
@@ -33,8 +34,11 @@ the setup that runs.
 ## Decision
 
 We will send, in Codex, one reader of a design of `design.md`:
-`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with
-the prompt file on its input, through `time-limit.sh 1200`. With no `claude` command, or when
+`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config
+--setting-sources user`, with the prompt file on its input, through
+`time-limit.sh 1200`. The last flag keeps out the settings of the project:
+`-p` asks no trust question, so a repository with a hook in its `.claude/`
+would run a command on the person's machine. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
 more than the session's; when that fails too, or the setup has no such
 model, the session reads the design itself. Each other step that Codex

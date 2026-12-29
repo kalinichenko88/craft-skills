@@ -317,6 +317,12 @@ skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 skills/product/SKILL.md|*The run*; `design.md` before the first edit
 skills/product/SKILL.md|At a feature, `design.md` comes first, before the first edit.
 
+# In Codex, the reader of a design is `claude -p`, which asks no trust question
+# for the folder (#620). In a repository with a SessionStart hook in
+# .claude/settings.json and in .claude/settings.local.json, both hooks ran
+# with no `--setting-sources user`, and none with it, on 2026-12-29.
+skills/product/design.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
+
 # At the check of a design, a design with four decisions that need an ADR got
 # no second reader of step 8 of craft:architecture in 10 of 10 runs, and the
 # text that the piles changed got no second read in 10 of 10. With these

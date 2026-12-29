@@ -31,9 +31,10 @@ decides who reads:
 
 1. **In Codex:** there is no Fable subagent, and Codex does not read its
    own design. Send one reader (ADR 0017):
-   `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`,
+   `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`,
    with the prompt file on its input, through `time-limit.sh 1200` as *The
-   panel* runs Codex. With no `claude` command, or when it fails, the reader
+   panel* runs Codex. The last flag stays: without it, `claude -p` runs the
+   hooks of the project's `.claude/` with no question. With no `claude` command, or when it fails, the reader
    is `codex exec` with a model of the setup that costs more than the
    session's. When that fails
    too, or the setup has no such model, read the design yourself as the
