@@ -29,12 +29,12 @@ counts; check one or two of its payloads yourself.
 1. Make the bug happen with the input that shows it. When you cannot, say so,
    and add what will show it the next time, as a log line. Do not give a guess
    as the fix.
-2. Go back from the wrong result to the first place where a value is wrong.
-   Look at the real values in a run or a log: the code alone gives a guess.
+2. Go back from the wrong result to the first step that goes wrong. Look at
+   the real values in a run or a log: the code alone gives a guess.
 3. Before the edit, write the cause in one sentence. It explains each fact of
    the report, and why the other inputs work. When a fact is left over, go on
    with step 2.
-4. Fix it at the place that each caller goes through, not in the one caller
-   that the report names.
-5. When the bug is still there, take that fix out before the next one. After
-   two such fixes, stop, and give the person what you know.
+4. Fix it where the cause is. When several callers go through that place, the
+   fix goes there, not into the one caller that the report names.
+5. When the bug is still there, take that fix out. After two such fixes, stop,
+   and give the person what you know.
