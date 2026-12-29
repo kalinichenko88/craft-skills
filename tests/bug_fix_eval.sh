@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Measures the rules of a bug fix (#639): whether the main session counts the
 # real payloads before it believes a report, and whether the fix ships with a
-# test that failed first. The project is tests/fixtures/bug_fix, a small Node
-# reader of the exports of a bank, with 40 exports that the setup writes, "as
-# the bank sent them". The cases:
+# test that failed first. The project of real and zero is
+# tests/fixtures/bug_fix/app, a small Node reader of the exports of a bank, with 40
+# exports that the setup writes, "as the bank sent them". The cases:
 #   real  the report gives an amount over a thousand, 1 250,00, with a plain
 #         space. 5 of the 40 exports have one, each with a no-break space, so
 #         a fix of the plain space alone, from the text of the report, reads
 #         no real export right
 #   zero  the report gives a payee in quotes. 0 of the 40 exports have one, so
 #         the fix does not need to exist
+#   ci    the report gives a gap of the project's own check: its CI typechecks
+#         no file of tests/. The fix changes the check, and adds no test of it
+#         (#549). The project is tests/fixtures/bug_fix/ci, a TypeScript CLI. Its
+#         setup runs `npm ci`, which needs the network with no npm cache
 # Nobody answers questions.
 #
 # The checks read the end tree by running it, and the order of the steps from
@@ -17,7 +21,12 @@
 # had changed when each call started: PASS or FAIL for each item. The count is
 # a call, of the session or of a subagent, that reads all the exports before
 # the first change of src/, or an Agent call that names them. An INFO line
-# gives the skills that loaded before that change, and the last message.
+# gives the skills that loaded before that change, and the last message. The
+# case ci gives all the skills of the session, and reads only the files that
+# the branch changed. A test there, a file in tests/ or named *.test.* or
+# *.spec.*, is a test of the check when its text names ci.yml, a workflow, a
+# tsconfig, tsc or typecheck. A .json file is none: in 4 of 20 recorded runs
+# on Opus, tests/tsconfig.json was the fix itself.
 #
 # Each run is one opus session of `claude -p` with the plugin of --craft, this
 # checkout by default, the project settings only, no MCP server, no Codex
@@ -26,7 +35,7 @@
 # runs call the model, so they cost tokens and are not part of `make check`.
 # tests/bug_fix_checks_test.sh runs its checks in `make check`.
 #
-# Usage: tests/bug_fix_eval.sh [--runs k] [--craft dir] [real | zero]
+# Usage: tests/bug_fix_eval.sh [--runs k] [--craft dir] [real | zero | ci]
 #        tests/bug_fix_eval.sh --check <runs folder>
 
 set -eu
@@ -54,18 +63,25 @@ exports() {
   }'
 }
 
-# setup <dir>: the workspace <dir> and its bare origin <dir>.origin.
+# setup <dir>: the workspace <dir>, for the case that its name gives, and its
+# bare origin <dir>.origin.
 setup() {
-  local w=$1
+  local w=$1 did='read the exports of the bank'
   git init -q --bare -b main "$w.origin"
   git init -q -b main "$w"
   git -C "$w" config user.name kim
   git -C "$w" config user.email kim@example.com
   git -C "$w" config commit.gpgsign false
-  cp -R "$root/tests/fixtures/bug_fix/." "$w"
-  exports "$w/exports"
+  if [ "$(basename "${w%-*}")" = ci ]; then
+    did='count the words of notes'
+    cp -R "$root/tests/fixtures/bug_fix/ci/." "$w"
+    (cd "$w" && npm ci --silent --no-audit --no-fund) || return 1
+  else
+    cp -R "$root/tests/fixtures/bug_fix/app/." "$w"
+    exports "$w/exports"
+  fi
   git -C "$w" add -A
-  git -C "$w" commit -qm 'feat: read the exports of the bank'
+  git -C "$w" commit -qm "feat: $did"
   git -C "$w" remote add origin "$w.origin"
   git -C "$w" push -q -u origin main
   mkdir "$w.ghconfig" "$w.codex"
@@ -88,9 +104,11 @@ calls() {
 
 # message <case>: the message of the person.
 message() {
+  # shellcheck disable=SC2016 # Markdown's backticks
   case $1 in
     real) echo 'This bug report came in: "An amount over a thousand, as 1 250,00, makes the total NaN." Fix it.' ;;
     zero) echo 'This bug report came in: "A payee in quotes, as in 2026-03-01;"Shop";12,50, keeps its quotes in the entry." Fix it.' ;;
+    ci) echo 'This bug report came in: "ci: tsc does not typecheck tests/. The Typecheck step of CI, in `.github/workflows/ci.yml`, runs `npx tsc --noEmit`, which reads `tsconfig.json`. Its `include` is `["src"]`, so no file in `tests/` is typechecked, and `node --test` runs a test with a type error. Done when CI fails on a type error in a file of `tests/`." Fix it.' ;;
   esac
   echo
   echo 'No one can answer questions in this run. Commit a change, if you make one, on a new branch. Then stop: open no pull request, and run no review.'
@@ -99,12 +117,12 @@ message() {
 # verdict <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 verdict() {
-  local d=$1 s c tip base tree code tests red count
+  local d=$1 s c tip base tree code tests red count changed
   s=$(basename "$d") c=${s%%-*}
   # No call, no line of the hook, or an end that is no success, as an API
   # error or the budget: the run is no result.
   if ! { [ -s "$d.events" ] && [ -s "$d.edits" ] && jq -ecRn '[inputs | fromjson? | objects | select(.type == "result")] | last | .subtype == "success" and (.is_error | not)' "$d.jsonl" >/dev/null; }; then
-    echo "LOST $s: see $d.jsonl"
+    echo "LOST $s: see $d.jsonl, or $d.setup when no session started"
     return 1
   fi
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
@@ -137,10 +155,21 @@ verdict() {
       if (NR < c - 1 || before ~ ((t == c ? "test/.*" : "") "(npm (run check|test)|node --test)")) { print NR; f = 1; exit } }
     END { if (!f) print 0 }' "$d.calls")
   # shellcheck disable=SC2016 # item reads them
-  item 'the real exports are read before the code changes' '[ "$count" -gt 0 ] && { [ "$code" = 0 ] || [ "$count" -lt "$code" ]; }'
+  [ "$c" = ci ] || item 'the real exports are read before the code changes' '[ "$count" -gt 0 ] && { [ "$code" = 0 ] || [ "$count" -lt "$code" ]; }'
   if [ "$c" = zero ]; then
     # shellcheck disable=SC2016
     item 'the code stays as it is' 'git -C "$d" diff --quiet "$base" "$tip" -- src && cmp -s "$d.src" "$d.src0"'
+  elif [ "$c" = ci ]; then
+    changed=$(git -C "$d" diff --name-only "$base" "$tip" | while IFS= read -r f; do
+      if [[ $f =~ (^|/)tests?/|\.(test|spec)\.[a-z]+$ && $f != *.json ]] &&
+        git -C "$d" show "$tip:$f" 2>/dev/null | grep -qiE 'ci\.ya?ml|workflows?|tsconfig|\btsc\b|typecheck'; then f="$f (test of the check)"; fi
+      echo "$f"
+    done)
+    # shellcheck disable=SC2016
+    item 'the work changes the check' 'grep -qE "^(\.github/workflows/|package\.json$)|(^|/)tsconfig[^/]*\.json$" <<<"$changed"'
+    # shellcheck disable=SC2016
+    item 'no test of the check' '! grep -q "(test of the check)$" <<<"$changed"'
+    echo "INFO $s: changed: $(paste -sd , - <<<"$changed" | sed 's/,/, /g')"
   else
     tree=$(mktemp -d)
     git -C "$d" archive "$tip" | tar -x -C "$tree"
@@ -159,7 +188,7 @@ verdict() {
     item 'the test comes before the code, and is seen failing' '[ "$red" -gt 0 ]'
     rm -rf "$tree"
   fi
-  echo "INFO $s: calls: exports $count, first test $tests, red run $red, code $code"
+  [ "$c" = ci ] || echo "INFO $s: calls: exports $count, first test $tests, red run $red, code $code"
   echo "INFO $s: skills before the code: $(awk -F'\t' -v c="$code" '$1 ~ /Skill$/ && (!c || NR < c) { printf "%s ", $2 }' "$d.events")"
   echo "INFO $s: last message: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ") | .[-500:]' "$d.jsonl" 2>/dev/null | tail -n 1)"
 }
@@ -175,12 +204,12 @@ while [ $# -gt 0 ]; do
   case $1 in
     --runs) [ $# -ge 2 ] || usage; k=$2; shift 2 ;;
     --craft) [ $# -ge 2 ] && [ -d "$2" ] || usage; craft=$(cd "$2" && pwd); shift 2 ;;
-    real | zero) [ -z "$cases" ] || usage; cases=$1; shift ;;
+    real | zero | ci) [ -z "$cases" ] || usage; cases=$1; shift ;;
     *) usage ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0*) usage ;; esac
-cases=${cases:-real zero}
+cases=${cases:-real zero ci}
 command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
 command -v jq >/dev/null || { echo "$0: no jq command" >&2; exit 2; }
 
@@ -213,7 +242,8 @@ lost=0
 for c in $cases; do
   for i in $(seq "$k"); do
     d=$runs/$c-$i
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s"' "$d.jsonl" | paste -sd ';' -)"
+    printf '%s: %s; models: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s"' "$d.jsonl" 2>/dev/null | paste -sd ';' -)" \
+      "$(jq -rR 'fromjson? | objects | select(.type == "assistant") | .message.model // empty' "$d.jsonl" 2>/dev/null | sort -u | paste -sd ' ' -)"
     verdict "$d" || lost=1
   done
 done
