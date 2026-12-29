@@ -125,6 +125,11 @@ rules.md|`craft:react-conventions` too. A subagent invokes them itself. No patte
 # names the Explore subagent instead.
 rules.md|A read-only subagent, as a review or an `Explore` subagent, files nothing, whatever the rules below say.
 
+# "In the person's language" named no source: of 81 recorded sessions that began
+# with a bare number and with no language set, 63 began in the tracker's
+# English, for a person who writes in another language (#517).
+skills/github/take-in.md|write your sentences in the language that the person set, or else writes in. A bare `#91` or URL shows none: with none set either, write in the issue's language, ask at the end of this message which language to go on in, and go on with no wait for the answer.
+
 # take-in let the worktree be set up while the scout read the tracker. A
 # session called EnterWorktree while the scout ran, and Claude Code
 # refused every later Bash call of the scout (#268). Recorded sessions

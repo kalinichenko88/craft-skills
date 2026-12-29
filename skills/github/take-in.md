@@ -18,8 +18,11 @@ Otherwise read the issue:
 write its number, its title and two or three sentences of your own: what is
 wrong or what is wanted, and what must be true for the work to be done. For an
 issue with `## Also:` sections, name each added problem too. This is the first
-thing you say about the issue. Write your sentences in the person's language,
-and give the title as the issue has it. When this read fails, say so with its
+thing you say about the issue. Give the title as the issue has it, and write
+your sentences in the language that the person set, or else writes in. A bare
+`#91` or URL shows none: with none set either, write in the issue's language,
+ask at the end of this message which language to go on in, and go on with no
+wait for the answer. When this read fails, say so with its
 error, and stop. The same read gives the files, symbols and words for
 `collect.sh` below.
 
