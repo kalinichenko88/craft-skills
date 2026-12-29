@@ -17,11 +17,12 @@ script	open	SKILL.md	script:	service		A rule.
 task	open	SKILL.md	judge	service,web		A rule.
 twice	open	SKILL.md	judge	cli,service,cli		A rule.
 notask	open	SKILL.md	judge			A rule.
-count	open	SKILL.md	judge	service	kept 11/10 service 2026-12-01	A rule.
+count	open	SKILL.md	judge	none	kept 11/10 service 2026-12-01	A rule.
 date	open	SKILL.md	judge	service	asked 2026-12	A rule.
 reason	open	SKILL.md	judge	none	out	A rule.
 judged	open	SKILL.md	judge	service	out a reason	A rule.
 empty	open	SKILL.md	judge	none		
 bad-regex	open	SKILL.md	lint:gosec:G30(	service		A rule.
 regex-linter	open	SKILL.md	lint:funlen:^G30	service		A rule.
+kept-judge	open	SKILL.md	judge	service	kept 10/10 service 2026-12-01	A rule.
 

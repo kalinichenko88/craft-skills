@@ -811,7 +811,8 @@ The rules of the inventory:
    can get the result `kept` instead (Q12): it gets no sentence, and its
    tasks stay, so each later stage counts it again. A `kept` line that a
    task breaks in 3 of 10 runs goes to the person again, in the list of
-   rule 5.
+   rule 5. Since 2026-12-29, a `kept` line of the judge has the tasks `none`,
+   and no stage counts it again (#654).
 4. A line with the tasks `none` goes to the person in the same list: a new
    task, or `out`. In the plan, the terminal UI and server-sent events have no
    task.
@@ -937,10 +938,11 @@ line that it was written to break. Else the eval exits 1.
 
 ### The load
 
-For each run, the log shows whether the session invoked
-`craft:go-conventions` before its first write of a `.go` file, and which side
-files it read before which write. A line that fails in a run whose side file
-was not read is a case of the load, not of the text (ADR 0009, step 3).
+For each run, the eval prints whether the session invoked
+`craft:go-conventions` before its first write of a `.go` file. Which side
+files it read before which write, only the log shows, since #654. A line that
+fails in a run whose side file was not read is a case of the load, not of the
+text (ADR 0009, step 3).
 
 The load is measured as the triggers of the other conventions are, with no
 sentence for Go in `rules.md`: two Go tasks in `tests/skill_load_eval.sh`,

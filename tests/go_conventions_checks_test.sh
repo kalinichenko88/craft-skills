@@ -6,11 +6,13 @@
 # with a linter or a formatter that skills/go-conventions/golangci.yml enables
 # and a regex that jq can compile; its tasks or none; its result; and its rule.
 # A line whose result is out <reason> has the tasks none, and its lint:<name>
-# can name a linter that the config no longer enables.
+# can name a linter that the config no longer enables. A judge line whose
+# result is kept has the tasks none too, so the judge does not read it.
 # First checks the shape check on shape-rules.txt, with one fault in each bad
 # line, then the inventory, then the samples of the judge in
 # tests/fixtures/go_conventions: each id of a .ids file is a judge line of its
-# task, and the .golangci.yml of each sample is the config of the skill.
+# task, a sample holds no copy of a file of reference/, and the .golangci.yml
+# of reference/ and of each built sample is the config of the skill.
 #
 # Then it runs the checks of tests/go_conventions_eval.sh, with no Go, on the
 # cases of tests/fixtures/go_conventions/runs, and compares the output with
@@ -93,6 +95,7 @@ shape() {
         fault("the file " $3 " is not a file of the skill")
       out = ($6 ~ /^out /)
       if (out && $5 != "none") fault("an out line has the tasks " $5 ", not none")
+      if ($4 == "judge" && $6 ~ /^kept / && $5 != "none") fault("a kept line of the judge has the tasks " $5 ", not none")
       if ($4 ~ /^lint:/) {
         name = substr($4, 6)
         sub(/:.*/, "", name)
@@ -126,8 +129,7 @@ rules=$root/tests/go_conventions_rules.txt
 faults=$(shape "$rules") || fail 'tests/go_conventions_rules.txt has lines of a wrong shape' "$faults"
 
 # An id of a .ids file that is no judge line of the task costs two judge calls
-# before the eval fails on it. The config of a sample is the config of the
-# skill, with the module path of the sample in the place of example.com/module.
+# before the eval fails on it.
 for task in service cli client library release; do
   ids=$fixtures/judge/$task-negative.ids
   [ -s "$ids" ] || fail "judge/$task-negative.ids is missing or empty" 'It names the judge lines that the negative sample breaks.'
@@ -135,12 +137,33 @@ for task in service cli client library release; do
     !($0 in ok) { print FNR ": " $0 }' "$rules" "$ids")
   [ -z "$bad" ] || fail "judge/$task-negative.ids names a line that is no judge line of $task" "$bad"
 done
-for dir in reference judge/service-negative judge/{cli,client,library,release}-{positive,negative}; do
-  module=$(sed -n 's/^module //p' "$fixtures/$dir/go.mod" 2>/dev/null || true)
+
+# reference/ is the start of a session, so it holds its config of
+# golangci-lint. A sample in judge/ holds no file that build takes from
+# reference/ or from the skill, and its built tree has the config of the
+# skill, with the module path of the sample in the place of example.com/module.
+config() {
+  local module want
+  module=$(sed -n 's/^module //p' "$1/go.mod" 2>/dev/null || true)
   want=$(sed "s#example.com/module#$module#" "$root/skills/go-conventions/golangci.yml")
-  got=$(cat "$fixtures/$dir/.golangci.yml" 2>/dev/null || true)
-  [ -n "$module" ] && [ "$got" = "$want" ] ||
-    fail "$dir/.golangci.yml is not skills/go-conventions/golangci.yml with the module path '$module'" "$(diff <(echo "$want") <(echo "$got") || true)"
+  [ -n "$module" ] && [ "$(cat "$1/.golangci.yml" 2>/dev/null || true)" = "$want" ] ||
+    fail "$2/.golangci.yml is not skills/go-conventions/golangci.yml with the module path '$module'" "$(diff <(echo "$want") "$1/.golangci.yml" || true)"
+}
+sums() { (cd "$1" && find . -type f -exec cksum {} + | LC_ALL=C sort); }
+config "$fixtures/reference" reference
+for name in service-negative {cli,client,library,release}-{positive,negative}; do
+  copies=$(LC_ALL=C comm -12 <(sums "$fixtures/reference") <(sums "$fixtures/judge/$name")
+    find "$fixtures/judge/$name" -name go.sum -o -name .golangci.yml)
+  [ -z "$copies" ] || fail "judge/$name holds files that build takes from another place, or that the judge does not read" "$copies"
+  build "$fixtures/judge/$name" "$tmp/$name" || fail "judge/$name does not build" ''
+  config "$tmp/$name" "judge/$name"
+  # A release sample adds targets to the Makefile, and
+  # go_conventions_cases_test.sh checks its recipes.
+  case $name in release-*) continue ;; esac
+  cmp -s "$fixtures/reference/Makefile" "$tmp/$name/Makefile" || fail "the tree of judge/$name does not have the Makefile of reference/" ''
+  case $name in cli-* | library-*)
+    [ ! -e "$tmp/$name/internal/api" ] || fail "the tree of judge/$name, a module of its own, has the files of reference/" "$(ls "$tmp/$name")" ;;
+  esac
 done
 
 # It exits 1 for service-5, cli-3 and cli-2: expected.txt gives the reasons.
@@ -243,11 +266,11 @@ live STUB_JUDGE='{"verdicts": []}' -- 1
 judged '{"verdicts": []}, which gives the positive no verdict,' "$(batches service)"
 
 # The prompts of the judge on the reference hold the judge line
-# goroutine-owner after its id, and its system prompt main.go after its path
+# boundary-interface after its id, and its system prompt main.go after its path
 # with its lines numbered, but not go.sum. The call gives the judge no tool,
 # and keeps no session.
 first=$(head -n 1 "$fixtures/reference/main.go")
-if ! grep -q '^goroutine-owner: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/system" ||
+if ! grep -q '^boundary-interface: ' "$stub/prompt" || grep -qx '== go.sum' "$stub/system" ||
   [ "$(grep -A 1 -x '== main.go' "$stub/system" | tail -n 1)" != $'     1\t'"$first" ]; then
   fail "the judge's prompts on the reference lack a judge line or main.go with its numbered lines, or hold go.sum" "$(head -n 30 "$stub/system")"
 fi
@@ -267,7 +290,19 @@ cp "$root/skills/go-conventions/golangci.yml" "$checkout/skills/go-conventions/"
 live -- 3
 [ "$code" = 1 ] && grep -q 'the judge failed its check' <<<"$out" && [ "$(wc -l <"$stub/called")" -eq $((2 * $(batches service))) ] ||
   fail "a judge that keeps each line of the negative sample exited $code: it must fail its check after one call for each batch of its two samples" "$out"
+# The last call read the negative sample with the files that build adds from
+# reference/, less the mock of the clock.
+if ! grep -qx '== go.mod' "$stub/system" || ! grep -qx '== Makefile' "$stub/system" || grep -qx '== internal/sqlite/mocks/clock.go' "$stub/system"; then
+  fail 'the judge does not read the built tree of the negative sample' "$(grep -x '== .*' "$stub/system")"
+fi
 rm -rf "$logs"
+
+# A sample that does not build, here with no Makefile to copy, costs no call.
+mv "$checkout/tests/fixtures/go_conventions/reference/Makefile" "$tmp/Makefile"
+live TASK=cli -- 1
+[ "$code" = 2 ] && grep -q 'does not build' <<<"$out" && [ ! -e "$stub/called" ] ||
+  fail "a sample that does not build exited $code: the eval must exit 2, say so, and call no claude" "$out"
+mv "$tmp/Makefile" "$checkout/tests/fixtures/go_conventions/reference/Makefile"
 
 # With NEGATIVE, the 3 sessions run in waves of 2, so session 3 starts last,
 # then the tools of each run, and the judge of each run with a result: only
@@ -305,7 +340,8 @@ grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/servic
 # list.json and the judge read it, unless the lint runs with --fix=false.
 [ "$(awk '$1 == "golangci-lint" && $4 == "run" { n++; if (!/ --fix=false /) bad++ } END { print n + 0, bad + 0 }' <<<"$log")" = '3 0' ] ||
   fail 'the live arm ran another number of lints than 3, or a lint without --fix=false' "$log"
-[ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"
+left=$(find "$logs" -name '*.tmp' -o -name positive -o -name negative)
+[ -z "$left" ] || fail 'the eval left a .tmp folder or a built sample in its logs folder' "$left"
 rm -rf "$logs"
 [ ! -s "$stub/start-service-1" ] || fail 'a session of service started in a folder with files' "$(cat "$stub/start-service-1")"
 
