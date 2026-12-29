@@ -72,7 +72,7 @@ pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
 session is in: `(cd <path> && gh pr merge …)`, where `<path>` is what
-`git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints. In
+`git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints. In
 Codex, give `<path>` as the `workdir`. When the command prints nothing, no
 checkout holds the branch, and any directory will do. In the branch's linked
 worktree, `gh` 2.99 and later keeps the worktree and the local branch when
@@ -83,11 +83,15 @@ branch, or fails on that checkout. So in that worktree, leave
 as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
 another path than `<path>`, as one with another case of a letter: `gh` then
 takes the worktree for another one, and removes it with its ignored files.
-When the branch is in this repository, not in a fork,
-`gh pr view <PR> --json state --jq .state` then prints `MERGED`, and
-`git ls-remote --heads origin refs/heads/<branch>` still
-prints the branch, delete it with `git push origin --delete <branch>`. A
-branch that a pull request on top still merges into stays, as above.
+Leave the flag out for a pull request of a fork too: `gh` keeps the branch of
+the fork, and deletes a local branch of the same name, whatever it holds.
+
+After a merge with no flag, when
+`gh pr view <PR> --json state,isCrossRepository --jq '"\(.state) \(.isCrossRepository)"'`
+prints `MERGED false`, which is not a fork, and
+`git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch,
+delete it with `git push origin --delete '<branch>'`. A branch that a pull
+request on top still merges into stays, as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -183,7 +187,7 @@ main checkout, the first line of `git worktree list`:
 
 ```bash
 git worktree remove <path>
-git branch -D <branch>
+git branch -D '<branch>'
 ```
 
 `git worktree remove` refuses a tree with changes or untracked files: then
@@ -192,7 +196,7 @@ list them first with `git -C <path> status --short --ignored`. When one of
 them is not made again by the build or the package manager, as `.env` or a
 local database, keep both, and name it. A squash merge leaves no commit of
 the branch on the default branch, so git cannot see that the branch is
-merged. Run `-D` only when `git rev-parse <branch>` prints the `headRefOid`
+merged. Run `-D` only when `git rev-parse '<branch>'` prints the `headRefOid`
 of `gh pr view <PR> --json headRefOid`. Otherwise keep the branch, and name
 its commits that the pull request does not have. When both are gone, say
 that nothing waits, and that the session can close. Otherwise say what
