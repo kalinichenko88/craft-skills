@@ -128,6 +128,7 @@ module too: the text that the flows are checked against.
 | docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
 | go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the three tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`, `tests/go_conventions_judge_test.sh`, the batches of the judge (#529); `tests/go_conventions_version_test.sh`, the test of `scripts/go-version.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
 | writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
+| skill-text | `skills/skill-text/` | text only |
 | readme | `skills/readme/` | text only |
 | scenarios | `scenarios/` | `tests/flows_eval.sh`, which runs craft alone on the flows of `scenarios/product/build.md`, in Claude Code or, with `--codex`, in Codex, with its checks in `tests/flows_checks.sh`, its hook `tests/flows_edits.sh`, which records what had changed when each call started, their test `tests/flows_checks_test.sh` and its app in `tests/fixtures/flows/`; `tests/fake_gh.sh`, the fake `gh` of the evals, and its test `tests/fake_gh_test.sh`; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
@@ -144,7 +145,7 @@ a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
 **Direction in text.** `rules.md` names architecture, bug-fix, github, product,
-roadmap, review-loop, typescript-conventions and react-conventions. architecture
+roadmap, review-loop, skill-text, typescript-conventions and react-conventions. architecture
 names debt, github, product, roadmap and react-conventions. debt names
 architecture, github, roadmap and review-loop. review-loop names
 architecture, bug-fix, debt, github, product, typescript-conventions,

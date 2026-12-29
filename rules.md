@@ -86,6 +86,11 @@ Before the first write or edit to a React component or hook, invoke
 `craft:react-conventions` too. A subagent invokes them itself. No pattern to
 copy and no rule to keep the work short skips these calls.
 
+## The text of a skill
+
+Before the first edit of the text of a skill, as a `SKILL.md`, invoke the
+`craft:skill-text` skill. A subagent invokes it itself.
+
 ## GitHub
 
 Anything that touches GitHub, as a commit, a pull request, an issue or a

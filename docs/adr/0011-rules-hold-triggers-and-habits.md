@@ -9,6 +9,7 @@
 - 2026-12-04 #286: Consequences, Good. Was: "`rules.md` has 5,894 characters, under the 6,000 of ADR 0009".
 - 2026-12-27 #639: Decision. Was: "The steps of a procedure whose moment has no skill, as the subagent that counts before a bug fix, stay as one sentence, and so do the steps that a skill already cites in the global prompt, as the subagent that finds the docs that a change makes false."
 - 2026-12-27 #639: Context. Was: "They hold for the rules that stay:".
+- 2026-12-30 #688: Decision. Was: "A new skill is worth it only when the rules and its description together get shorter (#639)."
 
 ## Context
 
@@ -89,7 +90,8 @@ The other labels leave the text:
   `rules.md`: the test and the count of a bug fix went to `craft:bug-fix`.
   The subagent that finds the docs that a change makes false went to the
   first round of `craft:review-loop`. A new skill is worth it only when the
-  rules and its description together get shorter (#639).
+  rules and its description together get shorter (#639), or when the person
+  decides on it, as on `craft:skill-text` and its trigger (#688, PDR 0025).
 - A story or a reason goes into an ADR: this one, for the text of
   2026-11-15.
 - A repeat of a skill is removed, and the trigger sends the agent to read
