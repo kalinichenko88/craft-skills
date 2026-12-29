@@ -248,8 +248,7 @@ check 'worktree.sh --no-issue with DRY_RUN=1 prints its writes and the path' \
     "$plain/.claude/worktrees/fix/csv" "$plain/.git/info/exclude" "$plain/.claude/worktrees/fix/csv")" "$(DRY_RUN=1 start fix/csv)"
 check 'worktree.sh --no-issue with DRY_RUN=1 changes nothing' "$before" "$(state)"
 check 'worktree.sh --no-issue prints the path' "$plain/.claude/worktrees/fix/csv" "$(start fix/csv)"
-check 'worktree.sh --no-issue asks GitHub only for the default branch' \
-  'repo view --json defaultBranchRef --jq .defaultBranchRef.name' "$(sort -u "$tmp/calls")"
+check 'worktree.sh --no-issue calls no gh' '' "$(cat "$tmp/calls")"
 check 'worktree.sh --no-issue starts from the newest commit of origin' 'fix/csv Newer commit' \
   "$(git -C "$plain/.claude/worktrees/fix/csv" log -1 --format='%S %s' fix/csv)"
 check 'the new branch tracks no branch: a bare push cannot go to the default branch' '' \
@@ -264,13 +263,19 @@ case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
 esac
 check 'worktree.sh --no-issue --local takes the branch where it is' \
   "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
-# A worktree whose folder somebody removed by hand is no place to work in.
+# A worktree whose folder somebody removed by hand holds no branch: --local
+# makes a new one, and the stop on the name does not send anyone there. With a
+# part of the folder left, git refuses, and nothing prints its path.
 start fix/gone >/dev/null
 rm -rf "$plain/.claude/worktrees/fix/gone"
-out=$(start fix/gone --local) && fail 'worktree.sh prints the path of a worktree that is gone' "$out"
-check 'worktree.sh names the worktree that is gone' \
-  "fix/gone is checked out in $plain/.claude/worktrees/fix/gone, and that folder is gone. git worktree prune makes git forget it." "$out"
-git -C "$plain" worktree prune
+out=$(start fix/gone) && fail 'worktree.sh takes a local branch whose worktree is gone' "$out"
+case $out in *'checked out in'*) fail 'worktree.sh names a worktree that is gone' "$out" ;; esac
+start fix/gone --local >/dev/null 2>&1
+check 'worktree.sh --local makes a worktree again when its folder is gone' 'fix/gone' \
+  "$(git -C "$plain/.claude/worktrees/fix/gone" branch --show-current)"
+rm "$plain/.claude/worktrees/fix/gone/.git"
+echo rest >"$plain/.claude/worktrees/fix/gone/rest"
+out=$(start fix/gone --local) && fail 'worktree.sh prints the path of half a worktree' "$out"
 # --here, for "a branch only".
 check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
 check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
@@ -278,9 +283,14 @@ check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf 
 # An empty number, as from a variable that is not set, is no call for a change
 # with no issue.
 (cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
-# A repository that gh cannot read, as one with no GitHub remote: no write.
+# An origin with no commit, and one that git cannot read: no write.
 before=$(state)
-out=$(FAKE_FAIL='repo view' start fix/none) && fail 'worktree.sh --no-issue goes on with no default branch' "$out"
+git init -q --bare "$tmp/empty.git"
+git -C "$plain" remote set-url origin "$tmp/empty.git"
+out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an empty origin' "$out"
+check 'worktree.sh --no-issue names an empty origin' 'origin has no commit to start from' "$out"
+git -C "$plain" remote set-url origin "$tmp/nowhere.git"
+out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an origin that git cannot read' "$out"
 check 'worktree.sh --no-issue writes nothing with no default branch' "$before" "$(state)"
 
 echo 'github_worktree_test: ok'

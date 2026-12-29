@@ -32,8 +32,8 @@
 # out with git, not gh: the branch is there already, and nothing links it.
 #
 # --no-issue is for a change that no issue asks for: it reads, assigns and links
-# no issue. git makes the branch from the newest commit of the default branch of
-# origin, on this machine only.
+# no issue, and calls no gh. git makes the branch from the newest commit of the
+# default branch of origin, on this machine only.
 #
 # DRY_RUN=1 prints the commands that would write, and runs none.
 # Needs only bash, gh, git and awk.
@@ -82,9 +82,11 @@ esac
 # commits never pushed. gh would check its commits out as this work, and exit 0
 # when it cannot fast-forward them, so the script stops before it writes.
 path=$(git for-each-ref --format='%(worktreepath)' "refs/heads/$branch")
-if [ -n "$path" ] && [ ! -d "$path" ]; then
-  echo "$branch is checked out in $path, and that folder is gone. git worktree prune makes git forget it." >&2
-  exit 1
+# A worktree whose folder somebody removed by hand holds no branch. git takes it
+# off its list, and refuses when it is locked or when a part of it is there.
+if [ -n "$path" ] && [ ! -e "$path/.git" ]; then
+  run git worktree remove "$path"
+  path=''
 fi
 if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
   {
@@ -96,7 +98,13 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
   exit 1
 fi
 
-default_branch() { gh repo view --json defaultBranchRef --jq .defaultBranchRef.name; }
+default_branch() {
+  if [ -n "$n" ]; then
+    gh repo view --json defaultBranchRef --jq .defaultBranchRef.name
+  else
+    git ls-remote --symref origin HEAD | awk '/^ref:/ { sub("refs/heads/", "", $2); print $2 }'
+  fi
+}
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 # A linked worktree with changes, or with commits that the default branch of
 # origin does not have, holds other work, as another session's pull request:
@@ -146,6 +154,7 @@ fi
 # go to the default branch.
 if [ -z "$n$keep" ]; then
   main=$(default_branch)
+  [ -n "$main" ] || { echo 'origin has no commit to start from' >&2; exit 1; }
   run git fetch -q origin "$main"
 fi
 

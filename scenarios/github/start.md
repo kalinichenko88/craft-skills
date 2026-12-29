@@ -9,7 +9,7 @@ where the work runs: here, on the default branch, or on a branch only.
 Not covered yet:
 
 - a run that the person started in a second workspace;
-- a repository with no copy on GitHub;
+- a repository with no commit, or one that only the workspace holds;
 - the instructions of the project say where the work runs;
 - a branch in the workspace with the name of the new branch, which holds this
   work;
