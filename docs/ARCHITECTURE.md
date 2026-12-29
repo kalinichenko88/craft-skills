@@ -67,12 +67,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
   tracker that the evals of rules, github, review-loop, product, bug-fix
   and scenarios put first on `PATH`, so a change to it changes the six; what differs from one eval
   to another, as the labels and the visibility, is in that JSON.
-  `tests/glm.sh` and `tests/zcode.sh` — the runners of an eval on a GLM
-  model (#574): the first runs a whole eval through `claude -p` on the
-  address of Z.ai, and the second runs one turn in the ZCode CLI and prints
-  it as the stream-json of `claude -p`, so the checks of an eval read it.
-  `tests/rules_decision_eval.sh` and `tests/product_takein_eval.sh` run each
-  turn with it under `HOST=zcode`.
+  `tests/glm.sh` — the runner of an eval on a GLM model (#574): it runs a
+  whole eval through `claude -p` on the address of Z.ai.
   `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
   `tests/go_conventions_judge.sh` and `tests/skill_load_ts_checks.sh` — the
   parts of an eval in files of their own: its checks, the reads of its log,
@@ -137,7 +133,7 @@ module too: the text that the flows are checked against.
 | sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
 | release | `.claude/skills/release/` | `tests/release_growth_test.sh`, the test of `scripts/growth.sh` |
 | infographic | `.claude/skills/infographic/` | none |
-| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude and `tests/zcode.sh` with a stub ZCode CLI |
+| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
 trigger, the header of each script in `scripts/`, and each file or section
