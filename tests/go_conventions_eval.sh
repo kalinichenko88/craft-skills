@@ -31,8 +31,7 @@
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run:
 # for each run a line with its module, whether it loaded the skill before its
-# first write of a .go file, and its cost, a line with the side files that it
-# read before the write of their moment, then the cost of its judge call
+# first write of a .go file, and its cost, then the cost of its judge call
 # when it has one, and each break of a script check; last, for each line, the
 # runs that break it, of the runs with a result.
 # RULES names another inventory. It exits 1 when a run has no module, its
@@ -238,7 +237,6 @@ for log in "$logs"/*.jsonl; do
   name=${run##*/}
   task=${name%-*}
   echo "== $name: module $(module_of "$run.out"), loaded $(loaded "$log"), $(cost "$log")"
-  echo "   reads: $(reads "$log" "$run")"
   [ ! -s "$run.out/judge-call.json" ] || jq -rs '"   judge $\(map(.total_cost_usd) | add)"' "$run.out/judge-call.json" 2>/dev/null || true
   why=$(ended "$log")
   [ -n "$why" ] || [ "$(module_of "$run.out")" != none ] || why="no module"
