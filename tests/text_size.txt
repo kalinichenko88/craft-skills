@@ -29,7 +29,7 @@
 6945 skills/github/scout.md
 12803 skills/github/SKILL.md
 15846 skills/github/take-in.md
-6544 skills/github/tracker.md
+6581 skills/github/tracker.md
 2363 skills/go-conventions/concurrency.md
 2254 skills/go-conventions/http.md
 2270 skills/go-conventions/library.md
