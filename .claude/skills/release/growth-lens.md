@@ -47,8 +47,8 @@ What a place bought, by its kind:
   name what reads each copy, and show that they can read one file.
 - **An eval**, `tests/*_eval.sh`: `CONTRIBUTING.md` says when to run it,
   and no other eval counts the same.
-- **A document:** a file other than itself names it. A design under
-  `docs/craft/specs/` needs no name: PDR 0025 keeps each design.
+- **A document:** a file other than itself names it. A spec under
+  `docs/craft/specs/` needs no name: PDR 0025 keeps each spec.
 - **A clone of code:** `cut` only when no rule of `docs/ARCHITECTURE.md`
   asks for the copy, and all three conditions of *Shared code or a copy* in
   `skills/architecture/SKILL.md` hold.

@@ -8,7 +8,7 @@ the plugin come in part from other projects, each under the MIT licence.
 | `skills/review-loop/security-lens.md` | The list *What is no hole*: the exclusions and the precedents of the security review, in other words | [`anthropics/claude-code-security-review`](https://github.com/anthropics/claude-code-security-review), Copyright (c) 2025 Anthropic |
 | `skills/review-loop/code-lens.md` | The method of reading 2, a check that stands in for another, in its own words | [`EveryInc/compound-engineering-plugin`](https://github.com/EveryInc/compound-engineering-plugin), Copyright (c) 2025 Every |
 | `skills/review-loop/code-lens.md` | The second read when a reading gives no candidate, in its own words | [`bmad-code-org/BMAD-METHOD`](https://github.com/bmad-code-org/BMAD-METHOD), Copyright (c) 2025 BMad Code, LLC |
-| `skills/product/design.md` | The check of a design by a reader who plans its build and cannot ask its author, and the three piles of that reader's questions, in its own words | [`obra/superpowers`](https://github.com/obra/superpowers), `skills/brainstorming/` at 7.0.2, Copyright (c) 2025 Jesse Vincent |
+| `skills/product/spec.md` | The check of a spec by a reader who plans its build and cannot ask its author, and the three piles of that reader's questions, in its own words | [`obra/superpowers`](https://github.com/obra/superpowers), `skills/brainstorming/` at 7.0.2, Copyright (c) 2025 Jesse Vincent |
 
 The plugin holds no text of the review command with levels that Claude Code
 has built in: that text has no open licence. BMad, BMad Method and BMad Core

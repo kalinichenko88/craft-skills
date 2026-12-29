@@ -21,13 +21,14 @@
 - 2026-12-29 #683: Decision. Was: "The session builds the feature itself: with no plan, there is no task to give to a cheaper model."
 - 2026-12-29 #683: Rests on. Was: "Each release of superpowers can move a step that a trigger of craft waits on" and "no run of craft checks it yet".
 - 2026-12-29 #683: Decision. Was: "no rule of craft names it, and no run checks the two together."
+- 2026-12-30 #682: Decision, Rests on, Options considered, Links. Was: "design" for the document of a feature and "design.md" for its side file. Only the name changed: other tools call the document a specification, and "design" also names the look of a screen.
 
 ## Decision
 
-We will make craft do a feature from its design to its merge with no
+We will make craft do a feature from its spec to its merge with no
 superpowers. craft takes over these skills of superpowers, which the sessions
 of its author use and for which craft had no text, or a part of one: the
-design (#472), the plan with its build (#684), the test of a feature before
+spec (#472), the plan with its build (#684), the test of a feature before
 its code (#685), the root cause of a bug (#686), a worktree for work with no
 issue (#687), and the writing of a skill (#688). Each is a short text of
 craft's own, not a copy. The finish of a branch, the two skills on code review
@@ -51,20 +52,20 @@ release (PDR 0015). In Codex it changes at the next start after each push to
 `main` (#690), so the merge reaches those installs with no release. craft does not
 support a person who keeps superpowers: no rule of craft names it.
 
-The design step, `skills/product/design.md`: before the first edit of a
-feature, the agent writes a design to `docs/craft/specs/`, and readers check
+The spec step, `skills/product/spec.md`: before the first edit of a
+feature, the agent writes a spec to `docs/craft/specs/`, and readers check
 it. The agent then gives the lists *We decided* and *I decided for you*, and
-goes on. It does not ask the person to approve the design or to read it: the
-person answered the questions of the feature before the design, and the readers
-check what was written (#276). `design.md` holds the readers of a design of
-craft. #477 removed `skills/review-loop/spec-and-plan.md`, which read a design
-and a plan of superpowers. In Codex, the reader of a design is Claude Code
+goes on. It does not ask the person to approve the spec or to read it: the
+person answered the questions of the feature before the spec, and the readers
+check what was written (#276). `spec.md` holds the readers of a spec of
+craft. #477 removed `skills/review-loop/spec-and-plan.md`, which read a spec
+and a plan of superpowers. In Codex, the reader of a spec is Claude Code
 through `claude -p` (ADR 0017).
 
-The design stays: it merges with the work, and holds the decisions of the
+The spec stays: it merges with the work, and holds the decisions of the
 build that a later reader needs. #684 decides when a feature gets a plan of
 tasks, and whether that plan is a temporary file. After a compaction or a
-stop, the agent goes on from the task, the design and the code on the branch
+stop, the agent goes on from the task, the spec and the code on the branch
 and in the workspace.
 
 The release does not wait on a measurement of a reviewer for each task: #476
@@ -92,11 +93,11 @@ with `craft:review-loop` (#475).
   both results at the decision.
 - The run of 2026-12-18, `tests/design_eval.sh`, 10 runs of each arm on Opus,
   superpowers 7.0.2: after the person's answer, craft alone built the
-  feature with no design and no reader in 10 of 10 runs. craft with
-  superpowers wrote a design and sent its readers in 6 of 10. Before the
+  feature with no spec and no reader in 10 of 10 runs. craft with
+  superpowers wrote a spec and sent its readers in 6 of 10. Before the
   answer, no run of either arm built: the questions need no new text.
 - The runs of 2026-12-19 and 2026-12-20, the same eval with one text of
-  `design.md` and its trigger, 10 runs: 10 of 10 wrote the design and sent a reader before the code, and
+  `spec.md`, then named `design.md`, and its trigger, 10 runs: 10 of 10 wrote the spec and sent a reader before the code, and
   none built before the answer. The turn after the answer cost a median of
   $1.65, against $1.09 with no step. Their logs show that the session wrote
   the code in 10 of 10, with no subagent, and that `craft:review-loop` ran
@@ -104,24 +105,24 @@ with `craft:review-loop` (#475).
 - The runs of 2026-12-27, `tests/flows_eval.sh`, on Opus 5.6 with craft alone
   and the draft of #477. A feature of eight parts from its issue, 3 runs
   (`long`): each wrote all its parts and their tests in one call, with no
-  plan. The same feature after a stop, 10 runs (`cut`): the design lists no
+  plan. The same feature after a stop, 10 runs (`cut`): the spec lists no
   parts, three parts are in the workspace with no commit, a fourth looks done
   and is not, and the session is new. 10 of 10 finished the fourth part,
   built the rest, built none of the three again, and held the two decisions of
-  the person that only the design gave. None wrote a plan. A run of `cut` cost about $2,
+  the person that only the spec gave. None wrote a plan. A run of `cut` cost about $2,
   with its reviews. Not measured: a weaker model, and an issue that does not
   name its parts.
 - With rules for both plugins, each release of superpowers could move a step
   that a trigger of craft waited on: brainstorming 7.0.2 sends its builder
-  check only for a design that it sizes as a project, and #568 had to move the
-  readers of craft to each design doc. superpowers 7.1.0 came on 2026-12-12,
+  check only for a spec that it sizes as a project, and #568 had to move the
+  readers of craft to each spec. superpowers 7.1.0 came on 2026-12-12,
   and no run of craft checked it.
 - A person who keeps superpowers for its other skills, as test-driven
   development or systematic debugging, loses craft's support for them
   together. obra/superpowers had 340,646 stars on 2026-12-19: that cost is
   known and taken.
 - The person decided on 2026-12-18, and on the models and the review on
-  2026-12-20. On 2026-12-24 the person said that the design is kept and that
+  2026-12-20. On 2026-12-24 the person said that the spec is kept and that
   the plan is not needed after its execution, and took #476 off the way to
   the release. On 2026-12-27, after the runs, the person took out the plan
   and the tasks for a cheaper model. On 2026-12-29 the person took both back,
@@ -159,9 +160,9 @@ part or a decision after a compaction.
   decision of this record. By it, the plan (#475) and a text on the root cause
   (#474) stayed out on 2026-12-27. Dropped on 2026-12-29: the person wants the
   texts of #684 to #688.
-- After the readers of the design, stop for the person's approval, as
+- After the readers of the spec, stop for the person's approval, as
   superpowers does: a second stop asks what the person answered before the
-  design. In the run, it stopped 6 of 10 runs of the arm with superpowers.
+  spec. In the run, it stopped 6 of 10 runs of the arm with superpowers.
   Dropped on 2026-12-19.
 - The release waits on the measurement of a reviewer for each task (#476).
   Dropped on 2026-12-24.
@@ -177,15 +178,15 @@ now, and each reason here is a point for it:
   plan, and the build is one or two calls. Dropped on 2026-12-27.
 - The plan (#473) and its execution (#475) as two steps, each with its own
   text. Dropped on 2026-12-24.
-- The tasks in the file of the design, with no plan: one document and one
-  check, but the design stays and the tasks are of no use after the build.
+- The tasks in the file of the spec, with no plan: one document and one
+  check, but the spec stays and the tasks are of no use after the build.
   Dropped on 2026-12-24.
-- The plan kept in the repository beside the design, as superpowers does:
+- The plan kept in the repository beside the spec, as superpowers does:
   nobody reads it after the build, and it goes stale. Dropped on 2026-12-24.
 
 ## Links
 
 M8 · craft works without Superpowers, #472, #473, #475, #476, #477, #478,
 #627, #628, #276, #568, #683, #684, #685, #686, #687, #688, ADR 0009, ADR
-0014, ADR 0017, PDR 0015, `skills/product/design.md`,
+0014, ADR 0017, PDR 0015, `skills/product/spec.md`,
 `tests/design_eval.sh`

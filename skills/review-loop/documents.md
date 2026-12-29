@@ -45,7 +45,7 @@ A change to documents only, as *The level* says, gets one round:
    commit, except as `architecture-and-tests.md` says, and no last pass
    follows.
 2. **One read by Codex**, when the branch changes the text of a skill or a
-   prompt, or a spec: the design of a feature, as
+   prompt, or the spec of a feature, as
    `docs/craft/specs/*.md`. In Claude Code, run it once, when the rounds
    end, so Codex reads their fixes in place: after round 1
    and its fix commit, when there is one. When the person asked for more

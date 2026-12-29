@@ -6,7 +6,7 @@
 # commit that takes the last name of a document away; a subject with no
 # type; and a refactor that removes lines and moves a test into a skill. The
 # tree holds equal files of 200 bytes and of 201, a document that only its
-# own text names, two times, a design that no file names, a binary file, and
+# own text names, two times, a spec that no file names, a binary file, and
 # paths with a colon, in a folder and in a file name, and with a non-ASCII
 # name. The script runs from a folder below the root, with a changed and an
 # untracked file in the working tree, which it must not read, and with a
@@ -54,7 +54,7 @@ git -C "$repo" config tag.gpgSign false
 cd "$repo"
 
 mkdir -p skills/a/scripts hooks tests/fixtures/a docs/plans docs/craft/specs
-seq 2 >docs/craft/specs/2026-01-01-a-design.md
+seq 2 >docs/craft/specs/2026-01-01-topic.md
 seq 3 >rules.md
 seq 4 >skills/a/SKILL.md
 seq 2 >skills/a/README.md
@@ -151,7 +151,7 @@ after v1: 1 in tests/fixtures/a/
      603 extra bytes, 4 equal files: tests/fixtures/a/four.json tests/fixtures/a/one.json tests/fixtures/a/three.json and 1 more
      201 extra bytes, 2 equal files: tests/fixtures/a/lone.json tests/fixtures/b/x/twin.json
      201 extra bytes, 2 equal files: tests/fixtures/b/x/copy.json tests/fixtures/b/y/copy.json' "$(part 'copies')"
-check 'the documents with no name: one lost its name, one is new, one names itself, a name with a colon is found, and a design is kept' \
+check 'the documents with no name: one lost its name, one is new, one names itself, a name with a colon is found, and a spec is kept' \
   'files 4, bytes 45; files that became one after v1: 2
 after v1: docs/kept.md
 after v1: docs/new-plan.md

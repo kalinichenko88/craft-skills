@@ -7,7 +7,7 @@
 #   - the text of each skill that changed, in bytes, with the new skills apart;
 #   - copies: tracked files with the same content, above 200 bytes;
 #   - documents with no name: files under docs/ whose file name no other
-#     tracked file holds, but the designs of docs/craft/specs/, which PDR
+#     tracked file holds, but the specs of docs/craft/specs/, which PDR
 #     0025 keeps.
 # The last two read the whole tree, and say which files came after the ref:
 # those that are so at HEAD and were not so at the ref, and of the copies
@@ -23,8 +23,8 @@
 # README.md; scripts is the rest of skills/ and hooks/; tests and fixtures
 # split tests/; docs is docs/, each other README.md and the .md files at the
 # root; other is the rest. A subject with no type of craft:github counts as
-# other, and a binary file counts in no line. The design is
-# docs/craft/specs/2026-12-28-release-growth-report-design.md.
+# other, and a binary file counts in no line. The spec is
+# docs/craft/specs/2026-12-28-release-growth-report.md.
 #
 # Needs bash, git and awk.
 

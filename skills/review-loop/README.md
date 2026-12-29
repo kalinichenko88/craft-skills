@@ -56,7 +56,7 @@ and the files beside it.
 - **One round for documents.** A change to documents only gets one round of
   the review subagent, and no round reads its fixes. In Claude Code, Codex
   then reads the whole branch once, with the fixes in place, when the branch
-  changes the text of a skill or a prompt, or the design of a feature. No last
+  changes the text of a skill or a prompt, or the spec of a feature. No last
   pass runs, and no security review, unless you ask for them. *What was
   measured* gives the reason.
 - **Other readers, once each.** Codex, as a second model in Claude Code; a
