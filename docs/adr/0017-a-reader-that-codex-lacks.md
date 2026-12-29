@@ -1,4 +1,4 @@
-# 0017 In Codex, the reader of a design is Claude Code through `claude -p`, or a model of the setup that costs more
+# 0017 In Codex, the reader of a spec is Claude Code through `claude -p`, or a model of the setup that costs more
 
 - Status: accepted
 - Date: 2026-12-20
@@ -9,16 +9,17 @@
 - 2026-12-29 #646: Confirmation. Was: "Review only, until a run in Codex reads the output of the hooks there (#477)".
 - 2026-12-29 #620: Decision. Was: "We will send, in Codex, one reader of a design of `design.md`: `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with the prompt file on its input, through `time-limit.sh 1200`."
 - 2026-12-29 #620: Confirmation. Was: "On 2026-12-29 the reader answered in three of four runs (#646)."
+- 2026-12-30 #682: Title, Context, Options considered, Decision, Consequences. Was: "design" for the document and "design.md" for its side file. Only the name changed.
 
 ## Context
 
-The design step of `skills/product/design.md` (#472) sends readers that did
-not write the design and do not see the conversation. In Claude Code they
+The spec step of `skills/product/spec.md` (#472) sends readers that did
+not write the spec and do not see the conversation. In Claude Code they
 are a Fable subagent and Codex. Codex has no subagent with a model, so
 *Three hosts* in `docs/ARCHITECTURE.md` had Codex do each such step itself.
-For this step, that is the same model that wrote the design. On 2026-12-18
+For this step, that is the same model that wrote the spec. On 2026-12-18
 the person decided that in Codex a reader from another harness at hand reads
-the design, as Claude Code through `claude -p`, or a more expensive model of
+the spec, as Claude Code through `claude -p`, or a more expensive model of
 the setup that runs.
 
 ## Options considered
@@ -33,15 +34,15 @@ the setup that runs.
 - The same call with only the hooks off, by `disableAllHooks`: the command of
   `apiKeyHelper` in the settings of a test repository still ran. Dropped on
   2026-12-29.
-- The session reads the design itself, as Codex does each other step that
-  needs a subagent: the model that wrote the design reads it.
+- The session reads the spec itself, as Codex does each other step that
+  needs a subagent: the model that wrote the spec reads it.
 - `codex exec` with a model that costs more, and no `claude -p`: no reader
   from another vendor.
-- No reader in Codex: the design goes to the build unread.
+- No reader in Codex: the spec goes to the build unread.
 
 ## Decision
 
-We will send, in Codex, one reader of a design of `design.md`:
+We will send, in Codex, one reader of a spec of `spec.md`:
 `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config
 --setting-sources user`, with the prompt file on its input, through
 `time-limit.sh 1200`. The last flag keeps out the settings of the project:
@@ -49,13 +50,13 @@ We will send, in Codex, one reader of a design of `design.md`:
 would run a command on the person's machine. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
 more than the session's; when that fails too, or the setup has no such
-model, the session reads the design itself. Each other step that Codex
+model, the session reads the spec itself. Each other step that Codex
 cannot do as Claude Code does, Codex still does itself, unless an ADR names
 it.
 
 ## Consequences
 
-Good: in Codex too, a model that did not write the design reads it, and with
+Good: in Codex too, a model that did not write the spec reads it, and with
 Claude Code, one from another vendor.
 
 Bad: with no settings of the project, the reader does not follow its
@@ -65,7 +66,7 @@ a file that they forbid, it uses the person's own login, and it can ask what
 a Codex session. The sandbox of Codex can fail the call, as one with no network,
 and then the fallbacks run. In both runs of the
 case `long` of 2026-12-29, the session wrote code while the reader still
-read the design, and in one of them its message ended before the answer.
+read the spec, and in one of them its message ended before the answer.
 
 ## Invariants
 

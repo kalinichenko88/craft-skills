@@ -61,7 +61,7 @@ covers the part.
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
-| `skills/product/design.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone` |
+| `skills/product/spec.md`, its trigger in `skills/product/SKILL.md`, or the questions at the start of a feature, with craft alone (#472) | `tests/design_eval.sh 10 alone` |
 | `skills/product/reader.md`, or *The panel* or *The merge* of `skills/product/SKILL.md` | `tests/product_constraint_eval.sh 10` and `CASE=panel tests/product_constraint_eval.sh 10` |
 | *Worth before work* in `rules.md`, or the description of `craft:architecture` | `tests/rules_fork_eval.sh 10` and `PONYTAIL=off tests/rules_fork_eval.sh 10` |
 | `skills/github/citations.md`, or *Finishing* in `skills/github/merge.md` | `tests/github_scout_eval.sh` |
@@ -72,7 +72,7 @@ covers the part.
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
 | `skills/github/take-in.md` | `tests/scenarios_text_eval.sh --changed` |
-| `skills/product/design.md`, or a step of a feature, a small change or a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex` |
+| `skills/product/spec.md`, or a step of a feature, a small change or a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex` |
 | A file of `scenarios/` | `scenarios/check.md`, below |
 
 A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured

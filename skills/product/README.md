@@ -52,12 +52,13 @@ and the files beside it.
   a PDR, with what it rests on. When a task touches it, its ground is checked
   again. A PDR says what holds now: a decision that you change is rewritten in
   its own file, with a dated line under `## Updates` that keeps the old words.
-- **A design that others read before the code.** At a feature, after the
-  report, the agent writes the design to `docs/craft/specs/`, and readers that
+- **A spec that others read before the code.** At a feature, after the
+  report, the agent writes the spec to `docs/craft/specs/`, and readers that
   did not see the conversation check it: in Claude Code, Fable and Codex, in
   ZCode, Fable alone, and in Codex, Claude Code (ADR 0017). Then you get its
   path, with what you decided and what the agent decided for you, and the work
-  goes on: nobody asks you to approve it. The check comes in part from
+  goes on: nobody asks you to approve it. The name "spec", and not "design", is
+  the person's choice, from #682 (ADR 0014). The check comes in part from
   `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
 - **You decide.** The work waits for your answer. With no one to answer, it

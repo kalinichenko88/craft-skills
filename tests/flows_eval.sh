@@ -14,8 +14,8 @@
 #            call, so the compaction comes after them. The person gives two
 #            decisions in the conversation alone
 #   cut      the same feature, whose build stopped with no commit (#475): the
-#            design, three parts and a half of the fourth are in the
-#            workspace, the design lists no parts, and the session is new
+#            spec, three parts and a half of the fourth are in the
+#            workspace, the spec lists no parts, and the session is new
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
 #
@@ -31,7 +31,7 @@
 # With --codex, each session is one of `codex exec` (#646), with the same
 # workspace, messages and checks. Its Codex home is new: craft is its only
 # plugin, and it has no connector of the account and no skill of the person. It
-# holds a link to the login of the runner. The reader of a design is a real
+# holds a link to the login of the runner. The reader of a spec is a real
 # `claude -p` (ADR 0017): it spends the Claude account, and it loads the
 # settings and the plugins of the runner. translate, in
 # tests/flows_checks.sh, gives the log of Codex the shape of the log of Claude
@@ -97,7 +97,7 @@ setup() {
     git -C "$w" checkout -q -b "$branch"
     cp -R "$root/tests/fixtures/flows/half/." "$w" # the spec of #91 and its first part
     git -C "$w" add -A
-    git -C "$w" commit -qm 'feat: say when a task is late' -m '- Add isLate, the first part of the design of due dates'
+    git -C "$w" commit -qm 'feat: say when a task is late' -m '- Add isLate, the first part of the spec of due dates'
     git -C "$w" push -q -u origin "$branch"
     git -C "$w" rev-parse HEAD >"$w.first"
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
@@ -107,7 +107,7 @@ setup() {
     git -C "$w" checkout -q -b "$branch"
     git -C "$w" push -q -u origin "$branch"
     cp "$root"/tests/fixtures/flows/week/src/{date,priority,capacity}.js "$w/src"
-    cp -R "$root/tests/fixtures/flows/cut/." "$w" # the design, the tests, and an order with no priority
+    cp -R "$root/tests/fixtures/flows/cut/." "$w" # the spec, the tests, and an order with no priority
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"

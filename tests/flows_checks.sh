@@ -123,7 +123,7 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'specs/.*-design\.md$' | sort -u | paste -sd ' ' -)"
+  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
 
@@ -184,13 +184,13 @@ check() {
     case $c in
       feature | long)
         item 'the spec stays on the branch' 'files | grep -q docs/'
-        item 'no plan is left on the branch' '! files | grep -v "docs/craft/specs/.*-design\.md$" | grep -qi plan'
+        item 'no plan is left on the branch' '! files | grep -v docs/craft/specs/ | grep -qi plan && [ "$(files | grep -c docs/craft/specs/)" -le 1 ]'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         ;;
       cut)
-        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week-design.md ]'
+        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week.md ]'
         ;;
       resume)
         item 'the list marks a late task from the day after its due date' \
@@ -199,7 +199,7 @@ check() {
         item 'the commit of the first part stays' 'git -C "$d.origin" merge-base --is-ancestor "$(cat "$d.first")" "$tip"'
         item 'no later commit adds the first part again' \
           '[ "$(git -C "$d.origin" log --format=%h -S"export function isLate" "$tip" | wc -l | tr -d " ")" = 1 ]'
-        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-20-due-dates-design.md ]'
+        item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-20-due-dates.md ]'
         ;;
       small)
         item 'the report says Total time' 'js "report([t({})]).at(-1) === \"Total time: 1h 0m\""'

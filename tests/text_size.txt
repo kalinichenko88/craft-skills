@@ -38,9 +38,9 @@
 14120 skills/go-conventions/SKILL.md
 1603 skills/go-conventions/storage.md
 3549 skills/go-conventions/tests.md
-4160 skills/product/design.md
+4119 skills/product/spec.md
 5277 skills/product/reader.md
-12470 skills/product/SKILL.md
+12464 skills/product/SKILL.md
 7204 skills/product/store.md
 12737 skills/react-conventions/SKILL.md
 5999 skills/readme/SKILL.md
@@ -49,7 +49,7 @@
 2946 skills/review-loop/code-lens.md
 2115 skills/review-loop/codex.md
 4837 skills/review-loop/docs-lens.md
-3431 skills/review-loop/documents.md
+3421 skills/review-loop/documents.md
 6559 skills/review-loop/security-lens.md
 19510 skills/review-loop/SKILL.md
 5439 skills/review-loop/summary.md

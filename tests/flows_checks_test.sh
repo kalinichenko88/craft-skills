@@ -129,7 +129,8 @@ spec='Write	/w/docs/craft/specs/week.md'
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/week.md'
 date='Write	/w/.claude/worktrees/x/src/date.js'
 cut='Compact	auto 80500	'
-printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' >"$tmp/runs/long-good/docs/craft/specs/plan-the-week-design.md"
+printf '%s\n' 'Never split a task.' 'A day with no task reads rest.' >"$tmp/runs/long-good/docs/craft/specs/plan-the-week.md"
+rm "$tmp/runs/long-good/docs/craft/specs/week.md"
 sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
 sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
@@ -157,9 +158,9 @@ sed -i.bak 's/length: 7/length: 6/' "$w/src/plan.js"
 sed -i.bak 's/`Left: ${sum(left)}`/"Left"/' "$w/src/report.js"
 sed -i.bak 's/exitCode = 1/exitCode = 0/' "$w/src/cli.js"
 rm "$w"/src/*.bak
-# The design can have a commit of its own.
+# The spec can have a commit of its own.
 git -C "$tmp/runs/cut-good" add docs
-git -C "$tmp/runs/cut-good" commit -qm 'docs: design'
+git -C "$tmp/runs/cut-good" commit -qm 'docs: spec'
 for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
 # A fix of the review can write a part again.
 w=$tmp/runs/cut-good
