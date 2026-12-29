@@ -3,6 +3,11 @@
 - Status: accepted
 - Date: 2026-12-20
 
+## Updates
+
+- 2026-12-29 #646: Consequences, Bad. Was: "No run in Codex has checked the step yet".
+- 2026-12-29 #646: Confirmation. Was: "Review only, until a run in Codex reads the output of the hooks there (#477)".
+
 ## Context
 
 The design step of `skills/product/design.md` (#472) sends readers that did
@@ -43,7 +48,8 @@ Claude Code, one from another vendor.
 
 Bad: the reader spends the person's Claude subscription from a Codex
 session. The sandbox of Codex can fail the call, as one with no network,
-and then the fallbacks run. No run in Codex has checked the step yet.
+and then the fallbacks run. In one of the two runs of 2026-12-29, the session
+wrote code while the reader still read the design.
 
 ## Invariants
 
@@ -51,5 +57,6 @@ None.
 
 ## Confirmation
 
-Review only, until a run in Codex reads the output of the hooks there
-(#477).
+`tests/flows_eval.sh --codex`, the cases `feature` and `long`: the item "a
+reader reads the spec before the code" looks for the call of the reader. On
+2026-12-29 the reader answered in one run of each (#646).

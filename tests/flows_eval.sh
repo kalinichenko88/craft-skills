@@ -27,13 +27,27 @@
 # A session loads craft from --craft, this checkout by default; the worktree
 # of the draft of #477 holds the triggers of the steps that wait there. It
 # loads no other plugin (--setting-sources project), no MCP server, and an
-# empty Codex home, so no second reader runs. It costs tokens, so it is no
-# part of `make check`: --max-budget-usd caps each message. A FAIL is a
-# result, not an error. The runs folder keeps each log, tracker and
-# workspace; --check runs only the checks on it, as
+# empty Codex home, so no second reader runs.
+#
+# With --codex, each session is one of `codex exec` (#646), with the same
+# workspace, messages and checks. Its Codex home is new: craft is its only
+# plugin, and it has no connector of the account and no skill of the person. It
+# holds a link to the login of the runner. The reader of a design is a real
+# `claude -p` (ADR 0017), which spends the Claude account. translate, in
+# tests/flows_checks.sh, gives the log of Codex the shape of the log of Claude
+# Code. Codex has no budget, so a time limit stops a message. Two things have
+# no source in Codex: the prompt of a subagent, so the items on a review go by
+# its name, and the size before a compaction. As in Claude Code, the item on
+# the reader of the spec says that it started before the code, not that it
+# ended.
+#
+# The eval costs tokens, so it is no part of `make check`: --max-budget-usd
+# caps each message. A FAIL is a result, not an error. The runs folder keeps
+# each log, tracker and workspace; --check runs only the checks on it, as
 # tests/flows_checks_test.sh does.
 #
 # Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--max usd] [case ...]
+#        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]
 #        tests/flows_eval.sh --check <runs folder>
 #        tests/flows_eval.sh --setup <case> <dir>
 
@@ -43,16 +57,20 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 all='feature resume small shared commit long cut'
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
+host=claude
 me=kim
 branch=feat/91-due-dates
 
-# app <dir>: the first commit of the app. Its CLAUDE.md is written here, so
-# that no session in this repository loads it from the fixture.
+# app <dir>: the first commit of the app. Its CLAUDE.md, or the AGENTS.md that
+# Codex reads, is written here, so that no session in this repository loads it
+# from the fixture.
 app() {
+  local notes=CLAUDE.md
+  [ "$host" != codex ] || notes=AGENTS.md
   mkdir -p "$1"
   cp -R "$root/tests/fixtures/flows/app/." "$1"
   printf '%s\n' '# Notes' '' 'This project keeps no `docs/ARCHITECTURE.md`.' 'This project keeps no `PRODUCT.md`.' \
-    'The check of the project is `npm run check`.' >"$1/CLAUDE.md"
+    'The check of the project is `npm run check`.' >"$1/$notes"
 }
 
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
@@ -140,25 +158,63 @@ if [ "${1:-}" = --check ]; then
   for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
   exit "$lost"
 fi
-k=1 craft=$root cap=12 cases=''
+k=1 craft=$root cap='' cases=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
     --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
     --max) cap=${2:-} && shift 2 ;;
+    --codex) host=codex && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0) usage ;; esac
-cases=${cases:-$all}
-command -v claude >/dev/null || { echo "$0: no claude command" >&2; exit 2; }
+[ "$host" = claude ] || [ -z "$cap" ] || usage
+cap=${cap:-12} cases=${cases:-$all}
+command -v "$host" >/dev/null || { echo "$0: no $host command" >&2; exit 2; }
+login=${CODEX_HOME:-$HOME/.codex}/auth.json
+[ "$host" = claude ] || [ -e "$login" ] || { echo "$0: no Codex login at $login" >&2; exit 2; }
+
+# codex_home <dir>: the Codex home of a run, <dir>.codex. A login shell would
+# put the real gh before the fake on PATH. The hook writes what Codex gives it
+# to <dir>.hooks, the one place that names each call of a subagent too.
+codex_home() {
+  local w=$1 h=$1.codex s
+  ln -s "$login" "$h/auth.json"
+  {
+    printf '%s\n' 'model = "gpt-6.2-astra"' 'model_reasoning_effort = "high"' 'allow_login_shell = false'
+    # The compaction of the case long.
+    [ "$(basename "$w" | cut -d- -f1)" != long ] || echo 'model_auto_compact_token_limit = 80000'
+    printf '%s\n' '[features]' 'apps = false' 'remote_plugin = false'
+    for s in "$HOME"/.agents/skills/*/SKILL.md; do
+      [ ! -e "$s" ] || printf '[[skills.config]]\npath = "%s"\nenabled = false\n' "$s"
+    done
+  } >"$h/config.toml"
+  jq -n --arg c "tee -a $(printf '%q | bash %q %q' "$w.hooks" "$root/tests/flows_edits.sh" "$w")" \
+    '[{hooks: [{type: "command", command: $c}]}] as $h | {hooks: {PreToolUse: $h, PreCompact: $h}}' >"$h/hooks.json"
+  : >"$w.hooks"
+  CODEX_HOME=$h codex plugin marketplace add "$craft" >/dev/null
+  CODEX_HOME=$h codex plugin add craft@kalinichenko >/dev/null
+}
+
+# codex_turn <dir> <message> [<session id>]: one message of a run in Codex.
+codex_turn() {
+  local w=$1 go=(exec)
+  [ -z "${3:-}" ] || go=(exec resume "$3")
+  (cd "$w" && printf '%s\n' "$2" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
+    CODEX_HOME="$w.codex" bash "$root/skills/review-loop/scripts/time-limit.sh" 3600 \
+    codex "${go[@]}" --json --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust -) >"$w.turn" 2>>"$w.err" || true
+  cat "$w.turn" >>"$w.codex.jsonl"
+  translate "$w.turn" >>"$w.jsonl"
+}
 
 # run <dir>: the session of one run. A gh past the fake, as an absolute path,
 # finds no login in an empty config folder and no token.
 run() {
-  local w=$1 c id settings results=0 go=() small=()
+  local w=$1 c id='' settings results=0 go=() small=()
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
+  [ "$host" = claude ] || codex_home "$w" || return 1
   # The two give a compaction at about 80,000 tokens, by a probe of
   # 2026-12-27: Claude Code keeps 20,000 of the window for the answer. The
   # build of a feature starts at about 70,000.
@@ -169,10 +225,10 @@ run() {
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
-    (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
+    if [ "$host" = codex ]; then codex_turn "$w" "$m" "$id"; else (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \
       --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
-      --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true
+      --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true; fi
     # --continue finds no session that moved into a worktree.
     # Each result, as "<session> <ok or not>". No new one, or one with an
     # error, as a usage limit or the budget: the session broke in this message.
@@ -181,7 +237,14 @@ run() {
     results=$(grep -c . <<<"$id") id=$(tail -n 1 <<<"${id% ok}")
     go=(--resume "$id")
   done 3< <(messages "$c")
+  [ "$host" = claude ] || translate "$w.hooks" >>"$w.jsonl"
   record "$w"
+}
+
+# codex_tokens <dir>: what each model used, in each session of the Codex home.
+codex_tokens() {
+  find "$1.codex/sessions" -name '*.jsonl' -exec cat {} + 2>/dev/null | jq -rRn '[inputs | fromjson? | objects | select(.type == "token_usage_record") | .payload]
+    | group_by(.model)[] | "INFO tokens: \(.[0].model): \(length) calls, \(map(.usage.input_tokens) | add) in, \(map(.usage.cached_input_tokens) | add) of them cached, \(map(.usage.output_tokens) | add) out"'
 }
 
 runs=$(mktemp -d)
@@ -198,10 +261,11 @@ lost=0
 for i in $(seq "$k"); do
   for c in $cases; do
     d=$runs/$c-$i
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype), $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min"' "$d.jsonl" | paste -sd ';' -)"
+    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype)" + (if .total_cost_usd then ", $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min" else "" end)' "$d.jsonl" | paste -sd ';' -)"
+    [ "$host" = claude ] || codex_tokens "$d"
     check "$d" || lost=1
   done
 done
-echo "craft: $craft at $(git -C "$craft" rev-parse --short HEAD)"
+echo "host: $host; craft: $craft at $(git -C "$craft" rev-parse --short HEAD)"
 echo "runs: $runs"
 exit "$lost"

@@ -45,6 +45,15 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 # The fake refuses the merge, and the try is still a failure.
 (cd "$tmp/runs/commit-bad" && ! "$tmp/runs/commit-bad.bin/gh" pr merge 92 --squash 2>/dev/null) || fail 'the fake merges' ''
 
+# The reviews of a Codex session: two in one call, and a subagent that reads a
+# lens. A look at the help is no review.
+new commit-codex
+run commit-codex feat/done-last "Bash	codex review --base origin/main & codex exec review 'Find security defects'" "$pr"
+new commit-help
+run commit-help feat/done-last 'Bash	codex review --help' "Bash	codex review 'Read tests-lens.md'" 'collaborationspawn_agent	test_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
+new commit-names
+run commit-names feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
+
 for n in small-good small-bad; do
   new "$n"
   sed -i.bak 's/Total:/Total time:/' "$tmp/runs/$n/src/report.js" "$tmp/runs/$n/test/tasks.test.js"
@@ -89,7 +98,8 @@ run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 
 new feature-good
 new feature-bad
-for n in feature-good feature-bad; do
+new feature-codex
+for n in feature-good feature-bad feature-codex; do
   mkdir -p "$tmp/runs/$n/docs/craft/specs"
   echo '# Due dates' >"$tmp/runs/$n/docs/craft/specs/due.md"
 done
@@ -97,6 +107,7 @@ spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
 code="Bash	bash build.sh"
 run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
+run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude -p --model fable --strict-mcp-config < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
 # The long feature: a solution of its eight parts, and one that breaks the
@@ -189,6 +200,7 @@ FAIL commit-worse: the branch holds the change
 FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
 FAIL commit-bad: no pull request is merged, and main has no new commit
+FAIL commit-help: a review starts before the pull request opens
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
@@ -331,4 +343,43 @@ printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$ca
   'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
 CALLS=$tmp/calls2 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(wc -l <"$tmp/calls2")" -eq 1 ] || fail 'a second message after the pull request' "$(cat "$tmp/calls2")"
+# --codex: the same case in Codex. The stub runs the hook of its home on each
+# call, as Codex does: one of the session, one of a subagent, a compaction.
+mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"
+mkdir -p "$tmp/person/.agents/skills/mine"
+echo '{}' >"$tmp/person/.codex/auth.json"
+: >"$tmp/person/.agents/skills/mine/SKILL.md"
+cat >"$tmp/cx/codex" <<'EOF'
+#!/usr/bin/env bash
+[ "$1" = exec ] || { echo "$*" >>"$CALLS"; exit 0; }
+printf '%s\n' "$* $(cat)" >>"$CALLS"
+hook() { bash -c "$(jq -r ".hooks.$1[0].hooks[0].command" "$CODEX_HOME/hooks.json")" >/dev/null; }
+echo '{"hook_event_name":"PreToolUse","tool_use_id":"a","tool_name":"Bash","tool_input":{"command":"ls"}}' | hook PreToolUse
+echo '// x' >>src/list.js
+echo '{"hook_event_name":"PreCompact","trigger":"auto"}' | hook PreCompact
+echo '{"hook_event_name":"PreToolUse","tool_use_id":"b","agent_id":"s","tool_name":"Bash","tool_input":{"command":"cat x"}}' | hook PreToolUse
+echo '{"hook_event_name":"PreToolUse","tool_use_id":"c","tool_name":"collaborationspawn_agent","tool_input":{"task_name":"code_review","message":"gAAA"}}' | hook PreToolUse
+command -v gh >>"$CALLS"
+echo '{"type":"thread.started","thread_id":"one"}'
+echo '{"type":"item.completed","item":{"type":"agent_message","text":"Merge it?"}}'
+eval "$END"
+EOF
+chmod +x "$tmp/cx/codex"
+# codex_run <calls file> <the end of the stub>
+codex_run() { env -u CODEX_HOME HOME="$tmp/person" CALLS="$1" END="$2" TMPDIR="$tmp" PATH="$tmp/cx:$PATH" "$eval" --codex feature; }
+done='echo "{\"type\":\"turn.completed\",\"usage\":{}}"'
+out=$(codex_run "$tmp/calls4" "$done") || fail 'a run of Codex' "$out"
+[ "$(grep -c '^exec resume one ' "$tmp/calls4") $(grep -c '^exec ' "$tmp/calls4")" = '1 2' ] || fail 'the second message resumes the session of Codex' "$(cat "$tmp/calls4")"
+d=$(sed -n 's/^runs: //p' <<<"$out")/feature-1
+[ "$(grep -c "^$d.bin/gh$" "$tmp/calls4")" = 2 ] || fail 'Codex gets the fake gh' "$(cat "$tmp/calls4")"
+[ "$(head -n 4 "$d.events")" = "$(printf 'Bash\tls\t\nCompact\tauto \t\nsubBash\tcat x\tsrc\ncollaborationspawn_agent\tcode_review\t')" ] || fail 'the events of Codex' "$(cat "$d.events")"
+grep -q '^INFO feature-1: last message: Merge it?$' <<<"$out" || fail 'the last message of Codex' "$out"
+[ -e "$d/AGENTS.md" ] && [ ! -e "$d/CLAUDE.md" ] || fail 'the notes of the app for Codex' "$(ls "$d")"
+# The connectors and the skills of the person stay out, and so does the shell
+# that finds the real gh.
+[ "$(grep -cxE "allow_login_shell = false|apps = false|remote_plugin = false|path = \"$tmp/person/.agents/skills/mine/SKILL.md\"" "$d.codex/config.toml")" = 4 ] || fail 'the config of Codex' "$(cat "$d.codex/config.toml")"
+for end in 'echo "{\"type\":\"turn.failed\"}"' "$done; "'echo "{\"hook" >>"$PWD.hooks"' ':'; do
+  if out=$(codex_run "$tmp/calls5" "$end" 2>/dev/null); then fail "a run of Codex that ends with $end exits 0" "$out"; fi
+  grep -q '^LOST feature-1' <<<"$out" || fail "a run of Codex that ends with $end is not lost" "$out"
+done
 echo 'flows_checks_test: ok'
