@@ -326,7 +326,8 @@ grep -qxF "golangci-lint service-1 $logs/service-1.tmp run --config $logs/servic
 # list.json and the judge read it, unless the lint runs with --fix=false.
 [ "$(awk '$1 == "golangci-lint" && $4 == "run" { n++; if (!/ --fix=false /) bad++ } END { print n + 0, bad + 0 }' <<<"$log")" = '3 0' ] ||
   fail 'the live arm ran another number of lints than 3, or a lint without --fix=false' "$log"
-[ -z "$(find "$logs" -name '*.tmp')" ] || fail 'the eval left a .tmp folder in its logs folder' "$(find "$logs" -name '*.tmp')"
+left=$(find "$logs" -name '*.tmp' -o -name positive -o -name negative)
+[ -z "$left" ] || fail 'the eval left a .tmp folder or a built sample in its logs folder' "$left"
 rm -rf "$logs"
 [ ! -s "$stub/start-service-1" ] || fail 'a session of service started in a folder with files' "$(cat "$stub/start-service-1")"
 

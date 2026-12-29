@@ -107,9 +107,10 @@ build() {
 }
 
 # sample <name> <sample> <kept> <ids>: the judge on a sample, built in
-# <logs>/<name>/, its reply in <logs>/<name>.out/. Prints how many ids of the
-# list <ids> get the verdict kept <kept>, then each id that does not, with its
-# verdict. Exits 1 when an id does not, or the reply holds no verdicts list,
+# <logs>/<name>/, its reply in <logs>/<name>.out/. It removes the tree after
+# the judge, as a session of the task runs in the folder beside it. Prints how
+# many ids of the list <ids> get the verdict kept <kept>, then each id that
+# does not, with its verdict. Exits 1 when an id does not, or the reply holds no verdicts list,
 # and 2, before the call, when the sample or its ids are missing, or the
 # sample does not build.
 sample() {
@@ -117,6 +118,7 @@ sample() {
   [ -d "$2" ] && [ -n "$4" ] || { echo "$0: no $1 sample $2, or no id for it" >&2; exit 2; }
   build "$2" "$logs/$1" || { echo "$0: the $1 sample $2 does not build" >&2; exit 2; }
   judge "$logs/$1" "$logs/$1.out"
+  rm -rf "${logs:?}/$1"
   found=$(verdicts "$logs/$1.out") || { echo "== judge on the $1 sample: judge.json holds no verdicts list"; return 1; }
   IDS=$4 awk -v name="$1" -v want="$3" '{ got[$1] = $2 }
     END {
