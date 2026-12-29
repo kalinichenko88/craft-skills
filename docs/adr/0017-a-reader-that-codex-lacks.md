@@ -7,7 +7,8 @@
 
 - 2026-12-29 #646: Consequences, Bad. Was: "No run in Codex has checked the step yet".
 - 2026-12-29 #646: Confirmation. Was: "Review only, until a run in Codex reads the output of the hooks there (#477)".
-- 2026-12-29 #477: Decision. Was: "`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`".
+- 2026-12-29 #620: Decision. Was: "We will send, in Codex, one reader of a design of `design.md`: `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with the prompt file on its input, through `time-limit.sh 1200`."
+- 2026-12-29 #620: Confirmation. Was: "On 2026-12-29 the reader answered in three of four runs (#646)."
 
 ## Context
 
@@ -22,9 +23,16 @@ the setup that runs.
 
 ## Options considered
 
-- `claude -p` with Fable, read-only tools and no MCP server, then
-  `codex exec` with a model that costs more, then the session itself:
-  chosen, by the person's decision.
+- `claude -p` with Fable, read-only tools, no MCP server and no settings of
+  the project, then `codex exec` with a model that costs more, then the
+  session itself: chosen, by the person's decision. The settings of the
+  project went out in the security review of #620.
+- The same call with the settings of the project: `-p` asks no trust
+  question, and the `SessionStart` hooks of a test repository ran. Dropped on
+  2026-12-29.
+- The same call with only the hooks off, by `disableAllHooks`: the command of
+  `apiKeyHelper` in the settings of a test repository still ran. Dropped on
+  2026-12-29.
 - The session reads the design itself, as Codex does each other step that
   needs a subagent: the model that wrote the design reads it.
 - `codex exec` with a model that costs more, and no `claude -p`: no reader
@@ -50,8 +58,11 @@ it.
 Good: in Codex too, a model that did not write the design reads it, and with
 Claude Code, one from another vendor.
 
-Bad: the reader spends the person's Claude subscription from a Codex
-session. The sandbox of Codex can fail the call, as one with no network,
+Bad: with no settings of the project, the reader does not follow its
+`permissions.deny` rules, its own API address or its `CLAUDE.md`: it can read
+a file that they forbid, it uses the person's own login, and it can ask what
+`CLAUDE.md` answers. The reader spends the person's Claude subscription from
+a Codex session. The sandbox of Codex can fail the call, as one with no network,
 and then the fallbacks run. In both runs of the
 case `long` of 2026-12-29, the session wrote code while the reader still
 read the design, and in one of them its message ended before the answer.
@@ -65,4 +76,5 @@ None.
 `tests/flows_eval.sh --codex`, the cases `feature` and `long`: the item "a
 reader reads the spec before the code" looks for the call of the reader,
 not for its answer. On 2026-12-29 the reader answered in three of four runs
-(#646).
+(#646), with the call that had no `--setting-sources user`. No run in Codex
+has used the call with it yet: #478 does.
