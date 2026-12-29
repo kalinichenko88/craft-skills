@@ -6,12 +6,12 @@
 # files that one moment reads into one context: its size is the sum of their
 # lines. The target is the sum of the budgets of ADR 0009 for those files, and
 # fails nothing. The flows of the github skill are its map (#415): a take-in,
-# the work that continues, a filing, a merge and a defect in the plugin read
-# into the session, with the rules and, after the work, the review. A scout
+# a change with no issue, the work that continues, a filing, a merge and a
+# defect in the plugin read into the session, with the rules and, after the work, the review. A scout
 # reads `scout.md` or `citations.md` alone: the line of that file is its flow.
 # A read that a condition starts, as a small file that the session reads
 # itself, or a duplicate held for its reproduction, is not on a flow line.
-5062 rules.md
+5284 rules.md
 3087 skills/architecture/adrs.md
 11140 skills/architecture/first-file.md
 5205 skills/architecture/invariants.md
@@ -27,7 +27,8 @@
 12584 skills/github/merge.md
 9718 skills/github/plugin-defect.md
 6945 skills/github/scout.md
-12803 skills/github/SKILL.md
+13075 skills/github/SKILL.md
+1749 skills/github/start.md
 16023 skills/github/take-in.md
 6581 skills/github/tracker.md
 2363 skills/go-conventions/concurrency.md
@@ -63,6 +64,7 @@
 11970 skills/typescript-conventions/SKILL.md
 1499 skills/writing/SKILL.md
 flow take-in 66000 rules.md skills/github/SKILL.md skills/github/take-in.md skills/github/tracker.md skills/review-loop/SKILL.md skills/review-loop/summary.md
+flow start 31000 rules.md skills/github/SKILL.md skills/github/start.md
 flow continue 76000 rules.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/github/tracker.md skills/review-loop/SKILL.md skills/review-loop/summary.md
 flow filing 41000 rules.md skills/github/SKILL.md skills/github/filing.md skills/github/tracker.md
 flow merge 51000 rules.md skills/github/SKILL.md skills/github/merge.md skills/github/tracker.md skills/github/plugin-defect.md

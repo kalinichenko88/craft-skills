@@ -228,4 +228,52 @@ case $out in *"dry run: git worktree add $top/.claude/worktrees/fix/5-old fix/5-
 esac
 git -C "$tmp/repo" worktree remove --force "$tmp/wt"
 
+# worktree.sh --no-issue, for a change with no issue (#687). git makes the
+# branch, from the newest commit of origin, which this checkout has not
+# fetched yet. The change of another session in the main checkout stays.
+git init -q --bare -b trunk "$tmp/origin.git"
+git clone -q "$tmp/origin.git" "$tmp/seed" 2>/dev/null
+seed() { git -C "$tmp/seed" -c user.name=t -c user.email=t commit -q --allow-empty -m "$1" && git -C "$tmp/seed" push -q origin HEAD:trunk; }
+seed 'First commit'
+git clone -q "$tmp/origin.git" "$tmp/plain"
+seed 'Newer commit'
+echo other >"$tmp/plain/other.txt"
+plain=$(git -C "$tmp/plain" rev-parse --show-toplevel)
+start() { (cd "$tmp/plain" && bash "$scripts/worktree.sh" --no-issue "$@" 2>&1); }
+state() { git -C "$plain" status --short --branch; git -C "$plain" rev-parse HEAD; git -C "$plain" for-each-ref; }
+before=$(state)
+: >"$tmp/calls"
+check 'worktree.sh --no-issue with DRY_RUN=1 prints its writes and the path' \
+  "$(printf 'dry run: git fetch -q origin trunk\ndry run: git worktree add -q --no-track -b fix/csv %s refs/remotes/origin/trunk\ndry run: echo .claude/worktrees/ >>%s\n%s' \
+    "$plain/.claude/worktrees/fix/csv" "$plain/.git/info/exclude" "$plain/.claude/worktrees/fix/csv")" "$(DRY_RUN=1 start fix/csv)"
+check 'worktree.sh --no-issue with DRY_RUN=1 changes nothing' "$before" "$(state)"
+check 'worktree.sh --no-issue prints the path' "$plain/.claude/worktrees/fix/csv" "$(start fix/csv)"
+check 'worktree.sh --no-issue asks GitHub only for the default branch' \
+  'repo view --json defaultBranchRef --jq .defaultBranchRef.name' "$(sort -u "$tmp/calls")"
+check 'worktree.sh --no-issue starts from the newest commit of origin' 'fix/csv Newer commit' \
+  "$(git -C "$plain/.claude/worktrees/fix/csv" log -1 --format='%S %s' fix/csv)"
+check 'the new branch tracks no branch: a bare push cannot go to the default branch' '' \
+  "$(git -C "$plain" for-each-ref --format='%(upstream)' refs/heads/fix/csv)"
+check 'worktree.sh --no-issue leaves the main checkout as it was' "$(printf '## trunk...origin/trunk [behind 1]\n?? other.txt')" \
+  "$(git -C "$plain" status --short --branch)"
+# The branch is there now: its commits can be other work, so a second call of
+# the name stops, and --local takes it.
+out=$(start fix/csv) && fail 'worktree.sh --no-issue takes a local branch of the name' "$out"
+case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
+  *) fail 'worktree.sh --no-issue names the local branch that stops it' "$out" ;;
+esac
+check 'worktree.sh --no-issue --local takes the branch where it is' \
+  "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
+# --here, for "a branch only".
+check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
+check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
+  "$(git -C "$plain" status --short --branch)"
+# An empty number, as from a variable that is not set, is no call for a change
+# with no issue.
+(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
+# A repository that gh cannot read, as one with no GitHub remote: no write.
+before=$(state)
+out=$(FAKE_FAIL='repo view' start fix/none) && fail 'worktree.sh --no-issue goes on with no default branch' "$out"
+check 'worktree.sh --no-issue writes nothing with no default branch' "$before" "$(state)"
+
 echo 'github_worktree_test: ok'

@@ -101,6 +101,10 @@ whatever the rules below say. It does not load the skill, and names each
 finding in its report. One sent with the skill's `scout.md` or `citations.md`,
 or with the roadmap skill's `lanes.md`, follows that file instead.
 
+**A change starts in a worktree.** Before the first edit of a change to a
+repository, as a feature, a fix or a document, invoke `craft:github`: its
+`start.md` gives a change with no issue its worktree. Not in a subagent.
+
 **Out-of-scope findings become issues.** A finding worth fixing outside the
 task that the Boy Scout Rule does not take is an issue: do not fix it inline
 or ask whether to file it. Where there is no GitHub remote or
