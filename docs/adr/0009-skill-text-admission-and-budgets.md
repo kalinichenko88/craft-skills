@@ -52,8 +52,10 @@ the scenario texts. In a measurement by OpenAI, 23 of 108 cases changed
 their result between repeats of one configuration, so 1 failure in 10 runs
 cannot be told from noise.
 
-The steps below say when a sentence comes in, and until 2026-12-29 no record
-said what proves that one can go out. The check in CI,
+The steps below say when a sentence comes in. Until 2026-12-29 only a lens
+file of the review and a few rows of `CONTRIBUTING.md` asked for runs on both
+sides, and no rule for each text said what proves that a sentence can go out.
+The check in CI,
 `tests/scenarios_text_eval.sh --changed` (ADR 0007), sees a lost rule only
 when an item of a scenario states it, and #671 counts 61 rules with no such
 item. After a split of side files, that check found two lost items (PR #438).
