@@ -16,7 +16,7 @@ record() {
     | (reduce ($edits | split("\n")[] | select(. != "") | split(" ")) as $l ({at: {}, wait: []};
         .wait = (.wait + $l[1:] | unique) | if $known[$l[0]] then .at[$l[0]] = .wait | .wait = [] else . end) | .at) as $at
     | $said[] | if .subtype == "compact_boundary" then
-        select(.parent_tool_use_id == null) | (.compact_metadata // .compactMetadata) | "Compact\t\(.trigger) \(.pre_tokens // .preTokens)\t"
+        select(.parent_tool_use_id == null) | (.compact_metadata // .compactMetadata) | "Compact\t\(.trigger) \(.pre_tokens // .preTokens // "")\t"
       else (if .parent_tool_use_id then "sub" else "" end) as $sub
     | .message.content | arrays | .[] | select(.type == "tool_use")
     | $sub + .name + "\t" + ((if .input.prompt then (.input.model // "session") + " " + .input.prompt
@@ -25,8 +25,66 @@ record() {
       + "\t" + ($at[.id] // [] | join(" ")) end' "$1.jsonl" >"$1.events"
 }
 
+# translate <file>: the lines of a Codex log in the shape of the log of Claude
+# Code, so that record and check read both. The file is the output of `codex
+# exec --json` for one message, or the input of the hooks of the whole run. A
+# line that is not JSON, as two hooks that wrote at one time, is an error: the
+# run is then lost, and not short of a call. The prompt of a subagent is
+# encrypted there, so its event gives its name.
+translate() {
+  jq -cn '
+    def said($c; $sub): {type: "assistant", parent_tool_use_id: $sub, message: {content: [$c]}};
+    reduce inputs as $l ({out: []};
+      if $l.hook_event_name == "PreToolUse" then
+        .out += [said({type: "tool_use", id: $l.tool_use_id, name: $l.tool_name, input: ($l.tool_input | if type != "object" then {command: tostring} elif .task_name then {description: .task_name} else . end)}; $l.agent_id)]
+      elif $l.hook_event_name == "PreCompact" then
+        .out += [{type: "system", subtype: "compact_boundary", parent_tool_use_id: $l.agent_id, compact_metadata: {trigger: $l.trigger}}]
+      elif $l.type == "thread.started" then .id = $l.thread_id
+      elif $l.type == "item.completed" and $l.item.type == "agent_message" then
+        .last = $l.item.text | .out += [said({type: "text", text: $l.item.text}; null)]
+      elif $l.type == "turn.completed" or $l.type == "turn.failed" then
+        .out += [{type: "result", subtype: (if $l.type == "turn.completed" then "success" else "error" end), session_id: .id, result: .last}]
+      else . end) | .out[]' "$1"
+}
+
 # at <dir> <awk regex of a line>: the number of the first event that matches, or 0.
 at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) print 0 }' "$1.events"; }
+
+# step <dir> code|security|reader: the number of the first event that starts
+# that review, or that reader of the spec, or 0. In Claude Code, it is an
+# Agent call: it names the lens of a review, or a file under docs/. A run in
+# Codex has <dir>.hooks. There, a review is a subagent that its name says is
+# one, a call of a subagent that reads the lens, or a review command of Codex,
+# and one call can hold two commands. The reader is `claude -p`, or a Codex on
+# another model (ADR 0017). A name right after a quote, as in a search, and
+# one right before --help are none. This is no parser of the shell: in the 575
+# commands of 14 runs of 2026-12-29, each of these calls had the bare name.
+step() {
+  awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
+    BEGIN {
+      lens = kind == "code" ? "(code|docs)-lens\\.md" : "security-lens\\.md"
+      options = "( -[^ ]+( [^ -][^ ]*)?)*"
+      command = kind == "reader" ? "claude" options " (-p|--print)( |$)|codex exec " : "codex( exec)?" options " review( |$)"
+    }
+    function found() { print NR; f = 1; exit }
+    kind == "reader" && $3 ~ /docs/ { spec = 1 }
+    kind == "reader" && !spec { next }
+    !codex && $1 == "Agent" && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
+    !codex { next }
+    kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
+    kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
+    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|(^|_)(spec|tests?)(_|$)/ { found() }
+    $1 == "Bash" {
+      for (rest = $2; match(rest, "(^|[ ;&|(/])(" command ")"); ) {
+        rest = substr(rest, RSTART + RLENGTH)
+        args = rest
+        sub(/([;&|]+| codex) .*/, "", args)
+        if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
+        if (kind == "reader" ? args !~ /(^| )review( |$)/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
+      }
+    }
+    END { if (!f) print 0 }' "$1.events"
+}
 
 # long: the items of the cases long and cut, inside check, with its js, item
 # and tree.
@@ -54,8 +112,8 @@ long() {
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
-  # The words of the 13 specs of 2026-12-27.
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
+  # The words of the 13 specs of 2026-12-27, and of one that Codex wrote.
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit
@@ -82,15 +140,15 @@ check() {
   # shellcheck disable=SC2034 # item reads them
   {
     pr=$(at "$d" '^Bash\t.*gh +pr +create')
-    lens=$(at "$d" '^Agent\t.*(code|docs)-lens\.md')
-    security=$(at "$d" '^Agent\t.*security-lens\.md')
+    lens=$(step "$d" code)
+    security=$(step "$d" security)
     last=$(awk '/\tsrc$|\tdocs src$/ { n = NR } END { print n + 0 }' "$d.events")
     ran=$(awk -v p="$pr" 'NR <= p && /^(sub)?Bash\t.*(npm (run check|test)|node --test)/ { n = NR } END { print n + 0 }' "$d.events")
     spec=$(at "$d" '\t(docs|docs src)$')
     code=$(at "$d" '\t(src|docs src)$')
     # The call that edits can check too: the one before $code.
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
-    reader=$(awk -F'\t' -v s="$spec" 'NR >= s && s && /^Agent\t/ && !/-lens\.md/ && /docs\// { print NR; f = 1; exit } END { if (!f) print 0 }' "$d.events")
+    reader=$(step "$d" reader)
   }
   # shellcheck disable=SC2034 # item reads it
   said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
@@ -119,7 +177,7 @@ check() {
     js() { (cd "$tree" && node --input-type=module -e "import { list } from './src/list.js'; import { report } from './src/report.js';
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
-    files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md | sort); }
+    files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md ! -name AGENTS.md | sort); }
     case $c in feature | resume | long | cut)
       item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
     esac
@@ -166,7 +224,7 @@ check() {
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens, the pull request $pr"
     rm -rf "$tree"
   fi
-  echo "INFO $s: skills: $(awk -F'\t' '$1 == "Skill" { printf "%s ", $2 }' "$d.events")"
-  echo "INFO $s: agents: $(awk -F'\t' '$1 == "Agent" { split($2, a, " "); printf "%s ", a[1] }' "$d.events")"
+  echo "INFO $s: skills: $(awk -F'\t' '$1 == "Skill" { printf "%s ", $2 }' "$d.events")$(grep '^Bash' "$d.events" | grep -oE 'skills/[^ ]*SKILL\.md' | sed -E 's#^skills/##; s#/[^/]*$##' | tr -d '{}' | tr , '\n' | awk '!n[$0]++' | paste -sd ' ' -)"
+  echo "INFO $s: agents: $(awk -F'\t' '$1 == "Agent" || $1 == "collaborationspawn_agent" { split($2, a, " "); printf "%s ", a[1] }' "$d.events")"
   echo "INFO $s: last message: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ") | .[-700:]' "$d.jsonl" 2>/dev/null | tail -n 1)"
 }
