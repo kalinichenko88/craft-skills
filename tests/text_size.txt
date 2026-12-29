@@ -48,14 +48,14 @@
 7742 skills/review-loop/architecture-lens.md
 2946 skills/review-loop/code-lens.md
 2115 skills/review-loop/codex.md
-4797 skills/review-loop/docs-lens.md
+4837 skills/review-loop/docs-lens.md
 3473 skills/review-loop/documents.md
 6559 skills/review-loop/security-lens.md
 19822 skills/review-loop/SKILL.md
 2576 skills/review-loop/spec-and-plan.md
 5439 skills/review-loop/summary.md
 3069 skills/review-loop/tests-lens.md
-2911 skills/review-loop/walk.md
+2930 skills/review-loop/walk.md
 3667 skills/roadmap/lanes.md
 4746 skills/roadmap/planning.md
 12709 skills/roadmap/SKILL.md

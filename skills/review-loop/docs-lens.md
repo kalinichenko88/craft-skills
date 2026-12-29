@@ -40,9 +40,10 @@ Make each of these three checks on the text under review:
    starts like a match. For a rule that says how a value goes into a command,
    build that command with such a value, and run it. Run a pattern on one
    example that must match before a result of no match counts. Do not run a
-   command that writes outside that folder or ends a process by a name or a
-   pattern, as a `git push`, a write with `gh` or a `pkill`: read it against
-   the tool's help. Do not run the code of the project.
+   command that writes outside that folder, or that ends a process by
+   anything but the exact pid of one that you started, as a `git push`, a
+   write with `gh` or a `pkill`: read it against the tool's help. Do not run
+   the code of the project.
 
 While you make them, follow each rule that the range adds or changes in the
 text of a skill or a prompt, in the cases that real use reaches.
