@@ -272,9 +272,7 @@ When there is neither, create it once:
 
 The title states the problem as a sentence: "`collect.sh` holds four jobs in
 315 lines and changes in every take-in fix". The issue gets the `debt` label
-and no assignee. Its body has these parts, each under its own `##` heading.
-They give a person what the first step needs, with no new search, and
-nothing else:
+and no assignee. Its body has these parts, each under its own `##` heading:
 
 1. `## Where`: the rows of `measure.sh` for the place's files, and the
    "Measured on" line of the scope's run. A folder of a `files` check is
@@ -322,8 +320,8 @@ issue on the same code that does not settle the place is named as history.
 ## Steps
 
 A place that takes more than one pull request is a parent issue, and each step
-a sub-issue labelled `debt`, with only these: "Part of #<parent>, step
-<n>.", then what moves, where the pull request ends, and what proves it. File
+a sub-issue labelled `debt`: "Part of #<parent>, step <n>.", then what moves,
+where the pull request ends, and what proves it. File
 the parent first, then each step in order, and link each one as it is filed,
 with the roadmap skill's script:
 
