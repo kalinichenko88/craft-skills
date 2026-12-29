@@ -285,7 +285,13 @@ check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf 
 (cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
 case $(start '') in usage:*) ;; *) fail 'worktree.sh takes an empty branch' ;; esac
 out=$(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" --no-issue5 fix/word 2>&1) || true
-case $out in *'gh issue edit 5 '*) fail 'worktree.sh takes --no-issue5 for issue 5' "$out" ;; esac
+case $out in *'gh issue edit 5 '* | *'worktree add'*) fail 'worktree.sh takes --no-issue5 for --no-issue or for issue 5' "$out" ;; esac
+# A gh older than 2.99 makes no worktree: git fetches the linked branch.
+git -C "$tmp/origin.git" branch feat/5-old trunk
+printf 'feat/5-old\thttps://github.com/kalinichenko88/agent-skills/tree/feat/5-old\n' >"$tmp/linked"
+(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-old >/dev/null 2>&1) || true
+check 'worktree.sh makes the worktree of a linked branch with an older gh' 'feat/5-old' \
+  "$(git -C "$plain/.claude/worktrees/feat/5-old" branch --show-current 2>&1)"
 # The name of the default branch comes from origin, and git takes a name with a
 # dash first as an option: this one ran a command. The clone also fetches one
 # other branch only, so a fetch by name leaves its default branch as it was.
