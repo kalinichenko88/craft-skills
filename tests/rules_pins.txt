@@ -293,7 +293,10 @@ skills/review-loop/summary.md|show the `gh pr merge` command that `merge.md` in 
 # worktree was made, with --show-toplevel, which has the case of the disk. On
 # a difference, gh 2.108 removed the worktree that it ran in, with its ignored
 # files. The branch of a fork can have the name of another branch of origin.
-skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files. Leave the flag out for a pull request of a fork too: `gh` keeps the branch of the fork, and deletes a local branch of the same name, whatever it holds. After a merge with no flag, when `gh pr view <PR> --json state,isCrossRepository --jq '"\(.state) \(.isCrossRepository)"'` prints `MERGED false`, which is not a fork, and `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch, delete it with `git push origin --delete '<branch>'`.
+skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files.
+skills/github/merge.md|Leave the flag out too when `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints `true`, as for a pull request of a fork: `gh` keeps the branch of the fork, and can delete a local branch of the same name, whatever it holds.
+skills/github/merge.md|When the state is `MERGED`, and `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at that commit, delete it with `git push origin --delete '<branch>'`.
+skills/github/merge.md|At another commit, it is another branch, or it has work that the merge does not have: keep it
 
 # take-in said to go on after a failed read of the task; 3 of 3 runs
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line

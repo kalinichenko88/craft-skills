@@ -21,6 +21,9 @@ request, it adds the person as a reviewer when the person is not one, and
 its author, unless a bot, as the assignee when nobody is. Its failure stops
 no merge: give the person its error.
 
+A `'` in the name of the branch ends the quotes of the commands below: then
+run none of them, and give the person the name.
+
 **The checks come first.** Before `gh pr merge`, wait for the checks of the
 pull request, then list each one that did not pass. Run each command on its
 own. `time-limit.sh` stops the watch after 10 minutes, on macOS too. When the
@@ -66,8 +69,8 @@ When the list has a number, or the command failed, leave `--delete-branch`
 out of the merge. After the merge, when the pull request is `MERGED`, run the
 list again, and give each one the base of the merge with
 `gh pr edit <n> --base '<base>'`. Only then delete the branch, when GitHub
-still has it, with `git push origin --delete '<branch>'`. When the list or an
-edit fails, keep the branch on GitHub, and give the person the error and each
+still has it, with the check and the command below. When the list or an edit
+fails, keep the branch on GitHub, and give the person the error and each
 pull request that still waits for a new base.
 
 Run the merge in the checkout that holds the branch, whatever directory the
@@ -83,15 +86,20 @@ branch, or fails on that checkout. So in that worktree, leave
 as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
 another path than `<path>`, as one with another case of a letter: `gh` then
 takes the worktree for another one, and removes it with its ignored files.
-Leave the flag out for a pull request of a fork too: `gh` keeps the branch of
-the fork, and deletes a local branch of the same name, whatever it holds.
+Leave the flag out too when
+`gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints
+`true`, as for a pull request of a fork: `gh` keeps the branch of the fork,
+and can delete a local branch of the same name, whatever it holds.
 
-After a merge with no flag, when
-`gh pr view <PR> --json state,isCrossRepository --jq '"\(.state) \(.isCrossRepository)"'`
-prints `MERGED false`, which is not a fork, and
-`git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch,
-delete it with `git push origin --delete '<branch>'`. A branch that a pull
-request on top still merges into stays, as above.
+After the merge,
+`gh pr view <PR> --json state,headRefOid --jq '"\(.state) \(.headRefOid)"'`
+prints the state and the last commit of the pull request. When the state is
+`MERGED`, and `git ls-remote --heads origin 'refs/heads/<branch>'` still
+prints the branch at that commit, delete it with
+`git push origin --delete '<branch>'`. At another commit, it is another
+branch, or it has work that the merge does not have: keep it, and give the
+person its name. A branch that a pull request on top still merges into stays,
+as above.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -172,7 +180,7 @@ and the local branch with `git branch -D`. `gh` does not list the ignored files
 or check the branch head, and when the removal succeeds, it prints nothing
 without a TTY. That is why the merge runs in the worktree. When the branch has
 no linked worktree, `gh` deletes the local branch itself, or prints why it
-keeps it.
+keeps it. With no `--delete-branch`, it stays: name it.
 
 First leave the worktree, the way the session came in. In Claude Code, a
 session that `EnterWorktree` moved there leaves with `ExitWorktree` and
@@ -196,7 +204,7 @@ list them first with `git -C <path> status --short --ignored`. When one of
 them is not made again by the build or the package manager, as `.env` or a
 local database, keep both, and name it. A squash merge leaves no commit of
 the branch on the default branch, so git cannot see that the branch is
-merged. Run `-D` only when `git rev-parse '<branch>'` prints the `headRefOid`
+merged. Run `-D` only when `git rev-parse 'refs/heads/<branch>'` prints the `headRefOid`
 of `gh pr view <PR> --json headRefOid`. Otherwise keep the branch, and name
 its commits that the pull request does not have. When both are gone, say
 that nothing waits, and that the session can close. Otherwise say what
