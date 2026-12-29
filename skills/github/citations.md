@@ -14,7 +14,8 @@ load the skill and do not file anything.
 Your prompt gives the file, the collector, the job and `Tree:`, the directory
 with the code to check the citations in. `Job: citations #91.` names the
 issues. `Job: citations.` names none: then they are the open issues that
-have an entry, and the open ones in `== Left out`; a title in
+have an entry, the open ones in `== Left out`, and the ones in
+`== Lines after the merge`; a title in
 `== Open issues` or in a search list does not make an issue one of them. No
 issue: answer `none` and the count line of *Return*, and run nothing.
 
@@ -45,8 +46,8 @@ After a merge, the section `== Lines after the merge` of the file gives a
 result from the diff of the merge to the citations that it can map in the
 files that the merge changed. A citation that the rule above skips stays `skipped`. Give each
 other citation that the section gives as `holds` or `moved to` that result.
-Check by the steps below each one that it gives as `changed`, and each one
-that it does not list.
+Check by the steps below each one that it gives as `changed` or
+`past the end`, and each one that it does not list.
 
 1. Find the file in `Tree:`: the path as given, or, for a path without its
    directories, the files of that name: `git -C <tree> ls-files --

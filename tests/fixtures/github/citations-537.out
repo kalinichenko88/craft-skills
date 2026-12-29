@@ -36,6 +36,11 @@
   :45 (made-up/move.sh) — moved to :46
   once.sh:3 — moved to once.sh:4
   made-up/gone.sh:5 — changed
+  made-up/move.sh:400 — moved to made-up/move.sh:401
+  :401 (made-up/move.sh) — past the end
+  :399-402 (made-up/move.sh) — past the end
+  made-up/gone.sh:401 — past the end
   made-up/move.sh:12-13 — moved to made-up/move.sh:14-15
   :15 (made-up/move.sh) — moved to :17
-== end: 33 citations
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+== end: 38 citations

@@ -78,9 +78,12 @@ checkout holds the branch, and any directory will do. In the branch's linked
 worktree, `gh` 2.99 and later keeps the worktree and the local branch, and
 *Cleanup* decides on them. There, the `--delete-branch` of an older `gh`
 checks out the base branch after the merge, and then deletes the local
-branch, or fails on that checkout. So in that worktree, when
-`gh issue develop --help` names no `--worktree`, as before 2.99, leave
-`--delete-branch` out. When `gh pr view <PR> --json state --jq .state` then
+branch, or fails on that checkout. So in that worktree, leave
+`--delete-branch` out when `gh issue develop --help` names no `--worktree`,
+as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints
+another path than `<path>`, as one with another case of a letter: `gh` then
+takes the worktree for another one, and removes it with its ignored files.
+When `gh pr view <PR> --json state --jq .state` then
 prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still
 prints the branch, delete it with `git push origin --delete <branch>`. A
 branch that a pull request on top still merges into stays, as above.
@@ -114,12 +117,17 @@ Remove it when *Finishing* ends or stops, with
 `git worktree remove --force <the mktemp path>`.
 
 To find the open issues on the changed code, run `collect.sh filing`
-(`tracker.md`) with every file that `gh pr diff <PR> --name-only` prints, and
-the old path of each file the PR renamed. Then run
+(`tracker.md`) with every file that
+`git -C <the mktemp path> diff --name-only --no-renames '<merge>^' <merge>`
+prints, where `<merge>` is what
+`gh pr view <PR> --json mergeCommit --jq .mergeCommit.oid` prints. It gives
+the old path of a renamed file too, and `gh pr diff` fails past 300 files.
+Then run
 `(cd <the mktemp path> && bash <dir>/scripts/map-citations.sh <the path collect.sh printed> <PR>)`:
 from the diff of the merge, it adds to that file a result for the citations
-that it can map in the files that the merge changed: `holds`, the new lines,
-or `changed`. A scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
+that it can map in the files that the merge changed, in the body of any open
+issue: `holds`, the new lines, `past the end` of the file, or `changed`. A
+scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
 job is the citations prompt of `tracker.md` with `Job: citations.`, that
 checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
@@ -144,7 +152,8 @@ correction, and an issue with a problem left in it stays open. A question
 that the PR answered is marked answered. A
 proposal that it ruled out is rewritten. An issue whose premise is gone closes
 with a comment that names the PR. A busy issue (`tracker.md`) gets only the
-one-line comment and stays open, and the final report names it. The limit of
+one-line comment, and none when one of its comments already gives that
+correction. It stays open, and the final report names it. The limit of
 two added findings does not stop a correction: it is for added findings.
 
 The last step reads the session for defects in this plugin: *The session at

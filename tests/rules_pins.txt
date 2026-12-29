@@ -102,6 +102,11 @@ skills/github/merge.md|Correct each one in the body of the issue that holds it, 
 skills/github/merge.md|A problem marked `Done in #<PR>.` needs no other correction, and an issue with a problem left in it stays open.
 skills/github/citations.md|Then read the title and the whole body of each issue against them, the sentences with no citation too.
 
+# #638: `gh pr diff --name-only` printed no file for #673, with 318 files. #634:
+# a busy issue in a private tracker got the same comment after three merges.
+skills/github/merge.md|`git -C <the mktemp path> diff --name-only --no-renames '<merge>^' <merge>` prints, where `<merge>` is what `gh pr view <PR> --json mergeCommit --jq .mergeCommit.oid` prints.
+skills/github/merge.md|A busy issue (`tracker.md`) gets only the one-line comment, and none when one of its comments already gives that correction.
+
 # Another plugin's SubagentStart rule told Haiku subagents to reuse the
 # project's pattern and keep the work short. On an edit of an existing React
 # project, 5 of 10 invoked the conventions skills before the first write;
@@ -283,8 +288,12 @@ skills/review-loop/summary.md|show the `gh pr merge` command that `merge.md` in 
 
 # #408: in a linked worktree, gh older than 2.99 checks out the base branch
 # after the merge and deletes the local branch, or exits 1 with the remote
-# branch kept: that gh merges with no --delete-branch.
-skills/github/merge.md|So in that worktree, when `gh issue develop --help` names no `--worktree`, as before 2.99, leave `--delete-branch` out. When `gh pr view <PR> --json state --jq .state` then prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still prints the branch, delete it with `git push origin --delete <branch>`.
+# branch kept: that gh merges with no --delete-branch. #642: gh compares the
+# path of `git worktree list`, which git keeps as it was typed when the
+# worktree was made, with --show-toplevel, which has the case of the disk. On
+# a difference, gh 2.108 removed the worktree that it ran in, with its ignored
+# files.
+skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C <path> rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files. When `gh pr view <PR> --json state --jq .state` then prints `MERGED`, and `git ls-remote --heads origin refs/heads/<branch>` still prints the branch, delete it with `git push origin --delete <branch>`.
 
 # take-in said to go on after a failed read of the task; 3 of 3 runs
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs map-citations.sh of the github skill on the bodies of four issues as
 # they were before the merge of #537, and on the hunks of that merge, both
-# recorded in tests/fixtures/github/citations-537.*. #900, #901 and the files
-# under made-up/ are made up, for the rules that those bodies do not show.
+# recorded in tests/fixtures/github/citations-537.*. #900 and the files under
+# made-up/ are made up, for the rules that those bodies do not show.
 # Each line of #318, #376, #377 and #527 that the script moves is the line
 # that was corrected by hand after that merge (#538).
 
@@ -18,7 +18,7 @@ repo=$tmp/repo
 git init -q "$repo"
 {
   sed -n 's/^--- a\///p' "$fixtures/citations-537.diff"
-  grep -oE '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]+' "$fixtures/citations-537.md"
+  jq -r '.[].body' "$fixtures/citations-537.json" | grep -oE '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]+'
 } | sort -u | while IFS= read -r f; do
   mkdir -p "$repo/$(dirname "$f")"
   awk 'BEGIN { for (i = 1; i <= 400; i++) print "line " i }' >"$repo/$f"
@@ -47,13 +47,17 @@ merge=$(git -C "$repo" rev-parse HEAD)
 sed -i.bak '1d' "$repo/tests/rules_decision_eval.sh" && rm "$repo/tests/rules_decision_eval.sh.bak"
 commit 'After the merge'
 oid() { printf '{"mergeCommit":{"oid":"%s"}}' "$1" >"$tmp/pr.json"; }
-map() { cp "$fixtures/citations-537.md" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" '#537' 2>&1); }
+# The file of collect.sh, at its limit: it holds no body of an open issue, as
+# after the merge of #636 (#638). The script reads the bodies from GitHub.
+cp "$fixtures/citations-537.json" "$tmp/open-issues.json"
+printf '%s\n' '== Bodies' '' '== end: 0 entries' '' '== Left out' '' 'These hits have no entry: #318 #376 #377 #527 #900' >"$tmp/full"
+map() { cp "$tmp/full" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/collected" '#537' 2>&1); }
 
 oid "$merge"
 out=$(map)
 check 'map-citations.sh gives each citation of a changed file its new line' "$(cat "$fixtures/citations-537.out")" "$out"
 check 'map-citations.sh appends what it prints to the file' \
-  "$(cat "$fixtures/citations-537.md"; echo; echo "$out")" "$(cat "$tmp/collected")"
+  "$(cat "$tmp/full"; echo; echo "$out")" "$(cat "$tmp/collected")"
 (cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
 
 # A PR with no merge commit, and a merge commit that the checkout does not
@@ -64,7 +68,12 @@ for case in 'no merge commit|null|PR #537 has no merge commit: it is not merged'
   if [ "$given" = null ]; then echo '{"mergeCommit":null}' >"$tmp/pr.json"; else oid "$given"; fi
   out=$(map) && fail "map-citations.sh exits 0 for $name" "$out"
   case $out in "$want"*) ;; *) fail "map-citations.sh says why it stops for $name" "$out" ;; esac
-  cmp -s "$fixtures/citations-537.md" "$tmp/collected" || fail "map-citations.sh changes the file for $name"
+  cmp -s "$tmp/full" "$tmp/collected" || fail "map-citations.sh changes the file for $name"
 done
+
+# A failed read of the open issues is an error, not "none".
+oid "$merge"
+out=$(export FAKE_FAIL='issue list'; map) && fail 'map-citations.sh exits 0 when gh cannot list the issues' "$out"
+cmp -s "$tmp/full" "$tmp/collected" || fail 'map-citations.sh changes the file when gh cannot list the issues'
 
 echo 'github_citations_test: ok'
