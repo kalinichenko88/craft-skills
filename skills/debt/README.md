@@ -19,70 +19,39 @@ instruction files and for the tests.
 
 ## What you get
 
-- **Hotspots, measured.** `scripts/measure.sh` ranks the code files by lines ×
-  the commits that touched them in 60 days. Tests count; documents, lockfiles,
-  fixtures and ignore files are left out. It needs only bash, git and awk. A high
-  score alone files nothing: the file must hold more than one concern, with a
-  split that can be named and that the project's rules allow.
-- **Your rules, not the skill's.** A layer violation is a rule from the
-  project's `CLAUDE.md`, `AGENTS.md` or `.claude/rules/` that a `git grep`
-  hit breaks, or an invariant of its `docs/ARCHITECTURE.md` that the
-  architecture skill's `invariants.sh` finds broken; its issue cites the invariant, as `I-1`. A
-  hit on the `debt` list of a grep check is a broken rule too; a file or a
-  folder past the limit of a size check is weighed as a hotspot. A hit
-  the rule's text leaves open is reported as borderline, not filed. With
-  no such rule, the step is skipped, and the report says so.
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md)
+and the files beside it.
+
+- **Hotspots, measured.** The code files with the highest score: lines × the
+  commits of the last 60 days. A high score alone files nothing.
+- **Your rules, not the skill's.** A layer violation breaks a rule of the
+  project's own instruction files, or an invariant of its
+  `docs/ARCHITECTURE.md`. With no such rule, the step is skipped.
 - **Copies, when it can.** `scripts/clones.sh` runs `jscpd`, at a pinned
-  version, with `npx` or `bunx` on a copy of the code files, in a temporary
-  directory, so the project's `.npmrc`, `bunfig.toml` and `.jscpd.json` run
-  and set nothing. Documents, fixtures and SQL stay out, so a copy there hides no
-  clone. It lists the clones of 15 lines or more, and the clones one shared
-  helper removes are one place. A copy that the architecture skill keeps on
-  purpose, by its three conditions for shared code, is reported, not filed.
-  It never goes into a `package.json`. When
-  `jscpd` cannot run, the step is skipped. The copy goes to `TMPDIR`, or to
-  `~/.cache` when `TMPDIR` is not set. It is refused below a directory that
-  other users can write, as `/tmp` on Linux, or that holds a `package.json`,
-  a `node_modules` or a `.ignore`: then set `TMPDIR` to another directory.
-- **Less code, when ponytail is installed.** Its `ponytail-audit` finds
-  dependencies the platform covers, abstractions with one implementation and
-  modules that only delegate. A finding the project's own rules contradict is
-  dropped. A cut of a few lines is reported as a small cut, not filed. Without
-  ponytail the step is skipped; it installs as the
+  version, with `npx` or `bunx`. It reads a copy of the code files in
+  `TMPDIR`, or in `~/.cache` when `TMPDIR` is not set, and adds nothing to the
+  project. It refuses a directory below one that other users can write, as
+  `/tmp` on Linux, or that holds a `package.json`, a `node_modules` or a
+  `.ignore`: then set `TMPDIR` to another directory.
+- **Less code, when ponytail is installed.** It installs as the
   [review-loop README](../review-loop/README.md#the-ponytail-step) says.
-- **Instruction files that agree.** Two readers, Fable and Codex when it is
-  installed and the session is not in ZCode, read every `CLAUDE.md`,
-  `AGENTS.md` and file of `.claude/rules/` and the architecture file, and
-  find a rule that two of them state, two texts that give different rules
-  for one case, and text that no agent needs: a rule that
-  the linter already enforces, or the history of an incident. All of it is
-  one issue, outside the three: it names the fix of each finding, and the
-  files that cite a section that moves.
-- **Tests that guard something.** One reader on Opus for each of the three
-  folders of tests with the highest score reads the tests of the hotspots
-  against their code: a test that passes with the behaviour it names broken,
-  a test that another test covers, a test that the code has moved past, and
-  a test that builds much more than it checks. All of it is one issue,
-  outside the three. Sonnet and Haiku found none of the hollow tests that
-  Opus found ([PDR 0023](../../docs/pdr/0023-tests-in-the-debt-map.md)).
-- **Few issues, and no doubles.** At most three places a run, and the ones of
-  the instruction files and of the tests. A place an open debt issue already
-  covers is re-measured: its `## Where` gets this run's numbers. The issue
-  of the instruction files is written again from this run's findings. While
-  the issue of the tests is open, the map does not read the tests again. A
-  place closed as not planned is not filed again.
-- **Issues take-in reads.** Each issue is labelled `debt`. The label is created
-  once when the repository has none. Take-in in `craft:github` checks
-  every open debt issue in the area of a task.
-- **Steps in order.** A place larger than one pull request is a parent with a
-  sub-issue per step, linked with the roadmap skill's `plan.sh`, so
-  `craft:roadmap` offers them in order.
-- **The default branch, and no edits.** Every count comes from `origin/HEAD`,
-  not from your local changes; in a clone without it, from `HEAD`, and the
-  report says so. The later steps read a checkout of that commit outside the
-  repository, and none of them runs its code: no hook, no package manager.
-  The map changes no file in the working tree and opens no pull request. A
-  project with a debt skill of its own keeps using that one.
+- **Instruction files that agree.** The rules that two of them repeat or
+  contradict, and the text that no agent needs, are one issue. In Claude Code,
+  Fable and Codex read the files, or Fable alone without Codex. In Codex, the
+  session reads them itself.
+- **Tests that guard something.** The tests of the hotspots that guard
+  nothing, repeat another, are out of date or build too much are one issue. In
+  Claude Code, Opus reads them: Sonnet and Haiku found none of the hollow
+  tests that it found
+  ([PDR 0023](../../docs/pdr/0023-tests-in-the-debt-map.md)). In Codex, the session
+  reads them itself.
+- **Few issues, and no doubles.** At most three places a run, and one issue
+  each for the instruction files and the tests. A place that an open debt
+  issue covers gets no second issue. `craft:github` reads the open debt issues
+  when a task starts in their area.
+- **The default branch, and no edits.** The map reads `origin/HEAD`, or `HEAD`
+  in a clone without it, runs no code of it, changes no file and opens no pull
+  request.
 
 ## What it does not do
 

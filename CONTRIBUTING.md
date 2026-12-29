@@ -78,12 +78,9 @@ covers the part.
 A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured
 as the header of the eval says.
 
-An eval runs on a GLM model of Z.ai too (#574). `tests/glm.sh` runs it
-through `claude -p` on the Anthropic-compatible address of Z.ai: each alias
-of the eval, as `--model opus`, goes to `GLM_MODEL`, `glm-5.4` by default.
-This measures the model, not the host ZCode: no eval runs in the ZCode CLI
-(#674). It takes a Z.ai Coding Plan API key only from `ZAI_API_KEY`: keep the
-key in a file outside each checkout, with the mode 600.
+An eval runs on a GLM model of Z.ai too, through `tests/glm.sh`: its header
+says how (#574). Keep the Z.ai Coding Plan API key in a file outside each
+checkout, with the mode 600.
 
 ```bash
 ZAI_API_KEY=$(cat ~/.config/zai/api-key) tests/glm.sh tests/rules_decision_eval.sh 4
@@ -151,17 +148,8 @@ and its counts.
 
 ## Release
 
-Other pull requests leave `version` alone. Once the work is on `main`, run
-`/release` in Claude Code from this repository, or `/release minor` to pick
-the level. It bumps the one `version` of `.claude-plugin/plugin.json`, its
-marketplace entry and `.codex-plugin/plugin.json`, writes the `CHANGELOG.md`
-section, merges them through a pull request of its own after the checks pass,
-tags the merge commit `vX.Y.Z` and publishes a GitHub release with that
-section as its notes.
-
-Before the yes on the level, `/release` shows what the repository gained
-since the last tag, and one reader says for each place what the growth
-bought. No number is a limit, and the report stops no release: a part to
-remove becomes an issue. The header of
-`.claude/skills/release/scripts/growth.sh` says what the report counts, and
-how to run it by hand for a longer window.
+Once the work is on `main`, run `/release` in Claude Code from this
+repository, or `/release minor` to pick the level.
+`.claude/skills/release/SKILL.md` gives its steps, and the header of
+`.claude/skills/release/scripts/growth.sh` says what its report on the growth
+counts.

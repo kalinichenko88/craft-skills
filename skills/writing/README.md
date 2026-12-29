@@ -12,18 +12,16 @@ feeling that the author never gave.
 
 ## What you get
 
-- **No claim that you never made.** Each event, number, name, property of a
-  thing, cause, opinion or feeling in the text comes from a line of the
-  input: your notes, the diff, the issue, a file that the agent read, the
-  output of a command that it ran, at the time that the line gives: a step
-  still to come is not told as done. A claim that no line holds goes out of
-  the text. On 2026-11-26, a blog post from a public pull request held such
-  a claim in 10 of 10 runs with no skill, 78 claims in all, and in 5 of 10
-  with it, 8 in all. Five of the 8 are one line on the rate limit, which the
-  pull request gives in other words (#230).
-- **The list behind the text.** After the text, outside it, each claim with
-  the line of the input that it comes from, so you see what each sentence
-  stands on.
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
+
+- **No claim that you never made.** Each event, number, name, cause or opinion
+  in the text comes from a line of the input: your notes, the diff, a file
+  that the agent read. On 2026-11-26, a blog post from a public pull request
+  held an invented claim in 10 of 10 runs with no skill, 78 claims in all,
+  and in 5 of 10 with it, 8 in all. Five of the 8 are one line on the rate
+  limit, which the pull request gives in other words (#230).
+- **The list behind the text.** After the text, each claim with the line that
+  it comes from.
 - **Your register, where you set one.** The skill holds no voice. Name a
   voice file in the project's `CLAUDE.md`, as `Voice: docs/VOICE.md`: who
   speaks, to whom, the length and the format. In Claude Code, a voice of

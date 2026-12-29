@@ -33,45 +33,39 @@ product ships or sends to a model counts as a change of behaviour.
 
 ## What you get
 
+In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md)
+and the files beside it.
+
 - **A verdict before the work.** Do it, do it another way, defer until a
-  condition, or close. Each claim has a number, a `path:line` or a source;
-  a claim with no proof says so, and a general risk is left out. At most
-  three options, the recommendation first, each with its cost.
-- **Facts from outside the code.** At the full depth, Fable and Codex read
-  the task in parallel (Codex not in ZCode, which runs none), each with a web search, and neither sees the
-  conversation: prices, limits, terms of service, the text of a law, how
-  others solve it, known failures. Where they disagree, you see both sides.
-- **The plan in view.** It reads the roadmap of `craft:roadmap`. When the
-  task serves no current milestone, the report names each one and its open
-  tasks that wait, and any open task that already holds the same work.
-- **Questions for the right people.** Each question names who answers it:
-  the client, a lawyer, or you. On the law, it cites the rule and the cases,
-  and never says that something is legal.
-- **Decisions on record, and checked again.** Each decision you take goes
-  into a PDR, with what it rests on and when to revisit it. When a task
-  touches an accepted decision, its ground is checked again. A decision that
-  got in the way twice comes back to you. A PDR says what holds now: a false
-  fact is corrected in place, and a decision that you change is rewritten in
-  its own file, with a dated line under `## Updates` that keeps the old
-  words.
+  condition, or close, with at most three options. Each claim has a number, a
+  `path:line` or a source, or says that it has no proof.
+- **Facts from outside the code.** At the full depth, two readers that do not
+  see the conversation look for prices, limits, laws and known failures: in
+  Claude Code, Fable and Codex, and in ZCode, Fable alone. In Codex, the
+  session does it alone, and the report says so.
+- **The plan in view.** When the task serves no current milestone, the report
+  names each one and what waits in it. It names any open task that already
+  holds the same work.
+- **Questions for the right people.** Each question names who answers it: the
+  client, a lawyer, or you. The report never says that something is legal.
+- **Decisions on record, and checked again.** Each decision you take goes into
+  a PDR, with what it rests on. When a task touches it, its ground is checked
+  again. A PDR says what holds now: a decision that you change is rewritten in
+  its own file, with a dated line under `## Updates` that keeps the old words.
 - **A design that others read before the code.** At a feature, after the
-  report, and after your answer when it asks a question, the agent writes the
-  design to `docs/craft/specs/`, and readers that did not see the conversation
-  check it: Fable and Codex (Codex not in ZCode, which runs none), and in
-  Codex, Claude Code through `claude -p`, by the person's decision (ADR 0017).
-  When a reader cannot run, `design.md` names the next one. The last is the
-  agent itself, which says so. A question
-  that only you can answer comes to you. Then you get the path of the design,
-  with what you decided and what the agent decided for you, and the work goes
-  on: nobody asks you to approve it. The design stays in the repository. The
-  check comes in part from `obra/superpowers`
+  report, the agent writes the design to `docs/craft/specs/`, and readers that
+  did not see the conversation check it: in Claude Code, Fable and Codex, in
+  ZCode, Fable alone, and in Codex, Claude Code (ADR 0017). Then you get its
+  path, with what you decided and what the agent decided for you, and the work
+  goes on: nobody asks you to approve it. The check comes in part from
+  `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
 - **You decide.** The work waits for your answer. With no one to answer, it
   goes on as asked, and the question stays open in the summary, and on your
   own branch in the spec or the pull request's description.
-- **A store, when you want one.** In a project with none, it offers once a
-  session to write `PRODUCT.md`, and writes nothing without your yes. A
-  project with its own decision file keeps it: new entries go there.
+- **A store, when you want one.** In a project with none, the agent offers
+  once a session to write `PRODUCT.md`, and writes nothing without your yes. A
+  project with its own decision file keeps it.
 
 ## What it does not do
 
