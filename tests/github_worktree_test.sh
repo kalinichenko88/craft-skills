@@ -283,6 +283,9 @@ check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf 
 # An empty number, as from a variable that is not set, is no call for a change
 # with no issue.
 (cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
+case $(start '') in usage:*) ;; *) fail 'worktree.sh takes an empty branch' ;; esac
+out=$(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" --no-issue5 fix/word 2>&1) || true
+case $out in *'gh issue edit 5 '*) fail 'worktree.sh takes --no-issue5 for issue 5' "$out" ;; esac
 # The name of the default branch comes from origin, and git takes a name with a
 # dash first as an option: this one ran a command. The clone also fetches one
 # other branch only, so a fetch by name leaves its default branch as it was.
@@ -295,6 +298,11 @@ start fix/evil >/dev/null || true
 [ ! -e "$plain/pwned" ] || fail 'worktree.sh --no-issue runs the name of the default branch of origin'
 check 'worktree.sh --no-issue starts from the newest commit in a clone of one branch' 'Newest commit' \
   "$(git -C "$plain" log -1 --format=%s fix/evil)"
+# So does the name of a linked branch, which a gh older than 2.99 leaves to git.
+printf '%s\thttps://github.com/kalinichenko88/agent-skills/tree/%s\n' "$evil" "$evil" >"$tmp/linked"
+(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-b >/dev/null 2>&1) || true
+[ ! -e "$plain/pwned" ] || fail 'worktree.sh runs the name of a linked branch'
+rm "$tmp/linked"
 # An origin with no commit, and one that git cannot read: no write.
 before=$(state)
 git init -q --bare "$tmp/empty.git"

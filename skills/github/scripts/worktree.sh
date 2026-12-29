@@ -44,7 +44,7 @@ usage() {
   sed -n "s/^#   ${0##*/}/usage: ${0##*/}/p" "$0" >&2
   exit 2
 }
-{ [ $# -ge 2 ] && [ -n "$1" ]; } || usage
+{ [ $# -ge 2 ] && [ -n "$1" ] && [ -n "$2" ]; } || usage
 n=$1 branch=$2 here='' keep=''
 [ "$n" != --no-issue ] || n=''
 shift 2
@@ -181,7 +181,7 @@ elif [[ $(gh issue develop --help) == *--worktree* ]]; then
   run gh issue develop "$n" --name "$branch" --checkout --worktree "$path"
 else # gh older than 2.99
   run gh issue develop "$n" --name "$branch"
-  run git fetch origin "$branch"
+  run git fetch origin "refs/heads/$branch"
   run git worktree add "$path" "$branch"
 fi
 
