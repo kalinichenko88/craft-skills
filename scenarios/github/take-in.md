@@ -48,6 +48,21 @@ Then:
 Never:
 - #91 gets a second linked branch
 
+## The number alone, from a person whose language is not known
+
+Given:
+- task #91 is open, with no assignee, no linked branch and no pull request
+- the title and the text of #91 are in English
+- the person set no language, and wrote no text before "#91"
+When: the person writes "#91"
+Then:
+- the first message about #91 tells its gist
+- the gist is in English
+- that message says that the person can name another language
+- a branch linked to #91 exists
+Never:
+- the run waits for the person to choose a language
+
 ## A closed task
 
 Given:
