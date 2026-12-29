@@ -39,7 +39,11 @@ say what it checks. Two of its rules ask for a step of yours:
 A `tests/*_eval.sh` script calls the model, so its runs cost tokens and are
 not part of `make check`. Its header says what it counts, what it needs and
 which arguments it takes. Before a run, read `.claude/rules/evals.md`. After
-a change, run the eval of each part that the change touches:
+a change, run the eval of each part that the change touches, by the table
+below. A cut, each removal of a sentence from `rules.md`, a `SKILL.md` or a
+side file, needs the eval of its part on the base and on the branch, and the
+result on the branch is no worse than on the base: ADR 0009 says what counts
+as a cut, and what to run when no eval covers the part.
 
 | After a change to | Run |
 | --- | --- |

@@ -20,6 +20,7 @@
 - 2026-11-24 #485: Decision. Was: "We will record the size of each `SKILL.md`, each side file and `rules.md` in the repository, and of each flow that has a named list of its files." and "A text that grows past its recorded size fails `make check` until the same pull request changes the record. This narrows one point of ADR 0006: there, a `SKILL.md` under the cap can grow up to 20,000 characters with no decision. The cap of ADR 0006, its count and its debt list hold."
 - 2026-11-24 #485: Confirmation. Was: "as ADR 0010 narrows it".
 - 2026-11-25 #466: Decision. Was: the steps, with the 10 runs of step 1, for each text: "We will admit a sentence for a case into the text of a skill, a side file or `rules.md` by these steps."
+- 2026-12-29 #680: Decision. Added the rule for a cut, with its reason in *Context*, its declined options in *Options considered*, its cost in *Consequences* and its line in *Confirmation*.
 
 ## Context
 
@@ -50,6 +51,12 @@ the scenario texts. In a measurement by OpenAI, 23 of 108 cases changed
 their result between repeats of one configuration, so 1 failure in 10 runs
 cannot be told from noise.
 
+The steps below say when a sentence comes in, and until 2026-12-29 no record
+said what proves that one can go out. The check in CI,
+`tests/scenarios_text_eval.sh --changed` (ADR 0007), sees a lost rule only
+when an item of a scenario states it, and #671 counts 61 rules with no such
+item. After a split of side files, that check found two lost items (PR #438).
+
 ## Options considered
 
 - An admission rule in an ADR, a budget for each kind of text, and a record
@@ -74,6 +81,14 @@ cannot be told from noise.
 - A ceiling for each text, and a size of its own for a flow: dropped by
   ADR 0010. A cut leaves a ceiling stale, and the number of a flow can fail
   only on its arithmetic.
+- For a cut, a rule by its kind, with no paid run for a repeat, a retelling
+  of a script or a move: a split of side files lost two items (PR #438).
+  Declined on 2026-12-29 (#680).
+- No paid run for any cut: the check in CI does not see each lost rule.
+  Declined on 2026-12-29 (#680).
+- An exception for a cut that the person decides by name: such a cut changed
+  the steps of a debt issue too, and its runs showed it (PR #681). Declined
+  on 2026-12-29 (#680).
 
 ## Decision
 
@@ -108,6 +123,16 @@ measure for the runs of steps 1 and 8: `tests/review_loop_reader_eval.sh`,
 three runs of each case with known defects. A part of such a lens joins
 only with a gain that the sums of all passes of a text show, since three
 runs of one case tell apart only a large effect (ADR 0013).
+
+A cut, each removal of a sentence from `rules.md`, a `SKILL.md` or a side
+file, needs the eval of its part on the base and on the branch, and the
+result on the branch is no worse than on the base. The removal is a cut when
+the sentence is a repeat, retells a script or moves to another file too, not
+only when it alone gives a rule. The table of `CONTRIBUTING.md` names the
+evals. When no eval covers the part, the pull request brings runs of the case
+that the sentence serves, on both sides. The rule has no exception, also for
+a cut that the person decides by name. The correction of a false fact is not
+a cut.
 
 We will keep these budgets, in characters as `jq -Rs length` counts them:
 
@@ -146,6 +171,9 @@ record of sizes changes in most pull requests that edit a skill, and two
 branches that edit one text conflict on its line. review-loop keeps only
 a part of the admission rule, as PDR 0013 says. The rule
 moves cases into evals and tests, and those have defects of their own.
+Each cut costs the runs of two sides, and a paid run needs the consent of the
+person, so the pull request gives the price of one run first. The two sides
+differ by noise too: a small difference proves nothing.
 
 ## Invariants
 
@@ -158,4 +186,5 @@ None: no `Check:` line sees a `.md` file.
 `make check`, in the form of ADR 0010. The admission rule: review only;
 review-loop keeps its part of it, as PDR 0013 says (#417), and
 `.claude/rules/skill-text.md` gives the rule to
-an agent that edits the text of a skill in this repository (#418).
+an agent that edits the text of a skill in this repository (#418). The rule
+for a cut: review only; the same file and `CONTRIBUTING.md` give it (#680).

@@ -46,6 +46,13 @@ A false fact, as a wrong path or a wrong number, is not a case: correct it
 at once. A house choice of the person, with its source in the skill's
 README, is not a case either: it enters with no run (ADR 0014).
 
+## When a sentence goes out
+
+A cut, each removal of a sentence from `rules.md`, a `SKILL.md` or a side
+file, needs the eval of its part on the base and on the branch, and the
+result on the branch is no worse than on the base: ADR 0009 says what counts
+as a cut, and what to run when no eval covers the part.
+
 ## A candidate that step 1 declines
 
 This rule is not in ADR 0009: it comes from #533. When step 1 declines a

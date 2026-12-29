@@ -330,7 +330,7 @@ hold 10. A new number needs an ADR.
   20,000 characters, what Claude Code keeps of a skill after a compaction;
   `tests/rules_test.sh` checks it, with a debt list of the files over the
   cap, each at its size there (ADR 0006). ADR 0009 holds the rule that
-  admits a sentence for a case into the text of a skill, and the size
+  admits a sentence for a case into the text of a skill, the rule for a cut, and the size
   targets of a `SKILL.md`, a side file and `rules.md`: review
   only. `rules.md`, each `SKILL.md` and each side file
   have a recorded size in `tests/text_size.txt`, which also names the files
