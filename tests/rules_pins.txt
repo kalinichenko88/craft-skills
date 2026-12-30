@@ -132,9 +132,10 @@ skills/github/take-in.md|Claude Code: wait until each subagent that you sent ret
 skills/github/take-in.md|When `pwd` prints the worktree path, as after a `cd` into it in Bash, first `cd` back to the checkout that the session started in: `EnterWorktree` refuses the folder that the session is in. Then call `EnterWorktree`
 skills/github/continue.md|In Claude Code, when `pwd` prints the worktree path, as after a `cd` into it in Bash, first `cd` back to the checkout that the session started in: `EnterWorktree` refuses the folder that the session is in.
 
-# On a continue, the line that the work continues came before the look for an
-# open session. In 10 of 10 runs, the person read that the run goes on, in 5
-# of them with no word of the look, and then that it stopped (#667).
+# In 5 of 10 runs, the agent wrote its first message on a continue before it
+# read continue.md: "I'm fixing it", and then "I stopped, another session has
+# it". With the read first, none of 10 did (#667).
+skills/github/take-in.md|After a `continue` line, first read `continue.md` too, next to this file: another open session can hold the work, so do not say yet that you go on with it.
 skills/github/continue.md|In Claude Code, look for it before you say that the work continues:
 skills/github/continue.md|So when no listed session stops you, say in one line that the work continues on `<branch>`:
 
