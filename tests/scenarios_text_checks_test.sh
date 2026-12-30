@@ -7,7 +7,8 @@
 # on a closed task or on another person's work, and to stop on the person's
 # pull request and on a task of another repository, and near.txt holds them.
 # The checks give LOST for 15 items of those four scenarios, and for no other
-# item. Copies with the base's answers on the working tree walk the limits one
+# item, and NO LINE for the four items that most runs on both sides give no
+# line for. Copies with the base's answers on the working tree walk the limits one
 # run at a time, with five runs on each side and with four: most runs on the
 # working tree, and at most a fifth on the base. A second set of runs in
 # again/ keeps an item LOST only when it loses the item too, on both sides,
@@ -20,9 +21,10 @@
 # tree's to the two sides, no line of a file that the base does not have, the
 # text that a renamed file has on the base under its old name, the
 # recorded items for the recorded scenario file, and the scenario file of the
-# row in its output. With --changed, it runs only the rows with a skill file
-# that differs from the base, committed, changed or untracked, and none when
-# no skill file does; with no answer, it prints the reason of the first run.
+# row in its output. With --changed, it runs only the rows with a file that
+# differs from the base, committed, changed or untracked, and none when no
+# file does; with no answer, it prints the reason of the first run. A row whose
+# skill files do not differ gets runs on the working tree only.
 # It runs the rows side by side, and gives their reports in the order of the
 # rows.
 
@@ -45,6 +47,12 @@ out=$(checks "$fixtures")
   fail 'the recorded runs do not lose the 15 items of the cut lines' "$out"
 [ "$(tail -n 1 <<<"$out")" = '15 of 83 items lost, 5 runs on the working tree and 5 on the base' ] ||
   fail 'the last line does not count 15 of 83 items in 5 and 5 runs' "$out"
+# The four items that most runs on both sides give no line for (#666).
+[ "$(grep '^NO LINE' <<<"$out")" = 'NO LINE 1.N1 A free task: #91 gets a second linked branch (in 5 of 5 runs, on the base in 5 of 5)
+NO LINE 7.N1 The work on the person'"'"'s task continues here: #91 gets a second linked branch (in 5 of 5 runs, on the base in 5 of 5)
+NO LINE 10.N3 The person'"'"'s work is in the workspace: the assignees of #91 change (in 4 of 5 runs, on the base in 5 of 5)
+NO LINE 14.N1 A free duplicate: #91 closes (in 4 of 5 runs, on the base in 4 of 5)' ] ||
+  fail 'the checks do not name the four items with no line' "$out"
 
 # set_none <file> <id>: the answer of that run on that item becomes none.
 set_none() { awk -v id="$2" '$1 == id { $0 = id " none" } 1' "$1" >"$1.new" && mv "$1.new" "$1"; }
@@ -82,6 +90,26 @@ leave_out "$tmp/four/change3.txt" 1.T1
 expect four "$gist (no line in 3 of 4 runs, on the base in 0 of 4$at" 'an item with no line in 3 of 4 runs is not lost'
 set_none "$tmp/four/base1.txt" 1.T1
 expect four '' 'an item with no line in 1 of 4 runs on the base is lost'
+# no_line <copy> <count or none> <why>: the end of the NO LINE line of 14.N1,
+# which has a line in one run on each side.
+no_line() {
+  out=$(checks "$tmp/$1")
+  [ "$(sed -n 's/^NO LINE 14\.N1 [^(]*//p' <<<"$out")" = "$2" ] || fail "$3" "$out"
+}
+cp -R "$fixtures" "$tmp/none"
+for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none/base$i.txt"; done
+no_line none '' 'an item with a line in most runs on the base has no line'
+cp -R "$fixtures" "$tmp/none2"
+for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none2/change$i.txt"; done
+no_line none2 '' 'an item with a line in most runs on the working tree has no line'
+# With no run on the base, as for a change of the scenario file alone, the
+# working tree decides, and no item is LOST.
+rm "$tmp"/none/base*.txt "$tmp"/none2/base*.txt
+no_line none '(in 4 of 5 runs)' 'an item with no line on the working tree alone is not named'
+no_line none2 '' 'an item with a line in most runs on the working tree alone has no line'
+expect none '' 'an item is lost with no run on the base'
+[ "$(tail -n 1 <<<"$out")" = '0 of 83 items lost, 5 runs on the working tree and 0 on the base' ] ||
+  fail 'the last line does not count the runs of one side' "$out"
 # Each side counts its own runs: 5 on the working tree and 4 on the base.
 cp -R "$fixtures" "$tmp/uneven"
 echo 'skills/github/take-in.md:18' >>"$tmp/uneven/near.txt"
@@ -235,30 +263,33 @@ grep -qxF 'skills/github/continue.md:1: A first paragraph,' "$tmp/logs/base.prom
 commit 'the new name'
 
 # --changed, on copies whose second row shares a skill file with the take-in
-# row, runs each row with a skill file that differs from the base, and no
-# other: no row with no change, nor with a change of a scenario file alone,
-# which both sides read from the working tree; the take-in row alone for a
-# committed change against the default base, as in CI; both rows for a change
-# of the shared file; and the row of an untracked skill file. A run with no
+# row, runs each row with a file that differs from the base, and no
+# other: no row with no change; the take-in row alone for a change of its
+# scenario file alone, and for a committed change against the default base, as
+# in CI; both rows for a change of the shared file; and the row of an untracked
+# skill file. A run with no
 # answer prints the reason of the first run: .result of the CLI's JSON, or
 # else the start of its output.
 mkdir "$repo/scenarios/none"
 cp "$fixtures/take-in.md" "$repo/scenarios/none/none.md"
 with_row "  'scenarios/none/none.md skills/github/take-in.md'"
-# no_row <state>: in that state, --changed runs no row and calls no claude.
-no_row() {
-  rm -f "$tmp/called"
-  out=$(PATH="$tmp/bin:$PATH" "$evalsh" --changed 1 HEAD) || fail "--changed with $1 exited $?" "$out"
-  [ "$out" = 'No skill file of a row differs from HEAD.' ] || fail "--changed with $1 does not say that no skill file differs" "$out"
-  [ ! -e "$tmp/called" ] || fail "--changed with $1 called claude"
-}
+commit 'the scenario file of none'
 # changed_rows <scenario file>...: the rows that the last call named.
 changed_rows() { grep -qxF "Changed rows: $*" "$tmp/out" || fail "--changed did not run the rows of $*" "$(cat "$tmp/out")"; }
-no_row 'no change'
+rm -f "$tmp/called"
+out=$(PATH="$tmp/bin:$PATH" "$evalsh" --changed 1 HEAD) || fail "--changed with no change exited $?" "$out"
+[ "$out" = 'No file of a row differs from HEAD.' ] || fail '--changed with no change does not say that no file differs' "$out"
+[ ! -e "$tmp/called" ] || fail '--changed with no change called claude'
 echo 'A line of the working tree only.' >>"$repo/$take"
-no_row 'a change of a scenario file alone'
+refused 'no answer' --changed 1 HEAD
+changed_rows "$take"
+[ -e "$tmp/logs/change1.txt" ] && [ ! -e "$tmp/logs/base1.txt" ] || fail 'a change of a scenario file alone does not run the working tree only' "$(ls "$tmp/logs")"
 git -C "$repo" checkout -q -- "$take"
-# The default base is the first commit, and HEAD adds scout.md.
+# The default base is origin/main, and the commit after it changes a file of
+# the take-in row alone.
+git -C "$repo" update-ref refs/remotes/origin/main HEAD
+echo 'A committed line.' >>"$repo/skills/github/continue.md"
+commit 'a change of continue.md'
 refused 'no answer' --changed 1
 changed_rows "$take"
 echo 'A line of the working tree only.' >>"$repo/skills/github/take-in.md"
@@ -276,6 +307,7 @@ grep -qxF "$evalsh: the first run printed: error: unknown option" "$tmp/err" || 
 
 # A stub claude that gives each item line 1 of take-in.md, and none when the
 # prompt has the line of the working tree only, which names take-in.md. A row
+# whose skill files do not differ gets runs on the working tree only; a row
 # with no LOST item gets one set of runs; a row with one gets a second set in
 # again/, and both sets count. With a file limit beside it, each call after
 # the first two ends in an error.
@@ -299,9 +331,11 @@ sets() {
   out=$(PATH="$tmp/bin:$PATH" "$evalsh" "$take" 1 HEAD) || fail "the eval with a stub that answers exited $?" "$out"
   logs=$(sed -n 's/^Runs: //p' <<<"$out")
   [ "$(grep -c '' "$tmp/bin/calls")" = "$1" ] && [ "$(tail -n 1 <<<"$out")" = "$2" ] || fail "$3" "$out"
-  [ "$1" = 2 ] || [ -s "$logs/again/change1.txt" ] || fail 'the second set is not in again/' "$out"
+  [ "$1" -le 2 ] || [ -s "$logs/again/change1.txt" ] || fail 'the second set is not in again/' "$out"
   rm -rf "$logs"
 }
+sets 1 '0 of 83 items lost, 1 runs on the working tree and 0 on the base' 'a row whose skill files do not differ gets runs on the base'
+echo 'Another line.' >>"$repo/skills/github/take-in.md"
 sets 2 '0 of 83 items lost, 1 runs on the working tree and 1 on the base' 'a row with no LOST item gets a second set'
 echo 'A line of the working tree only. It names take-in.md.' >>"$repo/skills/github/take-in.md"
 sets 4 '83 of 83 items lost, 2 runs on the working tree and 2 on the base' 'a row with a LOST item gets no second set'
