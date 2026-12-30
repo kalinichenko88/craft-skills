@@ -87,7 +87,9 @@ Then:
    question with three answers: merge and clean up, merge only, or do not merge. When
    `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints
    nothing or the first path of `git worktree list`, the branch has no linked
-   worktree: ask only whether to merge, and do no *Cleanup*. When step 4 of
+   worktree: ask only whether to merge, and do no *Cleanup*. The branch goes
+   into that command as *The text of an issue in a command* in `tracker.md` of
+   that skill says. When step 4 of
    *The rounds* stopped the rounds, the question has one more answer: up to
    three more rounds, the first on the fix of the defects that step 4 left
    open. After those rounds come *The summary* and this section again, its
