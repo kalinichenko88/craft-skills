@@ -26,7 +26,8 @@ to read `rules.md` (ADR 0012). In Claude Code,
 is the issue alone, and shows the person the issue's number and title
 (PDR 0014). A skill loads when its
 `description` matches the moment. The plugin installs as a copy of the whole
-repository.
+repository: a subfolder as its source would save disk space, but it changes
+each path and can break the update of each existing install (#665).
 
 `scenarios/` says what the flows do as seen from outside, with no word of an
 agent host (ADR 0003). No skill reads it: it is the text that craft and any
@@ -46,68 +47,48 @@ reasons.
 
 ## Codemap
 
-- `rules.md` — the base prompt. `hooks/rules.sh` and `hooks/hooks.json`
-  inject it; in ZCode, `hooks/subagent-rules.sh` sends each subagent but
-  `Explore` to read it. `hooks/session-title.sh` names a Claude Code session after an
-  issue, and shows the person its number and title.
+- `rules.md` — the base prompt. `hooks/` — the scripts that bring it to each
+  session and to each subagent but `Explore`, and the one that names a
+  session.
 - `skills/<name>/` — one skill: `SKILL.md`, `README.md`, its other `.md`
   files, `scripts/`, and the config that the skill copies into a project,
   as `golangci.yml` of go-conventions.
-- `scenarios/` — what the flows do, as seen from outside, with no word of an
-  agent host (ADR 0003): `scenarios/<skill>/<flow>.md`, the shape in its
-  `README.md`, the terms in `TERMS.md`, and in `check.md` the prompt that
-  reads the scenarios against each other. craft is one implementation of
-  them. The pictures of `docs/<skill>/` and the scenario sections of a
-  skill's `README.md` show the same flows to a reader; where they differ,
-  the file in `scenarios/` holds.
+- `scenarios/` — `<skill>/<flow>.md`, what each flow does. `README.md` gives
+  the shape, `TERMS.md` the terms, and `check.md` the prompt that reads the
+  scenarios against each other. Where a picture of `docs/<skill>/` or a
+  skill's `README.md` differs from a scenario, the scenario holds.
 - `tests/<name>_test.sh` — the tests that `make check` runs.
-  `tests/<name>_eval.sh` — the evals. They call the model, except in the
-  runs that I-7 describes. `tests/fake_gh.sh` — the fake `gh` over a JSON
-  tracker that the evals of rules, github, review-loop and scenarios put
-  first on `PATH`, so a change to it changes the four; what differs from one
-  eval to another, as the labels and the visibility, is in that JSON.
-  `tests/glm.sh` — the runner of an eval on a GLM model (#574): it runs a
-  whole eval through `claude -p` on the address of Z.ai.
-  `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`,
-  `tests/go_conventions_judge.sh` and `tests/skill_load_ts_checks.sh` — the
-  parts of an eval in files of their own: its checks, the reads of its log,
-  or its judge. `tests/go_conventions_eval.sh` sources the first three, and
-  `tests/skill_load_eval.sh` sources the fourth. The tests of an eval reach the
-  same files, directly, through the eval or through a harness, so a change
-  to one of them changes the eval and its tests.
-  `tests/<module>_harness.sh`, as `tests/architecture_harness.sh`,
-  `tests/roadmap_harness.sh`, `tests/github_harness.sh` and
-  `tests/go_conventions_harness.sh` — the setup and the helpers that tests
-  of that module source, so a change to it changes each of them; the
-  module's row in *Modules* names them.
-  `tests/fixtures/<area>/` — recorded payloads and trees, for the tests
-  that read them: `tests/<area>_<kind>_test.sh`, where `<kind>` is the
-  last word before `_test.sh`, for example `scripts`, `checks` or
-  `fences`, and `tests/<area>_eval.sh` or `tests/<area>_<kind>_eval.sh`. So
-  `tests/review_loop_scripts_test.sh` reads `tests/fixtures/review_loop/`,
-  and `tests/github_scout_eval.sh` reads `tests/fixtures/github/`.
-  A folder takes the underscores of the test's name, never the hyphen of
-  a skill's name. An area whose tests read no recorded data has no folder.
-- `docs/<skill>/` — the pictures that a README links, and the brief they
-  are drawn from. `docs/superpowers/` — the specs of past work.
-  `docs/craft/specs/` — the specs that `skills/product/spec.md` asks for.
-  `docs/craft/plans/` — the plan of a feature in its build, by
-  `skills/product/build.md`: it is on a branch only, never on `main`.
-  `docs/research/` — the studies that ADRs and issues cite.
+- `tests/<name>_eval.sh` — the evals. They call the model, except in the
+  runs that I-7 describes.
+- Each other script in `tests/` — a part that a test or an eval sources or
+  runs, as `<module>_harness.sh`, the setup of a module's tests, or
+  `fake_gh.sh`, the fake `gh` of the evals. Its header says what it does. A
+  change to it changes each script that reaches it, also through an eval or a
+  harness: `git grep` its name, and then the names that this gives.
+- `tests/fixtures/<area>/` — the recorded payloads and trees that
+  `tests/<area>_<kind>_test.sh`, `tests/<area>_eval.sh` and
+  `tests/<area>_<kind>_eval.sh` read, where `<kind>` is one word, as
+  `scripts` or `checks`. The folder takes the underscores of the test's name,
+  never the hyphen of a skill's name.
+- `docs/PRODUCT.md` — the product's direction and constraints, and the index
+  of its decisions in `docs/pdr/`. `docs/adr/` — the decisions on the code.
+- `docs/<skill>/` — the pictures that a README links, and the brief they are
+  drawn from.
+- `docs/craft/specs/` — the specs that `skills/product/spec.md` asks for.
+  `docs/craft/plans/` is on a branch only, never on `main`
+  (`skills/product/build.md`). `docs/superpowers/` — the specs of past work.
+- `docs/research/` — the studies that ADRs and issues cite.
 - `docs/migrating-from-kalinichenko.md` — the steps for those who installed
   the plugin under its old name.
-- `docs/PRODUCT.md` — the product's direction and constraints, and the
-  index of its decisions in `docs/pdr/`.
 - `CONTRIBUTING.md` — how to work on the plugin: the checks, the tests and
   the release.
 - `.claude/skills/` — `release`, `infographic` and `sessions`: skills of this
   repository, not of the plugin.
-- `.claude/CLAUDE.md`, `AGENTS.md` — the instructions for an agent that
-  works in this repository. `.claude/rules/` — the rules for an edit of the
-  text of a skill or of a scenario, and for an edit or a run of an eval:
-  Claude Code loads one when the agent reads a file that its `paths` match,
-  and `AGENTS.md` sends Codex and ZCode to them. No host loads them from the installed plugin: its users
-  get `rules.md`.
+- `.claude/CLAUDE.md`, `AGENTS.md` — the instructions for an agent that works
+  in this repository. `.claude/rules/` — the rules for an edit of a skill's
+  text or of a scenario, and for an edit or a run of an eval: Claude Code
+  loads one by its `paths`, and `AGENTS.md` sends Codex and ZCode to them. No
+  host loads them from an installed plugin.
 - `.claude-plugin/`, `.codex-plugin/` — the manifests. `Makefile` — `check:
   lint invariants test`. `.github/workflows/check.yml` — CI.
 
@@ -116,26 +97,32 @@ reasons.
 Each skill is a module, by the area of work it serves. `scenarios/` is a
 module too: the text that the flows are checked against.
 
-| Module | Folder | Its test, fixtures and pictures |
+A module's tests and evals are `tests/<module>_*`, and its fixtures
+`tests/fixtures/<module>*/`, with an underscore for each hyphen of its name.
+They are outside its folder, because the Makefile finds a test only as
+`tests/<name>_test.sh`: a change to a script changes two folders. Its
+pictures, when it has some, are in `docs/<module>/`. The last column gives
+only what these names do not find.
+
+| Module | Folder | Also |
 | --- | --- | --- |
-| rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_fork_eval.sh` and `tests/rules_fork_checks_test.sh`, whether `craft:architecture` loads before brainstorming chooses a technology or the place of new code (#616), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
-| github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
-| roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/roadmap_lanes_eval.sh`, `tests/roadmap_lanes_checks_test.sh`, `tests/fixtures/roadmap/`, `docs/roadmap/` |
-| review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
-| debt | `skills/debt/` | `tests/debt_scripts_test.sh`, `tests/debt_lens_eval.sh`, `tests/debt_suite_eval.sh`, `tests/fixtures/debt/` |
-| architecture | `skills/architecture/` | `tests/architecture_harness.sh` and the three tests that source it: `tests/architecture_scripts_test.sh`, `tests/architecture_since_test.sh`, `tests/architecture_fences_test.sh`; `tests/architecture_eval.sh`, `tests/architecture_checks_test.sh`, `tests/fixtures/architecture/` |
-| product | `skills/product/` | `tests/product_eval.sh`, `tests/product_checks_test.sh`, `tests/product_move_eval.sh` and `tests/product_move_checks_test.sh`, the load of `craft:product` at a first architecture file that moves decisions into PDRs (#379), `tests/product_constraint_eval.sh` and `tests/product_constraint_checks_test.sh`, a constraint from outside the code that the report keeps (#501), `tests/design_eval.sh` and `tests/design_checks_test.sh`, the questions, the spec and its readers before the code of a feature, with craft alone and with superpowers (#472), `tests/fixtures/product/` |
-| bug-fix | `skills/bug-fix/` | `tests/bug_fix_eval.sh` and `tests/bug_fix_checks_test.sh`, whether the real payloads are counted before a report is believed, whether the test of the fix fails first (#639), and whether a fix of the project's own check gets a test of that check (#549); the eval takes its hook and the read of its log from `tests/flows_edits.sh` and `tests/flows_checks.sh`; `tests/fixtures/bug_fix/`, whose `ci/` `tests/review_loop_count_eval.sh` reads too |
-| docker, typescript-conventions, react-conventions | `skills/<name>/` | text only; `tests/skill_load_eval.sh`, `tests/skill_load_ts_checks.sh`, `tests/skill_load_checks_test.sh` and `tests/fixtures/skill_load/` count the loads of the three conventions |
-| go-conventions | `skills/go-conventions/` | `tests/go_conventions_harness.sh` and the three tests that source it: `tests/go_conventions_checks_test.sh`, `tests/go_conventions_cases_test.sh`, `tests/go_conventions_judge_test.sh`, the batches of the judge (#529); `tests/go_conventions_version_test.sh`, the test of `scripts/go-version.sh`; `tests/go_conventions_eval.sh`, `tests/go_conventions_checks.sh`, `tests/go_conventions_log.sh`, `tests/go_conventions_judge.sh`, `tests/go_conventions_rules.txt`, `tests/fixtures/go_conventions/`, with `shape-rules.txt`, the known positive of the shape check, and `shape-faults.txt`, the fault that the check must give for each bad line |
-| writing | `skills/writing/` | text only; `tests/writing_eval.sh` and `tests/fixtures/writing/` count the claims of a post or a PR description that no line of its input holds; `tests/writing_checks_test.sh` runs the eval's guards with a stub claude |
-| skill-text | `skills/skill-text/` | text only |
-| readme | `skills/readme/` | text only |
-| scenarios | `scenarios/` | `tests/flows_eval.sh`, which runs craft alone on the flows of `scenarios/product/build.md`, in Claude Code or, with `--codex`, in Codex, with its checks in `tests/flows_checks.sh`, its hook `tests/flows_edits.sh`, which records what had changed when each call started, their test `tests/flows_checks_test.sh` and its app in `tests/fixtures/flows/`; `tests/fake_gh.sh`, the fake `gh` of the evals, and its test `tests/fake_gh_test.sh`; `tests/scenarios_text_eval.sh`, which reads the text of a skill against the scenario file of its flow on Haiku, with a row for each file in `scenarios/*/*.md`, and `tests/scenarios_text_checks_test.sh`; `tests/fixtures/scenarios_text/`; the `scenarios` target of the `Makefile`, which checks the shape and the host words of each scenario file, and which `tests/makefile_test.sh` tests |
-| sessions | `.claude/skills/sessions/` | `tests/sessions_scripts_test.sh`, `tests/fixtures/sessions/` |
-| release | `.claude/skills/release/` | `tests/release_growth_test.sh`, the test of `scripts/growth.sh` |
-| infographic | `.claude/skills/infographic/` | none |
-| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`; `tests/eval_sessions_test.sh`, which checks that each `claude -p` session of an eval gets no MCP server and no Codex login of the account; `tests/glm_test.sh`, which runs `tests/glm.sh` with a stub claude |
+| rules | `rules.md`, `hooks/` | `tests/hooks_scripts_test.sh`, `tests/fixtures/hooks/` |
+| github | `skills/github/` | |
+| roadmap | `skills/roadmap/` | |
+| review-loop | `skills/review-loop/` | `tests/fixtures/bug_fix/ci/`, which `tests/review_loop_count_eval.sh` reads |
+| debt | `skills/debt/` | |
+| architecture | `skills/architecture/` | |
+| product | `skills/product/` | `tests/design_*`: the questions, the spec and its readers |
+| bug-fix | `skills/bug-fix/` | `tests/flows_edits.sh` and `tests/flows_checks.sh`, which its eval uses |
+| typescript-conventions, react-conventions | `skills/<name>/` | `tests/skill_load_*` and `tests/fixtures/skill_load/`: the loads of these two and of go-conventions |
+| go-conventions | `skills/go-conventions/` | `tests/skill_load_*` and its fixtures, as above |
+| docker, readme, skill-text | `skills/<name>/` | text only |
+| writing | `skills/writing/` | |
+| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
+| sessions | `.claude/skills/sessions/` | |
+| release | `.claude/skills/release/` | |
+| infographic | `.claude/skills/infographic/` | text only |
+| plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`, `tests/eval_sessions_test.sh`, `tests/glm*` |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
 trigger, the header of each script in `scripts/`, and each file or section
@@ -145,25 +132,9 @@ that another module names. One skill uses another by its name,
 a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
-**Direction in text.** `rules.md` names architecture, bug-fix, github, product,
-roadmap, review-loop, skill-text, typescript-conventions and react-conventions. architecture
-names debt, github, product, roadmap and react-conventions. debt names
-architecture, github, roadmap and review-loop. review-loop names
-architecture, bug-fix, debt, github, product, typescript-conventions,
-react-conventions, go-conventions and readme. github names bug-fix. product names architecture,
-github, review-loop and roadmap. roadmap names github. readme names github,
-product and writing. react-conventions names
-typescript-conventions. go-conventions names architecture, docker, github,
-readme and review-loop. architecture and debt name each other, and so do architecture
-and product, github and review-loop, debt and review-loop, product and
-review-loop, and review-loop and each of the three conventions skills.
-github, review-loop, typescript-conventions and react-conventions name the
-global prompt back, and writing and go-conventions name it. No cycle closes
-in code.
-
-**Where a module's files are.** A module's test and fixtures are outside its
-folder, in `tests/`: the Makefile finds a test by `tests/<name>_test.sh`. So
-a change to a script changes two folders.
+**Direction in text.** Two skills can name each other, as architecture and
+debt do: a cycle in text is no breach. `git grep -w` of a skill's name gives
+who names it. No cycle closes in code (I-5).
 
 ## Layers
 
@@ -278,9 +249,9 @@ reads for the rest.
 
 ## Limits of decomposition
 
-From the sizes on 2026-10-26: 34 code files, and the 31st smallest (90%)
-has 330 lines; 8 folders hold code files of their own, and the largest two
-hold 10. A new number needs an ADR.
+The numbers come from the sizes on 2026-10-26: 90% of the code files had at
+most 330 lines, and no folder held more than 10. They do not follow the sizes
+of today: a new number needs an ADR.
 
 - **I-8.** A code file past 330 lines is a signal: a new job in it goes into
   a file of its own (ADR 0016).

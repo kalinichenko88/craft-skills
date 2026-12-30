@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The setup and the helpers that the tests of the github module source; the
-# module's row in docs/ARCHITECTURE.md names them. Its name does not end in
-# _test.sh, so make test does not run it alone.
+# The setup and the helpers that the tests of the github module source: `git
+# grep` of its name gives them. Its name does not end in _test.sh, so make test
+# does not run it alone.
 #
 # It sets root, scripts, fixtures and tmp, removes tmp at exit, and puts a
 # fake gh first on PATH. The fake answers from payloads recorded on this
