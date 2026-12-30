@@ -31,7 +31,7 @@ report starts that message too.
   file and no ADR folder, once per pull request, the line that
   `craft:architecture` can write the first file, unless the project
   keeps none. The security review's
-  result. The check's result. For a change to documents only: round 1; the
+  result. The check's result, with each test that fails. For a change to documents only: round 1; the
   review of the architecture, when it ran; the Codex read and the count of
   findings it confirmed, or why it did not run;
   and `documents only` for each of the last pass and the security review that
@@ -63,7 +63,8 @@ instead.
 
 Go on in the same turn when all of these hold:
 
-- The task is an issue taken into work, or the person asked for a pull request.
+- The task is an issue taken into work, the person asked for a pull request,
+  or the branch has an open one.
 - The branch is not the default branch.
 - The check on the final branch passes.
 
@@ -87,8 +88,8 @@ Then:
    worktree: ask only whether to merge, and do no *Cleanup*. When step 4 of
    *The rounds* stopped the rounds, the question has one more answer: up to
    three more rounds, the first on the fix of the defects that step 4 left
-   open. After those rounds come *The summary* and this section again, its
-   conditions first.
+   open. After those rounds, and step 5 when the last of them confirms no
+   defect, come *The summary* and this section again, its conditions first.
    On a merge answer, run the merge in the checkout that holds the branch,
    as that file says. When it succeeds, file the defects that step 4
    left open, through that skill. Its Boy Scout check does not apply to

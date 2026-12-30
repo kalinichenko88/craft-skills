@@ -71,7 +71,9 @@ and the files beside it.
   options declined, what was fixed, declined and filed, and which steps did
   not run. For an issue taken into work, or when you ask for a pull request,
   it follows in the same turn once the check passes, with one question on the
-  merge.
+  merge. When the branch has an open pull request, also one of someone else,
+  the agent pushes its fixes to it before that question. This is the person's
+  choice, from #669 (ADR 0014).
 
 ## What was measured
 

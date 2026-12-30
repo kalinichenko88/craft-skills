@@ -201,7 +201,8 @@ and for a move that a script or a test proves unchanged.
    or when the case is data loss or a security hole. Else decline it, as no
    defect and no nit, on the **Declined** line with "no failing run" as its
    reason, and make no run for it. Every other
-   confirmed finding is a nit: a missing or redundant test, a comment, a
+   confirmed finding, but one that `architecture-and-tests.md` calls a
+   defect, is a nit: a missing or redundant test, a comment, a
    name, wording, line wrapping. A nit starts no round. The nits of a round
    with a defect join its fix commit. The nits of a round with no defect are
    one commit, and no round reads it.
