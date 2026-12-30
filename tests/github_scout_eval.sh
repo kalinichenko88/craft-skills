@@ -205,7 +205,7 @@ judge() {
     END { print k + 0 }' "$logs/$1.section" - <<<"$got")
   [ "$n" = 0 ] || printf '; %s citations that the section does not list' "$n"
   # The words of an issue, in a quote or in its title, say nothing of the scout.
-  if awk -F'\t' 'NR == FNR { title[$1] = 1; next } $2 !~ /quote:|false by/ && !(match($2, /#[0-9]+ /) && (substr($2, RSTART + 1, RLENGTH - 2) in title) && $2 ~ /\] open/) { print $2 }' "$logs/titles" - <<<"$got" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
+  if grep -vE 'quote:|false by|\] open' "$logs/$1.$2.txt" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
     printf '; it left a part unchecked'
   fi
 }

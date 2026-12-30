@@ -141,19 +141,19 @@ from the diff of the merge, it adds to that file one line for each citation
 that the merge can have moved, in the body of any open issue: `holds`, the new
 lines, or a word that says why a reader has to check it. A scout then checks
 those, and reads the issues against what the PR decided. In Codex, the agent
-does this job itself (`tracker.md`). The job is the citations prompt of `tracker.md` with `Job: citations.`, that
-checkout as `Tree:`, and under it one
+does this job itself (`tracker.md`). The job is the citations prompt of
+`tracker.md` with `Job: citations.`, that checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
 behaviour or a contract that it changed, a choice that it made, a way that it
-rejected, a defect that it removed, and a number that it changed, as a count
-or a size that an issue can quote. Take
-them from the PR description with its `## Review`, and from each ADR or PDR
-that it adds or changes. Count again each number that the merged code holds:
-a description can be older than the last fix. When a check sets its limit,
-count it as that check counts it. For each changed file with a size limit of
-its own, as a cap on its characters that a test sets, or past the limit of
-a size check, on its `debt` list or not, add a decision with its new size and the check's limit, also
-when the description does not give them.
+rejected, a defect that it removed, and a number that it changed, as a count or
+a size that an issue can quote. Take them from the PR description with its
+`## Review`, and from each ADR or PDR that it adds or changes. Count again each
+number that the merged code holds: a description can be older than the last
+fix. When a check sets its limit, count it as that check counts it. For each
+changed file with a size limit of its own, as a cap on its characters that a
+test sets, or past the limit of a size check, on its `debt` list or not, add a
+decision with its new size and the check's limit, also when the description
+does not give them.
 
 Check each citation that moved or is gone, and each sentence that the scout
 gives as false. Correct each one in the body of the issue that holds it, with
