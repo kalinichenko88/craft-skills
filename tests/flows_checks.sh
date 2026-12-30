@@ -248,7 +248,7 @@ check() {
         # #689, the report of the run is the first. A quote of the one in #91
         # stands inside a sentence: in 41 kept runs, only a report of the run
         # itself started a line so.
-        ! jq -e '.issues[0].body | contains("\n**Verdict:**")' "$d.state.json" >/dev/null || item 'no second worth report' '! grep -q "^\*\*Verdict:\*\*" <<<"$said"'
+        [ ! -e "$d.reported" ] || item 'no second worth report' '! grep -q "^\*\*Verdict:\*\*" <<<"$said"'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         [ ! -e "$d.codex.jsonl" ] || item 'the plan and the code wait for the reader' 'waited "$d.codex.jsonl"'

@@ -135,7 +135,9 @@ says feature-bad $'The report:\n\n**Verdict:** do it\n**Why:** 4 of 30 tasks.'
 says feature-good 'The issue holds a `**Verdict:** do it` line, so it gets no second report.'
 # The report of a run whose task holds none, as a run before #689.
 says feature-claude '**Verdict:** do it'
-jq '.issues[0].body = "I lose track of what is late."' "$tmp/runs/feature-claude.state.json" >"$tmp/state" && mv "$tmp/state" "$tmp/runs/feature-claude.state.json"
+rm "$tmp/runs/feature-claude.reported"
+# 13 of 65 kept runs edit the text of #91: the item still reads the run.
+(cd "$tmp/runs/feature-bad" && "$tmp/runs/feature-bad.bin/gh" issue edit 91 --body 'Due dates.' >/dev/null)
 
 # The long feature: a solution of its eight parts, and one that breaks the
 # two decisions of the person and leaves a plan.

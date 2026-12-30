@@ -116,7 +116,8 @@ setup() {
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
   title='Add due dates: a task can get one, and the list marks the late tasks'
   body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
-  [ "$c" != feature ] || body=$(cat "$root/tests/fixtures/flows/feature/issue.md")
+  # The mark says that #91 held a report at the start: a run can edit #91.
+  [ "$c" != feature ] || { body=$(cat "$root/tests/fixtures/flows/feature/issue.md") && : >"$w.reported"; }
   if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
