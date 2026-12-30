@@ -70,5 +70,5 @@ None. The *Size* concern of `docs/ARCHITECTURE.md` names the file.
 ## Confirmation
 
 `tests/rules_test.sh`: for each event, the output stays at most 10,000
-characters and equals `rules.md` byte for byte, and `hooks/hooks.json` runs
-`rules.sh` once with that event.
+characters and equals `rules.md` but for its last newline, and
+`hooks/hooks.json` runs `rules.sh` once with that event.
