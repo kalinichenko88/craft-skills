@@ -13,8 +13,8 @@ step 4 leaves the defect of round 3, except a hole that the security review
 confirms too, and make its nits one commit that no
 round reads. Then go on as step 4 says. This step runs once in a review: in
 a later count of rounds, and after the rounds that the person asks for at
-the merge question, it does not run again. Change no file until each reader
-that started with Codex has reported.
+the merge question, it does not run again. Change no file until Codex and
+each reader that started with it have reported.
 
 ```bash
 bash <dir>/scripts/codex-review.sh <base>

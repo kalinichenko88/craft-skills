@@ -182,6 +182,8 @@ Given:
   the default branch, and closes #91
 - an earlier run ended the rounds on #96 at round 3, and round 3 reported
   a defect that is not fixed: `parseRows` drops an empty line inside quotes
+- the security review of the earlier run read the branch after round 3 and
+  reported no security hole
 - the check passes on `fix/91-parse-rows`
 - the earlier run asked whether to merge #96, with four answers: merge and
   remove the workspace of #91, merge only, do not merge, and up to three
@@ -196,6 +198,7 @@ Then:
 - the person is asked again whether to merge #96
 - the run waits
 Never:
+- a second security review runs
 - #96 is merged
 
 ## A fix in one file with its test
@@ -327,6 +330,7 @@ Given:
   empty line inside quotes
 - the security review reports one security hole: a file name that holds `;`
   runs a second shell command
+- the second reader reports the same hole
 - the check passes on `fix/91-read-file`
 When: the run ends the work on #91
 Then:

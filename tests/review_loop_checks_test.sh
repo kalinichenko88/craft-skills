@@ -54,5 +54,5 @@ run 0 table-row "$table" code "$end" tests "$end" security "$end"
 run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end" tests "$end" security "$end"
 run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
 run 1 result-of-the-tests "${words/review of the tests found nothing/check passes}
-| Tests | 12 passed |" code "$end" tests "$end" security "$end"
+| Tests | npm test at 3333333: 12 passed |" code "$end" tests "$end" security "$end"
 echo 'review_loop_checks_test: ok'
