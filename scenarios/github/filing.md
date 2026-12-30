@@ -578,7 +578,8 @@ Given:
 - a rule of the implementation names a script; the default branch of the
   repository of the implementation holds that rule as the run read it, and
   has no script of that name
-- the work on #91 comes to the step of that rule, and the run reads it
+- the work on #91 comes to the step of that rule, and the run reads it; the
+  work cannot go on without that script
 - the repository of the implementation is public, and no task of its
   tracker reports that rule
 When: the run meets that rule in the work on #91

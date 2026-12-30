@@ -98,8 +98,9 @@ after a merge, the issues' sentences against the decisions of the PR.
   no type (ADR 0009, #668).
 - **No text for two outcomes of its scenarios.** When the repository refuses a
   push, the run tells the person the error: 5 of 5 runs did it with no rule
-  (#331). When an open pull request fixes the finding, the run files nothing:
-  only a read of the text showed that gap, and no run (#362).
+  (#331). When an open pull request fixes the finding, the run files nothing
+  and leaves that pull request as it is: only a read of the text showed that
+  gap, and no run (#362).
 
 ## Where the text on a change with no issue comes from
 
