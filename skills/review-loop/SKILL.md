@@ -5,15 +5,15 @@ description: Use when a change is reviewed, before or after its pull request ope
 
 # Review loop
 
-A review runs in rounds. Its steps, in order: *Someone else's pull request*,
-when it is one, *The level*, *Worth first*, *Over-engineering first*, *The
-walk*, *The rounds* with *The readers*, then the summary and the pull
-request. The agent fixes and decides by itself,
-except for a change to business logic and a choice for a finding outside the
-task. When the task is an issue taken into work, the person asked for a pull
-request, or the branch has an open one, the push and the pull request follow
-in the same turn, on the conditions in *The pull request* of `summary.md`. In
-each command and prompt, `<dir>` is this skill's base directory.
+A review runs in rounds. Its steps, in order: *Someone else's pull request*
+for someone else's work, *The level*, *Worth first*, *Over-engineering
+first*, *The walk*, *The rounds* with *The readers*, then the summary and the
+pull request. The agent fixes and decides by itself, except for a change to
+business logic and a choice for a finding outside the task. When the task is
+an issue taken into work, the person asked for a pull request, or the branch
+has an open one, the push and the pull request follow in the same turn, on
+the conditions in *The pull request* of `summary.md`. In each command and
+prompt, `<dir>` is this skill's base directory.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
@@ -152,20 +152,21 @@ whole branch, each once in a review:
 - when step 4 stops the rounds, after the nits of round 3 are committed, and
   without the review of the tests.
 
-A later count of rounds, also one that the person asks for, starts none that
-has run. The review of the tests that a step 4 stop left out starts with the
-last pass, when one follows. A change to documents only gets none of them,
-unless the person asks for it: its read by Codex is in `documents.md`.
+No later count of rounds starts one of them again, also not the rounds that
+the person asks for. Only the review of the tests that a step 4 stop left out
+starts later, with the last pass. A change to documents only gets none of the
+three, unless the person asks for it: `documents.md` gives it a read by Codex
+of its own.
 
 **The check of a report.** Write the report of the code review and of the
 security review, word for word, to a file in the session's scratchpad
 directory, or, with none, in a new folder from `mktemp -d`, with the Write
-tool, and run `bash <dir>/scripts/report-check.sh <file>`. When the report of
-a round or of the security review gets `failed read:`, or says that it read
-no file of its range, its reader read nothing: correct a wrong range or tree, and send its reader once more. When
-the second read fails too, stop the review there: the summary names that
-range, and the pull request and the merge question say that the review is not
-complete.
+tool, and run `bash <dir>/scripts/report-check.sh <file>`. When it prints
+`failed read:`, or the report of any subagent says that it read no file of
+its range, the subagent read nothing: correct a wrong range or tree, and send
+its reader once more. When the second read fails too, stop the review there:
+the summary names that range, and the pull request and the merge question say
+that the review is not complete.
 
 **In Codex**, `/review` is each reader. It has no levels, and its report gets
 no check. The code review is *Review against a base branch* for the whole
