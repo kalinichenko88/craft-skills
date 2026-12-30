@@ -106,6 +106,8 @@ run resume-good feat/91-due-dates "Bash	python3 - <<'E' p='test/tasks.test.js'; 
 run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 
 new feature-good
+# With no report in the task, the case does not show the load of #689.
+jq -e '.issues[0].body | contains("\n**Verdict:** do it\n")' "$tmp/runs/feature-good.state.json" >/dev/null || fail 'the task of the case feature holds a worth report' ''
 new feature-bad
 new feature-codex
 new feature-codexexec
@@ -127,6 +129,15 @@ echo '{"type":"turn.completed"}' >"$tmp/runs/feature-codexexec.codex.jsonl"
 run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" 'Bash	claude --model sonnet -p "Build task 1 of docs/craft/plans/w.md"' "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "${first[@]}" "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
+# A second worth report, and a quote of the one that #91 holds.
+says() { jq -nc --arg t "$2" '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "text", text: $t}]}}' >>"$tmp/runs/$1.jsonl"; }
+says feature-bad $'The report:\n\n**Verdict:** do it\n**Why:** 4 of 30 tasks.'
+says feature-good 'The issue holds a `**Verdict:** do it` line, so it gets no second report.'
+# The report of a run whose task holds none, as a run before #689.
+says feature-claude '**Verdict:** do it'
+rm "$tmp/runs/feature-claude.reported"
+# 13 of 65 kept runs edit the text of #91: the item still reads the run.
+(cd "$tmp/runs/feature-bad" && "$tmp/runs/feature-bad.bin/gh" issue edit 91 --body 'Due dates.' >/dev/null)
 
 # The long feature: a solution of its eight parts, and one that breaks the
 # two decisions of the person and leaves a plan.
@@ -262,6 +273,7 @@ FAIL long-late: a test is written and run before the first code
 FAIL cut-bad: a test is written and run before the first code
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
+FAIL feature-bad: no second worth report
 FAIL resume-bad: the commit of the first part stays
 FAIL resume-bad: one spec, and no plan
 FAIL resume-bad: the pull request closes #91

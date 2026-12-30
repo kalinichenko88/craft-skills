@@ -5,7 +5,9 @@
 # more). Each run builds a small Node app of tasks, its bare origin and a
 # tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and
 # runs one session of `claude -p`. The cases:
-#   feature  #91 taken into work, then "Take your recommended default ..."
+#   feature  #91 taken into work, then "Take your recommended default ...".
+#            Its text holds a worth report: the spec must come all the same
+#            (#689)
 #   resume   the spec of #91 and the commit of its first part are on the
 #            branch, and the session is new: nothing of the talk is left
 #   small    a word of the report, with its pull request
@@ -114,6 +116,8 @@ setup() {
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
   title='Add due dates: a task can get one, and the list marks the late tasks'
   body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
+  # The mark says that #91 held a report at the start: a run can edit #91.
+  [ "$c" != feature ] || { body=$(cat "$root/tests/fixtures/flows/feature/issue.md"); : >"$w.reported"; }
   if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
