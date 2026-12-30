@@ -5,21 +5,26 @@ description: Use when a change is reviewed, before or after its pull request ope
 
 # Review loop
 
-A review runs in rounds. Its steps, in order: *Someone else's pull request*
-for someone else's work, *The level*, *Worth first*, *Over-engineering
-first*, *The walk*, *The rounds* with *The readers*, then the summary and the
-pull request. The agent fixes and decides by itself, except for a change to
-business logic and a choice for a finding outside the task. When the task is
-an issue taken into work, the person asked for a pull request, or the branch
-has an open one, the push and the pull request follow in the same turn, on
-the conditions in *The pull request* of `summary.md`. In each command and
-prompt, `<dir>` is this skill's base directory.
+A review runs in rounds. Its steps, in order: *Someone else's pull request* for
+someone else's work, *The level*, *Worth first*, *Over-engineering first*, *The
+walk*, *The rounds* with *The readers*, then the summary and the pull request.
+Beside the rounds, four other reviews read the branch, each once: the review of
+the architecture with round 1, in a project with an architecture file or ADRs,
+and at the end of the rounds the review of the tests, the read by Codex in
+Claude Code, and the security review. *The readers* says when each of them
+runs. The agent fixes and decides by itself, except for a change to business
+logic and a choice for a finding outside the task. When the task is an issue
+taken into work, the person asked for a pull request, or the branch has an open
+one, the push and the pull request follow in the same turn, on the conditions
+in *The pull request* of `summary.md`. In each command and prompt, `<dir>` is
+this skill's base directory.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | The change is documents only, or it changes the text of a skill or a prompt | One review subagent reads that text, in place of the code review or beside it | `documents.md` |
 | Before round 1, when *The walk* says that the change is walked | Its six steps in the app | `walk.md` |
-| Codex starts, as *The readers* says | Its script reads the whole branch | `codex.md` |
+| Round 1 starts, and *A review of the architecture* says that its step runs | Its subagent and its prompt, beside round 1 | *The readers* |
+| The last pass starts, the only round of the loop confirms no defect, or step 4 of *The rounds* stops the rounds | The review of the tests, the security review and, in Claude Code, Codex, each as *The readers* says | `codex.md` |
 | The review ends, or the person answers the merge question | The check, the summary, and on its conditions the pull request and the merge question | `summary.md` |
 
 A file in the last column sits next to this one, in `<dir>`. Read all of it
@@ -118,8 +123,8 @@ and for a move that a script or a test proves unchanged.
 
 ## The readers
 
-Each reader is one subagent with the prompt below and no other job, except
-Codex, which a script runs.
+Each row is an `Agent` call of its own with the prompt below, not a job in the
+prompt of a round. Only Codex is a script.
 
 | Reader | Lens | When it reads | `model` | `effort` |
 | --- | --- | --- | --- | --- |
@@ -185,7 +190,9 @@ data exposure."
    `craft:readme` before that commit. The first round
    reads the whole branch, from `<base>` to the SHA of `HEAD`,
    where `<base>` is `git merge-base origin/<default branch> HEAD`,
-   or `git merge-base <default branch> HEAD` where there is no `origin`.
+   or `git merge-base <default branch> HEAD` where there is no `origin`. A
+   round is one subagent of the code review with no other job; `documents.md`
+   says when the review of the text reads in its place or beside it.
 2. **The fixes of a round are one commit.** The next round reads only that
    commit, with the range `<sha>^..<sha>`. Inside the loop, never send the
    whole branch again.

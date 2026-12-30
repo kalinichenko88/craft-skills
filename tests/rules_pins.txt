@@ -327,10 +327,16 @@ skills/review-loop/SKILL.md|or when the case is data loss or a security hole. El
 # with the rule for a project with no architecture file. Its line for the
 # summary is in summary.md. Since #660 the readers are rows of one table, and
 # a pin of a whole row holds its model and effort too: no eval looks at them
-# for the reviews of the tests and of security.
+# for the reviews of the tests and of security. The introduction and the rows
+# of the moments name the other reviews beside the rounds on purpose: with
+# the table of the readers alone, 0 of 3 runs of tests/review_loop_eval.sh
+# started one of them, and on the text before it 3 of 3 did.
 skills/review-loop/SKILL.md|One review subagent reads that text, in place of the code review or beside it | `documents.md`
 skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
-skills/review-loop/SKILL.md|Its script reads the whole branch | `codex.md`
+skills/review-loop/SKILL.md|Beside the rounds, four other reviews read the branch, each once
+skills/review-loop/SKILL.md|A round is one subagent of the code review with no other job
+skills/review-loop/SKILL.md|Its subagent and its prompt, beside round 1 | *The readers*
+skills/review-loop/SKILL.md|The review of the tests, the security review and, in Claude Code, Codex, each as *The readers* says | `codex.md`
 skills/review-loop/SKILL.md|| The review of the architecture | `architecture-lens.md` | beside round 1
 skills/review-loop/SKILL.md|| The review of the tests | `tests-lens.md` | at the end of the rounds, for a change of level `high` or `xhigh`, or to tests only | `sonnet` |
 skills/review-loop/summary.md|unless the project's `CLAUDE.md` or `AGENTS.md` says "This project keeps no `docs/ARCHITECTURE.md`."
