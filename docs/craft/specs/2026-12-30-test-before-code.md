@@ -54,13 +54,14 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
    the app (*The walk* of `craft:review-loop`).
 3. **The build adds no test tool.** When a test needs a tool that the project
    does not have and its language does not bring, the session runs the new
-   behaviour, and the pull request says what the run showed: a new tool is a
+   behaviour, and the spec says what the run showed, as it stays: a new tool is a
    dependency, and a choice of the person. `go test` and `node --test` come
    with the language, so there the first feature of a project gets the first
    test.
-4. **A test that passes at once, or fails for another reason than the missing
-   behaviour, is corrected until it fails for that reason.** Else the failing
-   run shows nothing. A module or a function that does not exist yet is the
+4. **A test that fails for another reason than the missing behaviour is
+   corrected first.** Else the failing run shows nothing. A test that passes at
+   once shows a behaviour that is there already, as in a build that goes on
+   after a stop, or it shows nothing and is corrected. A module or a function that does not exist yet is the
    missing behaviour: nobody writes an empty module first.
 5. **One command can hold the test, its failing run and the code.** The 8 runs
    did that. The output still shows the failure, and a stop between the steps
@@ -68,10 +69,12 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
 6. **The text sets no size of a step.** The tests of one task can come together.
    superpowers asks for one test at a time, and for the deletion of code that
    came before its test: craft takes neither, as no run shows a need.
-7. **The prompt of a subagent holds the rule too,** as the subagent does not
-   read `build.md`. Its reply gives the failing run.
-8. **A spec starts with the line "Built by `build.md` of `craft:product`."**, as
-   a plan does. A new session finds the spec on the branch and not the text of
+7. **The prompt of a subagent sends it to that section of `build.md`,** so the
+   rule has one text. Its reply gives the first run of the test.
+8. **When its readers are done, a spec gets the line "Built by `build.md` of
+   `craft:product`." under its title,** as a plan has it. With the line there
+   from the start, a new session would build from a spec that nobody checked. A
+   new session finds the spec on the branch and not the text of
    `spec.md`, which sends to `build.md`. `skills/github/continue.md` could send
    there too, but each session that continues any task reads it. The two specs
    of the cases `resume` and `cut` get the line, as a spec of the new text has

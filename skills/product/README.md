@@ -64,8 +64,8 @@ and the files beside it.
 - **A test before its code.** At a feature, the agent writes the test of each
   new behaviour first, sees it fail, and then writes the code. A small change
   that is no feature does not get this step. Where a test needs a tool that
-  the project and its language do not have, the agent adds none, and the pull
-  request says what a run showed. The step and its place are the person's
+  the project and its language do not have, the agent adds none, and the spec
+  says what a run showed. The step and its place are the person's
   choices, from #685 (ADR 0014); the rest is under *I decided for you* of
   [its spec](../../docs/craft/specs/2026-12-30-test-before-code.md). Before it,
   17 of 25 runs of craft alone wrote the code first. No run has measured the

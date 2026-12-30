@@ -115,7 +115,7 @@ tested() {
         text = substr(text, 1, code - 1)
       }
       if (!t && (t = first(put "test" name))) text = substr(text, t)
-      if (t && first("npm (t|test|run (check|test))( |;|$)|node --test")) { print NR; f = 1; exit }
+      if (t && first("npm (run check|test)|node --test")) { print NR; f = 1; exit }
     }
     END { if (!f) print 0 }' "$1.events"
 }
