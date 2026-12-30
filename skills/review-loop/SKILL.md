@@ -5,9 +5,10 @@ description: Use when a change is reviewed, before or after its pull request ope
 
 # Review loop
 
-A review runs in rounds. Its steps, in order: *The level*, *Worth first*,
-*Over-engineering first*, *The walk*, *The rounds* with *The readers*, then
-the summary and the pull request. The agent fixes and decides by itself,
+A review runs in rounds. Its steps, in order: *Someone else's pull request*,
+when it is one, *The level*, *Worth first*, *Over-engineering first*, *The
+walk*, *The rounds* with *The readers*, then the summary and the pull
+request. The agent fixes and decides by itself,
 except for a change to business logic and a choice for a finding outside the
 task. When the task is an issue taken into work, the person asked for a pull
 request, or the branch has an open one, the push and the pull request follow
@@ -151,16 +152,17 @@ whole branch, each once in a review:
 - when step 4 stops the rounds, after the nits of round 3 are committed, and
   without the review of the tests.
 
-A later count of rounds, also one that the person asks for, starts none of
-them again. A change to documents only gets none of them, unless the person
-asks for it, except the read by Codex that `documents.md` gives.
+A later count of rounds, also one that the person asks for, starts none that
+has run. The review of the tests that a step 4 stop left out starts with the
+last pass, when one follows. A change to documents only gets none of them,
+unless the person asks for it: its read by Codex is in `documents.md`.
 
 **The check of a report.** Write the report of the code review and of the
 security review, word for word, to a file in the session's scratchpad
 directory, or, with none, in a new folder from `mktemp -d`, with the Write
-tool, and run `bash <dir>/scripts/report-check.sh <file>`. A reader that gets
-`failed read:`, or whose report says that it read no file of its range, read
-nothing: correct a wrong range or tree, and send its reader once more. When
+tool, and run `bash <dir>/scripts/report-check.sh <file>`. When the report of
+a round or of the security review gets `failed read:`, or says that it read
+no file of its range, its reader read nothing: correct a wrong range or tree, and send its reader once more. When
 the second read fails too, stop the review there: the summary names that
 range, and the pull request and the merge question say that the review is not
 complete.
@@ -180,7 +182,7 @@ security review takes these: "Find security defects on this branch against
    change and its files; it returns each false passage as `file:line`. When the change edits the README or the CONTRIBUTING of the
    repository's front, now or before, check those edits through
    `craft:readme` before that commit. The first round
-   is a code review of the whole branch, from `<base>` to the SHA of `HEAD`,
+   reads the whole branch, from `<base>` to the SHA of `HEAD`,
    where `<base>` is `git merge-base origin/<default branch> HEAD`,
    or `git merge-base <default branch> HEAD` where there is no `origin`.
 2. **The fixes of a round are one commit.** The next round reads only that
@@ -270,6 +272,9 @@ step 4 stop, step 4 says what is fixed. For each set:
 The fix for an answer to a question joins the next fix commit. When no rounds
 are running, it starts a new count, as above. A person's review comments go
 through *The findings* below, and the reply names the fix commit.
+
+A change to documents only has no such rounds, unless the person asks for
+more: see `documents.md`.
 
 ## The findings
 

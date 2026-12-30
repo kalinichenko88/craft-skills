@@ -329,6 +329,8 @@ skills/review-loop/SKILL.md|or when the case is data loss or a security hole. El
 skills/review-loop/SKILL.md|One review subagent reads that text, in place of the code review or beside it | `documents.md`
 skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
 skills/review-loop/SKILL.md|Its script reads the whole branch | `codex.md`
+skills/review-loop/SKILL.md|| The review of the architecture | `architecture-lens.md` | beside round 1
+skills/review-loop/SKILL.md|| The review of the tests | `tests-lens.md` | at the end of the rounds
 skills/review-loop/SKILL.md|the pull request and the merge question | `summary.md`
 skills/review-loop/SKILL.md|After the cuts of *Over-engineering first*, and before round 1, walk a change that alters what a user sees or does on a screen
 skills/review-loop/SKILL.md|This step needs an architecture file or an ADR folder on the branch, where `craft:architecture` finds them
