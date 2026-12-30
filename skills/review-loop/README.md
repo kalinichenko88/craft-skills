@@ -50,8 +50,9 @@ and the files beside it.
   branch, and each later one only the last fixes. The loop ends at the first
   round that confirms no defect, and at the latest after the third: a defect
   of the third round stays open, and the question on the merge offers more
-  rounds. A defect is a wrong result that real use reaches, or data loss or a
-  security hole on any input. A finding that needs a particular input is
+  rounds. A defect is a wrong result that real use reaches, data loss or a
+  security hole on any input, or a break of the architecture that code must
+  fix. A finding that needs a particular input is
   counted in real data first.
 - **One round for documents.** A change to documents only gets one round of
   the review subagent, and no round reads its fixes. In Claude Code, Codex
@@ -71,7 +72,9 @@ and the files beside it.
   options declined, what was fixed, declined and filed, and which steps did
   not run. For an issue taken into work, or when you ask for a pull request,
   it follows in the same turn once the check passes, with one question on the
-  merge.
+  merge. When the branch has an open pull request, also one of someone else,
+  the agent pushes its fixes to it before that question. This is the person's
+  choice, from #669 (ADR 0014).
 
 ## What was measured
 

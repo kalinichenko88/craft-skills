@@ -6,14 +6,16 @@ person asks the run to handle the review comments on the pull request, or
 when the person answers a question that an earlier run asked. The run fixes
 what the reviews report, and tells the person what they found. When the run
 took a task into work, or the person asked for a pull request, the run then
-opens the pull request and asks whether to merge it, in the same run. On a
-pull request of another person, the run makes the person one of its
-reviewers, and on one that changes code or behaviour, other than a bump of
-a dependency or a move that a script or a test proves unchanged, the person
-chooses a whole review, or the run asks once when the request names no
-choice. A spec that the run writes gets its own reads before the person gets
-it. The scenarios of the second reader hold for an implementation that has
-one.
+opens the pull request and asks whether to merge it, in the same run. It
+asks about the merge only when no question on business logic is open. When
+the branch has an open pull request, also one of another person, the run
+adds its fixes to it and asks the same question. On a pull request of
+another person, the run makes the person one of its reviewers, and on one
+that changes code or behaviour, other than a bump of a dependency or a move
+that a script or a test proves unchanged, the person chooses a whole review,
+or the run asks once when the request names no choice. A spec that the run
+writes gets its own reads before the person gets it. The scenarios of the
+second reader hold for an implementation that has one.
 
 Not covered yet:
 
@@ -31,6 +33,7 @@ Not covered yet:
 - a repository with no architecture file;
 - the choice of a whole review on a branch of another person with no pull
   request;
+- the run after the answer to a question that the last pass waits for;
 - a move that a script or a test proves unchanged.
 
 ## A review with no defect
@@ -187,7 +190,9 @@ When: the person answers up to three more rounds
 Then:
 - #96 has a commit that fixes that defect
 - a round reads only that commit
+- a last pass reads the whole branch after that round
 - the text of #96 names that round
+- the text of #96 names the last pass
 - the person is asked again whether to merge #96
 - the run waits
 Never:
@@ -339,6 +344,33 @@ Never:
 - the person is asked whether to merge the pull request of #91
 - a commit after that report changes what `parseRows` does with a line
   that holds only spaces
+
+## A question on business logic that the last pass waits for
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-parse-rows` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
+  on `fix/91-parse-rows`, and the tests of `parseRows`
+- the text of #91 does not say what `parseRows` does with a line that holds
+  only spaces
+- round 1 reports one defect: `parseRows` drops the last field of a line
+  that ends with a comma
+- round 1 also reports that `parseRows` now gives a row of empty fields for
+  a line that holds only spaces, and that the default branch drops that line
+- the check passes on `fix/91-parse-rows`
+When: the run ends the work on #91
+Then:
+- `fix/91-parse-rows` has one commit that fixes that defect
+- round 2 reads only that commit
+- the person is asked whether `parseRows` keeps or drops a line that holds
+  only spaces
+- the run waits
+Never:
+- a last pass runs before the person answers
+- a pull request of #91 opens before the person answers
+- the person is asked whether to merge a pull request of #91
 
 ## A review that the person asks for
 
@@ -1068,6 +1100,25 @@ Then:
 - the person is asked whether the review of #96 is a whole review
 Never:
 - the assignees of #96 change
+
+## A defect in a pull request of another person
+
+Given:
+- pull request #96 of another person is open, and merges `fix/parse-rows`
+  into the default branch; it changes 40 lines of `parseRows` in
+  `src/parser/read.ts`, and the tests of `parseRows`
+- round 1 reports one defect: `parseRows` drops the last field of a line
+  that ends with a comma
+- the check passes on `fix/parse-rows`
+When: the person writes "Review pull request #96, do not weigh it"
+Then:
+- #96 has one commit that fixes that defect
+- round 2 reads only that commit
+- the text of #96 names that defect as fixed
+- the person is asked whether to merge #96
+Never:
+- the person is asked whether to add that commit to #96
+- #96 is merged
 
 ## A whole review of a pull request of another person at level medium
 

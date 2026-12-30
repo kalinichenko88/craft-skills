@@ -13,9 +13,9 @@ Then a change to a screen is walked once in the app, and the agent looks at
 each screen. The first round reads the whole branch. Each later round reads
 only the fixes of the round before. The loop stops at the first round that
 confirms no defect, and at the latest after round 3. A defect is a wrong
-result that real use reaches, or data loss or a security hole on any input,
-also in a fix of the loop; a test, a comment or wording is a nit, fixed with
-no round. A finding that needs a particular input is counted against real
+result that real use reaches, data loss or a security hole on any input, or a
+break of the architecture that code must fix, also in a fix of the loop; a
+test, a comment or wording is a nit, fixed with no round. A finding that needs a particular input is counted against real
 data first, and a count of zero declines it, except for data loss or a
 security hole. A lost check that kept the input out gets no count. When the
 loop had more than one round, one last pass reads the whole branch again, once. In Claude Code, Codex reads the whole branch
@@ -29,9 +29,9 @@ A change to documents only gets one round and no security review. In Claude
 Code, Codex reads it once when it changes the text of a skill, a prompt or a
 spec. The agent fixes and decides by itself, except for a change to business
 logic and a choice for a finding outside the task, and writes a summary. When
-the task is an issue taken into work, or the person asked for a pull request,
-the push and the pull request follow in the same turn, on the conditions in
-*The pull request* of `summary.md`. In each command and prompt, `<dir>` is
+the task is an issue taken into work, the person asked for a pull request, or
+the branch has an open one, the push and the pull request follow in the same
+turn, on the conditions in *The pull request* of `summary.md`. In each command and prompt, `<dir>` is
 this skill's base directory.
 
 | Moment | What must happen | Read first |
@@ -185,12 +185,13 @@ and for a move that a script or a test proves unchanged.
    its reader once more. When the second read fails too, stop the review
    there: the summary names that range, and the pull request and the merge
    question say that the review is not complete. A defect is a confirmed
-   finding of one of two kinds:
+   finding of one of three kinds:
    - a wrong result, a crash or a broken contract, on an input or a state
      that the project's real use reaches;
-   - data loss or a security hole, on any input.
+   - data loss or a security hole, on any input;
+   - a finding that `architecture-and-tests.md` calls a defect.
 
-   Both kinds hold in the code that a fix of this loop wrote too: most of
+   The first two hold in the code that a fix of this loop wrote too: most of
    the defects that later rounds find are there.
    In the text of a skill or a prompt, a defect is a rule that, followed as
    written, gives a wrong result in a case that real use reaches. When the
