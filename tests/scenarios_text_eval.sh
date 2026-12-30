@@ -28,11 +28,11 @@
 # items whose lines no change came near (#393); on PR #438, a dropped pointer
 # to filing.md lost 2, and they stay LOST.
 #
-# An item is NO LINE when most runs on each side give no line for it: there
-# the scenario and the skill do not match (#666). When no skill file of the
-# row differs, both sides have the same prompt, so the working tree alone gets
-# its k runs: they show an item that a change of the scenario file adds and no
-# text gives.
+# An item is NO LINE when most runs on the working tree give no line for it,
+# and it is not LOST: no file of its row gives it (#666). When no skill file of
+# the row differs, both sides have the same prompt, so the working tree alone
+# gets its k runs: they show an item that a change of the scenario file adds
+# and no file of the row gives.
 #
 # The rule before #328, one set with half of the runs on the base, failed 3 of
 # 8 runs of the CI job on pull requests, on items at 3 of 5 against 1 or 2 of 5
@@ -92,13 +92,13 @@ row_of() {
 # the base gives a line of near.txt in the folder, the first of which the LOST
 # line names. When the folder holds a second set of runs in again/, an item is
 # LOST only when each set loses it, and the line gives the counts of both sets
-# together. A NO LINE line for each item that most runs on each side give no
-# line for, in both sets together. An item that a run answers none, or leaves
-# out, has no line in that run. A run with no answer counts on neither side.
-# With no base1.txt, the working tree alone had its runs.
+# together. A NO LINE line for each other item that most runs on the working
+# tree give no line for, in both sets together. An item that a run answers
+# none, or leaves out, has no line in that run. A run with no answer counts on
+# neither side. With no base*.txt, the working tree alone had its runs.
 check() {
   local f=(s=1 "$1"/change*.txt) sets=1 based=
-  [ ! -e "$1/base1.txt" ] || { f+=("$1"/base*.txt); based=1; }
+  ! compgen -G "$1/base*.txt" >/dev/null || { f+=("$1"/base*.txt); based=1; }
   [ ! -d "$1/again" ] || { f+=(s=2 "$1"/again/base*.txt "$1"/again/change*.txt); sets=2; }
   awk -v sets="$sets" -v based="$based" 'FILENAME ~ /near\.txt$/ { near[$0]; next }
     FILENAME ~ /items\.tsv$/ { split($0, a, "\t"); order[++n] = a[1]; name[a[1]] = a[2] ": " a[3]; next }
@@ -130,7 +130,7 @@ check() {
         if (all && id in at) {
           lost++
           printf "LOST %s %s (no line in %d of %d runs, on the base in %d of %d; base line %s, near a change)\n", id, name[id], c, rc, b, rb, at[id]
-        } else if (2 * c > rc && (!based || 2 * b > rb)) {
+        } else if (2 * c > rc) {
           printf "NO LINE %s %s (in %d of %d runs%s)\n", id, name[id], c, rc, based ? sprintf(", on the base in %d of %d", b, rb) : ""
         }
       }
@@ -282,7 +282,7 @@ run_set() {
 # the eval before a run. A row gets its runs folder only when its runs start.
 for row in "${selected[@]}"; do
   read -r -a files <<<"$row"
-  for f in "${files[@]:1}"; do
+  for f in "${files[@]}"; do
     [ -f "$root/$f" ] || { echo "$0: $f is not in the working tree: the row of ${files[0]} needs a change" >&2; exit 2; }
   done
 done

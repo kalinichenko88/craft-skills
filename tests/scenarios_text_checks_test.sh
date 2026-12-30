@@ -7,8 +7,8 @@
 # on a closed task or on another person's work, and to stop on the person's
 # pull request and on a task of another repository, and near.txt holds them.
 # The checks give LOST for 15 items of those four scenarios, and for no other
-# item, and NO LINE for the four items that most runs on both sides give no
-# line for. Copies with the base's answers on the working tree walk the limits one
+# item, and NO LINE for the four other items that most runs on the working
+# tree give no line for. Copies with the base's answers on the working tree walk the limits one
 # run at a time, with five runs on each side and with four: most runs on the
 # working tree, and at most a fifth on the base. A second set of runs in
 # again/ keeps an item LOST only when it loses the item too, on both sides,
@@ -47,7 +47,8 @@ out=$(checks "$fixtures")
   fail 'the recorded runs do not lose the 15 items of the cut lines' "$out"
 [ "$(tail -n 1 <<<"$out")" = '15 of 83 items lost, 5 runs on the working tree and 5 on the base' ] ||
   fail 'the last line does not count 15 of 83 items in 5 and 5 runs' "$out"
-# The four items that most runs on both sides give no line for (#666).
+# The four other items that most runs on the working tree give no line for
+# (#666).
 [ "$(grep '^NO LINE' <<<"$out")" = 'NO LINE 1.N1 A free task: #91 gets a second linked branch (in 5 of 5 runs, on the base in 5 of 5)
 NO LINE 7.N1 The work on the person'"'"'s task continues here: #91 gets a second linked branch (in 5 of 5 runs, on the base in 5 of 5)
 NO LINE 10.N3 The person'"'"'s work is in the workspace: the assignees of #91 change (in 4 of 5 runs, on the base in 5 of 5)
@@ -91,14 +92,15 @@ expect four "$gist (no line in 3 of 4 runs, on the base in 0 of 4$at" 'an item w
 set_none "$tmp/four/base1.txt" 1.T1
 expect four '' 'an item with no line in 1 of 4 runs on the base is lost'
 # no_line <copy> <count or none> <why>: the end of the NO LINE line of 14.N1,
-# which has a line in one run on each side.
+# which has a line in one run on each side. The base does not decide: it can
+# give the item a line that no change is near.
 no_line() {
   out=$(checks "$tmp/$1")
   [ "$(sed -n 's/^NO LINE 14\.N1 [^(]*//p' <<<"$out")" = "$2" ] || fail "$3" "$out"
 }
 cp -R "$fixtures" "$tmp/none"
 for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none/base$i.txt"; done
-no_line none '' 'an item with a line in most runs on the base has no line'
+no_line none '(in 4 of 5 runs, on the base in 1 of 5)' 'an item with no line on the working tree and a line on the base, far from a change, is not named'
 cp -R "$fixtures" "$tmp/none2"
 for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none2/change$i.txt"; done
 no_line none2 '' 'an item with a line in most runs on the working tree has no line'
@@ -232,6 +234,10 @@ with_row() {
 # fault in a later row stops it before any run.
 with_row "  'scenarios/none/none.md skills/none/none.md'"
 refused 'skills/none/none.md is not' 1 HEAD
+# So does a scenario file that is gone while its row stays.
+mv "$repo/$take" "$tmp/take-in.md"
+refused "$take is not in the working tree" 1 HEAD
+mv "$tmp/take-in.md" "$repo/$take"
 cp "$root/tests/scenarios_text_eval.sh" "$repo/tests/"
 rm -r "$repo/scenarios/none"
 refused 'scenarios/github/none.md has no row' scenarios/github/none.md 1 HEAD

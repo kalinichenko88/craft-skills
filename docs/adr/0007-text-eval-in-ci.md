@@ -14,6 +14,7 @@
 - 2026-12-29 #652: Options considered. Added the live eval of the take-in as a run by hand, the choice until this date, with the reason that it left.
 - 2026-12-29 #652: Consequences, Bad. Added the three sentences on the take-in with no eval of its own.
 - 2026-12-30 #666: Title. Was: "CI runs the text eval on each scenario row whose skill files a pull request changes".
+- 2026-12-30 #666: Options considered. Added the choice until this date, no run for a change of a scenario file alone, and the run by hand that the person declined.
 - 2026-12-30 #666: Decision. Was: "`--changed` runs each row with a skill file that differs between the merge base with `origin/main` and the tree of the pull request. A change of a scenario file alone runs no row: both sides read the scenario file of the working tree, so its run gives no LOST but noise."
 - 2026-12-30 #666: Consequences, Good. Was: "A pull request that changes no skill file of a row costs a runner and no token."
 - 2026-12-30 #666: Consequences, Bad. Added the two sentences on `NO LINE` and on the cost of a change of a scenario file alone.
@@ -83,8 +84,9 @@ with a file, its scenario file or a skill file, that differs between the
 merge base with `origin/main` and the tree of the pull request. Both sides
 read the scenario file of the working tree, so a change of it alone gives no
 LOST, and such a row runs on the working tree only. The eval prints `NO LINE`
-for each item that no text gives, and the job does not fail on it: some of
-these items stay so by a decision (#359, #367). The eval of the flows,
+for each other item that most runs on the working tree find in no file of the
+row, and the job does not fail on it: some of these items stay so by a
+decision (#359, #367). The eval of the flows,
 `tests/flows_eval.sh`, stays a run by hand.
 
 ## Consequences
@@ -106,9 +108,9 @@ line that the base gives it is in a paragraph that the change touches, or in
 a file that a changed line names (#393). A change in another paragraph that
 names no such file can drop an item, and the job stays green. A push runs
 every changed row again, also when it changes only a test. A `NO LINE` item
-fails nothing, so only a reader of the job's log sees it. From 2026-11-11 to
-2026-12-30, 10 of the 34 commits that changed a scenario file changed one
-with no skill file of its row, 23 rows in all: about $0.12 for each, half of
+fails nothing, so only a reader of the job's log sees it. From the start of
+the job on 2026-11-11 to 2026-12-30, 10 of the 35 commits that changed a
+scenario file changed one with no skill file of its row, 23 rows in all: about $0.12 for each, half of
 a row with two sides. Since 2026-12-29
 no eval runs the scenarios of the take-in one by one: four of the seven
 cases of the flows eval start with the take-in of #91, and none has an item
