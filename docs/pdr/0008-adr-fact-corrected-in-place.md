@@ -9,6 +9,7 @@
 - 2026-11-24 #405: Decision. Was: "We will let `craft:architecture` correct a sentence of an accepted ADR that a later fact made false, when the decision of the ADR is the same".
 - 2026-11-24 #487: Decision. Was: "The Status stays, and no record supersedes another".
 - 2026-11-24 #492: Links. Was: "`skills/architecture/SKILL.md`".
+- 2026-12-30 #664: Rests on. Was: "ADR 0003 was superseded later by ADR 0008, when the way to check a run changed too".
 
 ## Decision
 
@@ -39,8 +40,9 @@ false.
 - The rule before #343 left each such sentence false in this repository, 6
   sentences of 3 accepted ADRs: two of ADR 0003 (#236 and PR #270, PR #271),
   two of ADR 0007 (PR #324, PR #335), and two sizes of ADR 0004 that nobody
-  reported, found in the review of #343. ADR 0003 was superseded later by
-  ADR 0008, when the way to check a run changed too.
+  reported, found in the review of #343. ADR 0003 was superseded by
+  ADR 0008 from 2026-11-11 to 2026-12-30, when the way to check a run
+  changed too.
 - A stale sentence misleads a model that reads the ADR: with ADR 0007 as it
   was, beside `docs/ARCHITECTURE.md` and ADR 0008, Sonnet gave the stale
   answer to both questions in 5 of 5 runs, and Haiku the right one to both

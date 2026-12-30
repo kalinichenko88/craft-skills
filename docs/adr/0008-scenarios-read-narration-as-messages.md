@@ -1,4 +1,4 @@
-# 0008 The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads
+# 0008 A run is checked by the words that the person reads
 
 - Status: accepted
 - Date: 2026-11-11
@@ -12,6 +12,11 @@
 - 2026-12-29 #652: Consequences. Was: "the gist items give a verdict. In the four recorded runs whose first message about #91 is a narration (free, dup, busy, inws), 7 gist items fail" and "A version without it makes a narration a think line again, and its items give SKIP. The words of a defect are a check of one fixture task, not a rule".
 - 2026-12-29 #652: Consequences, Bad. Added the sentence on the take-in with no eval of its own.
 - 2026-12-29 #652: Confirmation. Was: "`tests/scenarios_runner_test.sh` gives a stub's narration block to the eval and checks that it becomes a text line, and its other thinking a think line. `tests/scenarios_checks_test.sh` checks the verdicts of the recorded runs, that a think line before the first message about #91 gives SKIP, and that each scenario that the eval names is a heading of `scenarios/github/take-in.md`".
+- 2026-12-30 #664: Title. Was: "The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads".
+- 2026-12-30 #664: Decision. Was: "We will keep the scenarios as ADR 0003 decided: one Markdown file for each flow, at `scenarios/<skill>/<flow>.md`", with the rest of that decision. ADR 0003 is accepted again and holds it.
+- 2026-12-30 #664: Consequences, Bad. Was: "As in ADR 0003: a change of a flow edits two texts", with the rest of that sentence. ADR 0003 holds it, but for "the shape fits a flow that a text of the person starts": `scenarios/README.md` has a When of the run now.
+- 2026-12-30 #664: Consequences, Bad. Was: "The evals of the rules, architecture and github modules still read a message only from a text block (#377)". #377 counts five evals.
+- 2026-12-30 #664: Confirmation. Was: "The `scenarios` target of the `Makefile` checks the shape and the host words of each scenario file". ADR 0003 holds it.
 
 ## Context
 
@@ -64,17 +69,11 @@ id and a title before the first tool call, the text stayed a text block.
 
 ## Decision
 
-We will keep the scenarios as ADR 0003 decided: one Markdown file for each
-flow, at `scenarios/<skill>/<flow>.md`, in the shape that
-`scenarios/README.md` gives, with the words of `scenarios/TERMS.md`, and no
-agent host, command or subagent in them. craft is one implementation of
-them. Where the README of a skill or a picture differs from a scenario, the
-scenario holds. The conventions skills get no scenarios.
-
-A check of a run reads a message to the person from each text block of the
-main session, and from each thinking block that `narration_block_indexes`
-names, in the words of the log. `tests/flows_checks.sh` reads them so for
-the flows eval. It does not read other thinking.
+We will read a message to the person, in each check of a run, from each text
+block of the main session, and from each thinking block that
+`narration_block_indexes` names, in the words of the log.
+`tests/flows_checks.sh` reads them so for the flows eval. It does not read
+other thinking.
 
 ## Consequences
 
@@ -87,15 +86,9 @@ write.
 
 Bad: the mark is a field of stream-json that the docs of Claude Code do not
 name. In a version without it, a check does not read a narration, and an
-item on its words can give a wrong verdict. The evals of the rules,
-architecture and github modules still read a message only from a text block
-(#377). No eval runs a scenario of the take-in item by item now: ADR 0007
-gives what that costs. As in ADR 0003: a change of a
-flow edits two texts, and the text eval in CI ties them in one direction only
-(ADR 0007); `TERMS.md` repeats some
-meanings of the skills; the shape fits a flow that a text of the person
-starts; the word "scenario" also names the picture sections of the READMEs;
-and the folder installs with the plugin.
+item on its words can give a wrong verdict. Five host evals still read a
+message only from a text block (#377). No eval runs a scenario of the take-in
+item by item now: ADR 0007 gives what that costs.
 
 ## Invariants
 
@@ -104,6 +97,4 @@ None. `scenarios/` holds Markdown, which the checks read as data.
 ## Confirmation
 
 `tests/flows_checks_test.sh` gives a worth report as a narration block to the
-checks of the flows eval, and checks that the item on it fails. The
-`scenarios` target of the `Makefile` checks the shape and the host words of
-each scenario file.
+checks of the flows eval, and checks that the item on it fails.

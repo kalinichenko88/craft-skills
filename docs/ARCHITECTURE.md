@@ -29,7 +29,7 @@ is the issue alone, and shows the person the issue's number and title
 repository.
 
 `scenarios/` says what the flows do as seen from outside, with no word of an
-agent host (ADR 0008). No skill reads it: it is the text that craft and any
+agent host (ADR 0003). No skill reads it: it is the text that craft and any
 other implementation of the flows are checked against. It installs with the
 copy too.
 
@@ -55,7 +55,7 @@ size is not its recorded size (ADR 0009, ADR 0010).
   files, `scripts/`, and the config that the skill copies into a project,
   as `golangci.yml` of go-conventions.
 - `scenarios/` — what the flows do, as seen from outside, with no word of an
-  agent host (ADR 0008): `scenarios/<skill>/<flow>.md`, the shape in its
+  agent host (ADR 0003): `scenarios/<skill>/<flow>.md`, the shape in its
   `README.md`, the terms in `TERMS.md`, and in `check.md` the prompt that
   reads the scenarios against each other. craft is one implementation of
   them. The pictures of `docs/<skill>/` and the scenario sections of a
@@ -356,12 +356,12 @@ status of an ADR that is not accepted.
 
 - [0001 Each script prints its usage from its header](adr/0001-usage-from-the-header.md)
 - [0002 The plugin is named craft](adr/0002-plugin-name-craft.md)
-- [0003 The flows are specified as host-neutral scenarios in scenarios/](adr/0003-host-neutral-scenarios.md) — superseded by 0008
+- [0003 The flows are specified as host-neutral scenarios in scenarios/](adr/0003-host-neutral-scenarios.md)
 - [0004 rules.md reaches the session in two hook outputs](adr/0004-rules-in-two-hook-outputs.md)
 - [0005 A pinned tool prints the import graph for the architecture checks](adr/0005-import-graph-from-a-pinned-tool.md) — rejected
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
 - [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)
-- [0008 The flows are specified as host-neutral scenarios, and a run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
+- [0008 A run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
 - [0009 A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
 - [0010 The recorded size of a text is its exact size, and a flow is a list of files](adr/0010-recorded-size-is-exact.md)
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
@@ -373,3 +373,4 @@ status of an ADR that is not accepted.
   and awk](adr/0015-script-speed-on-a-large-repository.md)
 - [0016 The size limits I-8 and I-9 are signals, not gates](adr/0016-size-limits-gate-or-signal.md)
 - [0017 In Codex, the reader of a spec is Claude Code through `claude -p`, or a model of the setup that costs more](adr/0017-a-reader-that-codex-lacks.md)
+- [0018 A script of the plugin runs on bash 3.2 and calls no jq, so a user has no install step for it](adr/0018-what-a-script-may-need.md)
