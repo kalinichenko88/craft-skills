@@ -64,7 +64,7 @@ correct result, so a script makes them, and no model reads a transcript.
    read-only, as a review runs as `general-purpose`.
 3. **Read it.** About 3 characters are one token of the model.
    `tests/rules_test.sh` caps each `skills/*/SKILL.md` at 20,000 characters
-   (ADR 0006), with a debt list of the files over it. A failed call is a
+   (ADR 0006). A failed call is a
    candidate, not a defect: `invariants.sh` exits 1 at a failing invariant
    and `take-in-check.sh` at a refusal. Each one is a defect only by *Make
    sure the plugin is wrong* in `skills/github/plugin-defect.md`. A share under

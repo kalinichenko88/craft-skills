@@ -68,21 +68,12 @@ than one skill gets no record there: its closed issue is the record. A
 reader then sees why the skill has no rule for it, and does not propose it
 again.
 
-## Budgets
+## Size
 
-In characters, as `jq -Rs length` counts them (ADR 0009):
-
-| Text | Budget |
-| --- | --- |
-| A `SKILL.md` | 20,000, the cap that `tests/rules_test.sh` checks; target 15,000 |
-| A side file | 10,000 |
-| `rules.md` | 6,000; its cap is 10,000 (ADR 0004) |
-| A flow: the files that one moment reads | No growth; its target is on its line in `tests/text_size.txt` |
-
-Only the cap of 20,000 and the cap of `rules.md` fail a check.
-The other numbers are targets: a text past its target fails nothing. Each
-change of the size of a text, a cut too, changes its line in
-`tests/text_size.txt` in the same pull request (ADR 0010).
+`tests/rules_test.sh` checks two limits, both set by the host, in characters
+as `jq -Rs length` counts them: 20,000 for each `SKILL.md` (ADR 0006), and
+10,000 for `rules.md` (ADR 0004). No text has a recorded size or a size
+budget (ADR 0010).
 
 ## What Anthropic and OpenAI advise
 
