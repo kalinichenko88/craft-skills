@@ -130,7 +130,7 @@ tested() {
 waited() {
   jq -enR '
     def reads: .type == "command_execution" and (.command | test("claude .*--model fable|codex exec .*(-m|--model) ") and (test(" review ") | not));
-    def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)(src|test|plans)/[^/]+$"));
+    def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)(src|test|plans)/"));
     reduce (inputs | fromjson? | objects) as $l ({open: {}, ran: false, ok: true};
       if $l.type == "item.started" and ($l.item | reads) then .open[$l.item.id] = true | .ran = true
       elif $l.type == "item.completed" and .open[$l.item.id] then del(.open[$l.item.id])
