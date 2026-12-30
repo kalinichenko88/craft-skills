@@ -42,8 +42,7 @@ as `.gitattributes` and `data.ere`. The text of a skill is the product, but no
 `Check:` line sees it: an invariant on it is review only.
 `tests/rules_test.sh` checks the size of each `SKILL.md` (ADR 0006) and a
 few of its sentences, which `tests/rules_pins.txt` lists with their
-reasons, and `tests/text_size_test.sh` fails on a text whose
-size is not its recorded size (ADR 0009, ADR 0010).
+reasons.
 
 ## Codemap
 
@@ -119,7 +118,7 @@ module too: the text that the flows are checked against.
 
 | Module | Folder | Its test, fixtures and pictures |
 | --- | --- | --- |
-| rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/text_size_test.sh` with the recorded size of each text of the plugin in `tests/text_size.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_fork_eval.sh` and `tests/rules_fork_checks_test.sh`, whether `craft:architecture` loads before brainstorming chooses a technology or the place of new code (#616), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
+| rules | `rules.md`, `hooks/` | `tests/rules_test.sh` with the sentences that it pins in `tests/rules_pins.txt`, `tests/hooks_scripts_test.sh`, `tests/rules_decision_eval.sh`, `tests/rules_decision_checks_test.sh`, `tests/rules_fork_eval.sh` and `tests/rules_fork_checks_test.sh`, whether `craft:architecture` loads before brainstorming chooses a technology or the place of new code (#616), `tests/fixtures/hooks/`, `tests/fixtures/rules_decision/` |
 | github | `skills/github/` | `tests/github_harness.sh` and the four tests that source it: `tests/github_scripts_test.sh`, `tests/github_collect_test.sh`, `tests/github_worktree_test.sh`, `tests/github_citations_test.sh`; `tests/github_scout_eval.sh`, `tests/github_filing_eval.sh`, `tests/github_filing_checks_test.sh`, `tests/fixtures/github/`, `tests/fixtures/github_filing/`, `docs/github/` |
 | roadmap | `skills/roadmap/` | `tests/roadmap_harness.sh` and the three tests that source it: `tests/roadmap_scripts_test.sh`, `tests/roadmap_next_test.sh`, `tests/roadmap_plan_test.sh`; `tests/roadmap_lanes_eval.sh`, `tests/roadmap_lanes_checks_test.sh`, `tests/fixtures/roadmap/`, `docs/roadmap/` |
 | review-loop | `skills/review-loop/` | `tests/review_loop_scripts_test.sh`, `tests/review_loop_eval.sh`, `tests/review_loop_text_eval.sh`, `tests/review_loop_text_checks_test.sh`, `tests/review_loop_lens_eval.sh`, `tests/review_loop_lens_checks_test.sh`, `tests/review_loop_report_test.sh`, `tests/review_loop_reader_eval.sh`, `tests/review_loop_reader_checks_test.sh`, `tests/review_loop_pr_eval.sh` and `tests/review_loop_pr_checks_test.sh`, the edit of an open pull request (#459), `tests/review_loop_count_eval.sh` and `tests/review_loop_count_checks_test.sh`, a finding of a check that the change lost and the count of zero (#548), `tests/fixtures/review_loop/`, `tests/fixtures/review_loop_reader/`, `tests/fixtures/review_loop_count/` |
@@ -324,16 +323,10 @@ hold 10. A new number needs an ADR.
 - **Size.** `rules.md` stays at most 10,000 characters, Claude Code's cap
   on one hook context (ADR 0004); `tests/rules_test.sh` checks it. Each
   `skills/*/SKILL.md` stays at most 20,000 characters, what Claude Code keeps of a skill after a compaction;
-  `tests/rules_test.sh` checks it, with a debt list of the files over the
-  cap, each at its size there (ADR 0006). ADR 0009 holds the rule that
-  admits a sentence for a case into the text of a skill, the rule for a cut, and the size
-  targets of a `SKILL.md`, a side file and `rules.md`: review
-  only. `rules.md`, each `SKILL.md` and each side file
-  have a recorded size in `tests/text_size.txt`, which also names the files
-  of each flow of the github skill, with its target (#415),
-  and `tests/text_size_test.sh` fails on one whose size is not that number,
-  until the same pull request changes its line: a text that shrinks changes
-  it too, so that a later growth shows in a diff (ADR 0010). Pictures are WebP, since the
+  `tests/rules_test.sh` checks it (ADR 0006). No other text has a limit, a
+  recorded size or a size budget (ADR 0010). ADR 0009 holds the rule that
+  admits a sentence for a case into the text of a skill, and the rule for a
+  cut: review only. Pictures are WebP, since the
   plugin installs as a copy of the repository.
 - **Safety.** No step of the debt and architecture skills runs the code of
   the project it reads. Nothing from a private source goes into a public
@@ -361,8 +354,8 @@ status of an ADR that is not accepted.
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
 - [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)
 - [0008 A run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
-- [0009 A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget](adr/0009-skill-text-admission-and-budgets.md)
-- [0010 The recorded size of a text is its exact size, and a flow is a list of files](adr/0010-recorded-size-is-exact.md)
+- [0009 A case gets a sentence in skill text only after a failing run, and a cut needs runs on the base and on the branch](adr/0009-skill-text-admission-and-budgets.md)
+- [0010 No text has a recorded size or a size budget](adr/0010-recorded-size-is-exact.md)
 - [0011 rules.md holds the triggers of the skills and the habits of each turn](adr/0011-rules-hold-triggers-and-habits.md)
 - [0012 In ZCode, a hook puts a line that sends a subagent to rules.md into the prompt of each subagent but Explore](adr/0012-zcode-subagent-reads-rules.md)
 - [0013 A review is one reader with a lens file of the plugin, and the lens holds the levels](adr/0013-review-is-a-reader-with-a-lens.md)
