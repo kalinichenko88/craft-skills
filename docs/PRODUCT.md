@@ -45,9 +45,10 @@ The first user is the author.
   that takes from another project names it in `THIRD-PARTY-NOTICES.md`, with
   its licence.
 - **The hosts:** Claude Code caps the context of one hook at 10,000
-  characters, and `rules.md` loads through two hooks for each event, one for
-  each part. An `Explore` subagent of Claude Code gets none (PDR 0012). After a compaction, Claude Code keeps only the first 20,000
-  characters of each skill (ADR 0006). Codex runs plugin hooks only after the
+  characters, and `rules.md` loads through one hook for each event (ADR
+  0004). An `Explore` subagent of Claude Code gets none (PDR 0012). After a
+  compaction, Claude Code keeps only the first 20,000 characters of each
+  skill (ADR 0006). Codex runs plugin hooks only after the
   person trusts them. ZCode has no hook at the start of a subagent, so a
   hook sends each subagent but `Explore` to read `rules.md` (ADR 0012); it
   shows no line with the number and the title of an issue (PDR 0014); and a

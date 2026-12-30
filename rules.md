@@ -1,4 +1,4 @@
-# Global instructions, part 1 of 2
+# Global instructions
 
 ## The repository's own gate
 
@@ -51,10 +51,6 @@ why.
 A decision that the person makes in talk can make an open issue false. Correct
 each such issue in the same turn, as the github skill's `filing.md` says. Do not
 ask first.
-
-<!-- rules.sh splits the rules here: each part stays under 10,000 characters -->
-
-# Global instructions, part 2 of 2
 
 ## Code review
 
@@ -112,8 +108,8 @@ or ask whether to file it. Where there is no GitHub remote or
 filing it.
 
 **A defect in this plugin goes to its tracker, after the person says yes.**
-The plugin is both parts of these rules, the hooks and each `craft:` skill
-with its scripts. Unlike the rule above, ask the person first: show the text
+The plugin is these rules, the hooks and each `craft:` skill with its
+scripts. Unlike the rule above, ask the person first: show the text
 that the github skill's `plugin-defect.md` writes. When the person points out
 a step of the plugin that you skipped or read wrong, read that file at once,
 before any report.

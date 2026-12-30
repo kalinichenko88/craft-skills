@@ -6,12 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SessionStart 1",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SessionStart 2",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SessionStart",
             "timeout": 5
           }
         ]
@@ -22,12 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SubagentStart 1",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SubagentStart 2",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh\" SubagentStart",
             "timeout": 5
           }
         ]

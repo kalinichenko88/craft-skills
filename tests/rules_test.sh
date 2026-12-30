@@ -20,9 +20,7 @@ fi
 # only the files it changes. The hook must still give the rules.
 cp "$root/hooks/rules.sh" "$crlf/hooks/"
 sed 's/$/\r/' "$root/rules.md" >"$crlf/rules.md"
-for part in 1 2; do
-  [ "$("$crlf/hooks/rules.sh" SessionStart $part)" = "$("$root/hooks/rules.sh" SessionStart $part)" ] || fail "the hook does not give part $part of the rules from a CRLF rules.md"
-done
+[ "$("$crlf/hooks/rules.sh" SessionStart)" = "$("$root/hooks/rules.sh" SessionStart)" ] || fail "the hook does not give the rules from a CRLF rules.md"
 # NixOS has no /bin/bash: every script must find bash on PATH.
 for script in $(git -C "$root" ls-files '*.sh'); do
   [ "$(head -1 "$root/$script")" = '#!/usr/bin/env bash' ] || fail "$script: the shebang must be #!/usr/bin/env bash"
@@ -36,35 +34,23 @@ for script in $(git -C "$root" ls-files 'skills/*/scripts/*.sh' '.claude/skills/
   fi
 done
 
-# hooks.json runs the hook once per part, and each part is one context. The
-# two parts and the marker line between them rebuild rules.md (ADR 0004).
-marker=$(grep '^<!-- rules.sh splits' "$root/rules.md") || fail "rules.md has no marker line where rules.sh splits it"
-if "$root/hooks/rules.sh" SessionStart >/dev/null 2>&1; then
-  fail "the hook with no part gives output, not an error"
-fi
+# hooks.json runs the hook once for each event, and its one context is the
+# whole of rules.md (ADR 0004).
 for event in SessionStart SubagentStart; do
-  for part in 1 2; do
-    output=$("$root/hooks/rules.sh" "$event" $part </dev/null)
-    [ "$(jq -r .hookSpecificOutput.hookEventName <<<"$output")" = "$event" ] || fail "$event $part: wrong hookEventName"
-    # Claude Code moves additionalContext over 10,000 characters to a file and
-    # shows only a 2,000-character preview.
-    chars=$(jq -r '.hookSpecificOutput.additionalContext | length' <<<"$output")
-    [ "$chars" -le 10000 ] || fail "$event $part: context is $chars characters, the cap is 10000"
-    jq -r .hookSpecificOutput.additionalContext <<<"$output" >"$crlf/part$part"
-    # Each part is read on its own, after another plugin's context too.
-    [ "$(head -1 "$crlf/part$part")" = "# Global instructions, part $part of 2" ] || fail "$event $part: the part does not start with its own heading"
-  done
-  diff <(printf '%s\n\n%s\n\n%s\n' "$(<"$crlf/part1")" "$marker" "$(<"$crlf/part2")") \
-    "$root/rules.md" || fail "$event: the two parts and the marker line differ from rules.md"
-  # hooks.json runs both parts under each event, from one group, so one
-  # matcher gives both. The path is quoted: the plugin root can hold a space.
-  # bash runs the script: an install can drop its executable bit.
-  cmds=$(jq -r --arg e "$event" '[.hooks[$e][] | [.hooks[].command |
-    select(test("rules\\.sh"))] | select(length > 0)] |
-    if length == 1 then .[0][] else "rules.sh in \(length) groups" end' \
-    "$root/hooks/hooks.json" | sort | tr '\n' ',')
+  output=$("$root/hooks/rules.sh" "$event" </dev/null)
+  [ "$(jq -r .hookSpecificOutput.hookEventName <<<"$output")" = "$event" ] || fail "$event: wrong hookEventName"
+  # Claude Code moves additionalContext over 10,000 characters to a file and
+  # shows only a 2,000-character preview.
+  chars=$(jq -r '.hookSpecificOutput.additionalContext | length' <<<"$output")
+  [ "$chars" -le 10000 ] || fail "$event: context is $chars characters, the cap is 10000"
+  diff <(jq -r .hookSpecificOutput.additionalContext <<<"$output") "$root/rules.md" ||
+    fail "$event: the context differs from rules.md"
+  # The path is quoted: the plugin root can hold a space. bash runs the
+  # script: an install can drop its executable bit.
+  cmds=$(jq -r --arg e "$event" '[.hooks[$e][].hooks[].command | select(test("rules\\.sh"))] | join(",")' \
+    "$root/hooks/hooks.json")
   # shellcheck disable=SC2016 # the variable as hooks.json holds it
-  want=$(printf 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh" %s %s,' "$event" 1 "$event" 2)
+  want=$(printf 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh" %s' "$event")
   [ "$cmds" = "$want" ] || fail "hooks.json: $event runs '$cmds', not '$want'"
 done
 # A fix outside the task goes into its PR or into an issue by one scope: the
