@@ -22,10 +22,10 @@ as `UserPromptSubmit says: #91 <the title>`. The gist of
 "take #91".
 
 On a continue, the line that says that the work continues stays, and comes
-after the look for an open session (`skills/github/continue.md`): before the
-look, "I'm fixing it on branch `fix/91-typo`" can be followed by "I stopped"
-(#667). The narration of the line names the branch and says that the run works
-there, so the person reads where the work goes on.
+only when the look for an open session finds none (`skills/github/continue.md`):
+before the look, "I'm fixing it on branch `fix/91-typo`" can be followed by "I
+stopped" (#667). The narration of the line names the branch and says that the
+run works there, so the person reads where the work goes on.
 
 ## Rests on
 
