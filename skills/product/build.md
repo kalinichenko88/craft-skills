@@ -2,13 +2,14 @@
 
 `spec.md` sends you here when its readers are done. The build goes from the
 spec to the review with no stop: the person has decided what the feature does,
-and you decide how the work runs. A decision that you make on the way goes
-into the spec. After the last task, `craft:review-loop` starts.
+and you decide how the work runs. A decision that the spec lacks goes into it,
+also one that you make on the way. After the last task, `craft:review-loop`
+starts.
 
 Divide what is still to build into tasks. A task is a part of the feature that
 a test of its own shows. With three tasks or more, or when the person asks for
-a plan or says who builds, write a plan first. Else build from the spec
-yourself, and read no further.
+a plan, a subagent or another model, write a plan first. Else build from the
+spec yourself, and read no further.
 
 ## The plan
 
@@ -71,9 +72,11 @@ command with its result, and what you are not sure of.
    and compare `git status --short -uall` with the files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
-   reads that commit before the next task starts. Send it as *The rounds* of
-   `craft:review-loop` sends the reader of one commit, at the level of the
-   task. Where that reader has a prompt, add to it:
+   reads that commit before the next task starts. Send the one that
+   `craft:review-loop` sends to a commit, by its *The rounds* and, for a task
+   that changes text, its `documents.md`, at the level of the task. Add this to
+   its prompt. A reader with no prompt, as `/review` of Codex, leaves this to
+   you:
 
    ```
    Then read task <n> of <path of the plan>, and the spec that the plan

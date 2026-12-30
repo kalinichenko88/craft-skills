@@ -69,7 +69,8 @@ through `claude -p` (ADR 0017).
 The spec stays: it merges with the work, and holds the decisions of the
 build that a later reader needs. A feature with three tasks or more, each with
 a test of its own, gets a plan of them too, by `skills/product/build.md`
-(#684). The plan is a temporary file on the branch: it is committed with the
+(#684), and so does a smaller one when the person asks for a plan, a subagent or
+another model. The plan is a temporary file on the branch: it is committed with the
 spec, and deleted before the review. After a compaction or a stop, the agent
 goes on from the task, the spec, the plan and the code on the branch and in
 the workspace.

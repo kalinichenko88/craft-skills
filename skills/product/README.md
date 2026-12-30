@@ -62,7 +62,7 @@ and the files beside it.
   `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
 - **A plan when there is more to build.** When the spec gives three tasks or
-  more, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
+  more, or when you ask for a plan, subagents or another model, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
   before the review. It builds the tasks itself or gives each one to a
   subagent, by the size of the work, and tells you in one line which and why.
   Your word for one way wins. A reader checks each important task, and each task

@@ -87,7 +87,10 @@ eval run:
 6. **The reviewer is the lens of the code review,** `code-lens.md`, on the
    commit of the task, sent as `craft:review-loop` sends a round on one commit
    (ADR 0013), with one more question: what do the task and the spec ask that
-   the commit does not do? No new lens, and no change to the lens.
+   the commit does not do? No new lens, and no change to the lens. This read is
+   no round, so the rule of ADR 0013 that a round has no other job does not
+   stop the second question. A task that changes text goes to the reader of
+   text. `/review` of Codex takes no prompt, so there the session compares.
 7. **No second read after the fix of a task.** `craft:review-loop` reads the
    whole branch at the end. In the logs, the second reads were a third of all
    reviewers.
@@ -100,8 +103,8 @@ eval run:
    new session finds the plan and not the skill.
 10. **The count of three is of the tasks that are still to build.** A session
     that goes on with two tasks left and no plan writes none. When the person
-    says who builds a smaller feature, it gets a plan too: the builder reads
-    its task there.
+    asks for a plan, a subagent or another model for a smaller feature, it gets
+    a plan too: the builder reads its task there.
 11. **No reader for the plan, and no question about it to the person.** The
     readers checked the spec, and the person chose that the work does not
     stop. The session says in one line who builds, and why.
@@ -134,8 +137,8 @@ text before the merge. The README of the skill names this spec as the source.
 
 ## How we know it works
 
-- `make check` passes, with the new text in `tests/text_size.txt` and its
-  sentences with a reason in `tests/rules_pins.txt`.
+- `make check` passes, with the new text in `tests/text_size.txt` and the one
+  sentence that leads to it in `tests/rules_pins.txt`.
 - `scenarios/product/build.md` says when a plan is written and that it is gone
   at the end, and the text eval of CI finds a line of the skill for each item.
 - The flows of #478, before the next release: `long` writes a plan before its

@@ -137,7 +137,7 @@ rm "$tmp"/runs/long-bad/*/*.bak
 run long-good feat/91-week "$spec" "$reader	docs" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
-run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	mkdir -p docs/craft/plans/ && bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
+run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs/craft/plans/*.md; bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
 # The builder of a task is no reader of the spec, and the reader of a task is no
 # review of the branch (#684).
 new long-tasks
