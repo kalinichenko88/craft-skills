@@ -5,55 +5,24 @@ description: Use when a change is reviewed, before or after its pull request ope
 
 # Review loop
 
-A review runs in rounds. Before them, `craft:product` checks whether a
-capability that the branch adds is worth it: on someone else's branch that
-changes code or behaviour, at a `whole` review; on the person's own when no
-report exists for it. An over-engineering review comes next, when its skill is installed.
-Then a change to a screen is walked once in the app, and the agent looks at
-each screen. The first round reads the whole branch. Each later round reads
-only the fixes of the round before. The loop stops at the first round that
-confirms no defect, and at the latest after round 3. A defect is a wrong
-result that real use reaches, data loss or a security hole on any input, or a
-break of the architecture that code must fix, also in a fix of the loop; a
-test, a comment or wording is a nit, fixed with no round. A finding that needs a particular input is counted against real
-data first, and a count of zero declines it, except for data loss or a
-security hole. A lost check that kept the input out gets no count. When the
-loop had more than one round, one last pass reads the whole branch again, once. In Claude Code, Codex reads the whole branch
-once too. At `high` and `xhigh`, and for a change to tests
-only, one review reads the tests of the whole branch once. In a project with
-an architecture file or ADRs, one review reads the branch against them once,
-beside round 1, at `high` and `xhigh`, at a `whole` review, and for a change
-to that file or an ADR. It reads a TypeScript, React or Go change against the conventions
-skills too. One security review reads the whole branch when the rounds end.
-A change to documents only gets one round and no security review. In Claude
-Code, Codex reads it once when it changes the text of a skill, a prompt or a
-spec. The agent fixes and decides by itself, except for a change to business
-logic and a choice for a finding outside the task, and writes a summary. When
-the task is an issue taken into work, the person asked for a pull request, or
-the branch has an open one, the push and the pull request follow in the same
-turn, on the conditions in *The pull request* of `summary.md`. In each command and prompt, `<dir>` is
-this skill's base directory.
+A review runs in rounds. Its steps, in order: *The level*, *Worth first*,
+*Over-engineering first*, *The walk*, *The rounds* with *The readers*, then
+the summary and the pull request. The agent fixes and decides by itself,
+except for a change to business logic and a choice for a finding outside the
+task. When the task is an issue taken into work, the person asked for a pull
+request, or the branch has an open one, the push and the pull request follow
+in the same turn, on the conditions in *The pull request* of `summary.md`. In
+each command and prompt, `<dir>` is this skill's base directory.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | The change is documents only, or it changes the text of a skill or a prompt | One review subagent reads that text, in place of the code review or beside it | `documents.md` |
 | Before round 1, when *The walk* says that the change is walked | Its six steps in the app | `walk.md` |
-| Round 1 starts, and *A review of the architecture* says that its step runs | Its subagent and its prompt, beside round 1 | `architecture-and-tests.md` |
-| The last pass starts, or the only round of the loop confirms no defect: at `high` or `xhigh`, or for a change to tests only | The review of the tests | `architecture-and-tests.md` |
-| In Claude Code, in a code review: the last pass starts, the only round of the loop confirms no defect, or step 4 of *The rounds* stops the rounds | Codex reads the whole branch | `codex.md` |
+| Codex starts, as *The readers* says | Its script reads the whole branch | `codex.md` |
 | The review ends, or the person answers the merge question | The check, the summary, and on its conditions the pull request and the merge question | `summary.md` |
 
 A file in the last column sits next to this one, in `<dir>`. Read all of it
 before the first step of that moment: its row is a summary, not its rules.
-
-Why the rounds stop: on one project, nine rounds of `/code-review high`, each
-over the whole branch, gave 68 findings and 25 fixes. No fix went into the
-product code. One declined alternative came back in eight of the nine rounds.
-On 42 merged pull requests of this plugin, the rounds after round 1 confirmed
-24 defects that normal use reaches and 44 in the fixes of their own loop,
-against 237 edge cases that real use does not produce, tests and wording. In
-the six of them where the person said to go on after round 3, no later run
-found a defect that normal use reaches.
 
 ## The level
 
@@ -70,13 +39,10 @@ request goes through."
 
 `medium` is not a default: each level needs its own reason.
 
-A change to documents only takes no code review: one review subagent reads
-the text the range changes. The text of a skill or a prompt, as a `SKILL.md`
-or `rules.md`, counts as a document, though it is the product. `documents.md`
-gives the prompt of that subagent, the one round of such a change, and which
-review reads each range when that text comes with code.
-
-Codex's `/review` has no levels.
+A change to documents only has no level: `documents.md` says how it is
+reviewed. The text of a skill or a prompt, as a `SKILL.md` or `rules.md`,
+counts as a document, though it is the product. When that text comes with
+code, the level is the level of the code alone.
 
 ## Someone else's pull request
 
@@ -149,6 +115,63 @@ it for a backend that no screen reads, for documents only, for tests only,
 and for a move that a script or a test proves unchanged.
 `walk.md` gives the steps of the walk.
 
+## The readers
+
+Each reader is one subagent with the prompt below and no other job, except
+Codex, which a script runs.
+
+| Reader | Lens | When it reads | `model` | `effort` |
+| --- | --- | --- | --- | --- |
+| The code review | `code-lens.md` | each round, and the last pass | `opus` | the level |
+| The review of the text | `docs-lens.md` | the ranges that `documents.md` gives it | | |
+| The review of the architecture | `architecture-lens.md` | beside round 1, when *A review of the architecture* says so | `opus` | the level, or `high` when the level is lower or there is none |
+| The review of the tests | `tests-lens.md` | at the end of the rounds, at `high` and `xhigh`, and for a change to tests only | `sonnet` | |
+| Codex, in Claude Code | in `codex.md` | at the end of the rounds, at each level | | |
+| The security review | `security-lens.md` | at the end of the rounds, at each level | `opus` | `high` |
+
+```
+Read <dir>/<the lens of the row> and do what it says.
+Range: <base>..<head>
+Tree: <the working tree of the branch>
+```
+
+The code review gets one more line, `Level: <level>`. `<base>` is the base of
+step 1 of *The rounds*, and `<head>` is the SHA of `HEAD` now. The range of a
+round on a fix commit is in step 2. Give `model` and `effort` where the
+`Agent` tool of the host takes them, and leave out one whose cell is empty.
+Readers that start at one moment run side by side, in the background. Change
+no file until each of them has reported.
+
+**At the end of the rounds**, the last three rows start together and read the
+whole branch, each once in a review:
+
+- with the last pass, when the loop had more than one round;
+- when the loop had one round, after that round confirms no defect and its
+  nits are committed;
+- when step 4 stops the rounds, after the nits of round 3 are committed, and
+  without the review of the tests.
+
+A later count of rounds, also one that the person asks for, starts none of
+them again. A change to documents only gets none of them, unless the person
+asks for it, except the read by Codex that `documents.md` gives.
+
+**The check of a report.** Write the report of the code review and of the
+security review, word for word, to a file in the session's scratchpad
+directory, or, with none, in a new folder from `mktemp -d`, with the Write
+tool, and run `bash <dir>/scripts/report-check.sh <file>`. A reader that gets
+`failed read:`, or whose report says that it read no file of its range, read
+nothing: correct a wrong range or tree, and send its reader once more. When
+the second read fails too, stop the review there: the summary names that
+range, and the pull request and the merge question say that the review is not
+complete.
+
+**In Codex**, `/review` is each reader. It has no levels, and its report gets
+no check. The code review is *Review against a base branch* for the whole
+branch, and *Review a commit* for a fix commit. The text, the architecture
+and the tests take the three lines of the prompt as custom instructions. The
+security review takes these: "Find security defects on this branch against
+<base>: injection, authentication, authorization, secrets and data exposure."
+
 ## The rounds
 
 1. **Commit the work, and the docs it makes false** (*Docs move with the
@@ -157,39 +180,19 @@ and for a move that a script or a test proves unchanged.
    change and its files; it returns each false passage as `file:line`. When the change edits the README or the CONTRIBUTING of the
    repository's front, now or before, check those edits through
    `craft:readme` before that commit. The first round
-   reads the whole branch, from `<base>` to the
-   SHA of `HEAD`, where `<base>` is
-   `git merge-base origin/<default branch> HEAD`, or
-   `git merge-base <default branch> HEAD` where there is no `origin`. A round
-   is one subagent with this prompt and no other job. Where the `Agent` tool
-   of the host takes them, give it `model: "opus"` and `effort` at the level:
-
-   ```
-   Read <dir>/code-lens.md and do what it says.
-   Range: <base>..<head>
-   Tree: <the working tree of the branch>
-   Level: <level>
-   ```
-
-   Write its report, word for word, to a file in the session's scratchpad
-   directory, or, with none, in a new folder from `mktemp -d`, with the
-   Write tool, and run `bash <dir>/scripts/report-check.sh <file>`. In
-   Codex: `/review`, *Review against a base branch*, with no check.
+   is a code review of the whole branch, from `<base>` to the SHA of `HEAD`,
+   where `<base>` is `git merge-base origin/<default branch> HEAD`,
+   or `git merge-base <default branch> HEAD` where there is no `origin`.
 2. **The fixes of a round are one commit.** The next round reads only that
-   commit: the same prompt with `Range: <sha>^..<sha>`. In Codex: `/review`,
-   *Review a commit*. Inside the loop, never send the whole branch again.
+   commit, with the range `<sha>^..<sha>`. Inside the loop, never send the
+   whole branch again.
 3. **Stop at the first round that confirms no defect**, whatever that round
-   declines, for the first time or again. A round or security review whose
-   report says it read no file of its range, or gets `failed read:` from the
-   check of step 1, read nothing: correct a wrong range or tree, and send
-   its reader once more. When the second read fails too, stop the review
-   there: the summary names that range, and the pull request and the merge
-   question say that the review is not complete. A defect is a confirmed
-   finding of one of three kinds:
+   declines, for the first time or again. A defect is a confirmed finding of
+   one of three kinds:
    - a wrong result, a crash or a broken contract, on an input or a state
      that the project's real use reaches;
    - data loss or a security hole, on any input;
-   - a finding that `architecture-and-tests.md` calls a defect.
+   - a finding that *A review of the architecture* calls a defect.
 
    The first two hold in the code that a fix of this loop wrote too: most of
    the defects that later rounds find are there.
@@ -209,55 +212,56 @@ and for a move that a script or a test proves unchanged.
 4. **The third round still confirms a defect:** stop the rounds, and skip
    what is left of step 5. Do not fix that defect: its fix needs a fourth
    round, and only the person can start one. The nits of round 3 are one
-   commit, and no round reads it. In a code review, the security review and,
-   in Claude Code, Codex (`codex.md`) then start together, each when it has
-   not run. When the security review starts here, the only defects to fix are
-   the holes that it confirms, also when round 3 or Codex found them: their
-   fix gets rounds. Then go to the summary. Its **Rounds:** item names the findings of round 3
-   and of a Codex read at this stop, each open defect as confirmed and not fixed:
-   step 4 leaves these open. The merge
+   commit, and no round reads it. Codex and the security review then start, as
+   *The readers* says. When the security review starts here, fix only the
+   holes that it confirms, also when round 3 or Codex found them: their fix
+   gets rounds. Each other defect stays open, and the nits of Codex are one
+   commit that no round reads. Then go to the summary. Its **Rounds:** item
+   names the findings of round 3 and of that Codex read, each open defect as
+   confirmed and not fixed. The merge
    question in *The pull request* of `summary.md` then has one more answer.
    When the person asks for more rounds, up to three more run, and this step
    stops them at the third.
 5. **The last pass reads the whole branch once**, as in step 1, at the same
-   level, when the loop had more than one round. *The security review* starts
-   with it. A round on one commit cannot
+   level, when the loop had more than one round. The readers of the end of the
+   rounds start with it. A round on one commit cannot
    see how a fix fits the rest of the branch; this pass can. It waits for the
    answers to open questions, unless nobody can answer. There is never a
    second whole-branch pass: the rounds that reread the whole branch are the
    ones that did not stop.
+6. **The end.** When each reader has reported and the rounds on their fixes
+   have ended, read `summary.md` and go on to *The summary*, then to the
+   conditions of *The pull request*.
 
 ### A review of the architecture
 
 This step needs an architecture file or an ADR folder on the branch, where
 `craft:architecture` finds them: `docs/ARCHITECTURE.md` or
 `ARCHITECTURE.md` at the root, and `docs/adr/`, `doc/adr/` or
-`docs/decisions/`. Then one review subagent reads the range of round 1 once,
-beside round 1: at `high` or `xhigh`, at a `whole` review (*Someone else's
-pull request*), and for any change whose range touches the architecture file
-or an ADR, also a change to documents only.
-When the text of a skill or a prompt comes with code, use the level of the
-code alone. Skip it for a move that a script or a test proves unchanged,
-unless the range touches the architecture file or an ADR.
-`architecture-and-tests.md` gives the subagent, its prompt and the rest of
-the step.
+`docs/decisions/`. Then the review of the architecture reads the range of
+round 1 once, beside round 1: at `high` or `xhigh`, at a `whole` review
+(*Someone else's pull request*), and for any change whose range touches the
+architecture file or an ADR, also a change to documents only. Skip it for a
+move that a script or a test proves unchanged, unless the range touches the
+architecture file or an ADR.
 
-With no architecture file and no ADR folder, the step does not run. Then the
-summary says once per pull request that `craft:architecture` can
-write the first file, unless the project's `CLAUDE.md` or `AGENTS.md` says
-"This project keeps no `docs/ARCHITECTURE.md`."
+Its findings go through *The findings* as findings of round 1: round 1
+confirms no defect when neither review does, and their fixes are one commit.
+A finding whose fix changes code is a defect, except a Convention finding:
+for that one, the first two kinds of step 3 decide. On a change to documents
+only, the round that reads such a fix is the code review at the level of that
+code.
+
+With no architecture file and no ADR folder, the step does not run.
 
 ### Fixes from other places
 
-Each of these starts a new count of rounds: the last pass, the Codex review,
-the review of the tests, the security review, and each set of a person's
-review comments, before or after the pull request opens. The Codex review
-at a step 4 stop starts none: step 4 says what is fixed there. When more
-than one of the last pass, the Codex review, the review of the tests and the
-security review find defects, their fixes are one commit. A count of
-rounds here starts none of these four again. For each of them:
+Two sets of fixes start a new count of rounds, before or after the pull
+request opens: those of the last pass and of the readers of the end of the
+rounds, together, and those of each set of a person's review comments. At a
+step 4 stop, step 4 says what is fixed. For each set:
 
-- Its fixes are one commit. When they fix a defect, as step 3 says, that
+- The fixes are one commit. When they fix a defect, as step 3 says, that
   commit goes through steps 2 to 4. A commit of nits only gets no round.
 - Its rounds run at the level that the loop's round 1 used. In a new session,
   take that level from the pull request's `## Review`. A commit
@@ -266,9 +270,6 @@ rounds here starts none of these four again. For each of them:
 The fix for an answer to a question joins the next fix commit. When no rounds
 are running, it starts a new count, as above. A person's review comments go
 through *The findings* below, and the reply names the fix commit.
-
-A change to documents only has no such rounds, unless the person asks for
-more: see `documents.md`.
 
 ## The findings
 
@@ -309,29 +310,3 @@ more: see `documents.md`.
 6. **A finding outside the task goes by `craft:github`**, not by steps
    2 to 4: an issue, unless the Boy Scout Rule or the person's choice
    takes it in, or that skill gives it no issue.
-
-## The security review
-
-The security review reads the whole branch once in a review, also when more
-rounds follow a stop. Step 4 or 5 of *The rounds* starts it. When the loop had
-one round, start it when that round confirms no defect and its nits are
-committed. Change no file until it and the readers beside it have reported. A change to
-documents only gets none, unless the person asks for it. It is one subagent
-as in step 1 of *The rounds*, with `effort: "high"` and this prompt, where
-`<base>` is the base of step 1 and `<head>` the SHA of `HEAD` now:
-
-```
-Read <dir>/security-lens.md and do what it says.
-Range: <base>..<head>
-Tree: <the working tree of the branch>
-```
-
-Its report goes through the check of step 1. Its findings go through *The
-findings*, and its fixes through *Fixes from other places*. In Codex:
-`/review` with the custom instructions "Find security defects on this branch
-against origin/<default branch>: injection, authentication, authorization,
-secrets and data exposure." Where there is no `origin` remote, say so in the
-summary.
-
-When each reader has reported and the rounds on their fixes have ended, read
-`summary.md` and go on to *The summary*, then to the conditions of *The pull request*.

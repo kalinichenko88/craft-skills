@@ -29,8 +29,9 @@ report starts that message too.
   `xhigh`, and for a change to tests only, the review of the tests, the same
   way. The review of the architecture, the same way. With no architecture
   file and no ADR folder, once per pull request, the line that
-  `craft:architecture` can write the first file, unless the project
-  keeps none. The security review's
+  `craft:architecture` can write the first file, unless the project's
+  `CLAUDE.md` or `AGENTS.md` says "This project keeps no
+  `docs/ARCHITECTURE.md`." The security review's
   result. The check's result, with each test that fails. For a change to documents only: round 1; the
   review of the architecture, when it ran; the Codex read and the count of
   findings it confirmed, or why it did not run;
