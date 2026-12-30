@@ -138,14 +138,15 @@ problem and starts with the part of the plugin: the skill, as `github:`,
 Put no label on it and assign nobody: only a person with access to the
 repository can set them.
 
-**Ask the person** at the end of the task, or at once when the defect blocks
-it. Show the full text: the title and the body of an issue, or the body of a
-comment. Say that the repository is public. Write only after a yes for this
-text: a changed text needs a new yes. A no, or no answer, writes nothing; put
-the draft in the final report. After the yes, write the body, and the title of
-an issue, with the file tool to two files outside every checkout, not with the
-shell: a quote, a backtick or a `$(` in the text can run a command. Then run
-one of:
+**Ask the person** after the merge, or in the last message when nothing
+merges, but not in the message that asks whether to merge. When the defect
+blocks the task, ask at once. Show the full text: the title and the body of an
+issue, or the body of a comment. Say that the repository is public. Write only
+after a yes for this text: a changed text needs a new yes. A no, or no answer,
+writes nothing; put the draft in the final report. After the yes, write the
+body, and the title of an issue, with the file tool to two files outside every
+checkout, not with the shell: a quote, a backtick or a `$(` in the text can
+run a command. Then run one of:
 
 ```bash
 gh issue create --repo github.com/kalinichenko88/craft-skills \
