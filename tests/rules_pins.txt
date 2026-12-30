@@ -330,7 +330,8 @@ skills/review-loop/SKILL.md|One review subagent reads that text, in place of the
 skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
 skills/review-loop/SKILL.md|Its script reads the whole branch | `codex.md`
 skills/review-loop/SKILL.md|| The review of the architecture | `architecture-lens.md` | beside round 1
-skills/review-loop/SKILL.md|| The review of the tests | `tests-lens.md` | at the end of the rounds
+skills/review-loop/SKILL.md|| The review of the tests | `tests-lens.md` | at the end of the rounds, for a change of level `high` or `xhigh`, or to tests only | `sonnet` |
+skills/review-loop/summary.md|unless the project's `CLAUDE.md` or `AGENTS.md` says "This project keeps no `docs/ARCHITECTURE.md`."
 skills/review-loop/SKILL.md|the pull request and the merge question | `summary.md`
 skills/review-loop/SKILL.md|After the cuts of *Over-engineering first*, and before round 1, walk a change that alters what a user sees or does on a screen
 skills/review-loop/SKILL.md|This step needs an architecture file or an ADR folder on the branch, where `craft:architecture` finds them
@@ -426,7 +427,7 @@ skills/review-loop/walk.md|Stop each app that you started for the walk, by its p
 # third one.
 skills/review-loop/SKILL.md|Read <dir>/<the lens of the row> and do what it says.
 skills/review-loop/SKILL.md|| The code review | `code-lens.md` |
-skills/review-loop/SKILL.md|| The security review | `security-lens.md` |
+skills/review-loop/SKILL.md|| The security review | `security-lens.md` | at the end of the rounds, at each level | `opus` | `high` |
 skills/review-loop/SKILL.md|correct a wrong range or tree, and send its reader once more. When the second read fails too, stop the review there
 
 # #514: the person's own notes in a fixture of a public repository. With

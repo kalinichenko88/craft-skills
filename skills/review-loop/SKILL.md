@@ -167,12 +167,13 @@ wrong range or tree, and send its reader once more. When the second read fails
 too, stop the review there: the summary names that range, and the pull request
 and the merge question say that the review is not complete.
 
-**In Codex**, `/review` is each reader. It has no levels, and its report gets
-no check. The code review is *Review against a base branch* for the whole
-branch, and *Review a commit* for a fix commit. The text, the architecture
-and the tests take the three lines of the prompt as custom instructions. The
-security review takes these: "Find security defects on this branch against
-<base>: injection, authentication, authorization, secrets and data exposure."
+**In Codex**, `/review` is each reader. It has no levels, and `report-check.sh`
+does not run on its report. The code review is *Review against a base branch*
+for the whole branch, and *Review a commit* for a fix commit. The text, the
+architecture and the tests take the three lines of the prompt as custom
+instructions. The security review takes these: "Find security defects on this
+branch against <base>: injection, authentication, authorization, secrets and
+data exposure."
 
 ## The rounds
 
@@ -247,10 +248,10 @@ architecture file or an ADR, also a change to documents only. Skip it for a
 move that a script or a test proves unchanged, unless the range touches the
 architecture file or an ADR.
 
-Its findings go through *The findings* as findings of round 1: round 1
-confirms no defect when neither review does, and their fixes are one commit.
-A finding whose fix changes code is a defect, except a Convention finding:
-for that one, the first two kinds of step 3 decide. On a change to documents
+Its findings go through *The findings* as findings of round 1: round 1 confirms
+no defect when neither review does, and their fixes are one commit. A fix of
+its finding that changes code is the fix of a defect, except for a Convention
+finding: there, the first two kinds of step 3 decide. On a change to documents
 only, the round that reads such a fix is the code review at the level of that
 code.
 
