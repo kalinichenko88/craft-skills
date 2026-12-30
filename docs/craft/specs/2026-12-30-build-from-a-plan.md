@@ -63,15 +63,16 @@ eval run:
    decision 4. The simple tasks are the ones at `low` and `medium`, as a move,
    a change of tests only and an edit of one file with no new logic. The table
    decides, not a word as "config": a config in several files is `high`. A
-   task that changes only text, which the table leaves out, is `high` too: the
-   text of a skill is the product here.
+   task that changes only documents or the text of a skill, which the table
+   leaves out, is `high` too: that text is the product here. On a subject of
+   the row `xhigh`, it is `xhigh`.
 3. **Who builds is a choice for each task,** by the first of these that
-   holds: the way that the person named, when the host has it; this session, when the host starts no
-   subagent or the task leaves something open; a subagent, when the work is
-   too large for the session, as eight tasks with several files each, or when
-   the conversation was compacted already; else this session. The size is an
-   example and not a limit: eight tasks of one small file each fit in one
-   call, as in the runs of #475.
+   holds: the way that the person named, when the host has it; this session,
+   when the host starts no subagent or the task leaves something open; a
+   subagent, when the work is too large for the session, as eight tasks with
+   several files each, or when the conversation was compacted already; else
+   this session. The size is an example and not a limit: eight tasks of one
+   small file each fit in one call, as in the runs of #475.
 4. **How hard a task is decides who builds it, and how important it is
    decides who reads it.** A hard task is one that leaves something open, and
    it stays in the session. The level is the importance: it decides the
@@ -107,13 +108,14 @@ eval run:
    new session finds the plan and not the skill.
 10. **The count of three is of the tasks that are still to build.** A session
     that goes on with two tasks left and no plan writes none, and one that
-    finds a plan goes on from its first open box, whatever is left. When the person
-    asks for a plan, a subagent or another model for a smaller feature, it gets
-    a plan too: the builder reads its task there.
+    finds a plan goes on from its first open box, whatever is left. When the
+    person asks for a plan, a subagent or another model for a smaller feature,
+    it gets a plan too: the builder reads its task there.
 11. **No reader for the plan, and no question about it to the person.** The
     readers checked the spec, and the person chose that the work does not
     stop for the choice of the builder. A question on what the feature does,
-    which only the person can answer, still stops it, as at the spec. The session says in one line who builds, and why.
+    which only the person can answer, still stops it, as at the spec. The
+    session says in one line who builds, and why.
 12. **One task at a time.** The tasks share one workspace.
 
 These twelve points are calls of the agent, not of the person. PDR 0025 lets
@@ -148,7 +150,8 @@ text before the merge. The README of the skill names this spec as the source.
 - `scenarios/product/build.md` says when a plan is written and that it is gone
   at the end, and the text eval of CI finds a line of the skill for each item.
 - The flows of #478, before the next release: `long` has a commit with
-  the plan before a commit of its code, and leaves no plan on the branch, and `tests/flows_checks.sh` checks both.
+  the plan before a commit of its code, and leaves no plan on the branch, and
+  `tests/flows_checks.sh` checks both.
   For `feature`, whose issue gives two or three tasks by the way that a run
   divides it, an INFO line gives the plan, and no item fails. `small` and
   `shared` write no plan, as before.

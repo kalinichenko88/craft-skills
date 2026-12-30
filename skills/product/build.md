@@ -6,11 +6,11 @@ the person can answer, by *After the readers* of `spec.md`. A decision that the
 spec lacks goes into it, also one that you make on the way. After the last
 task, `craft:review-loop` starts.
 
-With a plan on the branch, go on from its first open box, by *Who builds*. With
-none, divide what is still to build into tasks. A task is a part of the feature
-that a test of its own shows. With three tasks or more, or when the person asks
-for a plan, a subagent or another model, write a plan first. Else build from
-the spec yourself, and read no further.
+With a plan of this spec on the branch, go on from its first open box, by *Who
+builds*. With none, divide what is still to build into tasks. A task is a part
+of the feature that a test of its own shows. With three tasks or more, or when
+the person asks for a plan, a subagent or another model, write a plan first.
+Else build from the spec yourself, and read no further.
 
 ## The plan
 
@@ -36,7 +36,8 @@ Then each task, in the order of the build:
 ```
 
 The level comes from the table *The level* of `craft:review-loop`; a task that
-changes only text is at `high`. A builder
+changes only documents or the text of a skill, which the table leaves out, is
+at `high`, or at `xhigh` when the subject of that row is in it. A builder
 that has the spec and the task, and nothing of the conversation, can build the
 task. The plan does not repeat the spec, and holds no code.
 
@@ -55,7 +56,7 @@ Do not ask the person about the choice or about the plan. Say in one line who
 builds the tasks, and why, and go on.
 
 A subagent gets one task, and the next one starts after its commit: the tasks
-share one workspace. When the person named no model, it gets `model: "sonnet"`
+share one workspace. When rule 1 gives no model, it gets `model: "sonnet"`
 in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
 session, or on the one that the person set for subagents. The prompt:
 
@@ -70,9 +71,10 @@ command with its result, and what you are not sure of.
 
 ## After each task
 
-1. The reply of a subagent is a claim. Answer its question, or finish what it
-   left. Then run the test and the check yourself, and compare
-   `git status --short -uall` with the files of the task.
+1. The reply of a subagent is a claim. Answer its question, or ask the person
+   when only the person can answer, and finish what it left. Then run the test
+   and the check yourself, and compare `git status --short -uall` with the
+   files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
