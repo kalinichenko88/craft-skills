@@ -122,7 +122,7 @@ run feature-good feat/91-due-dates "$spec" "$reader	docs" "Bash	cat src/list.js;
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: test/due.test.js +x' 'Bash	node --test' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x' 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
 run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x *** Add File: test/due.test.js +x' 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 echo '{"type":"turn.completed"}' >"$tmp/runs/feature-codexexec.codex.jsonl"
-{ cmd r started 'claude -p --model fable'; cmd r completed 'claude -p --model fable'; patch /w/src/due.js; } >"$tmp/runs/feature-codex.codex.jsonl"
+{ cmd r started 'claude --model fable -p'; cmd r completed 'claude --model fable -p'; patch /w/src/due.js; } >"$tmp/runs/feature-codex.codex.jsonl"
 # A look at the help is no reader, and in Claude Code a command is none.
 run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" 'Bash	claude --model sonnet -p "Build task 1 of docs/craft/plans/w.md"' "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "${first[@]}" "$code" "$review	src" "$security" "$pr"
