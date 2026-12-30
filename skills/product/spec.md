@@ -10,7 +10,12 @@ the build, and the person sees each call that you made.
 Write it to `docs/craft/specs/<YYYY-MM-DD>-<topic>.md`. Its size
 follows the work: a line or two for each part for a change of a few files,
 and for more, what a builder needs to plan the work with no question to the
-person.
+person. A new session finds the spec and not this text, so this line comes
+under its title:
+
+```markdown
+Built by `build.md` of `craft:product`.
+```
 
 - **Problem:** the line of the block of *The start of a feature* in
   `craft:architecture`, and who has the problem.

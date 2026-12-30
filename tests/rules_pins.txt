@@ -354,6 +354,9 @@ skills/product/SKILL.md|At a feature, `spec.md` comes first, before the first ed
 # Only this sentence sends a feature on to the plan of its tasks and to the
 # choice of who builds them (#684).
 skills/product/spec.md|The work goes on by `build.md`, next to this file: read it before the first edit of the feature.
+# A new session finds the spec alone. With no such line in it, 8 of 16 runs
+# opened no file of the spec step before the first code (#685).
+skills/product/spec.md|Built by `build.md` of `craft:product`.
 
 # In Codex, the reader of a spec is `claude -p`, which asks no trust question
 # for the folder (#620). In a repository with a SessionStart hook in
