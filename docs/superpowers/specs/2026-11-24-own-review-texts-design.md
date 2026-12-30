@@ -500,4 +500,5 @@ trace; F6, a file of the same name in another plugin.
 
 Draft B, the security draft and the prototype of the script are texts of the
 person, outside this repository; the plan quotes each sentence of draft B
-that can join.
+that can join. The plan left the repository with #672: `git show
+9329a8c:docs/superpowers/plans/2026-11-25-own-review-texts.md` prints it.

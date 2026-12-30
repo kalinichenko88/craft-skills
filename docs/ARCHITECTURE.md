@@ -90,7 +90,7 @@ size is not its recorded size (ADR 0009, ADR 0010).
   A folder takes the underscores of the test's name, never the hyphen of
   a skill's name. An area whose tests read no recorded data has no folder.
 - `docs/<skill>/` — the pictures that a README links, and the brief they
-  are drawn from. `docs/superpowers/` — the specs and plans of past work.
+  are drawn from. `docs/superpowers/` — the specs of past work.
   `docs/craft/specs/` — the specs that `skills/product/spec.md` asks for.
   `docs/craft/plans/` — the plan of a feature in its build, by
   `skills/product/build.md`: it is on a branch only, never on `main`.
