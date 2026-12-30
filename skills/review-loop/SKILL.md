@@ -123,7 +123,7 @@ Codex, which a script runs.
 
 | Reader | Lens | When it reads | `model` | `effort` |
 | --- | --- | --- | --- | --- |
-| The code review | `code-lens.md` | each round, and the last pass | `opus` | the level |
+| The code review | `code-lens.md` | each round and the last pass, on the ranges that `documents.md` gives it when the text of a skill comes with code | `opus` | the level |
 | The review of the text | `docs-lens.md` | the ranges that `documents.md` gives it | | |
 | The review of the architecture | `architecture-lens.md` | beside round 1, when *A review of the architecture* says so | `opus` | the level, or `high` when the level is lower or there is none |
 | The review of the tests | `tests-lens.md` | at the end of the rounds, at `high` and `xhigh`, and for a change to tests only | `sonnet` | |
@@ -143,8 +143,9 @@ round on a fix commit is in step 2. Give `model` and `effort` where the
 Readers that start at one moment run side by side, in the background. Change
 no file until each of them has reported.
 
-**At the end of the rounds**, the last three rows start together and read the
-whole branch, each once in a review:
+**At the end of the rounds**, the readers of the last three rows start
+together, each when its row says so, and read the whole branch, each once in a
+review:
 
 - with the last pass, when the loop had more than one round;
 - when the loop had one round, after that round confirms no defect and its
@@ -152,20 +153,20 @@ whole branch, each once in a review:
 - when step 4 stops the rounds, after the nits of round 3 are committed, and
   without the review of the tests.
 
-No later count of rounds starts one of them again, also not the rounds that
-the person asks for. Only the review of the tests that a step 4 stop left out
-starts later, with the last pass. A change to documents only gets none of the
-three, unless the person asks for it: `documents.md` says when Codex reads it.
+A later count of rounds, also one that the person asks for, starts none of
+them again. It still starts one that has not started yet, as the review of the
+tests after a step 4 stop. A change to documents only gets none of the three,
+unless the person asks for it: `documents.md` says when Codex reads it.
 
 **The check of a report.** Write the report of the code review and of the
 security review, word for word, to a file in the session's scratchpad
 directory, or, with none, in a new folder from `mktemp -d`, with the Write
 tool, and run `bash <dir>/scripts/report-check.sh <file>`. When it prints
-`failed read:`, or the report of any subagent says that it read no file of
-its range, the subagent read nothing: correct a wrong range or tree, and send
-its reader once more. When the second read fails too, stop the review there:
-the summary names that range, and the pull request and the merge question say
-that the review is not complete.
+`failed read:`, or the report of a round, of the last pass or of the security
+review says that it read no file of its range, the read failed: correct a
+wrong range or tree, and send its reader once more. When the second read fails
+too, stop the review there: the summary names that range, and the pull request
+and the merge question say that the review is not complete.
 
 **In Codex**, `/review` is each reader. It has no levels, and its report gets
 no check. The code review is *Review against a base branch* for the whole
