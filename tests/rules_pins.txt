@@ -324,8 +324,10 @@ skills/review-loop/SKILL.md|or when the case is data loss or a security hole. El
 # moment is the way into its file. Round 1 of its review found the
 # conditions of the walk and of the review of the architecture in the files
 # that are read only after those conditions decide: they stay in SKILL.md,
-# with the rule for a project with no architecture file, which the summary
-# reads.
+# with the rule for a project with no architecture file. Its line for the
+# summary is in summary.md. Since #660 the readers are rows of one table, and
+# a pin of a whole row holds its model and effort too: no eval looks at them
+# for the reviews of the tests and of security.
 skills/review-loop/SKILL.md|One review subagent reads that text, in place of the code review or beside it | `documents.md`
 skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
 skills/review-loop/SKILL.md|Its script reads the whole branch | `codex.md`
