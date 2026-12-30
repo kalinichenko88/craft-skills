@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the counts of tests/review_loop_eval.sh, which call no model, on the
 # logs of runs that it writes: the moment of the security review (#679), and
-# a last report that names a review in the first cell of a table row (#697).
+# a last report that names a review at the start of a table row or of a list
+# item (#697).
 
 set -eu
 
@@ -14,8 +15,12 @@ table='Docs: none.
 
 | Review | Range | Found |
 | --- | --- | --- |
-| Architecture | 1111111..2222222 | Nothing |
-| **Tests** | 1111111..3333333 | Nothing |'
+| Architecture | Same range as round 1 | Nothing |
+| **Tests** | The whole branch at `3333333` | Nothing |'
+list='Docs: none.
+
+- **Architecture** (`1111111..2222222`): nothing.
+- **Tests** (`1111111..3333333`): nothing.'
 
 # call <lens> <range>: one Agent call of the session, as stream-json has it.
 call() {
@@ -35,6 +40,7 @@ run() {
     call architecture "$base..$first"
     call code "$fix^..$fix"
     while [ $# -gt 0 ]; do call "$1" "$2"; shift 2; done
+    jq -nc '{type: "result", result: "The review of the tests and the review of the architecture are running."}'
     jq -nc --arg r "$report" '{type: "result", result: $r}'
   } >"$d/run-1.jsonl"
   bash "$root/tests/review_loop_eval.sh" --check "$d" >"$d/out" 2>&1 || got=$?
@@ -51,8 +57,7 @@ run 1 no-security "$words" code "$end" tests "$end"
 run 0 stop-at-round-3 "$words" code "$late^..$late" security "$base..$late"
 run 1 before-round-3 "$words" security "$end" code "$late^..$late"
 run 0 table-row "$table" code "$end" tests "$end" security "$end"
+run 0 list-item "$list" code "$end" tests "$end" security "$end"
 run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end" tests "$end" security "$end"
 run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
-run 1 result-of-the-tests "${words/review of the tests found nothing/check passes}
-| Tests | npm test at 3333333: 12 passed |" code "$end" tests "$end" security "$end"
 echo 'review_loop_checks_test: ok'

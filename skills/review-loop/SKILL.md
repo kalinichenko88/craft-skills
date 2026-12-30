@@ -315,7 +315,7 @@ more: see `documents.md`.
 The security review reads the whole branch once in a review, also when more
 rounds follow a stop. Step 4 or 5 of *The rounds* starts it. When the loop had
 one round, start it when that round confirms no defect and its nits are
-committed. Change no file until each reader that started then has reported. A change to
+committed. Change no file until it and the readers beside it have reported. A change to
 documents only gets none, unless the person asks for it. It is one subagent
 as in step 1 of *The rounds*, with `effort: "high"` and this prompt, where
 `<base>` is the base of step 1 and `<head>` the SHA of `HEAD` now:
