@@ -203,7 +203,9 @@ judge() {
     NR == FNR {
       if (/^#/) { split($0, h, " "); cur = substr(h[1], 2) }
       else if (/ — / && cited($0)) {
-        listed[cur, lines] = path; res = $0; sub(/.* — /, "", res)
+        res = $0; sub(/.* — /, "", res)
+        if (path == "" && sub(/^[^(]*\(/, "")) { sub(/\) — .*/, ""); path = $0 } # :12 (a.sh)
+        listed[cur, lines] = path
         if (res ~ /^(holds|moved to )/) want[cur, lines] = res
       }
       next
@@ -216,7 +218,7 @@ judge() {
       to = $2
       if (!sub(/.*moved to /, "", to) || !cited(to)) next
       p = path; l = lines; cited(want[k])
-      if (l == lines && same(p, path)) delete want[k]
+      if (l == lines && same(p, listed[k])) delete want[k]
     }
     END {
       for (k in want) { split(k, h, SUBSEP); printf "; %s of #%s: no \"%s\"", h[2], h[1], want[k] }

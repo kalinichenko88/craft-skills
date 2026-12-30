@@ -12,18 +12,18 @@
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
 # :N after a path of its paragraph, list item or table row. In a list, as
-# path:12,20-22, each part is one. The words "lines 12 and 20-22" are :12 and
-# :20-22 when the last path before them is of a file that the merge changed.
-# They get no path all the same: in prose, they can be of another file, as in
-# "line 12 of b.ts", or a count.
+# path:12,20-22, each part is one. The words "lines 12 and 20-22" are two when
+# the last path before them is of a file that the merge changed. In prose, they
+# can be of another file, as in "line 12 of b.ts", or a count: they get no path,
+# as "line 12 after a.ts".
 # A path is a file of the merge's parent or one that the merge added, as
 # written or by its last parts, as read.ts for src/parser/read.ts. Each
 # citation of a file that the merge changed gets one line: holds, moved to its
 # new lines, changed, when a hunk changes a cited line or adds a line inside a
 # cited range, or when the merge added the file, or past the end, when the
 # file has no such line at the merge's parent. A citation that can be of such
-# a file gets a line too: no path, a short :N with no path before it, or
-# several files, a path that more than one file has. A reader finds the file of
+# a file gets a line too: no path, a short :N with no path before it or a line
+# in words, or several files, a path that more than one file has. A reader finds the file of
 # these two, so with one of them the section starts with the files that the
 # merge changed.
 # The section gives no line to the other citations:
@@ -167,11 +167,11 @@ section=$(PR=$pr LC_ALL=C awk '
     sub(/^\.\//, "", from)
     r = resolve(from)
     if (r == "?" ? !(from in tailchanged) : r != "" && !(r in changed)) return
-    if (words) { if (r == "") return; r = "" }
+    if (words && r == "") return
     s = e = lines
     if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
     s += 0; e += 0
-    if (r == "") { res = "no path"; unsure = 1 }
+    if (r == "" || words) { res = "no path"; unsure = 1 }
     else if (r == "?") { res = "several files"; r = from; unsure = 1 }
     else if (!(r in last_line)) res = "changed" # the merge added the file
     else if (e > last_line[r]) res = "past the end"
@@ -180,7 +180,7 @@ section=$(PR=$pr LC_ALL=C awk '
       ns = s + shift(r, s); ne = e + shift(r, e)
       res = ns == s ? "holds" : "moved to " path ":" ns (e != s ? "-" ne : "")
     }
-    line = "  " path ":" lines (path == "" && r != "" ? " (" r ")" : "") " — " res
+    line = "  " (words ? "line" (e != s ? "s " : " ") lines " after " from : path ":" lines (path == "" && r != "" ? " (" r ")" : "")) " — " res
     if ((num, line) in seen) return
     seen[num, line] = 1
     if (!shown) { out = out hdr "\n"; shown = 1 }
