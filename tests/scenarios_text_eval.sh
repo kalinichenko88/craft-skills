@@ -29,7 +29,7 @@
 # to filing.md lost 2, and they stay LOST.
 #
 # An item is NO LINE when most runs on the working tree give no line for it,
-# and it is not LOST: no file of its row gives it (#666). When no skill file of
+# and it is not LOST: a sign that no file of its row gives it (#666). When no skill file of
 # the row differs, both sides have the same prompt, so the working tree alone
 # gets its k runs: they show an item that a change of the scenario file adds
 # and no file of the row gives.
@@ -97,8 +97,8 @@ row_of() {
 # none, or leaves out, has no line in that run. A run with no answer counts on
 # neither side. With no base*.txt, the working tree alone had its runs.
 check() {
-  local f=(s=1 "$1"/change*.txt) sets=1 based=
-  ! compgen -G "$1/base*.txt" >/dev/null || { f+=("$1"/base*.txt); based=1; }
+  local f=(s=1 "$1"/change*.txt) old=("$1"/base*.txt) sets=1 based=
+  [ ! -e "${old[0]}" ] || { f+=("${old[@]}"); based=1; }
   [ ! -d "$1/again" ] || { f+=(s=2 "$1"/again/base*.txt "$1"/again/change*.txt); sets=2; }
   awk -v sets="$sets" -v based="$based" 'FILENAME ~ /near\.txt$/ { near[$0]; next }
     FILENAME ~ /items\.tsv$/ { split($0, a, "\t"); order[++n] = a[1]; name[a[1]] = a[2] ": " a[3]; next }
