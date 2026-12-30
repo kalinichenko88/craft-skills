@@ -363,6 +363,15 @@ skills/product/spec.md|To go on with this build, read `build.md` of `craft:produ
 # .claude/settings.json and in .claude/settings.local.json, both hooks ran
 # with no `--setting-sources user`, and none with it, on 2026-12-29.
 skills/product/spec.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
+# The second choice of a reader writes no file, also when the setup lets Codex write.
+skills/product/spec.md|`codex exec -s read-only --ephemeral`
+
+# In 7 of 7 runs of the case `long` in Codex, the session wrote code while the
+# reader still read the spec, and in 3 of them no answer of a reader came (#675).
+# The wait has no end when a reader has no time limit.
+skills/product/spec.md|Each one runs through `time-limit.sh 1200`, also `codex exec` and a second read.
+skills/product/spec.md|Before that, write no plan and no code, also for a part that looks settled, as the answer can change it.
+skills/product/spec.md|End no message, and leave a slow reader to its time limit.
 
 # At the check of a spec, a spec with four decisions that need an ADR got
 # no second reader of step 8 of craft:architecture in 10 of 10 runs, and the

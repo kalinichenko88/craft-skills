@@ -34,11 +34,20 @@ decides who reads:
    `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`,
    with the prompt file on its input, through `time-limit.sh 1200` as *The
    panel* runs Codex. The last flag stays: without it, `claude -p` runs the
-   hooks of the project's `.claude/` with no question. With no `claude` command, or when it fails, the reader
-   is `codex exec` with a model of the setup that costs more than the
-   session's. When that fails
-   too, or the setup has no such model, read the spec yourself as the
-   prompt says, and say so in your next message.
+   hooks of the project's `.claude/` with no question. With no `claude`
+   command, or when it fails, the reader is
+   `codex exec -s read-only --ephemeral` with a model of the setup that
+   costs more than the session's. When that fails too, or the setup has no
+   such model, read the spec yourself as the prompt says, and say so in your
+   next message.
+
+   **Wait for the reader, each time that you send one.** Each one runs
+   through `time-limit.sh 1200`, also `codex exec` and a second read. The
+   shell gives the command back while the reader still reads: ask for the
+   rest of the output with `write_stdin` and no characters, until the
+   command ends. Before that, write no plan and no code, also for a part
+   that looks settled, as the answer can change it. End no message, and
+   leave a slow reader to its time limit.
 2. **Else:** send two readers in one message, with this prompt, as *The
    panel* in `SKILL.md` sends its readers, with its fallbacks, but with no
    web search: `codex exec`, with no `--search`.
