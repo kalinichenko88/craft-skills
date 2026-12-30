@@ -6,7 +6,8 @@ and a step with a number is a step of *The rounds* there.
 ## A review of the architecture
 
 *A review of the architecture* in `SKILL.md` says when this step runs. Start
-it in the background when round 1 starts, and change no file while it runs.
+it in the background when round 1 starts, and change no file until both have
+reported.
 Its findings go through *The findings* as findings of round 1: round 1
 confirms no defect when neither review does, and their fixes are one commit.
 A fix of its finding that changes code is the fix of a defect: a round reads

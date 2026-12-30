@@ -212,11 +212,11 @@ and for a move that a script or a test proves unchanged.
    commit, and no round reads it. In a code review, the security review and,
    in Claude Code, Codex (`codex.md`) then start together, each when it has
    not run. When the security review starts here, the only defects to fix are
-   the holes that it confirms, also one of round 3 or Codex: their fix gets
-   rounds. Then go to the summary. Its **Rounds:** item names the findings of round 3
+   the holes that it confirms, also when round 3 or Codex found them: their
+   fix gets rounds. Then go to the summary. Its **Rounds:** item names the findings of round 3
    and of a Codex read at this stop, each open defect as confirmed and not fixed:
-   step 4 leaves these open. When there is one, the merge
-   question in *The pull request* of `summary.md` has one more answer.
+   step 4 leaves these open. The merge
+   question in *The pull request* of `summary.md` then has one more answer.
    When the person asks for more rounds, up to three more run, and this step
    stops them at the third.
 5. **The last pass reads the whole branch once**, as in step 1, at the same

@@ -90,7 +90,7 @@ Then:
    worktree: ask only whether to merge, and do no *Cleanup*. The branch goes
    into that command as *The text of an issue in a command* in `tracker.md` of
    that skill says. When step 4 of
-   *The rounds* left a defect open, the question has one more answer: up to
+   *The rounds* stopped the rounds, the question has one more answer: up to
    three more rounds, the first on the fix of the defects that step 4 left
    open. After those rounds come *The summary* and this section again, its
    conditions first. When the last of those rounds confirms no defect and
