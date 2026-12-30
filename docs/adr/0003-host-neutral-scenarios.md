@@ -66,9 +66,9 @@ scenario and its test together. Another implementation has a text to follow
 that names nothing of craft. A move into a repository of its own stays cheap,
 with `git subtree split`.
 
-Bad: a change of a flow edits two texts. The text eval in CI fails when the
-skill drops an item of its scenario, and only prints an item that no text
-gives (ADR 0007). `TERMS.md` repeats some meanings that a skill
+Bad: a change of a flow edits two texts, and the text eval in CI ties them
+only in part: ADR 0007 says what turns it red and what it only prints.
+`TERMS.md` repeats some meanings that a skill
 holds too, as *busy* in `skills/github/tracker.md`: another implementation
 reads only `scenarios/`. The word "scenario" also names the picture sections
 of the READMEs. The folder installs with the plugin.

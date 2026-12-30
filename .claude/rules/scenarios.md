@@ -16,12 +16,12 @@ paths:
 4. After the edit, run `scenarios/check.md` by hand, as `CONTRIBUTING.md`
    says: it reads the scenarios against each other.
 5. The job `scenarios-text` of the pull request reads each changed scenario
-   file against the files of its row in `tests/scenarios_text_eval.sh`. It
-   prints `NO LINE` for an item that most runs find in no file of the row, and
-   stays green on it (ADR 0007). When the job ends, read its log for each item
-   of a scenario that you added or changed, also when you changed only its
-   Given or When. A `NO LINE` is a sign, not a proof: look for the item in the
-   files of the row yourself. When they do not give it, correct the item, or
-   add the file that gives it to the row, or say in the pull request why the
-   item stays. A new sentence in a skill goes by `skill-text.md`, next to this
-   file.
+   file against the files of its row in `tests/scenarios_text_eval.sh`. Beside
+   `LOST`, it prints `NO LINE` for each other item that most runs on the
+   working tree find in no file of the row, and stays green on it (ADR 0007).
+   Before the merge, read its log for each item of a scenario that you added
+   or changed, also when you changed only its Given or When. A `NO LINE` is a
+   sign, not a proof: look for the item in the files of the row yourself. When
+   they do not give it, correct the item, or add the file that gives it to the
+   row, or say in the pull request why the item stays. A new sentence in a
+   skill goes by `skill-text.md`, next to this file.
