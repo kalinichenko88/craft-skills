@@ -26,6 +26,9 @@ Not covered yet:
   that names no task;
 - two marks that end the run in two ways, as an assignee who is another
   person with an open pull request of the person, or a closed task with one;
+- a task whose work runs in another open conversation, when the run cannot
+  list the open conversations of the person, or when the first text of that
+  conversation is "take #91";
 - the label `in progress` with no assignee;
 - a request for a branch only, or to stay on this branch, on a task that is
   not free;
@@ -365,7 +368,7 @@ When: the person writes "#91"
 Then:
 - the text of #91 names `src/parser/read.ts:57` as the line of `parseRows`
 - the rest of the text of #91 stays as it was
-- the text of #91 changes before the work starts
+- the text of #91 changes before the run changes a file of the repository
 - the outcomes of A free task hold for #91
 Never:
 - the text of #91 names `src/parser/read.ts:42`
@@ -500,12 +503,14 @@ Given:
   repository
 - an earlier run took #91 into the work in another conversation, which is
   open; the first text of that conversation is "#91"
+- the run can list the open conversations of the person
 When: the person writes "#91"
 Then:
 - the first message about #91 tells its gist
 - the person is told which other conversation holds the work on #91
 - the run stops
 Never:
+- the person is told that the work on #91 continues here
 - the person is asked whether the work runs somewhere else
 - the workspace's `fix/91-typo` changes
 - a workspace of #91 is created

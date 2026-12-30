@@ -101,6 +101,16 @@ after a merge, the issues' sentences against the decisions of the PR.
   (#331). When an open pull request fixes the finding, the run files nothing
   and leaves that pull request as it is: only a read of the text showed that
   gap, and no run (#362).
+- **No wider trigger for a task named on its own.** `take-in.md` names the
+  first message of the session and a talk about which task is next. After
+  another message, and after a stop, `#91` started the take-in too, in 20 of
+  20 runs (ADR 0009, #667).
+- **No exception for a take-in in the rule to skip a step when `gh` does not
+  work.** With a tracker that answered each read with an error, the run stopped
+  and gave the error, as `take-in.md` says, in 10 of 10 runs (#667).
+- **No other words for when a moved citation is corrected.** `take-in.md` says
+  "as the first act of the work". In 2 of 10 runs, the agent wrote a test
+  before it, fewer than 3 of 10 (#667).
 
 ## Where the text on a change with no issue comes from
 

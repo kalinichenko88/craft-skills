@@ -13,24 +13,25 @@ computer, a last line follows them: `continue #91 on <branch>`.
 **Then say what the task is.** When the check stops with an error, report it
 and stop (`tracker.md`): no summary is due. The error is any line other than
 `take #91`, `continue #91 on <branch>` and the lines that start with `#91`.
-Otherwise read the issue:
-`gh issue view 91 --json title,body`, or with its URL. Before the next step,
-write its number, its title and two or three sentences of your own: what is
-wrong or what is wanted, and what must be true for the work to be done. For an
-issue with `## Also:` sections, name each added problem too. This is the first
-thing you say about the issue. Give the title as the issue has it, and write
-your sentences in the language that the person set, or else writes in. When
-the person set none and wrote only `#91` or its URL, write in the issue's
-language, and say in this message that the person can name another. When this
-read fails, say so with its error, and stop. The same read gives the files,
-symbols and words for `collect.sh` below.
+Otherwise read the issue: `gh issue view 91 --json title,body`, or with its
+URL. After a `continue` line, first read `continue.md` too, next to this file:
+another open session can hold the work, so do not say yet that you go on with
+it. Before the next step, write its number, its title and two or three
+sentences of your own: what is wrong or what is wanted, and what must be true
+for the work to be done. For an issue with `## Also:` sections, name each added
+problem too. This is the first thing you say about the issue. Give the title as
+the issue has it, and write your sentences in the language that the person set,
+or else writes in. When the person set none and wrote only `#91` or its URL,
+write in the issue's language, and say in this message that the person can name
+another. When this read fails, say so with its error, and stop. The same read
+gives the files, symbols and words for `collect.sh` below.
 
 Then act on what the check printed:
 
 - `continue #91 on <branch>`: the issue is assigned to you, and its branch,
   linked or the branch of your open pull request, is a local branch here with
-  the branch's last commit on GitHub. Ask nothing: say in one line that the
-  work continues, and go on with `continue.md`, next to this file.
+  the branch's last commit on GitHub. Ask nothing, and go on with
+  `continue.md`.
 - `closed`, or a line that names someone else: say so and wait. These lines
   win over the lines below.
 - `PR #<n> by you`, with no `continue` line: the work has a pull request
