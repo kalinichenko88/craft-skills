@@ -33,8 +33,8 @@ jobs:
   # The text eval of each scenario row whose files the pull request changes
   # (ADR 0007): about $0.24 a row, twice that for a row whose first set of runs
   # loses an item, and half of it for a row whose scenario file alone changes,
-  # on the subscription of the token. A pull request from a
-  # fork gets no secret, so it skips the job.
+  # on the subscription of the token. A pull request from a fork gets no
+  # secret, so it skips the job.
   scenarios-text:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04

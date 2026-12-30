@@ -8,9 +8,9 @@
 # pull request and on a task of another repository, and near.txt holds them.
 # The checks give LOST for 15 items of those four scenarios, and for no other
 # item, and NO LINE for the four other items that most runs on the working
-# tree give no line for. Copies with the base's answers on the working tree walk the limits one
-# run at a time, with five runs on each side and with four: most runs on the
-# working tree, and at most a fifth on the base. A second set of runs in
+# tree give no line for. Copies with the base's answers on the working tree
+# walk the limits one run at a time, with five runs on each side and with
+# four: most runs on the working tree, at most a fifth on the base. A set in
 # again/ keeps an item LOST only when it loses the item too, on both sides,
 # and no item is LOST far from a change (#393). With a stub claude, the eval
 # writes near.txt, gives a second set only to a row with a LOST item, and a
@@ -277,13 +277,12 @@ grep -qxF 'skills/github/continue.md:1: A first paragraph,' "$tmp/logs/base.prom
 commit 'the new name'
 
 # --changed, on copies whose second row shares a skill file with the take-in
-# row, runs each row with a file that differs from the base, and no
-# other: no row with no change; the take-in row alone for a change of its
-# scenario file alone, and for a committed change against the default base, as
-# in CI; both rows for a change of the shared file; and the row of an untracked
-# skill file. A run with no
-# answer prints the reason of the first run: .result of the CLI's JSON, or
-# else the start of its output.
+# row, runs each row with a file that differs from the base, and no other: no
+# row with no change; the take-in row alone for a change of its scenario file
+# alone, and for a committed change against the default base, as in CI; both
+# rows for a change of the shared file; and the row of an untracked skill file.
+# A run with no answer prints the reason of the first run: .result of the CLI's
+# JSON, or else the start of its output.
 mkdir "$repo/scenarios/none"
 cp "$fixtures/take-in.md" "$repo/scenarios/none/none.md"
 with_row "  'scenarios/none/none.md skills/github/take-in.md'"

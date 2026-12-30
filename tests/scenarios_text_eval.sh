@@ -29,10 +29,10 @@
 # to filing.md lost 2, and they stay LOST.
 #
 # An item is NO LINE when most runs on the working tree give no line for it,
-# and it is not LOST: a sign that no file of its row gives it (#666). When no skill file of
-# the row differs, both sides have the same prompt, so the working tree alone
-# gets its k runs: they show an item that a change of the scenario file adds
-# and no file of the row gives.
+# and it is not LOST: a sign that no file of its row gives it (#666). When no
+# skill file of the row differs, both sides have the same prompt, so the
+# working tree alone gets its k runs: they show an item that a change of the
+# scenario file adds and no file of the row gives.
 #
 # The rule before #328, one set with half of the runs on the base, failed 3 of
 # 8 runs of the CI job on pull requests, on items at 3 of 5 against 1 or 2 of 5
@@ -53,10 +53,11 @@
 #
 # Each run costs about $0.02, so the eval is not part of `make check`. A LOST
 # item is a result, not an error: it exits 0. So is a NO LINE item, and it
-# fails no job of CI: some stay so by a decision (#359, #367). The runs folder keeps the items,
-# the prompts, near.txt and the answers. With --check, it runs only the
-# checks, on the folder of an earlier run. `make check` runs them so on
-# tests/fixtures/scenarios_text, through tests/scenarios_text_checks_test.sh.
+# fails no job of CI: some stay so by a decision (#359, #367). The runs folder
+# keeps the items, the prompts, near.txt and the answers. With --check, it runs
+# only the checks, on the folder of an earlier run. `make check` runs them so
+# on tests/fixtures/scenarios_text, through
+# tests/scenarios_text_checks_test.sh.
 #
 # Usage: tests/scenarios_text_eval.sh [scenario file | --changed] [runs, default 5] [base, default the merge base with origin/main]
 #        tests/scenarios_text_eval.sh --check <runs folder>
