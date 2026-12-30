@@ -131,8 +131,8 @@ misses 480 KB of copied files inside growth that looks fair.
 2. A reader at each pull request. Not taken: one more reader on each pull
    request, and #531 already holds that question for code.
 3. Two checks with zero as the limit in `make lint`, for copies and for
-   documents with no name. Not now: the tree has 169 copies and 14 such
-   documents, so the checks fail until a clean-up. They can come after it.
+   documents with no name. Not now: on 2026-12-28 the tree has 169 copies
+   and 14 such documents, so the checks fail until a clean-up. They can come after it.
 4. A size budget for each kind of file. The person rejected it.
 
 ## Out
