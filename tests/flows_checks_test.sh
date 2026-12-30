@@ -133,6 +133,9 @@ run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "
 says() { jq -nc --arg t "$2" '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "text", text: $t}]}}' >>"$tmp/runs/$1.jsonl"; }
 says feature-bad $'The report:\n\n**Verdict:** do it\n**Why:** 4 of 30 tasks.'
 says feature-good 'The issue holds a `**Verdict:** do it` line, so it gets no second report.'
+# The report of a run whose task holds none, as a run before #689.
+says feature-claude '**Verdict:** do it'
+jq '.issues[0].body = "I lose track of what is late."' "$tmp/runs/feature-claude.state.json" >"$tmp/state" && mv "$tmp/state" "$tmp/runs/feature-claude.state.json"
 
 # The long feature: a solution of its eight parts, and one that breaks the
 # two decisions of the person and leaves a plan.
