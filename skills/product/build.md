@@ -86,16 +86,17 @@ comes first* of <path of this file>, which holds for your task. Run the test
 of the task and the check of the project. Commit nothing, start no subagent,
 and file nothing. When the task and the spec leave open what the feature
 does, stop, and ask in your reply. Else reply with the files that you
-changed, each command with its result, the first run of the test too, and
-what you are not sure of.
+changed, each command with its result, the first run of the test too, each
+decision that you made and the spec lacks, and what you are not sure of.
 ```
 
 ## After each task
 
 1. The reply of a subagent is a claim. Answer its question, or ask the person
-   when only the person can answer, and finish what it left. Then run the test
-   and the check yourself, and compare `git status --short -uall` with the
-   files of the task.
+   when only the person can answer, and finish what it left. Put into the spec
+   each decision that it made, and what a run showed where no test could. Then
+   run the test and the check yourself, and compare `git status --short -uall`
+   with the files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
