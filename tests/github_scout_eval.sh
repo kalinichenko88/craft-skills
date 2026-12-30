@@ -35,10 +35,10 @@
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
 # It runs with this machine's other plugins and settings, but no MCP server
 # and no Codex login (#526), and needs the history of this checkout down to
-# #217. --craft takes the skill from another folder, as a copy of the base. On
-# the text before #701, a run of 715 cost about $1, and up to $1.79: the scout
-# checked each citation, and 7 of 10 sent subagents for it. --check judges the
-# reports of an earlier run again, with no model.
+# #217. --craft takes the skill from another folder, as a copy of the base.
+# --check judges the reports of an earlier run again, with no model. On
+# 2026-12-31, a run of 715 cost $0.13, and $1.01 on the text before #701, where
+# the scout checked each citation. A run of 217 cost $0.01.
 #
 # Usage: tests/github_scout_eval.sh [--craft <folder>] [runs, default 3] [217|715]
 #        tests/github_scout_eval.sh --check <logs folder>
