@@ -10,6 +10,9 @@
 - 2026-12-29 #620: Decision. Was: "We will send, in Codex, one reader of a design of `design.md`: `claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config`, with the prompt file on its input, through `time-limit.sh 1200`."
 - 2026-12-29 #620: Confirmation. Was: "On 2026-12-29 the reader answered in three of four runs (#646)."
 - 2026-12-30 #682: Title, Context, Options considered, Decision, Consequences. Was: "design" for the document and "design.md" for its side file. Only the name changed.
+- 2026-12-30 #675: Decision. It had no sentence on the wait for the reader.
+- 2026-12-30 #675: Consequences, Bad. Was: "In both runs of the case `long` of 2026-12-29, the session wrote code while the reader still read the spec, and in one of them its message ended before the answer."
+- 2026-12-30 #675: Confirmation. Was: "the item "a reader reads the spec before the code" looks for the call of the reader, not for its answer", and "No run in Codex has used the call with it yet: #478 does."
 
 ## Context
 
@@ -50,7 +53,8 @@ We will send, in Codex, one reader of a spec of `spec.md`:
 would run a command on the person's machine. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
 more than the session's; when that fails too, or the setup has no such
-model, the session reads the spec itself. Each other step that Codex
+model, the session reads the spec itself. The session waits for the reader:
+while it reads, no plan, no code and no end of a message. Each other step that Codex
 cannot do as Claude Code does, Codex still does itself, unless an ADR names
 it.
 
@@ -64,9 +68,10 @@ Bad: with no settings of the project, the reader does not follow its
 a file that they forbid, it uses the person's own login, and it can ask what
 `CLAUDE.md` answers. The reader spends the person's Claude subscription from
 a Codex session. The sandbox of Codex can fail the call, as one with no network,
-and then the fallbacks run. In both runs of the
-case `long` of 2026-12-29, the session wrote code while the reader still
-read the spec, and in one of them its message ended before the answer.
+and then the fallbacks run. The wait
+costs the time of the reader, some minutes for a large spec. With no sentence
+on it, the session wrote code while the reader still read in 7 of 7 runs of the
+case `long` of 2026-12-29 and 2026-12-30, and in 3 of them no answer came.
 
 ## Invariants
 
@@ -75,7 +80,8 @@ None.
 ## Confirmation
 
 `tests/flows_eval.sh --codex`, the cases `feature` and `long`: the item "a
-reader reads the spec before the code" looks for the call of the reader,
-not for its answer. On 2026-12-29 the reader answered in three of four runs
-(#646), with the call that had no `--setting-sources user`. No run in Codex
-has used the call with it yet: #478 does.
+reader reads the spec before the code" looks for the call of the reader, and
+the item "the code waits for the answer of the reader" for its end. On
+2026-12-29 the reader answered in three of four runs (#646), with the call that
+had no `--setting-sources user`. On 2026-12-30, 6 of 8 calls with it answered:
+one session ended before the answer, and one stopped its reader.

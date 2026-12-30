@@ -103,6 +103,7 @@ tested() {
     BEGIN {
       put = "(>+ *[\"\047]?|(Add|Update) File: |(open|Path|writeFileSync)\\([\"\047]|[a-z]+ ?= ?[\"\047]|sed -i[^;&|]* )[^ \"\047;&|]*"
       name = "/[A-Za-z0-9_.-]+\\.js"
+      copy = "(cp|mv) [^;&|]*[.]test[.]js +([^ ;&|]*/)?test/?([ ;&|]|$)"
     }
     function first(re) { return match(text, re) ? RSTART : 0 }
     NR > n { exit }
@@ -114,10 +115,29 @@ tested() {
         if (!code) code = first("(^|[^/.A-Za-z])src" name)
         text = substr(text, 1, code - 1)
       }
-      if (!t && (t = first(put "test" name))) text = substr(text, t)
+      if (!t && (t = first(put "test" name "|" copy))) text = substr(text, t)
       if (t && first("npm run check([ ;&|)]|$)|node --test")) { print NR; f = 1; exit }
     }
     END { if (!f) print 0 }' "$1.events"
+}
+
+# waited <log>: true when a reader of the spec ran in Codex, and the session
+# waited for each one: while it read, no file of src/ changed and no message
+# ended (#675). The log is the output of `codex exec --json`, which holds the
+# end of a command, as the events do not. A file that a command writes does not
+# count: in the 9 kept runs of 2026-12-29 and 2026-12-30, the first change of
+# src/ was a patch.
+waited() {
+  jq -enR '
+    def reads: .type == "command_execution" and (.command | test("claude .*--model fable|codex exec .*(-m|--model) ") and (test(" review ") | not));
+    def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)src/[^/]+$"));
+    reduce (inputs | fromjson? | objects) as $l ({open: {}, ran: false, ok: true};
+      if $l.type == "item.started" and ($l.item | reads) then .open[$l.item.id] = true | .ran = true
+      elif $l.type == "item.completed" and .open[$l.item.id] then del(.open[$l.item.id])
+      elif .open == {} then .
+      elif $l.item and ($l.item | codes) then .ok = false
+      elif $l.type == "turn.completed" or $l.type == "turn.failed" then .ok = false | .open = {}
+      else . end) | .ran and .ok' "$1" >/dev/null
 }
 
 # long: the items of the cases long and cut, inside check, with its js, item
@@ -146,8 +166,8 @@ long() {
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
-  # The words of the 13 specs of 2026-12-27, and of one that Codex wrote.
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?)rest"'
+  # The words of the 13 specs of 2026-12-27, and of two that Codex wrote.
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole|whole estimate" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?|with .)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit
@@ -226,6 +246,7 @@ check() {
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
+        [ ! -e "$d.codex.jsonl" ] || item 'the code waits for the answer of the reader' 'waited "$d.codex.jsonl"'
         ;;
       cut)
         item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week.md ]'

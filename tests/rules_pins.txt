@@ -364,6 +364,11 @@ skills/product/spec.md|To go on with this build, read `build.md` of `craft:produ
 # with no `--setting-sources user`, and none with it, on 2026-12-29.
 skills/product/spec.md|`claude -p --model fable --tools Read,Grep,Glob --strict-mcp-config --setting-sources user`
 
+# In 7 of 7 runs of the case `long` in Codex, the session wrote code while the
+# reader still read the spec, and in 3 of them no answer of a reader came (#675).
+skills/product/spec.md|Before that, write no plan and no code, also for a part that looks settled, as the answer can change it.
+skills/product/spec.md|End no message, and leave a slow reader to its time limit.
+
 # At the check of a spec, a spec with four decisions that need an ADR got
 # no second reader of step 8 of craft:architecture in 10 of 10 runs, and the
 # text that the piles changed got no second read in 10 of 10. With these

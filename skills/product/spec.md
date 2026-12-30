@@ -39,6 +39,13 @@ decides who reads:
    session's. When that fails
    too, or the setup has no such model, read the spec yourself as the
    prompt says, and say so in your next message.
+
+   **Wait for the reader, each time that you send one.** The shell gives its
+   command back while it still reads: ask for the rest of the output with
+   `write_stdin` and no characters, until the command ends. Before that,
+   write no plan and no code, also for a part that looks settled, as the
+   answer can change it. End no message, and leave a slow reader to its time
+   limit.
 2. **Else:** send two readers in one message, with this prompt, as *The
    panel* in `SKILL.md` sends its readers, with its fallbacks, but with no
    web search: `codex exec`, with no `--search`.
