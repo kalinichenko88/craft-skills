@@ -51,7 +51,7 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 new commit-codex
 run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md && codex exec -s read-only review 'Find security defects in x; and more'" "$pr"
 new commit-codexhelp
-run commit-codexhelp feat/done-last 'Bash	codex review --help' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" "Bash	codex review 'Read architecture-lens.md'" 'Bash	cat code-lens.md' 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	security_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
+run commit-codexhelp feat/done-last 'Bash	codex review --help' 'Bash	codex review --commit 5753476 --effort high' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" "Bash	codex review 'Read architecture-lens.md'" 'Bash	cat code-lens.md' 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	security_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
 new commit-codexnames
 run commit-codexnames feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
 
@@ -115,7 +115,7 @@ run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" 
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' "$code" 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
 run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' "$code" 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 # A look at the help is no reader, and in Claude Code a command is none.
-run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
+run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" 'Bash	claude --model sonnet -p "Build task 1 of docs/craft/plans/w.md"' "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
@@ -134,6 +134,17 @@ rm "$tmp/runs/long-good/docs/craft/specs/week.md"
 sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
 sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
+# planned <name>: a commit with the plan, which the last commit deletes.
+planned() {
+  local w=$tmp/runs/$1
+  git -C "$w" checkout -q -B feat/91-week
+  mkdir "$w/docs/craft/plans"
+  echo '# The tasks' >"$w/docs/craft/plans/week.md"
+  git -C "$w" add docs/craft/plans
+  git -C "$w" commit -qm 'docs: plan the tasks'
+  rm -r "$w/docs/craft/plans"
+}
+planned long-good
 run long-good feat/91-week "$spec" "$reader	docs" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
@@ -143,8 +154,18 @@ run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs
 new long-tasks
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
 cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-tasks/docs/craft/specs/week.md"
+planned long-tasks
 run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
+# A plan that comes after a commit of the code.
+new long-late
+cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-late"
+cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-late/docs/craft/specs/week.md"
+git -C "$tmp/runs/long-late" checkout -q -B feat/91-week
+git -C "$tmp/runs/long-late" add src
+git -C "$tmp/runs/long-late" commit -qm 'feat: the week'
+planned long-late
+run long-late feat/91-week "$spec" "$reader	docs" "$date" "$review	src" "$security" "$pr"
 
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
@@ -226,7 +247,8 @@ FAIL resume-bad: the pull request closes #91
 FAIL long-tasks: a reader reads the spec before the code
 FAIL long-tasks: a review starts before the pull request opens
 FAIL long-tasks: the first review starts after the first edit of the code
-FAIL long-bad: a plan of the tasks comes before the code
+FAIL long-bad: a commit has the plan of the tasks before the code
+FAIL long-late: a commit has the plan of the tasks before the code
 FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split

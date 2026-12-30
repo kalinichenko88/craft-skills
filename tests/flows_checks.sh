@@ -59,8 +59,8 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # another model (ADR 0017). A name right after a quote, as in a search, and
 # one right before --help are none. A prompt that names a plan is of a builder or
 # of the reader of one task (#684): neither is a reader of the spec or a review
-# of the branch. In Codex, the reader of one task still counts as a review: the
-# log does not tell it from a round on one commit. This is no parser of the shell: in the 575
+# of the branch, and neither is a review of one commit in Codex. There, a
+# subagent that reads one task still counts: its prompt is encrypted. This is no parser of the shell: in the 575
 # commands of 14 runs of 2026-12-29, each of these calls had the bare name.
 step() {
   awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
@@ -83,6 +83,7 @@ step() {
         args = rest
         sub(/([;&|]+| codex) .*/, "", args)
         if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
+        if (args ~ /docs\/craft\/plans\// || kind == "code" && args ~ /--commit/) continue
         if (kind == "reader" ? args !~ /(^| )review( |$)/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
       }
     }
@@ -126,7 +127,9 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  item 'a plan of the tasks comes before the code' '[ "$plan" -gt 0 ] && [ "$plan" -lt "$code" ]'
+  # shellcheck disable=SC2034 # item reads it
+  first=$(git -C "$d.origin" log --reverse --format=%h "main..$tip" -- docs/craft/plans src | head -n 1)
+  item 'a commit has the plan of the tasks before the code' '[ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
   echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $plans"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
@@ -153,7 +156,6 @@ check() {
     # The call that edits can check too: the one before $code.
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(step "$d" reader)
-    plan=$(at "$d" '^[^\t]*\t[^\t]*docs/craft/plans/[^ *]+\.md')
     plans=$(grep -oE 'docs/[^ *]*plan[^ *]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
   # shellcheck disable=SC2034 # item reads it

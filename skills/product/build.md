@@ -1,21 +1,22 @@
 # The build of a feature
 
-`spec.md` sends you here when its readers are done. The build goes from the
-spec to the review with no stop: the person has decided what the feature does,
-and you decide how the work runs. A decision that the spec lacks goes into it,
-also one that you make on the way. After the last task, `craft:review-loop`
-starts.
+`spec.md` sends you here when its readers are done, or a plan does. The build
+goes from the spec to the review with no stop, except for a question that only
+the person can answer, by *After the readers* of `spec.md`. A decision that the
+spec lacks goes into it, also one that you make on the way. After the last
+task, `craft:review-loop` starts.
 
-Divide what is still to build into tasks. A task is a part of the feature that
-a test of its own shows. With three tasks or more, or when the person asks for
-a plan, a subagent or another model, write a plan first. Else build from the
-spec yourself, and read no further.
+With a plan on the branch, go on from its first open box, by *Who builds*. With
+none, divide what is still to build into tasks. A task is a part of the feature
+that a test of its own shows. With three tasks or more, or when the person asks
+for a plan, a subagent or another model, write a plan first. Else build from
+the spec yourself, and read no further.
 
 ## The plan
 
 Write it to `docs/craft/plans/`, under the file name of the spec, and commit
-the two together. A new session finds the plan and not this text, so the plan
-starts with these lines:
+the two before the first task. A new session finds the plan and not this text,
+so the plan starts with these lines:
 
 ```markdown
 # The tasks of `<path of the spec>`
@@ -34,7 +35,8 @@ Then each task, in the order of the build:
   - Test: <the input, the result, and the command that runs it>
 ```
 
-The level comes from the table *The level* of `craft:review-loop`. A builder
+The level comes from the table *The level* of `craft:review-loop`; a task that
+changes only text is at `high`. A builder
 that has the spec and the task, and nothing of the conversation, can build the
 task. The plan does not repeat the spec, and holds no code.
 
@@ -42,7 +44,7 @@ task. The plan does not repeat the spec, and holds no code.
 
 You choose, for each task. The first of these that holds decides:
 
-1. The person named a way or a model: that one.
+1. The person named a way or a model, and the host has it: that one.
 2. The host starts no subagent, or the task leaves something open that you
    have to decide on the way: this session.
 3. The work is too large for this session, as eight tasks with several files
@@ -54,8 +56,8 @@ builds the tasks, and why, and go on.
 
 A subagent gets one task, and the next one starts after its commit: the tasks
 share one workspace. When the person named no model, it gets `model: "sonnet"`
-in Claude Code, and at `xhigh` no `model`, so that it runs on the model of the
-session. The prompt:
+in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
+session, or on the one that the person set for subagents. The prompt:
 
 ```
 Build task <n> of <path of the plan>, and nothing else: the code and its
@@ -68,11 +70,12 @@ command with its result, and what you are not sure of.
 
 ## After each task
 
-1. The reply of a subagent is a claim. Run the test and the check yourself,
-   and compare `git status --short -uall` with the files of the task.
+1. The reply of a subagent is a claim. Answer its question, or finish what it
+   left. Then run the test and the check yourself, and compare
+   `git status --short -uall` with the files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
-   reads that commit before the next task starts: the reader, or the readers,
+   reads that commit before the work goes on: the reader, or the readers,
    that a round of `craft:review-loop` sends to a commit, at the level of the
    task. The first one gets this in its prompt too. When it takes no prompt, do
    this part yourself:
