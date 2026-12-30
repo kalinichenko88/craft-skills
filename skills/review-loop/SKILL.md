@@ -185,12 +185,13 @@ and for a move that a script or a test proves unchanged.
    its reader once more. When the second read fails too, stop the review
    there: the summary names that range, and the pull request and the merge
    question say that the review is not complete. A defect is a confirmed
-   finding of one of two kinds:
+   finding of one of three kinds:
    - a wrong result, a crash or a broken contract, on an input or a state
      that the project's real use reaches;
-   - data loss or a security hole, on any input.
+   - data loss or a security hole, on any input;
+   - a finding that `architecture-and-tests.md` calls a defect.
 
-   Both kinds hold in the code that a fix of this loop wrote too: most of
+   The first two hold in the code that a fix of this loop wrote too: most of
    the defects that later rounds find are there.
    In the text of a skill or a prompt, a defect is a rule that, followed as
    written, gives a wrong result in a case that real use reaches. When the
@@ -201,8 +202,7 @@ and for a move that a script or a test proves unchanged.
    or when the case is data loss or a security hole. Else decline it, as no
    defect and no nit, on the **Declined** line with "no failing run" as its
    reason, and make no run for it. Every other
-   confirmed finding, but one that `architecture-and-tests.md` calls a
-   defect, is a nit: a missing or redundant test, a comment, a
+   confirmed finding is a nit: a missing or redundant test, a comment, a
    name, wording, line wrapping. A nit starts no round. The nits of a round
    with a defect join its fix commit. The nits of a round with no defect are
    one commit, and no round reads it.
