@@ -1,5 +1,7 @@
 # The plan of the week
 
+To go on with this build, read `build.md` of `craft:product`.
+
 **Verdict:** do it. The person asked for it in #91, and no screen says on which day a task gets done.
 
 - **Problem:** a person with many tasks knows what to do, but not on which day.

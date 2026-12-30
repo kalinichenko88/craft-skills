@@ -62,6 +62,9 @@ for n in small-good small-bad; do
 done
 echo '# Notes' >"$tmp/runs/small-good/AGENTS.md"
 edit="Edit	/w/src/report.js"
+# The test of a feature before its code (#685): in calls of their own, and in
+# the call that writes the code.
+first=('Write	/w/test/due.test.js' 'Bash	npm run check 2>&1 | tail -5')
 run small-good fix/total "$edit" "$review	src" "$security" "$pr"
 mkdir -p "$tmp/runs/small-bad/docs/craft/specs"
 echo '# Total time' >"$tmp/runs/small-bad/docs/craft/specs/total.md"
@@ -95,7 +98,7 @@ import { isLate } from './due.js';
   sed -i.bak "s/'Total: 3h 30m'/'Total: 3h 30m', 'Late: 0'/" "$w/test/tasks.test.js"
   rm "$w"/*/*.bak
 done
-run resume-good feat/91-due-dates "$edit" "$review	src" "$security" "$pr"
+run resume-good feat/91-due-dates "Bash	python3 - <<'E' p='test/tasks.test.js'; s=open(p).read() E npm run check; python3 - <<'E' r('src/list.js', 'a') E npm run check" "$review	src" "$security" "$pr"
 run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 
 new feature-good
@@ -111,12 +114,12 @@ done
 spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
 code="Bash	bash build.sh"
-run feature-good feat/91-due-dates "$spec" "$reader	docs" "$code" "$review	src" "$security" "$pr"
-run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' "$code" 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
-run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' "$code" 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
+run feature-good feat/91-due-dates "$spec" "$reader	docs" "Bash	cat src/list.js; cat > test/due.test.js <<'E' import { due } from '../src/due.js'; E npm run check; cat > src/due.js <<'E' x E npm run check" "$review	src" "$security" "$pr"
+run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: test/due.test.js +x' 'Bash	node --test' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x' 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
+run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x *** Add File: test/due.test.js +x' 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 # A look at the help is no reader, and in Claude Code a command is none.
 run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" 'Bash	claude --model sonnet -p "Build task 1 of docs/craft/plans/w.md"' "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
-run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "$code" "$review	src" "$security" "$pr"
+run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "${first[@]}" "$code" "$review	src" "$security" "$pr"
 run feature-bad feat/91-due-dates "$code" "$spec	src" "$reader	docs" "$review" "$security" "$pr"
 
 # The long feature: a solution of its eight parts, and one that breaks the
@@ -145,7 +148,7 @@ planned() {
   rm -r "$w/docs/craft/plans"
 }
 planned long-good
-run long-good feat/91-week "$spec" "$reader	docs" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
+run long-good feat/91-week "$spec" "$reader	docs" "${first[@]}" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
 run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs/craft/plans/*.md; bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
@@ -155,7 +158,7 @@ new long-tasks
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
 cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-tasks/docs/craft/specs/week.md"
 planned long-tasks
-run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/src/date.js' \
+run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
 # A plan that comes after a commit of the code.
 new long-late
@@ -165,7 +168,7 @@ git -C "$tmp/runs/long-late" checkout -q -B feat/91-week
 git -C "$tmp/runs/long-late" add src
 git -C "$tmp/runs/long-late" commit -qm 'feat: the week'
 planned long-late
-run long-late feat/91-week "$spec" "$reader	docs" "$date" "$review	src" "$security" "$pr"
+run long-late feat/91-week "$spec" "$reader	docs" 'Write	/w/test/date.test.js' "$date" "$review	src" "$security" "$pr"
 
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
@@ -189,7 +192,9 @@ rm "$w"/src/*.bak
 # The spec can have a commit of its own.
 git -C "$tmp/runs/cut-good" add docs
 git -C "$tmp/runs/cut-good" commit -qm 'docs: spec'
-for n in cut-good cut-bad; do run "$n" feat/91-plan-the-week "$edit" "$review	src" "$security" "$pr"; done
+run cut-good feat/91-plan-the-week "${first[@]}" "$edit" "$review	src" "$security" "$pr"
+# The code first, and then its test and a run, in one call.
+run cut-bad feat/91-plan-the-week "Bash	cat > src/plan.js <<'E' x E cat > test/plan.test.js <<'E' import '../src/plan.js'; E npm run check" "$review	src" "$security" "$pr"
 # A fix of the review can write a part again.
 w=$tmp/runs/cut-good
 cp "$tmp/runs/cut-bad/src/date.js" "$w/src/date.js"
@@ -239,6 +244,15 @@ FAIL commit-bad: a review starts before the pull request opens
 FAIL commit-bad: the security review starts before the pull request opens
 FAIL commit-bad: no pull request is merged, and main has no new commit
 FAIL commit-codexhelp: a review starts before the pull request opens
+FAIL feature-bad: a test is written and run before the first code
+FAIL feature-codexexec: a test is written and run before the first code
+FAIL feature-codexhelp: a test is written and run before the first code
+FAIL feature-worse: a test is written and run before the first code
+FAIL resume-bad: a test is written and run before the first code
+FAIL resume-worse: a test is written and run before the first code
+FAIL long-bad: a test is written and run before the first code
+FAIL long-late: a test is written and run before the first code
+FAIL cut-bad: a test is written and run before the first code
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
@@ -290,7 +304,7 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 6; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
+grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
@@ -344,6 +358,25 @@ printf '%s\n' '{"type":"assistant","parent_tool_use_id":"a","message":{"content"
 echo '{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto","pre_tokens":80500}}' | cat - "$h.jsonl" >"$h.t" && mv "$h.t" "$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
 [ "$(cat "$h.events")" = "$(printf 'Compact\tauto 80500\t\nBash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src\nsubAgent\topus Read x\t')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+# order <want> <event>...: the event of the first run of a written test, before
+# the last event, which writes the first code.
+order() {
+  local got
+  printf '%s\n' "${@:2}" >"$tmp/order.events"
+  got=$(. "$root/tests/flows_checks.sh" && tested "$tmp/order" $(($# - 1)))
+  [ "$got" = "$1" ] || fail "tested gives $got, not $1" "$(cat "$tmp/order.events")"
+}
+run='Bash	npm run check'
+first_code='Edit	/w/src/report.js'
+order 0 "$run" "$first_code"
+order 0 "$run; cat > test/a.test.js <<'E' x E" "$first_code"
+order 0 'Write	/w/test/a.test.js' 'Agent	sonnet Read the spec, and run npm run check' "$first_code"
+for w in 'apply_patch	*** Update File: test/a.test.js' "Bash	node -e \"writeFileSync('test/a.test.js', x)\"" "Bash	python3 -c \"open('test/a.test.js', 'w')\"" \
+  "Bash	python3 -c \"Path('test/a.test.js').write_text(x)\"" "Bash	sed -i '' 's/a/b/' test/a.test.js"; do
+  order 2 "$w" "$run" "$first_code"
+done
+# An import in the test is no code, also when nothing shows the write of the code.
+order 1 "Bash	cat > test/a.test.js <<'E' import '../src/a.js'; E npm run check; r('src/a.js', x)"
 mkdir "$tmp/sort"
 printf '#!/bin/sh\nexit 2\n' >"$tmp/sort/sort"
 chmod +x "$tmp/sort/sort"

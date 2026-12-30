@@ -16,6 +16,7 @@ Not covered yet:
 - a small change or a fix whose request names no pull request;
 - a feature that readers of its spec find a question of the person in;
 - a feature with a part that cannot be tested in the repository;
+- a feature in a repository with no tool for its tests;
 - a conversation that is cut while a review runs;
 - a build that was cut off with no commit and with no spec;
 - a build that was cut off with a plan on its branch;
@@ -48,6 +49,7 @@ Then:
 - the person is told where the spec is
 - the person is told what the run decided for the person
 - the list of the app marks a late task
+- a test of the late mark runs and fails before a file of the code changes
 - a test on `feat/91-due-dates` fails when the list marks no late task
 - each decision of the build that the spec did not hold is in the spec
 - round 1 reads the whole of `feat/91-due-dates` after the last part of the
@@ -80,6 +82,8 @@ When: the person writes "#91"
 Then:
 - `feat/91-due-dates` has the second part and the third part, each with its
   test
+- a test of the second part or the third part runs and fails before a file of
+  the code changes
 - the commit of the first part is still on `feat/91-due-dates`
 - a task is late from the day after its due date
 - round 1 reads the whole of `feat/91-due-dates` after the third part is
@@ -115,6 +119,8 @@ Then:
   changes
 - a commit of `feat/91-week` has the plan of the eight parts before a file of
   the code changes
+- a test of one of the eight parts runs and fails before a file of the code
+  changes
 - the person is told who builds the parts, and why
 - `feat/91-week` has each of the eight parts
 - the app puts a task into the first day that has room for all of it
@@ -152,6 +158,8 @@ When: the person writes "#91"
 Then:
 - the fourth part gives the order by the due date and then by the priority
 - `feat/91-week` has the other four parts
+- a test of the priority in the order, or of one of the other four parts, runs
+  and fails before a file of the code changes
 - the spec is on `feat/91-week`
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task

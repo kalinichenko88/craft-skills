@@ -75,6 +75,13 @@ Put each point of the readers into one of three piles:
 When the piles changed the spec, one reader that read it reads the
 changed spec once more, with the same prompt.
 
+Now the readers are done. Put this line under the title of the spec, as a new
+session finds the spec and not this text:
+
+```markdown
+To go on with this build, read `build.md` of `craft:product`.
+```
+
 Then do not ask the person to approve the spec or to read it: the readers
 did that. Give one short message with the path of the spec and its two
 lists, **We decided** and **I decided for you**, and go on with the work in

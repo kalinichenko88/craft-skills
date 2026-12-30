@@ -26,6 +26,7 @@
 - 2026-12-30 #684: Decision. Was: "Until #684 lands, the session builds the feature itself. With it, a task of the plan can go to a subagent or to another model."
 - 2026-12-30 #684: Rests on. Was: the section had no counts of the plans, and "The known risk with no reviewer for each task: a defect of an early task shows only in the final review."
 - 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
+- 2026-12-30 #685: Decision, Rests on. Was: no sentence on how the test of a feature comes before its code, and no count of it.
 
 ## Decision
 
@@ -70,10 +71,16 @@ The spec stays: it merges with the work, and holds the decisions of the
 build that a later reader needs. A feature with three tasks or more, each with
 a test of its own, gets a plan of them too, by `skills/product/build.md`
 (#684), and so does a smaller one when the person asks for a plan, a subagent or
-another model. The plan is a temporary file on the branch: it is committed with the
-spec, and deleted before the review. After a compaction or a stop, the agent
-goes on from the task, the spec, the plan and the code on the branch and in
-the workspace.
+another model. The plan is a temporary file on the branch: it is committed
+with the spec, and deleted before the review. After a compaction or a stop,
+the agent goes on from the task, the spec, the plan and the code on the branch
+and in the workspace.
+
+In the build of a feature, the test of a new behaviour comes before its code,
+and is seen failing, by `skills/product/build.md` (#685). Where a test needs a
+tool that the project and its language do not have, a run of the behaviour
+stands for it. A change that is no feature does not read that file, so it does
+not get this step.
 
 The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. Each flow that #478 lists passes on both hosts, on `main`,
@@ -150,6 +157,13 @@ a simple one. The build of a feature ends with `craft:review-loop` (#475).
   back 37; by the first line of each finding, about half of these are defects
   that use reaches. The logs do not show whether the final review would have
   found them: #476 holds that measure.
+- 25 runs of `tests/flows_eval.sh` with craft alone, of 2026-12-27 to
+  2026-12-29, before the text of #685: each built a feature or finished one. A
+  test ran before the first code in 8 of them: 8 of 17 in Claude Code, and 0 of
+  8 in Codex. Nothing shows that the other 17 gave a worse result. 8 of the 16
+  runs that went on with a build in a new session opened no file of the spec
+  step before the first code, so a spec now names `build.md` under its title.
+  The person chose the place of the text before these counts.
 
 ## Revisit when
 

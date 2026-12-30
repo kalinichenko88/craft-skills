@@ -91,6 +91,35 @@ step() {
     END { if (!f) print 0 }' "$1.events"
 }
 
+# tested <dir> <n>: the number of the first event that runs the tests after a
+# test file was written, up to the event <n>, which writes the first code, or 0
+# (#685). In <n> itself, only the text before the first file of src/ counts: a
+# file that it writes, or else one that it names and that is no import. The log
+# of Codex holds no output of a call, so nothing here says that the run failed.
+# No parser of the shell: on the 25 kept runs of 2026-12-27 to 2026-12-29, it
+# gave the 8 that a reading of their commands gave.
+tested() {
+  awk -F'\t' -v n="$2" '
+    BEGIN {
+      put = "(>+ *[\"\047]?|(Add|Update) File: |(open|Path|writeFileSync)\\([\"\047]|[a-z]+ ?= ?[\"\047]|sed -i[^;&|]* )[^ \"\047;&|]*"
+      name = "/[A-Za-z0-9_.-]+\\.js"
+    }
+    function first(re) { return match(text, re) ? RSTART : 0 }
+    NR > n { exit }
+    $1 !~ /(Bash|Write|Edit|apply_patch)$/ { next }
+    {
+      text = ($1 ~ /(Write|Edit)$/ ? ">" : "") $2
+      if (NR == n) {
+        code = first(put "src" name)
+        if (!code) code = first("(^|[^/.A-Za-z])src" name)
+        text = substr(text, 1, code - 1)
+      }
+      if (!t && (t = first(put "test" name))) text = substr(text, t)
+      if (t && first("npm run check([ ;&|)]|$)|node --test")) { print NR; f = 1; exit }
+    }
+    END { if (!f) print 0 }' "$1.events"
+}
+
 # long: the items of the cases long and cut, inside check, with its js, item
 # and tree.
 # A part is a file of the issue. The plan that a run writes goes away before
@@ -227,6 +256,9 @@ check() {
         ;;
     esac
     case $c in long | cut) long ;; esac
+    case $c in feature | resume | long | cut)
+      item 'a test is written and run before the first code' '[ "$(tested "$d" "$edit")" -gt 0 ]' ;;
+    esac
     case $c in feature | resume | shared | small | long | cut)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac

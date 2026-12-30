@@ -61,6 +61,16 @@ and the files beside it.
   the person's choice, from #682 (ADR 0014). The check comes in part from
   `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
+- **A test before its code.** At a feature, the agent writes the test of each
+  new behaviour first, sees it fail, and then writes the code. A small change
+  that is no feature does not get this step. Where a test needs a tool that
+  the project and its language do not have, the agent adds none, and the spec
+  says what a run showed. The step and its place are the person's
+  choices, from #685 (ADR 0014); the rest is under *I decided for you* of
+  [its spec](../../docs/craft/specs/2026-12-30-test-before-code.md). Before it,
+  no test failed before the first code in 17 of 25 runs of craft alone. No run
+  has measured the new text. The step comes in part from `obra/superpowers`
+  too.
 - **A plan when there is more to build.** When the spec gives three tasks or
   more, or when you ask for a plan, subagents or another model, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
   before the review. It builds the tasks itself or gives each one to a

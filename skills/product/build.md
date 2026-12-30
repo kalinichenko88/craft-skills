@@ -1,10 +1,29 @@
 # The build of a feature
 
-`spec.md` sends you here when its readers are done, or a plan does. The build
-goes from the spec to the review with no stop, except for a question that only
-the person can answer, by *After the readers* of `spec.md`. A decision that the
-spec lacks goes into it, also one that you make on the way. After the last
-task, `craft:review-loop` starts.
+`spec.md` sends you here when its readers are done, and so does the line under
+the title of a spec or of a plan on the branch. The build goes from the spec
+to the review with no stop, except for a question that only the person can
+answer, by *After the readers* of `spec.md`. A decision that the spec lacks
+goes into it, also one that you make on the way. After the last task,
+`craft:review-loop` starts.
+
+## The test comes first
+
+Write the test of a new behaviour before its code, and run it. It fails
+because the behaviour is not there yet, as when it imports a module that does
+not exist. Then write the code that makes it pass. When the test fails for
+another reason, correct it first. When it passes at once, the behaviour is
+there already, or the test does not show it: find out which, and correct such
+a test.
+
+This holds for each behaviour that a test can show, also one that comes up on
+the way. A document, the text of a skill, a config, a move that changes no
+behaviour and the look of a screen need no such test. When a test needs a tool
+that the project does not have and its language does not bring, add no tool:
+run the new behaviour. What the run showed goes into the spec, under *How we
+know it works*. In the tasks below, that run stands for the test.
+
+## The tasks
 
 With a plan of this spec on the branch, go on from its first open box, by *Who
 builds*. With none, divide what is still to build into tasks. A task is a part
@@ -61,12 +80,14 @@ in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
 session, or on the one that the person set for subagents. The prompt:
 
 ```
-Build task <n> of <path of the plan>, and nothing else: the code and its
-test. Read the spec that the plan names first. Run the test of the task and
-the check of the project. Commit nothing, start no subagent, and file
-nothing. When the task and the spec leave open what the feature does, stop,
-and ask in your reply. Else reply with the files that you changed, each
-command with its result, and what you are not sure of.
+Build task <n> of <path of the plan>, and nothing else: change no spec and no
+plan. First read the spec that the plan names, and the section *The test
+comes first* of <path of this file>, which holds for your task. Run the test
+of the task and the check of the project. Commit nothing, start no subagent,
+and file nothing. When the task and the spec leave open what the feature
+does, stop, and ask in your reply. Else reply with the files that you
+changed, each command with its result, the first run of the test too, each
+decision that you made and the spec lacks, and what you are not sure of.
 ```
 
 ## After each task
@@ -74,7 +95,8 @@ command with its result, and what you are not sure of.
 1. The reply of a subagent is a claim. Answer its question, or ask the person
    when only the person can answer, and finish what it left. Then run the test
    and the check yourself, and compare `git status --short -uall` with the
-   files of the task.
+   files of the task. After that, put into the spec each decision that it made,
+   and what a run showed where no test could.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
