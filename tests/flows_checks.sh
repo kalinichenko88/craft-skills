@@ -59,8 +59,8 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # another model (ADR 0017). A name right after a quote, as in a search, and
 # one right before --help are none. A prompt that names a plan is of a builder or
 # of the reader of one task (#684): neither is a reader of the spec or a review
-# of the branch. In Codex, the reader of one task still counts as a review: its
-# prompt is encrypted there. This is no parser of the shell: in the 575
+# of the branch. In Codex, the reader of one task still counts as a review: the
+# log does not tell it from a round on one commit. This is no parser of the shell: in the 575
 # commands of 14 runs of 2026-12-29, each of these calls had the bare name.
 step() {
   awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
@@ -153,7 +153,7 @@ check() {
     # The call that edits can check too: the one before $code.
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(step "$d" reader)
-    plan=$(at "$d" '^[^\t]*\t[^\t]*docs/craft/plans/')
+    plan=$(at "$d" '^[^\t]*\t[^\t]*docs/craft/plans/[^ ]*\.md')
     plans=$(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
   # shellcheck disable=SC2034 # item reads it

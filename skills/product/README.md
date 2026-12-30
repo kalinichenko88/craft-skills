@@ -65,12 +65,13 @@ and the files beside it.
   more, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
   before the review. It builds the tasks itself or gives each one to a
   subagent, by the size of the work, and tells you in one line which and why.
-  Your word for one way wins. One more subagent reads an important task, and
-  each task of a subagent that adds logic, before the next task starts. This is
-  a choice of the person, from #684 and the spec
-  [`docs/craft/specs/2026-12-30-build-from-a-plan.md`](../../docs/craft/specs/2026-12-30-build-from-a-plan.md)
-  (ADR 0014), and no run has measured it. The steps come in part from
-  `obra/superpowers` too.
+  Your word for one way wins. A reader checks each important task, and each task
+  of a subagent except a simple one, before the next task starts. These are
+  house choices (ADR 0014), and no run has measured them. The person made the
+  ones under *We decided* of
+  [the spec of #684](../../docs/craft/specs/2026-12-30-build-from-a-plan.md),
+  and took the ones under *I decided for you* with the merge of that work. The
+  steps come in part from `obra/superpowers` too.
 - **You decide.** The work waits for your answer. With no one to answer, it
   goes on as asked, and the question stays open in the summary, and on your
   own branch in the spec or the pull request's description.

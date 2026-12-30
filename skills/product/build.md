@@ -2,17 +2,19 @@
 
 `spec.md` sends you here when its readers are done. The build goes from the
 spec to the review with no stop: the person has decided what the feature does,
-and you decide how the work runs. `<dir>` is the directory of this file.
-
-## The tasks
+and you decide how the work runs. A decision that you make on the way goes
+into the spec. After the last task, `craft:review-loop` starts.
 
 Divide what is still to build into tasks. A task is a part of the feature that
-a test of its own shows. With one or two tasks, build from the spec: the rest
-of this file is for three or more, and for a plan that the person asks for.
+a test of its own shows. With three tasks or more, or when the person asks for
+a plan or says who builds, write a plan first. Else build from the spec
+yourself, and read no further.
 
-Write the plan to `docs/craft/plans/`, under the file name of the spec, and
-commit the two together. A new session finds the plan and not this text, so
-the plan starts with these lines:
+## The plan
+
+Write it to `docs/craft/plans/`, under the file name of the spec, and commit
+the two together. A new session finds the plan and not this text, so the plan
+starts with these lines:
 
 ```markdown
 # The tasks of `<path of the spec>`
@@ -33,9 +35,7 @@ Then each task, in the order of the build:
 
 The level comes from the table *The level* of `craft:review-loop`. A builder
 that has the spec and the task, and nothing of the conversation, can build the
-task. So a decision that neither of them holds goes into the spec, also one
-that you make during the build. The plan does not repeat the spec, and holds
-no code.
+task. The plan does not repeat the spec, and holds no code.
 
 ## Who builds
 
@@ -52,8 +52,9 @@ Do not ask the person about the choice or about the plan. Say in one line who
 builds the tasks, and why, and go on.
 
 A subagent gets one task, and the next one starts after its commit: the tasks
-share one workspace. In Claude Code, it gets `model: "sonnet"`, and at `xhigh`
-no `model`, so that it runs on the model of the session. The prompt:
+share one workspace. When the person named no model, it gets `model: "sonnet"`
+in Claude Code, and at `xhigh` no `model`, so that it runs on the model of the
+session. The prompt:
 
 ```
 Build task <n> of <path of the plan>, and nothing else: the code and its
@@ -67,24 +68,22 @@ command with its result, and what you are not sure of.
 ## After each task
 
 1. The reply of a subagent is a claim. Run the test and the check yourself,
-   and compare `git status --short` with the files of the task.
+   and compare `git status --short -uall` with the files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
-3. One more subagent reads that commit before the next task starts, when the
-   task is at `xhigh`, or at `high` and a subagent built it. Its prompt:
+3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
+   reads that commit before the next task starts. Send it as *The rounds* of
+   `craft:review-loop` sends the reader of one commit, at the level of the
+   task. Where that reader has a prompt, add to it:
 
    ```
-   Read <dir>/../review-loop/code-lens.md and do what it says.
-   Range: <sha>^..<sha>
-   Tree: <the working tree of the branch>
-   Level: <the level of the task>
    Then read task <n> of <path of the plan>, and the spec that the plan
    names. Add a finding for each thing that they ask and the commit does not
    do, or does in another way.
    ```
 
    Check each finding against the code, and fix the defects in one commit.
-   Nobody reads that fix now: `craft:review-loop` reads the whole branch at
-   the end, and this read does not take its place.
+   Nobody reads that fix now: the review after the last task reads the whole
+   branch, and this read does not take its place.
 
-After the last task, delete the plan in a commit of its own. Then
-`craft:review-loop` starts.
+After the last task, delete the plan in a commit of its own, before the
+review.

@@ -46,7 +46,7 @@ eval run:
    task. The session chooses by the amount of the work and the size of the
    plan, and does not stop to ask. The word of the person for one way wins.
 4. The session weighs how hard and how important each task is, and that
-   decides too: whether the task goes out, and whether a reviewer reads it.
+   decides too: who builds it, and whether a reviewer reads it.
    A task that a subagent built gets a reviewer, except a simple one.
 
 ## I decided for you
@@ -79,13 +79,15 @@ eval run:
    of the 46 that Opus built and that have a verdict: the tasks were not the
    same, but nothing shows that Sonnet builds a settled task worse.
 5. **A task at `xhigh` gets a reviewer whoever built it.** That level is
-   security, data loss and concurrency, where the logs show the worst findings.
+   security, data loss, concurrency and architecture across modules. The logs
+   show the worst findings in the first three.
    A task at `high` that the session built itself gets none: the session knows
    the spec and the conversation, and `craft:review-loop` reads the whole
    branch.
 6. **The reviewer is the lens of the code review,** `code-lens.md`, on the
-   commit of the task, with one more question: what do the task and the spec
-   ask that the commit does not do? No new lens, and no change to the lens.
+   commit of the task, sent as `craft:review-loop` sends a round on one commit
+   (ADR 0013), with one more question: what do the task and the spec ask that
+   the commit does not do? No new lens, and no change to the lens.
 7. **No second read after the fix of a task.** `craft:review-loop` reads the
    whole branch at the end. In the logs, the second reads were a third of all
    reviewers.
@@ -94,10 +96,12 @@ eval run:
    show a new session where to go on, and there is no other file of progress.
    A checked box means built and committed. When a stop cuts off the reviewer
    of that task, nobody sends one again: the review at the end covers it.
-9. **The first line of the plan names the text that it is built by,** as a
+9. **The head of the plan names the text that it is built by,** as a
    new session finds the plan and not the skill.
 10. **The count of three is of the tasks that are still to build.** A session
-    that goes on with two tasks left and no plan writes none.
+    that goes on with two tasks left and no plan writes none. When the person
+    says who builds a smaller feature, it gets a plan too: the builder reads
+    its task there.
 11. **No reader for the plan, and no question about it to the person.** The
     readers checked the spec, and the person chose that the work does not
     stop. The session says in one line who builds, and why.

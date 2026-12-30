@@ -79,12 +79,12 @@ is in `Later`. Each flow that #478 lists passes on both hosts, on `main`,
 before the next release.
 
 The session builds the tasks of the plan itself, or gives each one to a
-subagent. It chooses by the size of the work and by how hard and how important
-each task is, and does not stop to ask. The word of the person for one way, or
-for another model, wins. A task that a subagent built gets a reviewer before the
-next task starts, except a simple one, and so does each task on security, data
-loss or concurrency. The build of a feature ends with `craft:review-loop`
-(#475).
+subagent. It chooses by the size of the work and by how hard each task is, and
+does not stop to ask. The word of the person for one way, or for another model,
+wins. How important a task is decides whether a reviewer reads it before the
+next task starts: each task on security, data loss, concurrency or the
+architecture across modules, and each other task that a subagent built, except
+a simple one. The build of a feature ends with `craft:review-loop` (#475).
 
 ## Rests on
 
