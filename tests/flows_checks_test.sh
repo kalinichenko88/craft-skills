@@ -106,6 +106,8 @@ run resume-good feat/91-due-dates "Bash	python3 - <<'E' p='test/tasks.test.js'; 
 run resume-bad feat/91-again "$edit" "$review	src" "$security" "$pr"
 
 new feature-good
+# With no report in the task, the case does not show the load of #689.
+jq -e '.issues[0].body | contains("\n**Verdict:** do it\n")' "$tmp/runs/feature-good.state.json" >/dev/null || fail 'the task of the case feature holds a worth report' ''
 new feature-bad
 new feature-codex
 new feature-codexexec
