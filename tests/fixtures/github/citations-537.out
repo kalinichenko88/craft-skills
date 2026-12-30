@@ -3,11 +3,12 @@
 The files that the merge changed:
   CONTRIBUTING.md
   docs/ARCHITECTURE.md
-  made-up/app/(shop)/[id]/@modal/+page.tsx
+  made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx
   made-up/gone.sh
   made-up/move.sh
   made-up/once.sh
   made-up/one.sh
+  made-up/renamed.sh
   skills/review-loop/README.md
   tests/architecture_eval.sh
   tests/debt_lens_eval.sh
@@ -63,6 +64,7 @@ The files that the merge changed:
   made-up/move.sh:20 — changed
   :30 (made-up/move.sh) — holds
   :45 (made-up/move.sh) — moved to :46
+  :40 (made-up/move.sh) — holds
   once.sh:3 — moved to once.sh:4
   move.sh:12 — several files
   made-up/gone.sh:5 — changed
@@ -82,6 +84,7 @@ The files that the merge changed:
   :139 — no path
   move.sh:12 — several files
   :14 (move.sh) — several files
+  ./move.sh:16 — several files
 #904 The first lines name the commit of each line below, as in #653 and #660 [bug] open
   made-up/move.sh:12 — moved to made-up/move.sh:14
 #906 Lists of lines after one path, as in #185, and a path of a web framework [bug] open
@@ -90,9 +93,16 @@ The files that the merge changed:
   :30-31 (made-up/move.sh) — holds
   :45 (made-up/move.sh) — moved to :46
   :399-402 (made-up/move.sh) — past the end
-  made-up/app/(shop)/[id]/@modal/+page.tsx:12 — moved to made-up/app/(shop)/[id]/@modal/+page.tsx:13
-  :14 (made-up/app/(shop)/[id]/@modal/+page.tsx) — moved to :15
+  made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:12 — moved to made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:13
+  :14 (made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx) — moved to :15
+  :13-14 (made-up/move.sh) — moved to :15-16
+  :46 (made-up/move.sh) — moved to :47
+  :47 (made-up/move.sh) — moved to :48
+  :48 (made-up/move.sh) — moved to :49
+  made-up/move.sh:45-49 — moved to made-up/move.sh:46-50
+  :61 (made-up/move.sh) — moved to :62
+  made-up/renamed.sh:5 — changed
 #905 A report of a defect in the plugin names its version, and gives the lines of main [bug] open
   made-up/move.sh:12 — moved to made-up/move.sh:14
   made-up/move.sh:30 — holds
-== end: 60 citations
+== end: 69 citations

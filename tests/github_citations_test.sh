@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs map-citations.sh of the github skill on the bodies of four issues as
 # they were before the merge of #537, and on the hunks of that merge, both
-# recorded in tests/fixtures/github/citations-537.*. #900 to #905 and the files
+# recorded in tests/fixtures/github/citations-537.*. #900 to #906 and the files
 # under made-up/ are made up, for the rules that those bodies do not show. The
 # table of #903 and #904 is the one of #653, and the hunks of
 # skills/review-loop/README.md are those of #693, which gave its rows wrong
@@ -21,7 +21,8 @@ repo=$tmp/repo
 git init -q "$repo"
 {
   sed -n 's/^--- a\///p' "$fixtures/citations-537.diff"
-  jq -r '.[].body' "$fixtures/citations-537.json" | grep -oE '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]+'
+  jq -r '.[].body' "$fixtures/citations-537.json" | grep -oE '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.[a-z]+' |
+    grep -vE '^\./|renamed\.sh'
 } | sort -u | while IFS= read -r f; do
   mkdir -p "$repo/$(dirname "$f")"
   awk 'BEGIN { for (i = 1; i <= 400; i++) print "line " i }' >"$repo/$f"
@@ -70,6 +71,14 @@ grep -q '^issue list --state open --limit 100000 ' "$tmp/calls" || fail 'map-cit
 jq '[.[] | select(.number == 905)]' "$fixtures/citations-537.json" >"$tmp/open-issues.json"
 check 'map-citations.sh lists the changed files only for a line that needs them' \
   "$(printf '== Lines after the merge of PR #537\n\n'; sed -n '/^#905 /,$p' "$fixtures/citations-537.out" | sed 's/^== end: .*/== end: 2 citations/')" "$(map)"
+while IFS='|' read -r body line; do
+  jq -n --arg b "$body" '[{number: 910, title: "One line", labels: [], body: $b}]' >"$tmp/open-issues.json"
+  out=$(map)
+  [[ $out == *$'\n  made-up/move.sh\n'* && $out == *"$line"* ]] || fail "map-citations.sh lists the changed files for \"$line\"" "$out"
+done <<'CASES'
+The call at `:31` has no path.|:31 — no path
+The call is in `move.sh:12`.|move.sh:12 — several files
+CASES
 echo '[]' >"$tmp/open-issues.json"
 check 'map-citations.sh says that no open issue has a citation to map' \
   "$(printf '== Lines after the merge of PR #537\n\nnone\n== end: 0 citations')" "$(map)"

@@ -26,10 +26,11 @@
 #          after the merge.
 #        - #340 and #462 cite lines of docs/ARCHITECTURE.md that moved by one.
 #
-# It prints each report, and exits 1 when a report misses a false sentence or a
-# moved line above, gives a false sentence of #179, says that it left a part
-# unchecked, or gives a citation that the section does not list. The section is
-# the list of what the scout checks.
+# It prints each report, and exits 1 when a report misses a false sentence
+# above, or a citation that the section gives as holds or moved, gives a false
+# sentence of #179, says that it left a part unchecked, or gives a citation
+# that the section does not list. The section is the list of what the scout
+# checks.
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
@@ -65,9 +66,8 @@ runs=${1:-3} cases=${2:-217 715}
 case $cases in 217 | 715 | '217 715') ;; *) usage ;; esac
 
 # facts <case>: sets merge, subject and decisions, the lines that *Finishing*
-# takes from the description; false_in, an issue and words of its sentence that
-# a decision made false on each line; and moved, an issue, its line and the new
-# one on each line.
+# takes from the description; and false_in, an issue and words of its sentence
+# that a decision made false on each line.
 facts() {
   case $1 in
     217)
@@ -82,7 +82,7 @@ Decision 5: tests/review_loop_eval.sh marks the product skill'"'"'s reader as a 
       # of #117 and the title of #205 only.
       false_in='117 has 337 left
 205 rules.md has 337 characters left'
-      moved= ;;
+      ;;
     715)
       merge=589f48b9f95f4e141416cb333237d1c99055202e
       subject='refactor(tests): remove the recorded sizes of texts and the empty debt list (#715)'
@@ -96,8 +96,7 @@ Decision 5: ADR 0009 loses the size budgets, and is cut to its two rules: when a
 660 text_size.txt
 661 text_size.txt
 662 text_size.txt'
-      moved='340 299-301 298-300
-462 296-297 295-296' ;;
+      ;;
   esac
 }
 
@@ -178,10 +177,10 @@ blocks() {
 }
 # judge <case> <run>: what the report misses, or nothing.
 judge() {
-  local n words from to got
+  local n words got
   facts "$1"
-  got=$(blocks "$1" "$2")
   [ -s "$logs/$1.$2.txt" ] || { echo '; no report'; return; }
+  got=$(blocks "$1" "$2")
   # A sentence counts as false only with the number of a decision, not with
   # one in the quote.
   falsified() { awk -F'\t' -v n="$1" '$1 == n' <<<"$got" | grep -i false | grep -iE 'decision[[:space:]]+#?[0-9]'; }
@@ -189,15 +188,37 @@ judge() {
     falsified "$n" | grep -qF "$words" || printf '; no false sentence of #%s with "%s"' "$n" "$words"
   done <<<"$false_in"
   [ "$1" != 217 ] || ! falsified 179 | grep -q . || printf '; a false sentence of #179'
-  while read -r n from to; do
-    [ -z "$n" ] || awk -F'\t' -v n="$n" '$1 == n' <<<"$got" | grep -qE ":${from}[^:]*moved to [^ ]*:$to" ||
-      printf '; :%s of #%s not moved to :%s' "$from" "$n" "$to"
-  done <<<"$moved"
-  # A citation line of the report: a path or a :N, and one of its results.
-  n=$(awk -F'\t' 'NR == FNR { if (/^#/) { split($0, h, " "); cur = substr(h[1], 2) } else if (match($0, /:[0-9]+(-[0-9]+)?/)) listed[cur, substr($0, RSTART, RLENGTH)] = 1; next }
-    $2 !~ /quote:/ && $2 ~ /(—|–| - ).*(holds|moved|gone|skipped)/ && match($2, /:[0-9]+(-[0-9]+)?/) && !(($1, substr($2, RSTART, RLENGTH)) in listed) { k++ }
-    END { print k + 0 }' "$logs/$1.section" - <<<"$got")
-  [ "$n" = 0 ] || printf '; %s citations that the section does not list' "$n"
+  # The citations of the report against the ones of the section: each holds and
+  # moved to of the section is in the report, and the report gives no other
+  # citation. A citation line has a path or a :N, and one of the results.
+  awk -F'\t' '
+    function cited(s) { # sets path and lines to the first citation of s
+      if (!match(s, /:[0-9]+(-[0-9]+)?/)) return 0
+      lines = substr(s, RSTART, RLENGTH); path = substr(s, 1, RSTART - 1); sub(/.*[^A-Za-z0-9_.\/-]/, "", path)
+      return 1
+    }
+    NR == FNR {
+      if (/^#/) { split($0, h, " "); cur = substr(h[1], 2) }
+      else if (/ — / && cited($0)) {
+        listed[cur, lines] = path; res = $0; sub(/.* — /, "", res)
+        if (res ~ /^(holds|moved to )/) want[cur, lines] = res
+      }
+      next
+    }
+    $2 !~ /quote:|false by/ && $2 ~ /(—|–| - ).*(holds|moved|gone|skipped)/ && cited($2) {
+      k = $1 SUBSEP lines
+      if (!(k in listed) || (path != "" && listed[k] != "" && path != listed[k])) { extra++; next }
+      if (!(k in want)) next
+      if (want[k] == "holds") { if ($2 ~ /holds/) delete want[k]; next }
+      to = $2
+      if (!sub(/.*moved to /, "", to) || !cited(to)) next
+      p = path; l = lines; cited(want[k])
+      if (l == lines && (p == "" || p == path)) delete want[k]
+    }
+    END {
+      for (k in want) { split(k, h, SUBSEP); printf "; %s of #%s: no \"%s\"", h[2], h[1], want[k] }
+      if (extra) printf "; %d citations that the section does not list", extra
+    }' "$logs/$1.section" - <<<"$got"
   # The words of an issue, in a quote or in its title, say nothing of the scout.
   if grep -vE 'quote:|false by|\] open' "$logs/$1.$2.txt" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
     printf '; it left a part unchecked'
@@ -206,12 +227,12 @@ judge() {
 
 failed=0
 for c in $cases; do
-  [ -e "$logs/$c.1.txt" ] || continue # --check on a run of one case
-  for i in $(seq "$(find "$logs" -name "$c.*.txt" ! -name '*.collect.txt' | wc -l)"); do
+  [ -e "$logs/$c.1.collect.txt" ] || continue # --check on a run of one case
+  for i in $(seq "$(find "$logs" -name "$c.*.collect.txt" | wc -l)"); do
     missed=$(judge "$c" "$i")
     if [ -z "$missed" ]; then verdict=pass; else verdict="FAIL$missed"; failed=1; fi
     echo "== $c.$i: $verdict ($(jq -r '"\(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s, $\(.total_cost_usd)"' "$logs/$c.$i.json" 2>/dev/null || echo 'no result'))"
-    cat "$logs/$c.$i.txt"
+    cat "$logs/$c.$i.txt" 2>/dev/null || true
   done
 done
 [ -n "${verdict:-}" ] || { echo "$0: $logs holds no report" >&2; exit 2; }

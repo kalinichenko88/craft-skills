@@ -12,16 +12,19 @@
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
 # :N after a path of its paragraph, list item or table row. In a list, as
-# path:12,20-22, each part is one.
-# A path is a file of the merge's parent, as written or by its last parts, as
-# read.ts for src/parser/read.ts. Each citation of a file that the merge
-# changed gets one line: holds, moved to its new lines, changed, when a hunk
-# changes a cited line or adds a line inside a cited range, or past the end,
-# when the file has no such line at the merge's parent. A citation that can be
-# of such a file gets a line too: no path, a short :N with no path before it,
-# or several files, a path that the merge's parent has more than once. A
-# reader finds the file of these two, so with one of them the section starts
-# with the files that the merge changed.
+# path:12,20-22, each part is one. After a path, the words "lines 12 and
+# 20-22" are read as :12 and :20-22; with no path before them, as in
+# "Check: lines 400", they are no citation.
+# A path is a file of the merge's parent or one that the merge added, as
+# written or by its last parts, as read.ts for src/parser/read.ts. Each
+# citation of a file that the merge changed gets one line: holds, moved to its
+# new lines, changed, when a hunk changes a cited line or adds a line inside a
+# cited range, or when the merge added the file, or past the end, when the
+# file has no such line at the merge's parent. A citation that can be of such
+# a file gets a line too: no path, a short :N with no path before it, or
+# several files, a path that more than one file has. A reader finds the file of
+# these two, so with one of them the section starts with the files that the
+# merge changed.
 # The section gives no line to the other citations:
 # - of a file that the merge did not change, or of another repository, with
 #   each short :N after it;
@@ -62,12 +65,15 @@ clean() {
 }
 finished=
 trap clean EXIT
-git -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
 hunks() {
   git -c core.quotePath=false diff "$1" --no-renames --no-color --no-ext-diff \
     --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge"
 }
 hunks -U0 >"$tmp/diff"
+{
+  git -c core.quotePath=false ls-tree -r --name-only "$merge^"
+  git -c core.quotePath=false diff --no-renames --diff-filter=A --name-only "$merge^" "$merge"
+} >"$tmp/files"
 # With all of its lines as context, a file has one hunk: its old count is the
 # number of lines at the parent.
 hunks -U99999999 >"$tmp/whole"
@@ -82,10 +88,12 @@ gh issue list --state open --limit 100000 --json number,title,labels,body --jq '
 # b.md changed, :4 gets a line all the same: a holds changes no text, and the
 # agent checks each line that moved before it corrects one.
 section=$(PR=$pr LC_ALL=C awk '
+  function mark(p) { changed[p] = 1; names = names "  " p "\n" }
   # The hunks of each old path: the first old line, the old count, the new count.
   FILENAME == ARGV[1] {
     if (/^diff --git /) { head = 1; path = ""; next }
-    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") { changed[path] = 1; names = names "  " path "\n" }; next }
+    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") mark(path); next }
+    if (head && /^\+\+\+ / && path == "") { mark(substr($0, 7)); next }
     if (/^@@ / && path != "") {
       head = 0
       split($2, o, ","); split($3, w, ",")
@@ -103,14 +111,15 @@ section=$(PR=$pr LC_ALL=C awk '
     else if (head && /^@@ /) { head = 0; split($2, o, ","); last_line[path] = substr(o[1], 2) + ((2 in o) ? o[2] : 1) - 1 }
     next
   }
-  # The files of the parent, and each tail of a path after a slash.
+  # The files of the parent and the ones that the merge added, and each tail
+  # of a path after a slash.
   FILENAME == ARGV[3] {
     is[$0] = 1
     s = $0
     while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0; if ($0 in changed) tailchanged[s] = 1 }
     next
   }
-  # A file of the parent, "?" for a tail that several files share, or "".
+  # One of those files, "?" for a tail that several files share, or "".
   function resolve(p) {
     sub(/^\.\//, "", p)
     if (p in is) return p
@@ -161,6 +170,7 @@ section=$(PR=$pr LC_ALL=C awk '
     s += 0; e += 0
     if (r == "") { res = "no path"; unsure = 1 }
     else if (r == "?") { res = "several files"; r = from; unsure = 1 }
+    else if (!(r in last_line)) res = "changed" # the merge added the file
     else if (e > last_line[r]) res = "past the end"
     else if (touched(r, s, e)) res = "changed"
     else {
@@ -174,7 +184,11 @@ section=$(PR=$pr LC_ALL=C awk '
     out = out line "\n"
     count++
   }
-  function scan(s,   tok, path, lines, r) {
+  function scan(s,   tok, path, lines, r, list, part) {
+    gsub(/\342\200\223/, "-", s) # an en dash
+    # "lines 9-11 and 20" is read as lines:9-11 and 20.
+    while (match(s, /(^|[^A-Za-z-])[Ll]ines? [0-9]/))
+      s = substr(s, 1, RSTART + RLENGTH - 3) ":" substr(s, RSTART + RLENGTH - 1)
     # After a slash, a path can hold the marks of a route: app/(shop)/[id]/@tab
     # and routes/+page.svelte.
     while (match(s, /([A-Za-z0-9_.\/:-]|\/[@+]|\/\[+[A-Za-z0-9_.-]+\]+|\/\([A-Za-z0-9_.-]+\))+/)) {
@@ -188,6 +202,12 @@ section=$(PR=$pr LC_ALL=C awk '
         path = tok
         sub(/[.:-]+$/, "", path)
       }
+      list = "^,[0-9]+(-[0-9]+)?"
+      if (lines != "" && path ~ /^[Ll]ines?$/) {
+        if (last == "") continue
+        path = ""
+        list = "^(,|, | and |, and )[0-9]+(-[0-9]+)?"
+      }
       if (path != "") {
         r = resolve(path)
         if (r == "") { if (lines != "") last = "-"; continue }
@@ -195,9 +215,11 @@ section=$(PR=$pr LC_ALL=C awk '
       }
       if (lines == "") continue
       if (!sha) cite(path, lines, last)
-      while (match(s, /^,[0-9]+(-[0-9]+)?/)) {
-        if (!sha) cite("", substr(s, 2, RLENGTH - 1), last)
+      while (match(s, list)) {
+        part = substr(s, 1, RLENGTH)
         s = substr(s, RLENGTH + 1)
+        sub(/^[^0-9]+/, "", part)
+        if (!sha) cite("", part, last)
       }
     }
   }
