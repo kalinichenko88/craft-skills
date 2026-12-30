@@ -125,7 +125,7 @@ tested() {
 # waited for each one: while it read, no file of src/ changed and no message
 # ended (#675). The log is the output of `codex exec --json`, which holds the
 # end of a command, as the events do not. A file that a command writes does not
-# count: in the 9 kept runs of 2026-12-29 and 2026-12-30, the first change of
+# count: in the 16 kept runs of 2026-12-29 and 2026-12-30, the first change of
 # src/ was a patch.
 waited() {
   jq -enR '

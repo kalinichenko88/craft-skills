@@ -84,4 +84,6 @@ reader reads the spec before the code" looks for the call of the reader, and
 the item "the code waits for the answer of the reader" for its end. On
 2026-12-29 the reader answered in three of four runs (#646), with the call that
 had no `--setting-sources user`. On 2026-12-30, 6 of 8 calls with it answered:
-one session ended before the answer, and one stopped its reader.
+one session ended before the answer, and one stopped its reader. With the
+sentence on the wait, on the same day, 12 of 12 calls answered, and no code came
+before an answer: 5 of 5 runs of `long` and 2 of 2 of `feature`.
