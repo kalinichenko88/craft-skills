@@ -53,7 +53,7 @@
 4837 skills/review-loop/docs-lens.md
 3421 skills/review-loop/documents.md
 6559 skills/review-loop/security-lens.md
-19571 skills/review-loop/SKILL.md
+19599 skills/review-loop/SKILL.md
 5552 skills/review-loop/summary.md
 3069 skills/review-loop/tests-lens.md
 2914 skills/review-loop/walk.md

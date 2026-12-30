@@ -29,9 +29,9 @@ A change to documents only gets one round and no security review. In Claude
 Code, Codex reads it once when it changes the text of a skill, a prompt or a
 spec. The agent fixes and decides by itself, except for a change to business
 logic and a choice for a finding outside the task, and writes a summary. When
-the task is an issue taken into work, or the person asked for a pull request,
-the push and the pull request follow in the same turn, on the conditions in
-*The pull request* of `summary.md`. In each command and prompt, `<dir>` is
+the task is an issue taken into work, the person asked for a pull request, or
+the branch has an open one, the push and the pull request follow in the same
+turn, on the conditions in *The pull request* of `summary.md`. In each command and prompt, `<dir>` is
 this skill's base directory.
 
 | Moment | What must happen | Read first |
