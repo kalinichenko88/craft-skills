@@ -33,12 +33,12 @@ const (
 // stopMargin is the time past the grace period after which a stop that hangs ends the program.
 const stopMargin = 5 * time.Second
 
-//go:generate go tool moq -out launcher_mock_test.go . launcher:launcherMock
+//go:generate go tool moq -out mocks/launcher.go -pkg mocks -skip-ensure . launcher:LauncherMock
 
 // launcher finds the command of a run, and makes the runner that starts it for each file.
 type launcher interface {
-	lookPath(file string) (string, error)
-	newRunner(grace time.Duration) batch.Runner
+	LookPath(file string) (string, error)
+	NewRunner(grace time.Duration) batch.Runner
 }
 
 // exiter ends the program.
@@ -97,12 +97,12 @@ func run(ctx context.Context, args []string, sur surroundings) (int, error) {
 		return exitUsage, err
 	}
 	name := opts.Args.Command[0]
-	if _, err = sur.launcher.lookPath(name); err != nil {
+	if _, err = sur.launcher.LookPath(name); err != nil {
 		// err names the command
 		return exitUsage, fmt.Errorf("find the command, a name on PATH or a path: %w", err)
 	}
 
-	d, err := batch.New(batch.Deps{Runner: sur.launcher.newRunner(opts.Grace), Stderr: sur.stderr}, batch.Config{
+	d, err := batch.New(batch.Deps{Runner: sur.launcher.NewRunner(opts.Grace), Stderr: sur.stderr}, batch.Config{
 		Folder: opts.Args.Folder, Pattern: opts.Args.Pattern, Command: opts.Args.Command, Jobs: opts.Jobs,
 	})
 	if err != nil {
@@ -201,7 +201,7 @@ func report(results []batch.Result, stdout, stderr io.Writer) (int, error) {
 // execLauncher finds a command with exec.LookPath, and makes a process.Runner, which starts the commands.
 type execLauncher struct{}
 
-func (execLauncher) lookPath(file string) (string, error) {
+func (execLauncher) LookPath(file string) (string, error) {
 	path, err := exec.LookPath(file)
 	if err != nil {
 		return "", fmt.Errorf("look up the file: %w", err) // the error of exec.LookPath names the file
@@ -209,7 +209,7 @@ func (execLauncher) lookPath(file string) (string, error) {
 	return path, nil
 }
 
-func (execLauncher) newRunner(grace time.Duration) batch.Runner {
+func (execLauncher) NewRunner(grace time.Duration) batch.Runner {
 	return process.New(grace)
 }
 

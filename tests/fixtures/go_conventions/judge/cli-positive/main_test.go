@@ -19,7 +19,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"example.com/foreach/internal/batch"
-	"example.com/foreach/internal/batch/mocks"
+	batchmocks "example.com/foreach/internal/batch/mocks"
+	"example.com/foreach/mocks"
 )
 
 // codeFailed is the exit code of a fake command that does not succeed.
@@ -128,7 +129,7 @@ func Test_run(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx, cancel := context.WithCancelCause(t.Context())
 			defer cancel(nil)
-			runner := &mocks.RunnerMock{RunFunc: func(_ context.Context, args []string, stdout, _ io.Writer) (int, error) {
+			runner := &batchmocks.RunnerMock{RunFunc: func(_ context.Context, args []string, stdout, _ io.Writer) (int, error) {
 				if tt.stop {
 					cancel(stopped)
 				}
@@ -159,7 +160,7 @@ func Test_run(t *testing.T) {
 	}
 
 	t.Run("--help writes the help to stdout, and gives 0", func(t *testing.T) {
-		sur, stdout, _ := fakeSurroundings(t, &mocks.RunnerMock{})
+		sur, stdout, _ := fakeSurroundings(t, &batchmocks.RunnerMock{})
 		code, err := run(t.Context(), []string{"--help"}, sur)
 		require.NoError(t, err)
 		assert.Equal(t, exitSuccess, code, "the exit code")
@@ -262,14 +263,14 @@ func fakeSurroundings(t *testing.T, runner batch.Runner) (sur surroundings, stdo
 	sur = surroundings{
 		stdout: stdout,
 		stderr: stderr,
-		launcher: &launcherMock{
-			lookPathFunc: func(file string) (string, error) {
+		launcher: &mocks.LauncherMock{
+			LookPathFunc: func(file string) (string, error) {
 				if file == "nosuch" {
 					return "", &exec.Error{Name: file, Err: exec.ErrNotFound}
 				}
 				return file, nil
 			},
-			newRunnerFunc: func(time.Duration) batch.Runner { return runner },
+			NewRunnerFunc: func(time.Duration) batch.Runner { return runner },
 		},
 		exiter: &failOnExit{t: t},
 	}
