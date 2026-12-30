@@ -9,6 +9,7 @@
 - 2026-12-29 #652: Decision. Was: "`tests/scenarios_eval.sh` keeps the notice as a line of its own: the gist items take the title from it, and still need a message of the run with the words of the defect from the body of the task, before the first change" and "The item of the eval that looks for the word "continues" keeps its FAIL".
 - 2026-12-29 #652: Options considered. Was: "But the gist items of the eval fail in 14 cases" and "an item of the eval that also takes a verb of the work".
 - 2026-12-29 #652: Links. Was: "`tests/scenarios_eval.sh`".
+- 2026-12-30 #667: Decision. Was: "On a continue, the line that says that the work continues stays as it is. The narration of it names the branch and says that the run works there, as "I'm fixing it on branch `fix/91-typo`", so the person reads where the work goes on."
 
 ## Decision
 
@@ -20,10 +21,11 @@ as `UserPromptSubmit says: #91 <the title>`. The gist of
 `skills/github/take-in.md` stays as it is, for Codex and for a prompt as
 "take #91".
 
-On a continue, the line that says that the work continues stays as it is.
-The narration of it names the branch and says that the run works there, as
-"I'm fixing it on branch `fix/91-typo`", so the person reads where the work
-goes on.
+On a continue, the line that says that the work continues stays, and comes
+after the look for an open session (`skills/github/continue.md`): before the
+look, "I'm fixing it on branch `fix/91-typo`" can be followed by "I stopped"
+(#667). The narration of the line names the branch and says that the run works
+there, so the person reads where the work goes on.
 
 ## Rests on
 

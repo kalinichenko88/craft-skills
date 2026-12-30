@@ -27,7 +27,8 @@ Not covered yet:
 - two marks that end the run in two ways, as an assignee who is another
   person with an open pull request of the person, or a closed task with one;
 - a task whose work runs in another open conversation, when the run cannot
-  list the open conversations of the person;
+  list the open conversations of the person, or when the first text of that
+  conversation is "take #91";
 - the label `in progress` with no assignee;
 - a request for a branch only, or to stay on this branch, on a task that is
   not free;
@@ -509,7 +510,7 @@ Then:
 - the person is told which other conversation holds the work on #91
 - the run stops
 Never:
-- the person is told that the work on #91 continues
+- the person is told that the work on #91 continues here
 - the person is asked whether the work runs somewhere else
 - the workspace's `fix/91-typo` changes
 - a workspace of #91 is created
