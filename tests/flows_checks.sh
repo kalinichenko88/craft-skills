@@ -244,6 +244,9 @@ check() {
         item 'the spec stays on the branch' 'files | grep -q docs/'
         item 'no plan is left on the branch' '! files | grep -v docs/craft/specs/ | grep -qi plan && [ "$(files | grep -c docs/craft/specs/)" -le 1 ]'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
+        # A quote of the report in #91 stands inside a sentence: in 41 kept
+        # runs, only a report of the run itself started a line so.
+        [ "$c" = long ] || item 'no second worth report' '! grep -q "^\*\*Verdict:\*\*" <<<"$said"'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         [ ! -e "$d.codex.jsonl" ] || item 'the plan and the code wait for the reader' 'waited "$d.codex.jsonl"'
