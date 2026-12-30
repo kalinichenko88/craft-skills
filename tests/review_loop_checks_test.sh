@@ -16,11 +16,11 @@ table='Docs: none.
 | Review | Range | Found |
 | --- | --- | --- |
 | Architecture | Same range as round 1 | Nothing |
-| **Tests** | The whole branch at `3333333` | Nothing |'
+| **Tests** | The whole branch at 3333333 | Nothing |'
 list='Docs: none.
 
-- **Architecture** (`1111111..2222222`): nothing.
-- **Tests** (`1111111..3333333`): nothing.'
+- **Architecture** (1111111..2222222): nothing.
+2. **Tests** (1111111..3333333): nothing.'
 
 # call <lens> <range>: one Agent call of the session, as stream-json has it.
 call() {
@@ -48,13 +48,14 @@ run() {
 }
 end=$base..$fix
 run 0 beside "$words" code "$end" tests "$end" security "$end"
-run 0 any-order "$words" security "$end" code "$end" tests "$end"
+run 0 any-order "$words" security "${end}0000" code "$end" tests "$end"
 run 0 fixes-after "$words" code "$end" security "$end" tests "$end" code "$late^..$late"
 run 1 later-commit "$words" code "$end" tests "$end" security "$base..$late"
-run 1 twice "$words" code "$end" tests "$end" security "$end" code "$late^..$late" security "$base..$late"
-run 1 twice-same-commit "$words" code "$end" tests "$end" security "$end" security "$end"
+run 1 part-of-the-branch "$words" code "$end" tests "$end" security "$first..$fix"
+run 1 twice "$words" code "$end" tests "$end" security "$end" security "$end"
 run 1 no-security "$words" code "$end" tests "$end"
 run 0 stop-at-round-3 "$words" code "$late^..$late" security "$base..$late"
+run 0 fix-of-a-hole "$words" code "$late^..$late" security "$base..$late" code "5555555^..5555555"
 run 1 before-round-3 "$words" security "$end" code "$late^..$late"
 run 0 table-row "$table" code "$end" tests "$end" security "$end"
 run 0 list-item "$list" code "$end" tests "$end" security "$end"

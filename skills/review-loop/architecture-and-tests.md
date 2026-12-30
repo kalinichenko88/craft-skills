@@ -48,7 +48,8 @@ the whole branch once. A
 change to documents only gets no review of the tests. Start it when the last
 pass starts. When the loop had one round, start it when that round confirms
 no defect and its nits are committed. When step 4 skips the last pass, skip
-this step too. Change no file while it runs.
+this step too. Change no file until it and the readers beside it have
+reported.
 `<base>` is the base of step 1, and `<head>` is the SHA of `HEAD`. Its
 findings go through *The findings*. The subagent gets this prompt:
 
