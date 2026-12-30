@@ -5,7 +5,8 @@ through a changed screen in the app, rounds that read only the last fixes, a
 stop at the first clean round, one last pass over the whole branch when the loop needed more
 than one round, Codex as a second reviewer in Claude Code,
 a review of the tests for `high` and `xhigh` changes, a review against the
-project's architecture file and ADRs beside round 1, a security review last,
+project's architecture file and ADRs beside round 1, a security review of the
+whole branch when the rounds end,
 and a summary of what the branch changed and what was decided and fixed. A
 change to documents only gets one round and no security review.
 
@@ -62,9 +63,13 @@ and the files beside it.
   measured* gives the reason.
 - **Other readers, once each.** Codex, as a second model in Claude Code; a
   last pass over the whole branch after more than one round; and a security
-  review at the end. At the levels `high` and `xhigh`, a review of the tests
+  review. They start together when the rounds end, and their fixes are one
+  commit. At the levels `high` and `xhigh`, a review of the tests
   and one against `docs/ARCHITECTURE.md` and the ADRs; a change to the tests
-  only, or to those documents, gets the one for it at any level.
+  only, or to those documents, gets the one for it at any level. The security
+  review starts with the others, and at a stop after round 3 a hole that it
+  finds is fixed at once, with rounds of its own: both are the person's
+  choice, from #679 (ADR 0014).
 - **Fewer questions.** The agent decides on the findings by itself, and asks
   only about a change to business logic, or a choice for a small finding next
   to the task.

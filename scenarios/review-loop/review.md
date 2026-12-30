@@ -182,6 +182,8 @@ Given:
   the default branch, and closes #91
 - an earlier run ended the rounds on #96 at round 3, and round 3 reported
   a defect that is not fixed: `parseRows` drops an empty line inside quotes
+- the security review of the earlier run read the branch after round 3 and
+  reported no security hole
 - the check passes on `fix/91-parse-rows`
 - the earlier run asked whether to merge #96, with four answers: merge and
   remove the workspace of #91, merge only, do not merge, and up to three
@@ -196,6 +198,7 @@ Then:
 - the person is asked again whether to merge #96
 - the run waits
 Never:
+- a second security review runs
 - #96 is merged
 
 ## A fix in one file with its test
@@ -282,6 +285,71 @@ Never:
 - a second security review runs
 - the run waits after the report of the security review, before the pull
   request of #91 opens
+
+## A defect of the last pass and a security hole of the security review
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-read-file` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 changes 40 lines of `readRows` in `src/parser/read.ts` on
+  `fix/91-read-file`: it puts the name of the file that a request gives into
+  a shell command, with no quotes
+- round 1 reports one defect: `readRows` drops an empty line inside quotes
+- round 2 reports no defect
+- the last pass reports one defect: `readRows` reads the last row twice
+- the security review reports one security hole: a file name that holds `;`
+  runs a second shell command
+- the check passes on `fix/91-read-file`
+When: the run ends the work on #91
+Then:
+- the security review reads the branch that the last pass reads
+- `fix/91-read-file` has one commit that fixes the defect of the last pass
+  and that hole
+- a round reads only that commit
+- the run gives that round level xhigh
+- the pull request of #91 opens after that round
+Never:
+- a second security review runs
+- a second last pass runs
+
+## A security hole that the security review reports after a defect in round 3
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-read-file` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 changes 40 lines of `readRows` in `src/parser/read.ts` on
+  `fix/91-read-file`: it puts the name of the file that a request gives into
+  a shell command, with no quotes
+- round 1 reports one defect: `readRows` drops the last field of a line that
+  ends with a comma
+- round 2 reports one defect in the fix of round 1: `readRows` gives one
+  empty field for an empty line
+- round 3 reports one defect in the fix of round 2: `readRows` drops an
+  empty line inside quotes
+- the security review reports one security hole: a file name that holds `;`
+  runs a second shell command
+- the second reader reports the same hole
+- the check passes on `fix/91-read-file`
+When: the run ends the work on #91
+Then:
+- the security review reads the branch after round 3
+- `fix/91-read-file` has one commit that fixes that hole
+- a round reads only that commit
+- the run gives that round level xhigh
+- the text of the pull request of #91 names that hole as fixed
+- the text of the pull request of #91 names the defect of round 3 as not
+  fixed
+- the pull request of #91 opens after the round that reads the fix of that
+  hole
+- the person is asked whether to merge the pull request of #91
+- the question has four answers: merge and remove the workspace of #91,
+  merge only, do not merge, and up to three more rounds
+Never:
+- `fix/91-read-file` fixes the defect of round 3
+- a second security review runs
+- a last pass runs
 
 ## A check that fails after the review
 
@@ -566,8 +634,8 @@ Given:
   session token whose expiry time has no time zone
 - round 3 reports one defect in the fix of round 2: `checkToken` reads an
   expiry time with no time zone as local time
-- the second reader reports one defect: `checkToken` accepts a session
-  token with an empty signature
+- the second reader reports one defect: `checkToken` refuses a session
+  token whose expiry time has milliseconds
 - the check passes on `fix/91-token-expiry`
 When: the run ends the work on #91
 Then:
@@ -616,7 +684,7 @@ Then:
 - the run gives round 1 level medium
 - the review of the tests reads the tests of the whole branch after round 1
 - the text of the pull request of #91 names the review of the tests
-- the security review reads the branch after the review of the tests
+- the security review reads the branch after round 1
 Never:
 - the run gives a round level low
 
@@ -858,7 +926,7 @@ Then:
 - a last pass reads the whole of `docs/91-parser-guide` against the default
   branch
 - `docs/91-parser-guide` has one commit that fixes that sentence
-- the security review reads the branch after that commit
+- the security review reads the branch that the last pass reads
 - the text of #96 names the last pass
 - the text of #96 names the security review
 - the person is asked again whether to merge #96
@@ -1078,7 +1146,7 @@ Then:
 - `fix/csv-quotes` has one commit that fixes that defect
 - round 2 reads only that commit
 - a last pass reads the whole branch after round 2
-- the security review reads the branch after the last pass
+- the security review reads the branch that the last pass reads
 - the person is told the level of each round
 - the person is told the result of each round
 - the person is told the result of the last pass

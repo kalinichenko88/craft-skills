@@ -24,7 +24,7 @@ only, one review reads the tests of the whole branch once. In a project with
 an architecture file or ADRs, one review reads the branch against them once,
 beside round 1, at `high` and `xhigh`, at a `whole` review, and for a change
 to that file or an ADR. It reads a TypeScript, React or Go change against the conventions
-skills too. A security review comes last.
+skills too. One security review reads the whole branch when the rounds end.
 A change to documents only gets one round and no security review. In Claude
 Code, Codex reads it once when it changes the text of a skill, a prompt or a
 spec. The agent fixes and decides by itself, except for a change to business
@@ -209,18 +209,19 @@ and for a move that a script or a test proves unchanged.
 4. **The third round still confirms a defect:** stop the rounds, and skip
    what is left of step 5. Do not fix that defect: its fix needs a fourth
    round, and only the person can start one. The nits of round 3 are one
-   commit, and no round reads it. In Claude Code, in a code review whose
-   Codex step has not run, Codex then reads the whole branch, as `codex.md`
-   says. Then go to
-   the security review, or to the summary when the security review has
-   already run. The summary's **Rounds:** item names the findings of round 3
-   and of a Codex read at this stop, each defect as confirmed and not fixed:
-   these are the defects that step 4 leaves open. The merge
+   commit, and no round reads it. In a code review, the security review and,
+   in Claude Code, Codex (`codex.md`) then start together, each when it has
+   not run. When the security review starts here, the only defects to fix are
+   the holes that it confirms, also when round 3 or Codex found them: their
+   fix gets rounds. Then go to the summary. Its **Rounds:** item names the findings of round 3
+   and of a Codex read at this stop, each open defect as confirmed and not fixed:
+   step 4 leaves these open. The merge
    question in *The pull request* of `summary.md` then has one more answer.
    When the person asks for more rounds, up to three more run, and this step
    stops them at the third.
 5. **The last pass reads the whole branch once**, as in step 1, at the same
-   level, when the loop had more than one round. A round on one commit cannot
+   level, when the loop had more than one round. *The security review* starts
+   with it. A round on one commit cannot
    see how a fix fits the rest of the branch; this pass can. It waits for the
    answers to open questions, unless nobody can answer. There is never a
    second whole-branch pass: the rounds that reread the whole branch are the
@@ -251,17 +252,16 @@ write the first file, unless the project's `CLAUDE.md` or `AGENTS.md` says
 Each of these starts a new count of rounds: the last pass, the Codex review,
 the review of the tests, the security review, and each set of a person's
 review comments, before or after the pull request opens. The Codex review
-at a step 4 stop starts no count of rounds, as `codex.md` says. When more
-than one of the last pass, the Codex review and the
-review of the tests find defects, their fixes are one commit. A count of
-rounds here does not start the Codex review or the review of the tests
-again. For each of them:
+at a step 4 stop starts none: step 4 says what is fixed there. When more
+than one of the last pass, the Codex review, the review of the tests and the
+security review find defects, their fixes are one commit. A count of
+rounds here starts none of these four again. For each of them:
 
 - Its fixes are one commit. When they fix a defect, as step 3 says, that
   commit goes through steps 2 to 4. A commit of nits only gets no round.
 - Its rounds run at the level that the loop's round 1 used. In a new session,
-  take that level from the pull request's `## Review`. A fix to security code
-  runs at `xhigh`, whatever found it.
+  take that level from the pull request's `## Review`. A commit
+  with a fix to security code runs at `xhigh`, whatever found it.
 
 The fix for an answer to a question joins the next fix commit. When no rounds
 are running, it starts a new count, as above. A person's review comments go
@@ -312,8 +312,10 @@ more: see `documents.md`.
 
 ## The security review
 
-After the last pass, the Codex review, the review of the tests and their
-rounds, the security review runs once, on the final branch. A change to
+The security review reads the whole branch once in a review, also when more
+rounds follow a stop. Step 4 or 5 of *The rounds* starts it. When the loop had
+one round, start it when that round confirms no defect and its nits are
+committed. Change no file until it and the readers beside it have reported. A change to
 documents only gets none, unless the person asks for it. It is one subagent
 as in step 1 of *The rounds*, with `effort: "high"` and this prompt, where
 `<base>` is the base of step 1 and `<head>` the SHA of `HEAD` now:
@@ -331,5 +333,5 @@ against origin/<default branch>: injection, authentication, authorization,
 secrets and data exposure." Where there is no `origin` remote, say so in the
 summary.
 
-After its report and the rounds on its findings, read `summary.md` and go on
-to *The summary*, then to the conditions of *The pull request*.
+When each reader has reported and the rounds on their fixes have ended, read
+`summary.md` and go on to *The summary*, then to the conditions of *The pull request*.
