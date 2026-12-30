@@ -39,7 +39,8 @@
 # no source in Codex: the prompt of a subagent, so the items on a review go by
 # its name, and the size before a compaction. As in Claude Code, the item on
 # the reader of the spec says that it started before the code, not that it
-# ended.
+# ended. With --codex, one more item says that the session waited for its end
+# (#675).
 #
 # The eval costs tokens, so it is no part of `make check`: --max-budget-usd
 # caps each message. A FAIL is a result, not an error. The runs folder keeps
