@@ -92,6 +92,8 @@ size is not its recorded size (ADR 0009, ADR 0010).
 - `docs/<skill>/` — the pictures that a README links, and the brief they
   are drawn from. `docs/superpowers/` — the specs and plans of past work.
   `docs/craft/specs/` — the specs that `skills/product/spec.md` asks for.
+  `docs/craft/plans/` — the plan of a feature in its build, by
+  `skills/product/build.md`: it is on a branch only, never on `main`.
   `docs/research/` — the studies that ADRs and issues cite.
 - `docs/migrating-from-kalinichenko.md` — the steps for those who installed
   the plugin under its old name.

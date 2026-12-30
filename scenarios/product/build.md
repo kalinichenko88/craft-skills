@@ -4,9 +4,9 @@ The person asks for work and answers its questions, and the run brings it to
 the point where the person decides on the merge: a feature, a small change, a
 fix, or work that lies in the workspace already. The size of the work decides
 its path. A feature gets a spec, which readers check and which stays in the
-repository. No feature needs a plan of its steps, and one that the run writes
-lives only until the work is built. A small change and a fix get none of the
-two. Each path ends with the reviews, and only the questions that the person
+repository. A feature with three parts or more to build, each with a test of
+its own, gets a plan of them too, which lives only until the work is built. A
+small change and a fix get none of the two. Each path ends with the reviews, and only the questions that the person
 must answer and the merge wait for the person.
 
 Not covered yet:
@@ -18,6 +18,10 @@ Not covered yet:
 - a feature with a part that cannot be tested in the repository;
 - a conversation that is cut while a review runs;
 - a build that was cut off with no commit and with no spec;
+- a build that was cut off with a plan on its branch;
+- a plan or a way to build it that the person asks for;
+- a part that another agent builds for the run, and its review before the next
+  part;
 - a lost conversation with a spec and no part of the feature;
 - a lost conversation with one part in a commit and one in no commit.
 
@@ -109,6 +113,9 @@ Then:
 - the spec says that a day with no task reads "rest"
 - a reader that did not write the spec reads it before a file of the code
   changes
+- a commit of `feat/91-week` has the plan of the eight parts before a file of
+  the code changes
+- the person is told who builds the parts, and why
 - `feat/91-week` has each of the eight parts
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task

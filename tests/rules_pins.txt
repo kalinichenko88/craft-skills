@@ -341,6 +341,10 @@ skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
 skills/product/SKILL.md|*The run*; `spec.md` before the first edit
 skills/product/SKILL.md|At a feature, `spec.md` comes first, before the first edit.
 
+# Only this sentence sends a feature on to the plan of its tasks and to the
+# choice of who builds them (#684).
+skills/product/spec.md|The work goes on by `build.md`, next to this file: read it before the first edit of the feature.
+
 # In Codex, the reader of a spec is `claude -p`, which asks no trust question
 # for the folder (#620). In a repository with a SessionStart hook in
 # .claude/settings.json and in .claude/settings.local.json, both hooks ran

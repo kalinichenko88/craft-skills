@@ -1,0 +1,96 @@
+# The build of a feature
+
+`spec.md` sends you here when its readers are done, or a plan does. The build
+goes from the spec to the review with no stop, except for a question that only
+the person can answer, by *After the readers* of `spec.md`. A decision that the
+spec lacks goes into it, also one that you make on the way. After the last
+task, `craft:review-loop` starts.
+
+With a plan of this spec on the branch, go on from its first open box, by *Who
+builds*. With none, divide what is still to build into tasks. A task is a part
+of the feature that a test of its own shows. With three tasks or more, or when
+the person asks for a plan, a subagent or another model, write a plan first.
+Else build from the spec yourself, and read no further.
+
+## The plan
+
+Write it to `docs/craft/plans/`, under the file name of the spec, and commit
+the two before the first task. A new session finds the plan and not this text,
+so the plan starts with these lines:
+
+```markdown
+# The tasks of `<path of the spec>`
+
+Built by `build.md` of `craft:product`. Go on from the first open box. A
+commit after the last task deletes this file.
+```
+
+Then each task, in the order of the build:
+
+```markdown
+- [ ] **1. <what the task gives>**
+  - Level: `<level>`, <the reason in a few words>
+  - Files: <each file that it adds or changes>
+  - Uses, gives: <the names and the types that it shares with another task>
+  - Test: <the input, the result, and the command that runs it>
+```
+
+The level comes from the table *The level* of `craft:review-loop`; a task that
+changes only documents or the text of a skill, which the table leaves out, is
+at `high`, or at `xhigh` when the subject of that row is in it. A builder
+that has the spec and the task, and nothing of the conversation, can build the
+task. The plan does not repeat the spec, and holds no code.
+
+## Who builds
+
+You choose, for each task. The first of these that holds decides:
+
+1. The person named a way or a model, and the host has it: that one.
+2. The host starts no subagent, or the task leaves something open that you
+   have to decide on the way: this session.
+3. The work is too large for this session, as eight tasks with several files
+   each, or the conversation was compacted already: a subagent.
+4. Else: this session.
+
+Do not ask the person about the choice or about the plan. Say in one line who
+builds the tasks, and why, and go on.
+
+A subagent gets one task, and the next one starts after its commit: the tasks
+share one workspace. When rule 1 gives no model, it gets `model: "sonnet"`
+in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
+session, or on the one that the person set for subagents. The prompt:
+
+```
+Build task <n> of <path of the plan>, and nothing else: the code and its
+test. Read the spec that the plan names first. Run the test of the task and
+the check of the project. Commit nothing, start no subagent, and file
+nothing. When the task and the spec leave open what the feature does, stop,
+and ask in your reply. Else reply with the files that you changed, each
+command with its result, and what you are not sure of.
+```
+
+## After each task
+
+1. The reply of a subagent is a claim. Answer its question, or ask the person
+   when only the person can answer, and finish what it left. Then run the test
+   and the check yourself, and compare `git status --short -uall` with the
+   files of the task.
+2. Commit the task with its box checked in the plan, one commit for a task.
+3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
+   reads that commit before the work goes on: the reader, or the readers,
+   that a round of `craft:review-loop` sends to a commit, at the level of the
+   task. The first one gets this in its prompt too. When it takes no prompt, do
+   this part yourself:
+
+   ```
+   Then read task <n> of <path of the plan>, and the spec that the plan
+   names. Add a finding for each thing that they ask and the commit does not
+   do, or does in another way.
+   ```
+
+   Check each finding against the code, and fix the defects in one commit.
+   Nobody reads that fix now: the review after the last task reads the whole
+   branch, and this read does not take its place.
+
+After the last task, delete the plan in a commit of its own, before the
+review.
