@@ -54,18 +54,19 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
    the app (*The walk* of `craft:review-loop`).
 3. **The build adds no test tool.** When a test needs a tool that the project
    does not have and its language does not bring, the session runs the new
-   behaviour, and the spec says what the run showed, as it stays: a new tool is a
-   dependency, and a choice of the person. `go test` and `node --test` come
+   behaviour, and the spec says what the run showed, as it stays: a new tool is
+   a dependency, and a choice of the person. `go test` and `node --test` come
    with the language, so there the first feature of a project gets the first
    test. In the tasks of the plan, that run stands for the test: else a project
    with no test tool has no task by the text of #684, and gets no plan.
 4. **A test that fails for another reason than the missing behaviour is
    corrected first.** Else the failing run shows nothing. A test that passes at
    once shows a behaviour that is there already, as in a build that goes on
-   after a stop, or it shows nothing and is corrected. A module or a function that does not exist yet is the
-   missing behaviour: nobody writes an empty module first.
-5. **One command can hold the test, its failing run and the code.** The 8 runs
-   did that. The output still shows the failure, and a stop between the steps
+   after a stop, or it shows nothing and is corrected. A module or a function
+   that does not exist yet is the missing behaviour: nobody writes an empty
+   module first.
+5. **One command can hold the test, its failing run and the code.** 5 of the 8
+   runs did that. The output still shows the failure, and a stop between the steps
    costs a turn and gives no other proof. The text does not name this.
 6. **The text sets no size of a step.** The tests of one task can come together.
    superpowers asks for one test at a time, and for the deletion of code that
