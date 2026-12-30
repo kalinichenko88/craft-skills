@@ -70,7 +70,8 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
    superpowers asks for one test at a time, and for the deletion of code that
    came before its test: craft takes neither, as no run shows a need.
 7. **The prompt of a subagent sends it to that section of `build.md`,** so the
-   rule has one text. Its reply gives the first run of the test.
+   rule has one text. Its reply gives the first run of the test. It changes no
+   spec: the session writes there what a run showed.
 8. **When its readers are done, a spec gets the line "Built by `build.md` of
    `craft:product`." under its title,** as a plan has it. With the line there
    from the start, a new session would build from a spec that nobody checked. A
@@ -103,7 +104,8 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
 - What makes a test good: `craft:review-loop` reads the tests of the branch.
 - A build that finds code with no test in the workspace, after a stop: the text
   holds for what is still to build.
-- A spec that has no such first line, as one from before this change.
+- A spec with no line on `build.md`: one from before this change, or one whose
+  readers are not done. Nothing tells a new session which of the two it is.
 - A run of the new text: it costs money, and it comes with the runs of #478,
   before the next release.
 

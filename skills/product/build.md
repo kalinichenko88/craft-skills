@@ -20,17 +20,16 @@ This holds for each behaviour that a test can show, also one that comes up on
 the way. A document, the text of a skill, a config, a move that changes no
 behaviour and the look of a screen need no such test. When a test needs a tool
 that the project does not have and its language does not bring, add no tool:
-run the new behaviour, and write into the spec, under *How we know it works*,
-what the run showed.
+run the new behaviour. What the run showed goes into the spec, under *How we
+know it works*.
 
 ## The tasks
 
 With a plan of this spec on the branch, go on from its first open box, by *Who
 builds*. With none, divide what is still to build into tasks. A task is a part
-of the feature that a test of its own shows, or a run where no test can. With
-three tasks or more, or when the person asks for a plan, a subagent or another
-model, write a plan first. Else build from the spec yourself, and read no
-further.
+of the feature that a test of its own shows. With three tasks or more, or when
+the person asks for a plan, a subagent or another model, write a plan first.
+Else build from the spec yourself, and read no further.
 
 ## The plan
 
@@ -81,13 +80,14 @@ in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
 session, or on the one that the person set for subagents. The prompt:
 
 ```
-Build task <n> of <path of the plan>, and nothing else. First read the spec
-that the plan names, and the section *The test comes first* of
-<dir>/build.md, which holds for your task. Run the test of the task and the
-check of the project. Commit nothing, start no subagent, and file nothing.
-When the task and the spec leave open what the feature does, stop, and ask in
-your reply. Else reply with the files that you changed, each command with its
-result, the first run of the test too, and what you are not sure of.
+Build task <n> of <path of the plan>, and nothing else: change no spec and no
+plan. First read the spec that the plan names, and the section *The test
+comes first* of <path of this file>, which holds for your task. Run the test
+of the task and the check of the project. Commit nothing, start no subagent,
+and file nothing. When the task and the spec leave open what the feature
+does, stop, and ask in your reply. Else reply with the files that you
+changed, each command with its result, the first run of the test too, and
+what you are not sure of.
 ```
 
 ## After each task

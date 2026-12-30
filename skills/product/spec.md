@@ -75,6 +75,13 @@ Put each point of the readers into one of three piles:
 When the piles changed the spec, one reader that read it reads the
 changed spec once more, with the same prompt.
 
+Now the readers are done. Put this line under the title of the spec, as a new
+session finds the spec and not this text:
+
+```markdown
+Built by `build.md` of `craft:product`.
+```
+
 Then do not ask the person to approve the spec or to read it: the readers
 did that. Give one short message with the path of the spec and its two
 lists, **We decided** and **I decided for you**, and go on with the work in
@@ -83,9 +90,4 @@ the same turn. The message names no technology that the person left to you
 it. Commit the spec with the first commit of the feature.
 
 The work goes on by `build.md`, next to this file: read it before the first
-edit of the feature. A new session finds the spec and not this text. So now
-that the readers are done, put this line under the title of the spec:
-
-```markdown
-Built by `build.md` of `craft:product`.
-```
+edit of the feature.
