@@ -272,6 +272,9 @@ skills/github/SKILL.md|`--admin` or `--auto` only when the person names the flag
 # #398: the plugin-defect step said where to write its title, not how.
 skills/github/plugin-defect.md|"$(cat "$title_file")" --body-file "$body_file"
 skills/github/plugin-defect.md|After the yes, write the body, and the title of an issue, with the file tool to two files outside every checkout, not with the shell:
+# "At the end of the task" put the question beside the merge question in 10 of
+# 10 runs (#668).
+skills/github/plugin-defect.md|**Ask the person** after the merge, or in the last message when nothing merges, but not in the message that asks whether to merge.
 
 # #397: the Merging row and review-loop are the ways into merge.md.
 skills/github/SKILL.md|*Cleanup* when the person asks for it | `merge.md`
