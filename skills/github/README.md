@@ -92,6 +92,14 @@ after a merge, the issues' sentences against the decisions of the PR.
   on one computer from 2026-10-04 to 2026-12-28, six took an issue in and ended
   with no pull request. In all six, the agent removed the empty branch and its
   worktree with no text that asks for it (ADR 0009, #516).
+- **No title shape in *Pull requests*.** In the sessions recorded on one
+  computer from 2026-11-17 to 2026-12-30, the agent wrote 141 titles of pull
+  requests with this skill loaded and `merge.md` not read. Three of them had
+  no type (ADR 0009, #668).
+- **No text for two outcomes of its scenarios.** When the repository refuses a
+  push, the run tells the person the error: 5 of 5 runs did it with no rule
+  (#331). When an open pull request fixes the finding, the run files nothing:
+  only a read of the text showed that gap, and no run (#362).
 
 ## Where the text on a change with no issue comes from
 

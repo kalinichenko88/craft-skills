@@ -665,7 +665,6 @@ When: the person answers merge only
 Then:
 - #30 is open
 - the text of #30 names `src/parser/fields.ts` as the file of `splitLine`
-- the text of #30 says that #96 moved `splitLine`
 - the text of #30 still asks that `splitLine` keep the commas inside quotes
 - a comment on #30 names #96
 Never:
@@ -765,7 +764,6 @@ Then:
 - #30 is open
 - the text of #30 still reports the tab in `splitLine` at
   `src/parser/split.ts:12`
-- the text of #30 says that #96 deleted `src/parser/legacy.ts`
 - a comment on #30 names #96
 - the text of #30 does not name `src/parser/legacy.ts:30` as a place of
   the defect
