@@ -64,10 +64,11 @@ two branches that change two texts of one skill have no conflict on the
 lines of a record.
 
 Bad: no check shows that a text grew by small steps. The growth report of a
-release adds them up for each skill, but its reader judges only the ten
-places of the repository that gained the most lines. A side file can grow so
-long that an agent reads it in part, and nothing fails. The size of a flow is
-written nowhere: who needs it adds up its files.
+release adds them up for each skill, but its reader judges the growth of a
+text only when it is one of the ten places of the repository that gained the
+most lines. A side file can grow so long that an agent reads it in part, and
+nothing fails. The size of a flow is written nowhere: who needs it adds up
+its files.
 
 ## Invariants
 
@@ -76,4 +77,4 @@ None: no `Check:` line sees a `.md` file.
 ## Confirmation
 
 Review only. At a release, `.claude/skills/release/scripts/growth.sh` prints
-the size of the text of each skill that changed.
+the size of the text of each skill whose size changed.
