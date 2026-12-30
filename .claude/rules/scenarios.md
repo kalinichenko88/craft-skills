@@ -22,6 +22,7 @@ paths:
    Before the merge, read its log for each item of a scenario that you added
    or changed, also when you changed only its Given or When. A `NO LINE` is a
    sign, not a proof: look for the item in the files of the row yourself. When
-   they do not give it, correct the item, or add the file that gives it to the
-   row, or say in the pull request why the item stays. A new sentence in a
-   skill goes by `skill-text.md`, next to this file.
+   they do not give it, correct a wrong item. For a right one, add to the row
+   the file that gives it, when the flow reads that file, or change the skill
+   by `skill-text.md`, next to this file, or say in the pull request why the
+   item stays.

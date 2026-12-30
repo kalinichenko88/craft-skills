@@ -65,6 +65,12 @@ expect() {
   out=$(checks "$tmp/$1")
   [ "$(grep '^LOST' <<<"$out" || true)" = "$2" ] || fail "$3" "$out"
 }
+# no_line <copy> <id> <counts or none> <why>: the end of the NO LINE line of
+# that item.
+no_line() {
+  out=$(checks "$tmp/$1")
+  [ "$(sed -n "s/^NO LINE $2 [^(]*//p" <<<"$out")" = "$3" ] || fail "$4" "$out"
+}
 gist='LOST 1.T1 A free task: the first message about #91 tells its gist'
 at='; base line skills/github/take-in.md:18, near a change)'
 for c in five four; do
@@ -81,6 +87,7 @@ for c in five four; do
 done
 expect five '' 'an item with no line in 2 of 5 runs is lost'
 expect four '' 'an item with no line in 2 of 4 runs is lost'
+no_line four 1.T1 '' 'an item with a line in 2 of 4 runs is NO LINE'
 leave_out "$tmp/five/change3.txt" 1.T1
 expect five "$gist (no line in 3 of 5 runs, on the base in 0 of 5$at" 'an item with no line in 3 of 5 runs, one left out, is not lost'
 set_none "$tmp/five/base1.txt" 1.T1
@@ -91,27 +98,26 @@ leave_out "$tmp/four/change3.txt" 1.T1
 expect four "$gist (no line in 3 of 4 runs, on the base in 0 of 4$at" 'an item with no line in 3 of 4 runs is not lost'
 set_none "$tmp/four/base1.txt" 1.T1
 expect four '' 'an item with no line in 1 of 4 runs on the base is lost'
-# no_line <copy> <count or none> <why>: the end of the NO LINE line of 14.N1,
-# which has a line in one run on each side. The base does not decide: it can
-# give the item a line that no change is near.
-no_line() {
-  out=$(checks "$tmp/$1")
-  [ "$(sed -n 's/^NO LINE 14\.N1 [^(]*//p' <<<"$out")" = "$2" ] || fail "$3" "$out"
-}
+# The recorded runs give 14.N1 a line in one run on each side. The base does
+# not decide on NO LINE: it can give the item a line that no change is near.
 cp -R "$fixtures" "$tmp/none"
-for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none/base$i.txt"; done
-no_line none '(in 4 of 5 runs, on the base in 1 of 5)' 'an item with no line on the working tree and a line on the base, far from a change, is not named'
+for i in 1 3 4; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none/base$i.txt"; done
+no_line none 14.N1 '(in 4 of 5 runs, on the base in 1 of 5)' 'an item with no line on the working tree and a line on the base, far from a change, is not named'
 cp -R "$fixtures" "$tmp/none2"
 for i in 1 2 3; do echo '14.N1 skills/github/take-in.md:1 "x"' >>"$tmp/none2/change$i.txt"; done
-no_line none2 '' 'an item with a line in most runs on the working tree has no line'
+no_line none2 14.N1 '' 'an item with a line in most runs on the working tree has no line'
 # With no run on the base, as for a change of the scenario file alone, the
 # working tree decides, and no item is LOST.
 rm "$tmp"/none/base*.txt "$tmp"/none2/base*.txt
-no_line none '(in 4 of 5 runs)' 'an item with no line on the working tree alone is not named'
-no_line none2 '' 'an item with a line in most runs on the working tree alone has no line'
+no_line none 14.N1 '(in 4 of 5 runs)' 'an item with no line on the working tree alone is not named'
+no_line none2 14.N1 '' 'an item with a line in most runs on the working tree alone has no line'
 expect none '' 'an item is lost with no run on the base'
 [ "$(tail -n 1 <<<"$out")" = '0 of 83 items lost, 5 runs on the working tree and 0 on the base' ] ||
   fail 'the last line does not count the runs of one side' "$out"
+# Runs on the base that all gave no answer are no run of one side.
+cp -R "$fixtures" "$tmp/mute"
+for i in 1 2 3 4 5; do : >"$tmp/mute/base$i.txt"; done
+! out=$(checks "$tmp/mute" 2>&1) || fail 'a base with no answer passes' "$out"
 # Each side counts its own runs: 5 on the working tree and 4 on the base.
 cp -R "$fixtures" "$tmp/uneven"
 echo 'skills/github/take-in.md:18' >>"$tmp/uneven/near.txt"
@@ -147,12 +153,14 @@ for i in 1 2 3 4 5; do
   set_none "$tmp/later/again/change$i.txt" 1.T1
 done
 expect later '' 'an item that only the second set loses is lost'
+no_line later 1.T1 '' 'an item with a line in 5 of the 10 runs of both sets is NO LINE'
 for i in 1 2 3; do set_none "$tmp/later/change$i.txt" 1.T1; done
 # Both sets lose 1.T1 far from a change, as on PR #391 (#393), and a working
 # tree run gives a cut line; a changed line that names its file makes it near.
 cp "$fixtures/near.txt" "$tmp/later/"
 echo '1.T1 skills/github/take-in.md:32 "x"' >"$tmp/later/change4.txt"
 expect later '' 'an item that no change is near is lost'
+no_line later 1.T1 '(in 8 of 10 runs, on the base in 0 of 10)' 'an item that both sets lose far from a change is not NO LINE'
 echo 'skills/github/take-in.md:*' >>"$tmp/later/near.txt"
 expect later "$gist (no line in 8 of 10 runs, on the base in 0 of 10$at" 'an item that both sets lose is not lost, or its counts are not the sums'
 cp "$fixtures/base3.txt" "$tmp/later/again/change3.txt"
