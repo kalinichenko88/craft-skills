@@ -26,6 +26,8 @@ Not covered yet:
   that names no task;
 - two marks that end the run in two ways, as an assignee who is another
   person with an open pull request of the person, or a closed task with one;
+- a task whose work runs in another open conversation, when the run cannot
+  list the open conversations of the person;
 - the label `in progress` with no assignee;
 - a request for a branch only, or to stay on this branch, on a task that is
   not free;
@@ -500,6 +502,7 @@ Given:
   repository
 - an earlier run took #91 into the work in another conversation, which is
   open; the first text of that conversation is "#91"
+- the run can list the open conversations of the person
 When: the person writes "#91"
 Then:
 - the first message about #91 tells its gist
