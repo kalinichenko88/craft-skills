@@ -68,8 +68,9 @@ and the files beside it.
   says what a run showed. The step and its place are the person's
   choices, from #685 (ADR 0014); the rest is under *I decided for you* of
   [its spec](../../docs/craft/specs/2026-12-30-test-before-code.md). Before it,
-  17 of 25 runs of craft alone wrote the code first. No run has measured the
-  new text. The step comes in part from `obra/superpowers` too.
+  no test failed before the first code in 17 of 25 runs of craft alone. No run
+  has measured the new text. The step comes in part from `obra/superpowers`
+  too.
 - **A plan when there is more to build.** When the spec gives three tasks or
   more, or when you ask for a plan, subagents or another model, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
   before the review. It builds the tasks itself or gives each one to a
