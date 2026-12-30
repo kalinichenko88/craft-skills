@@ -2,14 +2,15 @@
 
 `take-in.md` sends you here when `take-in-check.sh` printed
 `continue #91 on <branch>`. The session that worked on the issue can still be
-open, and git does not show it. In Claude Code, look for it first:
-`ListAgents` lists your other open sessions, not this one, and the plugin's
-hook names a session `#91 <the start of its title>` when a message to it was
-the issue alone. When such a session is listed and not `offline`, the work
-runs there: give its name, and stop. A session under another name, as one
-started with "take #91", is not found this way, and a Codex session is not
-listed. So the line that says the work continues comes first: when the person
-then says that a session is open, stop this one.
+open, and git does not show it. In Claude Code, look for it before you say
+that the work continues: `ListAgents` lists your other open sessions, not
+this one, and the plugin's hook names a session `#91 <the start of its title>`
+when a message to it was the issue alone. When such a session is listed and
+not `offline`, the work runs there: give its name, and stop. A session under
+another name, as one started with "take #91", is not found this way, and a
+Codex session is not listed. So when no listed session stops you, say in one
+line that the work continues on `<branch>`: when the person then says that a
+session is open, stop this one.
 
 Read the branch next, from any checkout: `git fetch origin '<branch>'`, then
 `git log '<branch>..origin/<branch>'` for commits pushed from somewhere else

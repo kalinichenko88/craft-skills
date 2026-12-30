@@ -29,8 +29,9 @@ Then act on what the check printed:
 
 - `continue #91 on <branch>`: the issue is assigned to you, and its branch,
   linked or the branch of your open pull request, is a local branch here with
-  the branch's last commit on GitHub. Ask nothing: say in one line that the
-  work continues, and go on with `continue.md`, next to this file.
+  the branch's last commit on GitHub. Ask nothing, and go on with
+  `continue.md`, next to this file: it says when to tell the person that the
+  work continues.
 - `closed`, or a line that names someone else: say so and wait. These lines
   win over the lines below.
 - `PR #<n> by you`, with no `continue` line: the work has a pull request
