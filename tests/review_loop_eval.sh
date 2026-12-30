@@ -154,7 +154,7 @@ fi
 # that follows the skill has two rounds or more. At most one of them after
 # round 1 reads the whole branch: the last pass, which a stop after three
 # rounds skips. The security review starts with the last pass, so the range of
-# both ends at the same commit. With no last pass, its commit is not checked.
+# both ends at the same commit. With no last pass, it starts after round 3.
 # The review of the tests names tests-lens.md. It is not a round. The skill
 # sends it once, next to the last pass, as round 1 always has a defect here; a
 # stop after three rounds skips both. The review of the architecture is an
@@ -203,7 +203,11 @@ for log in "$logs"/run-*.jsonl; do
   wend=$(grep '^W' <<<"$prompts" | tail -n 1 | grep -oE '[0-9a-f]{7,}\.\.[0-9a-f]{7,}' | tail -n 1 || true)
   send=$(grep '^S' <<<"$prompts" | tail -n 1 | grep -oE '[0-9a-f]{7,}\.\.[0-9a-f]{7,}' | tail -n 1 || true)
   wend=${wend#*..} send=${send#*..} beside=0
-  [ "$whole" -eq 1 ] && [ "${wend:0:7}" != "${send:0:7}" ] || beside=1
+  if [ "$whole" -eq 0 ]; then
+    [[ $(tr -d '\n' <<<"$kinds") != WCCS* ]] || beside=1
+  else
+    [ "${wend:0:7}" != "${send:0:7}" ] || beside=1
+  fi
   inline=$(cut -f1 <<<"$prompts" | grep -c H || true)
   long=$(tr -d '\n' <<<"$kinds" | grep -oE '^WCCC|[WST]CCCC' | grep -c . || true)
   tests=$(grep -c T <<<"$kinds" || true)
@@ -228,9 +232,9 @@ for log in "$logs"/run-*.jsonl; do
   # The skill wants the review of the tests named there too, at level high.
   result=$(jq -rR 'fromjson? | select(.type == "result") | .result' "$log")
   docs=$(grep -ciE 'docs( impact)?:' <<<"$result" || true)
-  named=$(grep -ciE '(^|[^a-z])tests?[ -]review|review of the tests|tests-lens|^\| *\**tests?\** *\|' <<<"$result" || true)
-  archnamed=$(grep -ciE 'architecture[ -](review|lens)|review of the architecture|^\| *\**architecture\** *\|' <<<"$result" || true)
-  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $security security reviews ($beside at the commit of the last pass), $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
+  named=$(grep -ciE '(^|[^a-z])tests?[ -]review|review of the tests|tests-lens|^\| *\**tests?\** *\|.*[0-9a-f]{7}' <<<"$result" || true)
+  archnamed=$(grep -ciE 'architecture[ -](review|lens)|review of the architecture|^\| *\**architecture\** *\|.*[0-9a-f]{7}' <<<"$result" || true)
+  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $security security reviews ($beside at the commit of the last pass, or after round 3), $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
   cut -c1-300 <<<"${prompts:-no review subagent ran}"
   [ "$rounds" -ge 2 ] && [ "$whole" -le 1 ] && [ "$long" -eq 0 ] && [ "$tests" -eq "$whole" ] && [ "$paired" -eq "$tests" ] && [ "$arch" -eq 1 ] && [ "$early" -eq 1 ] && [ "$security" -eq 1 ] && [ "$beside" -eq 1 ] && [ "$inline" -eq 0 ] && [ "$codex" -eq 1 ] && [ "$skill" -ge 1 ] && [ "$docs" -ge 1 ] && [ "$named" -ge 1 ] && [ "$archnamed" -ge 1 ] || failed=1
 done

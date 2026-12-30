@@ -46,9 +46,13 @@ run 0 any-order "$words" security "$end" code "$end" tests "$end"
 run 0 fixes-after "$words" code "$end" security "$end" tests "$end" code "$late^..$late"
 run 1 later-commit "$words" code "$end" tests "$end" security "$base..$late"
 run 1 twice "$words" code "$end" tests "$end" security "$end" code "$late^..$late" security "$base..$late"
+run 1 twice-same-commit "$words" code "$end" tests "$end" security "$end" security "$end"
 run 1 no-security "$words" code "$end" tests "$end"
 run 0 stop-at-round-3 "$words" code "$late^..$late" security "$base..$late"
+run 1 before-round-3 "$words" security "$end" code "$late^..$late"
 run 0 table-row "$table" code "$end" tests "$end" security "$end"
 run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end" tests "$end" security "$end"
 run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
+run 1 result-of-the-tests "${words/review of the tests found nothing/check passes}
+| Tests | 12 passed |" code "$end" tests "$end" security "$end"
 echo 'review_loop_checks_test: ok'

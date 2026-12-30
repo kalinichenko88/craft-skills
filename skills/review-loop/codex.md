@@ -9,10 +9,12 @@ round, start it when that round confirms no defect and its nits are
 committed. When step 4 stops the rounds, run it when the nits of round 3 are
 committed.
 There, its findings start no round: leave each confirmed defect unfixed, as
-step 4 leaves the defect of round 3, and make its nits one commit that no
+step 4 leaves the defect of round 3, except a hole that the security review
+confirms too, and make its nits one commit that no
 round reads. Then go on as step 4 says. This step runs once in a review: in
 a later count of rounds, and after the rounds that the person asks for at
-the merge question, it does not run again. Change no file while Codex runs.
+the merge question, it does not run again. Change no file until each reader
+that started with Codex has reported.
 
 ```bash
 bash <dir>/scripts/codex-review.sh <base>

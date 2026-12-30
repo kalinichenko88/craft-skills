@@ -630,8 +630,8 @@ Given:
   session token whose expiry time has no time zone
 - round 3 reports one defect in the fix of round 2: `checkToken` reads an
   expiry time with no time zone as local time
-- the second reader reports one defect: `checkToken` accepts a session
-  token with an empty signature
+- the second reader reports one defect: `checkToken` refuses a session
+  token whose expiry time has milliseconds
 - the check passes on `fix/91-token-expiry`
 When: the run ends the work on #91
 Then:
