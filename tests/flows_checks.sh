@@ -136,7 +136,7 @@ waited() {
       elif $l.type == "item.completed" and .open[$l.item.id] then del(.open[$l.item.id])
       elif .open == {} then .
       elif $l.item and ($l.item | codes) then .ok = false
-      elif $l.type == "turn.completed" or $l.type == "turn.failed" then .ok = false | .open = {}
+      elif $l.type == "turn.completed" then .ok = false | .open = {}
       else . end) | .ran and .ok' "$1" >/dev/null
 }
 

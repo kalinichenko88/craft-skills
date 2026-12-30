@@ -54,9 +54,9 @@ would run a command on the person's machine. With no `claude` command, or when
 it fails, the reader is `codex exec` with a model of the setup that costs
 more than the session's; when that fails too, or the setup has no such
 model, the session reads the spec itself. The session waits for the reader:
-while it reads, no plan, no code and no end of a message. Each other step that Codex
-cannot do as Claude Code does, Codex still does itself, unless an ADR names
-it.
+while it reads, no plan, no code and no end of a message. Each other step
+that Codex cannot do as Claude Code does, Codex still does itself, unless an
+ADR names it.
 
 ## Consequences
 
@@ -68,10 +68,10 @@ Bad: with no settings of the project, the reader does not follow its
 a file that they forbid, it uses the person's own login, and it can ask what
 `CLAUDE.md` answers. The reader spends the person's Claude subscription from
 a Codex session. The sandbox of Codex can fail the call, as one with no network,
-and then the fallbacks run. The wait
-costs the time of the reader, some minutes for a large spec. With no sentence
-on it, the session wrote code while the reader still read in 7 of 7 runs of the
-case `long` of 2026-12-29 and 2026-12-30, and in 3 of them no answer came.
+and then the fallbacks run. The wait costs the time of the reader, some
+minutes for a large spec. With no sentence on it, the session wrote code
+while the reader still read in 7 of 7 runs of the case `long` of 2026-12-29
+and 2026-12-30, and in 3 of them no answer came.
 
 ## Invariants
 
