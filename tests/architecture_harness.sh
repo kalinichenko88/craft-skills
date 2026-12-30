@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The setup and the helpers that tests of the architecture module source; the
-# module's row in docs/ARCHITECTURE.md names them. Its name does not end in
-# _test.sh, so make test does not run it alone.
+# The setup and the helpers that tests of the architecture module source: `git
+# grep` of its name gives them. Its name does not end in _test.sh, so make test
+# does not run it alone.
 #
 # It sets root, inv and tmp, removes tmp at exit, and defines fail, check,
 # new_repo, commit and run.

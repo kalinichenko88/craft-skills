@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# The setup and the helpers that the tests of the go-conventions module
-# source; the module's row in docs/ARCHITECTURE.md names them. Its name does
-# not end in _test.sh, so make test does not run it alone.
+# The setup and the helpers that the tests of the go-conventions module source:
+# `git grep` of its name gives them. Its name does not end in _test.sh, so make
+# test does not run it alone.
 #
 # It sets root, fixtures and tmp, removes tmp at exit, and sources the checks
 # of tests/go_conventions_checks.sh, the reads of the log of
