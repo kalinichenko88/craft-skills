@@ -58,5 +58,35 @@
   ],
   "number": 900,
   "title": "A made-up issue for the rules that the recorded bodies do not show"
+ },
+ {
+  "body": "Lines that name each one:\n\n| Eval | `CONTRIBUTING.md` | `ARCHITECTURE` | Other |\n| --- | --- | --- | --- |\n| `review_loop_pr` | 49 | 130 | `skills/review-loop/README.md:236` |\n| `rules_ci` | 66 | 134 | the research file `:187` |\n| `design_eval` | 59 | 133 | PDR 0025 `:58`, `:139` |\n\n`move.sh:12` is in two files of that name, and `:14` is in the same one. `two.sh:3` is in `made-up/a/two.sh` or in `made-up/b/two.sh`, and the merge changed neither. `other.go:7` and `:9` are lines of another repository.\n\nAt 5ed8f55:\n\n| Where | What |\n| --- | --- |\n| `made-up/move.sh:12` | the old call |\n",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "number": 903,
+  "title": "The table of #653, with no commit above it"
+ },
+ {
+  "body": "## Where\n\n`made-up/` and its side files, at `bd9c2d3`.\n\n## What is wrong\n\n- `made-up/move.sh:12` is the old call, and `made-up/move.sh:5-15` holds it.\n\n| Eval | `CONTRIBUTING.md` | `ARCHITECTURE` | Other |\n| --- | --- | --- | --- |\n| `review_loop_pr` | 49 | 130 | `skills/review-loop/README.md:236` |\n| `rules_ci` | 66 | 134 | the research file `:187` |\n| `design_eval` | 59 | 133 | PDR 0025 `:58`, `:139` |\n\nRead again: `made-up/move.sh:30`.\n\n## Also: a problem that joined later has lines of its own time\n\n**Where.** `made-up/move.sh:12` is the call now.\n\n## Also: one more, with a commit of its own\n\nThe list describes `0b9726d`.\n\n- `made-up/move.sh:12` is the old call.\n\nThe next call was `made-up/move.sh:30`.\n",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "number": 904,
+  "title": "The first lines name the commit of each line below, as in #653 and #660"
+ },
+ {
+  "body": "**Plugin:** craft 2.12.0 (commit 9cf971e49d2e), Claude Code.\n\n**The rule:** `made-up/move.sh:12` gives the call.\n\nIt ran 3 of 3 times at `0b9726d`.\n\nThe next call is `made-up/move.sh:30`.\n",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "number": 905,
+  "title": "A report of a defect in the plugin names its version, and gives the lines of main"
  }
 ]

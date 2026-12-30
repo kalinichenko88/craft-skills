@@ -137,11 +137,11 @@ To find the open issues on the changed code, run `collect.sh filing`
 prints, the old path of a renamed file too. `gh pr diff` fails past 300
 files. Then run
 `(cd <the mktemp path> && bash <dir>/scripts/map-citations.sh <the path collect.sh printed> <PR>)`:
-from the diff of the merge, it adds to that file a result for the citations
-that it can map in the files that the merge changed, in the body of any open
-issue: `holds`, the new lines, `past the end` of the file, or `changed`. A
-scout then checks the citations of those issues. In Codex, the agent does this job itself (`tracker.md`). The
-job is the citations prompt of `tracker.md` with `Job: citations.`, that
+from the diff of the merge, it adds to that file one line for each citation
+that the merge can have moved, in the body of any open issue: `holds`, the new
+lines, or a word that says why a reader has to check it. A scout then checks
+those, and reads the issues against what the PR decided. In Codex, the agent
+does this job itself (`tracker.md`). The job is the citations prompt of `tracker.md` with `Job: citations.`, that
 checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
 behaviour or a contract that it changed, a choice that it made, a way that it

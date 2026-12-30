@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Runs map-citations.sh of the github skill on the bodies of four issues as
 # they were before the merge of #537, and on the hunks of that merge, both
-# recorded in tests/fixtures/github/citations-537.*. #900, #901 and the files
-# under made-up/ are made up, for the rules that those bodies do not show.
+# recorded in tests/fixtures/github/citations-537.*. #900 to #905 and the files
+# under made-up/ are made up, for the rules that those bodies do not show. The
+# table of #903 and #904 is the one of #653, and the hunks of
+# skills/review-loop/README.md are those of #693, which gave its rows wrong
+# lines (#701).
 # Each line of #318, #376, #377 and #527 that the script moves is the line
 # that was corrected by hand after that merge (#538).
 
@@ -61,6 +64,16 @@ check 'map-citations.sh appends what it prints to the file' \
   "$(cat "$tmp/full"; echo; echo "$out")" "$(cat "$tmp/collected")"
 grep -q '^issue list --state open --limit 100000 ' "$tmp/calls" || fail 'map-citations.sh lists each open issue, not the 30 that gh gives'
 (cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
+
+# The files that the merge changed are for a reader of a line with no path or
+# with several files: with no such line, the section does not list them.
+jq '[.[] | select(.number == 905)]' "$fixtures/citations-537.json" >"$tmp/open-issues.json"
+check 'map-citations.sh lists the changed files only for a line that needs them' \
+  "$(printf '== Lines after the merge of PR #537\n\n'; sed -n '/^#905 /,$p' "$fixtures/citations-537.out" | sed 's/^== end: .*/== end: 2 citations/')" "$(map)"
+echo '[]' >"$tmp/open-issues.json"
+check 'map-citations.sh says that no open issue has a citation to map' \
+  "$(printf '== Lines after the merge of PR #537\n\nnone\n== end: 0 citations')" "$(map)"
+cp "$fixtures/citations-537.json" "$tmp/open-issues.json"
 
 # A PR with no merge commit, and a merge commit that the checkout does not
 # hold: the script stops, and the file stays as it was.

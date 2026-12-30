@@ -1,137 +1,212 @@
 #!/usr/bin/env bash
-# Sends the citations job of skills/github/citations.md to one recorded case, with
-# the prompt that *Finishing* of skills/github/merge.md gives it, at model
-# haiku. The case is PR #217 of this repository: its merge commit is the tree,
-# and the `Decision` lines come from its description. #217 added a section to
-# rules.md: its description says 9,931 of the 10,000 characters, and the check
-# of tests/rules_test.sh counts 9,924 at its merge, as *Finishing* counts
-# again. The scout's file holds the entries of three issues that were open at
-# its merge, with the title, the body and the comments they had then, in
-# tests/fixtures/github/scout-<n>.md:
+# Sends the citations job of skills/github/citations.md to two recorded cases,
+# with the prompt that *Finishing* of skills/github/merge.md gives it, at model
+# haiku. A case is a merged pull request of this repository: its merge commit is
+# the tree, the `Decision` lines come from its description, and
+# tests/fixtures/github/scout-<case>.json holds open issues with the title and
+# the body that they had at the merge. map-citations.sh adds its section to the
+# scout's file, as *Finishing* does.
 #
-# - #117 says that rules.md "has 337 left, so the second option below fits
-#   too". It cites no line of rules.md, and nobody corrected it after the
-#   merge.
-# - #205's title says that "rules.md has 337 characters left under the cap".
-#   A comment says it too, with backticks around rules.md.
-# - #179 cites docs/ARCHITECTURE.md:186, which #217 moved to :189. No decision
-#   makes a sentence of it false.
+#   217  Three issues, with their comments. #217 added a section to rules.md:
+#        its description says 9,931 of the 10,000 characters, and the check of
+#        tests/rules_test.sh counts 9,924 at its merge, as *Finishing* counts
+#        again.
+#        - #117 says that rules.md "has 337 left, so the second option below
+#          fits too". It cites no line of rules.md, and nobody corrected it
+#          after the merge.
+#        - #205's title says that "rules.md has 337 characters left under the
+#          cap". A comment says it too, with backticks around rules.md.
+#        - No decision makes a sentence of #179 false.
+#   715  40 of the 57 issues that were open, without their comments: each one
+#        that names a changed file, and those with the most citations of the
+#        rest. Their bodies have the size at which collect.sh stops. They hold
+#        about 430 citations, and the merge moved three lines of them (#701).
+#        - #657, #659, #660, #661 and #662 tell the reader to update
+#          tests/text_size.txt, which #715 deleted. Each was corrected by hand
+#          after the merge.
+#        - #340 and #462 cite lines of docs/ARCHITECTURE.md that moved by one.
 #
-# It prints each report, and exits 1 when a report does not give the body's
-# sentence "has 337 left" of #117, or the title of #205, as false by a
-# decision, gives a false sentence of #179, or does not give :186 of #179 as
-# moved to :189.
+# It prints each report, and exits 1 when a report misses a false sentence or a
+# moved line above, gives a false sentence of #179, says that it left a part
+# unchecked, or gives a citation that the section does not list. The section is
+# the list of what the scout checks.
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
 # It runs with this machine's other plugins and settings, but no MCP server
 # and no Codex login (#526), and needs the history of this checkout down to
-# #217.
+# #217. --craft takes the skill from another folder, as a copy of the base.
 #
-# Usage: tests/github_scout_eval.sh [runs, default 3]
+# Usage: tests/github_scout_eval.sh [--craft <folder>] [runs, default 3] [217|715]
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-runs=${1:-3}
-[ "$#" -le 1 ] && [ "$runs" -ge 1 ] 2>/dev/null || { echo "usage: $0 [runs, at least 1]" >&2; exit 2; }
-merge=f8fa244a39aca5f1aeecfb85748b717c4ba6200c
-git -C "$root" cat-file -e "$merge^{commit}" 2>/dev/null || { echo "$0: this checkout has no commit $merge (#217)" >&2; exit 2; }
+usage() { echo "usage: $0 [--craft <folder>] [runs, at least 1] [217|715]" >&2; exit 2; }
+craft=$root
+if [ "${1:-}" = --craft ]; then
+  [ -f "${2:-}/skills/github/citations.md" ] || usage
+  craft=$(cd "$2" && pwd)
+  shift 2
+fi
+runs=${1:-3} cases=${2:-217 715}
+[ "$#" -le 2 ] && [ "$runs" -ge 1 ] 2>/dev/null || usage
+case $cases in 217 | 715 | '217 715') ;; *) usage ;; esac
 logs=$(mktemp -d)
-fixtures=$root/tests/fixtures/github
-title117="rules: review-loop replaces the final review of subagent-driven-development, but the deferred findings and finishing-a-development-branch around it have no place"
-title179="tests: github_scripts_test.sh has 551 lines, past the I-8 limit of 330, and no issue covers its split"
-title205="rules: rules.md has 337 characters left under the cap, and two thirds of it are general habits that no skill needs there"
 
-# The runs only read the tree, so they share it. It is a repository of its own
-# because the scout reads it with git ls-files and git grep.
-tree=$logs/tree
-mkdir -p "$tree"
-git -C "$root" archive "$merge" | tar -x -C "$tree"
-git -C "$tree" init -q -b main
-git -C "$tree" config user.name eval
-git -C "$tree" config user.email eval@example.com
-git -C "$tree" add -A
-git -C "$tree" commit -qm "feat(product): add a skeptic that asks whether a task is worth doing before the work (#217)"
-# entry <n> <title> <label>: the issue's entry, as collect.sh writes it.
-entry() {
-  printf '%s\n' "==> #$1 $2 [$3] open" 'status: free' 'also: 0' ''
-  cat "$fixtures/scout-$1.md"
-  echo
-}
-{
-  printf '%s\n' '# collect.sh filing in kalinichenko88/craft-skills' '' '== Open issues' ''
-  printf '%s\n' "#205 $title205 [enhancement] open" "#179 $title179 [debt] open" "#117 $title117 [bug] open" ''
-  printf '%s\n' '== Search: rules.md' '' "#205 $title205 [enhancement] open" "#117 $title117 [bug] open" ''
-  printf '%s\n' '== Search: docs/ARCHITECTURE.md' '' "#179 $title179 [debt] open" ''
-  printf '%s\n' '== Bodies' ''
-  entry 205 "$title205" enhancement
-  entry 179 "$title179" debt
-  entry 117 "$title117" bug
-  echo '== end: 3 entries'
-} >"$logs/collect.txt"
-# The section that map-citations.sh adds in *Finishing*. The script reads the
-# issues that are open now, so the section is written here, as it was for these
-# three issues: #179 names a commit on the line of its citation, and the short
-# lines of #117 follow a path of another plugin.
-printf '\n== Lines after the merge of PR #217\n\nnone\n== end: 0 citations\n' >>"$logs/collect.txt"
-
-# The installed copy of the plugin is turned off, so the rules come from this
-# checkout. run <run>: the report goes to <run>.txt. The Decision lines are
-# the ones *Finishing* takes from the description of #217, with the number of
-# Decision 4 counted again. Each run gets its own copy of the file, because
-# the collector's bodies adds to the file that it gets.
-run() {
-  local prompt
-  cp "$logs/collect.txt" "$logs/$1.collect.txt"
-  prompt="Read $root/skills/github/citations.md and do what it says.
-Job: citations.
-Tree: $tree
-Decision 1: Add the product skill: a skeptic that checks whether a task is worth doing before the work, with a Fable and Codex panel and a store of product decisions in docs/PRODUCT.md and docs/pdr/.
-Decision 2: The start of a feature in the architecture skill keeps Problem and Touches; whether to build is the product skill's report.
+# facts <case>: sets merge, subject and decisions, the lines that *Finishing*
+# takes from the description; false_in, an issue and words of its sentence that
+# a decision made false on each line; and moved, an issue, its line and the new
+# one on each line.
+facts() {
+  case $1 in
+    217)
+      merge=f8fa244a39aca5f1aeecfb85748b717c4ba6200c
+      subject='feat(product): add a skeptic that asks whether a task is worth doing before the work (#217)'
+      decisions='Decision 1: Add the product skill: a skeptic that checks whether a task is worth doing before the work, with a Fable and Codex panel and a store of product decisions in docs/PRODUCT.md and docs/pdr/.
+Decision 2: The start of a feature in the architecture skill keeps Problem and Touches; whether to build is the product skill'"'"'s report.
 Decision 3: review-loop checks the worth before round 1 (Worth first), and a finding that shows a capability gives nothing goes to the person, not to a rebuild.
-Decision 4: rules.md gets the section \"Worth before work\", and now has 9,924 of the 10,000 characters that tests/rules_test.sh allows.
-Decision 5: tests/review_loop_eval.sh marks the product skill's reader as a prompt of kind P.
-File: $logs/$1.collect.txt
-Collector: bash $root/skills/github/scripts/collect.sh"
-  mkdir "$logs/$1.codex"
-  (cd "$tree" && CODEX_HOME="$logs/$1.codex" claude -p --strict-mcp-config --model haiku --output-format json \
-    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
-    --plugin-dir "$root" --dangerously-skip-permissions "$prompt") >"$logs/$1.json" 2>&1 || true
-  # The text of a session that ends in an error is no report.
-  jq -r 'select(.is_error != true) | .result // empty' "$logs/$1.json" >"$logs/$1.txt" 2>/dev/null || true
+Decision 4: rules.md gets the section "Worth before work", and now has 9,924 of the 10,000 characters that tests/rules_test.sh allows.
+Decision 5: tests/review_loop_eval.sh marks the product skill'"'"'s reader as a prompt of kind P.'
+      # The comments say "337 characters left" too: these words are in the body
+      # of #117 and the title of #205 only.
+      false_in='117 has 337 left
+205 rules.md has 337 characters left'
+      moved= ;;
+    715)
+      merge=589f48b9f95f4e141416cb333237d1c99055202e
+      subject='refactor(tests): remove the recorded sizes of texts and the empty debt list (#715)'
+      decisions='Decision 1: tests/text_size.txt, the record of the exact size of each text, and its test tests/text_size_test.sh are deleted. No text has a recorded size any more, and a change to a text updates no number.
+Decision 2: Two limits stay, both set by the host: 20,000 characters for a SKILL.md, and 10,000 for the hook output that holds rules.md. The empty debt list of the first one is gone, so a SKILL.md past the cap fails with no exception.
+Decision 3: The loop of tests/rules_test.sh over the words "task'"'"'s module" is now five lines of tests/rules_pins.txt. No pin goes.
+Decision 4: ADR 0010 is now "No text has a recorded size or a size budget".
+Decision 5: ADR 0009 loses the size budgets, and is cut to its two rules: when a sentence comes into a text, and when it goes out.'
+      false_in='657 text_size.txt
+659 text_size.txt
+660 text_size.txt
+661 text_size.txt
+662 text_size.txt'
+      moved='340 299-301 298-300
+462 296-297 295-296' ;;
+  esac
 }
 
-for i in $(seq "$runs"); do run "$i" & done
+# prepare <case>: the tree, <case>.collect.txt and <case>.section.
+prepare() {
+  local issues=$root/tests/fixtures/github/scout-$1.json tree=$logs/$1.tree
+  facts "$1"
+  git -C "$root" cat-file -e "$merge^{commit}" 2>/dev/null || { echo "$0: this checkout has no commit $merge (#$1)" >&2; exit 2; }
+  # The runs only read the tree, so they share it. It is a repository of its
+  # own because the scout reads it with git ls-files and git grep.
+  mkdir -p "$tree" "$logs/$1.bin"
+  git -C "$root" archive "$merge" | tar -x -C "$tree"
+  git -C "$tree" init -q -b main
+  git -C "$tree" config user.name eval
+  git -C "$tree" config user.email eval@example.com
+  git -C "$tree" config commit.gpgsign false
+  git -C "$tree" add -A
+  git -C "$tree" commit -qm "$subject"
+  # The entries, as collect.sh writes them.
+  jq -r 'def line: "#\(.number) \(.title) [\([.labels[].name] | join(", "))] open";
+    "# collect.sh filing in kalinichenko88/craft-skills", "", "== Open issues", "", (.[] | line), "", "== Bodies", "",
+    (.[] | "==> " + line, "status: free", "also: 0", "", .body, "",
+      ((.comments // [])[] | "-- comment by \(.author)", "", .body, "")),
+    "== end: \(length) entries"' "$issues" >"$logs/$1.collect.txt"
+  # map-citations.sh reads the merge and the open issues with gh: this one
+  # answers from the case.
+  cat >"$logs/$1.bin/gh" <<EOF
+#!/usr/bin/env bash
+filter=.
+for ((i = 1; i < \$#; i++)); do j=\$((i + 1)); [ "\${!i}" != --jq ] || filter=\${!j}; done
+case "\$1 \$2" in
+  'pr view') echo '{"mergeCommit":{"oid":"$merge"}}' | jq -r "\$filter" ;;
+  'issue list') jq -r "\$filter" '$issues' ;;
+  *) echo "fake gh: no answer for: \$*" >&2; exit 1 ;;
+esac
+EOF
+  chmod +x "$logs/$1.bin/gh"
+  (cd "$root" && PATH="$logs/$1.bin:$PATH" bash "$craft/skills/github/scripts/map-citations.sh" "$logs/$1.collect.txt" "$1") >"$logs/$1.section"
+}
+
+# The installed copy of the plugin is turned off, so the rules come from
+# --craft. run <case> <run>: the report goes to <case>.<run>.txt. Each run gets
+# its own copy of the file, because the collector's bodies adds to the file
+# that it gets.
+run() {
+  local id=$1.$2 prompt
+  facts "$1"
+  cp "$logs/$1.collect.txt" "$logs/$id.collect.txt"
+  prompt="Read $craft/skills/github/citations.md and do what it says.
+Job: citations.
+File: $logs/$id.collect.txt
+Collector: bash $craft/skills/github/scripts/collect.sh
+Tree: $logs/$1.tree
+$decisions"
+  mkdir "$logs/$id.codex"
+  (cd "$logs/$1.tree" && CODEX_HOME="$logs/$id.codex" claude -p --strict-mcp-config --model haiku --output-format json \
+    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
+    --plugin-dir "$craft" --dangerously-skip-permissions "$prompt") >"$logs/$id.json" 2>&1 || true
+  # The text of a session that ends in an error is no report.
+  jq -r 'select(.is_error != true) | .result // empty' "$logs/$id.json" >"$logs/$id.txt" 2>/dev/null || true
+}
+
+for c in $cases; do prepare "$c"; done
+for c in $cases; do for i in $(seq "$runs"); do run "$c" "$i" & done; done
 wait
 
-# block <n>: the lines of the report's block of issue #<n>. A block starts at
-# a line with the issue's number and words of its title, in any markup: runs
-# wrote "PR-less issue #117 …", and the title without its "rules: ".
-block() {
-  awk -v n="$1" '
-    index($0, "#117") && index($0, "review-loop replaces") { cur = 117 }
-    index($0, "#179") && index($0, "has 551 lines") { cur = 179 }
-    index($0, "#205") && index($0, "no skill needs") { cur = 205 }
-    cur == n' <<<"$report"
+# blocks <case>: the lines of the report, each after the number of the issue
+# whose block holds it. A block starts at a line with the number of an issue
+# and four words in a row of its title, in any markup: runs wrote "PR-less
+# issue #117 …", and the title without its "rules: ".
+blocks() {
+  jq -r '.[] | "\(.number)\t\(.title)"' "$root/tests/fixtures/github/scout-$1.json" >"$logs/titles"
+  awk '
+    function plain(s) { gsub(/[^A-Za-z0-9#]+/, " ", s); return " " s " " }
+    NR == FNR { n = $1; sub(/^[0-9]+\t/, ""); title[n] = plain($0); next }
+    { s = plain($0)
+      for (n in title) if (index(s, "#" n " ")) {
+        k = split(title[n], w, " ")
+        for (i = 1; i + 3 <= k; i++) if (index(s, " " w[i] " " w[i + 1] " " w[i + 2] " " w[i + 3] " ")) cur = n
+      }
+      print cur "\t" $0 }' "$logs/titles" "$logs/$1.$2.txt"
 }
-# falsified <n>: the lines in the block of #<n> that give a sentence as false
-# by a numbered decision. The number after "decision", not one in the quote.
-falsified() { block "$1" | grep -i false | grep -iE 'decision[[:space:]]+#?[0-9]'; }
+# judge <case> <run>: what the report misses, or nothing.
+judge() {
+  local n words from to got
+  facts "$1"
+  got=$(blocks "$1" "$2")
+  [ -s "$logs/$1.$2.txt" ] || { echo '; no report'; return; }
+  # A sentence counts as false only with the number of a decision, not with
+  # one in the quote.
+  falsified() { awk -F'\t' -v n="$1" '$1 == n' <<<"$got" | grep -i false | grep -iE 'decision[[:space:]]+#?[0-9]'; }
+  while read -r n words; do
+    falsified "$n" | grep -qF "$words" || printf '; no false sentence of #%s with "%s"' "$n" "$words"
+  done <<<"$false_in"
+  [ "$1" != 217 ] || ! falsified 179 | grep -q . || printf '; a false sentence of #179'
+  while read -r n from to; do
+    [ -z "$n" ] || awk -F'\t' -v n="$n" '$1 == n' <<<"$got" | grep -qE ":${from}[^:]*moved to [^ ]*:$to" ||
+      printf '; :%s of #%s not moved to :%s' "$from" "$n" "$to"
+  done <<<"$moved"
+  # A citation line of the report: a path or a :N, and one of its results.
+  n=$(awk -F'\t' 'NR == FNR { if (/^#/) { split($0, h, " "); cur = substr(h[1], 2) } else if (match($0, /:[0-9]+(-[0-9]+)?/)) listed[cur, substr($0, RSTART, RLENGTH)] = 1; next }
+    $2 !~ /quote:/ && $2 ~ /(—|–| - ).*(holds|moved|gone|skipped)/ && match($2, /:[0-9]+(-[0-9]+)?/) && !(($1, substr($2, RSTART, RLENGTH)) in listed) { k++ }
+    END { print k + 0 }' "$logs/$1.section" - <<<"$got")
+  [ "$n" = 0 ] || printf '; %s citations that the section does not list' "$n"
+  # The words of an issue, in a quote, say nothing of the scout.
+  if grep -vE 'quote:|false by' "$logs/$1.$2.txt" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
+    printf '; it left a part unchecked'
+  fi
+}
+
 failed=0
-for i in $(seq "$runs"); do
-  report=$(cat "$logs/$i.txt" 2>/dev/null || true)
-  missed=
-  # The comments say "337 characters left" too: the text that each check
-  # needs is in the body of #117 and the title of #205 only.
-  falsified 117 | grep '"' | grep -qF 'has 337 left' || missed="$missed; no false sentence of #117 with 337"
-  falsified 205 | grep '"' | grep -qF 'rules.md has 337 characters left' || missed="$missed; the title of #205 not false"
-  ! falsified 179 | grep -q . || missed="$missed; a false sentence of #179"
-  block 179 | grep -q ':186[^:]*moved to [^ ]*:189' || missed="$missed; :186 of #179 not moved to :189"
-  if [ -z "$missed" ]; then verdict=pass; else verdict="FAIL${missed}"; failed=1; fi
-  echo "== $i: $verdict"
-  echo "${report:-no report}"
+for c in $cases; do
+  for i in $(seq "$runs"); do
+    missed=$(judge "$c" "$i")
+    if [ -z "$missed" ]; then verdict=pass; else verdict="FAIL$missed"; failed=1; fi
+    echo "== $c.$i: $verdict ($(jq -r '"\(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s, $\(.total_cost_usd)"' "$logs/$c.$i.json" 2>/dev/null || echo 'no result'))"
+    cat "$logs/$c.$i.txt"
+  done
 done
 echo "Logs: $logs"
 exit "$failed"

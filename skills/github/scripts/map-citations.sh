@@ -11,17 +11,25 @@
 #   map-citations.sh <file> <pr>
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
-# :N after a path of its paragraph or list item. A path:N whose path is no file
-# of the repository, as one of another repository, gives the short :N after
-# it no path.
+# :N after a path of its paragraph, list item or table row.
 # A path is a file of the merge's parent, as written or by its last parts, as
 # read.ts for src/parser/read.ts. Each citation of a file that the merge
 # changed gets one line: holds, moved to its new lines, changed, when a hunk
 # changes a cited line or adds a line inside a cited range, or past the end,
-# when the file has no such line at the merge's parent. The section
-# gives no line to the other citations: of a file that the merge did not
-# change, in a code block, or on a line that names a commit, or
-# in a list item under a line that names one, as "At 3f2a1c9:".
+# when the file has no such line at the merge's parent. A citation that can be
+# of such a file gets a line too: no path, a short :N with no path before it,
+# or several files, a path that the merge's parent has more than once. A
+# reader finds the file of these two, so with one of them the section starts
+# with the files that the merge changed.
+# The section gives no line to the other citations:
+# - of a file that the merge did not change, or of another repository, with
+#   each short :N after it;
+# - in a code block;
+# - of an older commit: on a line that names one, in a list item or a table row
+#   under such a line, as "At 3f2a1c9:", or anywhere under a first paragraph
+#   that says "at 3f2a1c9" or "describes 3f2a1c9". Such a paragraph holds for
+#   the body, or for its own "## Also:" section. A commit in other words, as
+#   the version of a plugin, dates no line under it.
 #
 # Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
 
@@ -76,7 +84,7 @@ section=$(PR=$pr LC_ALL=C awk '
   # The hunks of each old path: the first old line, the old count, the new count.
   FILENAME == ARGV[1] {
     if (/^diff --git /) { head = 1; path = ""; next }
-    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") changed[path] = 1; next }
+    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") { changed[path] = 1; names = names "  " path "\n" }; next }
     if (/^@@ / && path != "") {
       head = 0
       split($2, o, ","); split($3, w, ",")
@@ -98,7 +106,7 @@ section=$(PR=$pr LC_ALL=C awk '
   FILENAME == ARGV[3] {
     is[$0] = 1
     s = $0
-    while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0 }
+    while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0; if ($0 in changed) tailchanged[s] = 1 }
     next
   }
   # A file of the parent, "?" for a tail that several files share, or "".
@@ -112,6 +120,14 @@ section=$(PR=$pr LC_ALL=C awk '
     n = split(s, w, /[^0-9A-Za-z]+/)
     for (i = 1; i <= n; i++)
       if (length(w[i]) >= 7 && length(w[i]) <= 40 && w[i] !~ /[^0-9a-f]/ && w[i] ~ /[0-9]/ && w[i] ~ /[a-f]/) return 1
+    return 0
+  }
+  # The line says which commit its lines are at.
+  function dates(s) {
+    while (match(s, /(^|[^A-Za-z])([Aa]t|describes?) `?[0-9A-Za-z]+/)) {
+      if (commit(substr(s, RSTART, RLENGTH))) return 1
+      s = substr(s, RSTART + RLENGTH)
+    }
     return 0
   }
   function touched(p, s, e,   k, a, b) {
@@ -132,17 +148,25 @@ section=$(PR=$pr LC_ALL=C awk '
     }
     return off
   }
-  function cite(path, lines, r,   i, s, e, ns, ne, res, line) {
+  # from is the path of the citation, its own or the last one before it: ""
+  # with none, "-" after a path of another repository.
+  function cite(path, lines, from,   r, i, s, e, ns, ne, res, line) {
+    if (from == "-") return
+    sub(/^\.\//, "", from)
+    r = resolve(from)
+    if (r == "?" ? !(from in tailchanged) : r != "" && !(r in changed)) return
     s = e = lines
     if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
     s += 0; e += 0
-    if (e > last_line[r]) res = "past the end"
+    if (r == "") { res = "no path"; unsure = 1 }
+    else if (r == "?") { res = "several files"; r = from; unsure = 1 }
+    else if (e > last_line[r]) res = "past the end"
     else if (touched(r, s, e)) res = "changed"
     else {
       ns = s + shift(r, s); ne = e + shift(r, e)
       res = ns == s ? "holds" : "moved to " path ":" ns (e != s ? "-" ne : "")
     }
-    line = "  " path ":" lines (path == "" ? " (" r ")" : "") " — " res
+    line = "  " path ":" lines (path == "" && r != "" ? " (" r ")" : "") " — " res
     if ((num, line) in seen) return
     seen[num, line] = 1
     if (!shown) { out = out hdr "\n"; shown = 1 }
@@ -163,29 +187,35 @@ section=$(PR=$pr LC_ALL=C awk '
       }
       if (path != "") {
         r = resolve(path)
-        if (r == "") { if (lines != "") last = "?"; continue }
-        last = r
-      } else if (lines == "") continue
-      else r = last
-      if (lines != "" && !sha && r in changed) cite(path, lines, r)
+        if (r == "") { if (lines != "") last = "-"; continue }
+        last = path
+      }
+      if (lines != "" && !sha) cite(path, lines, last)
     }
   }
   # The bodies of the open issues.
-  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; next }
+  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; dated = 0; opening = 1; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
-  # A paragraph and a list item start with no path. A list item takes the
-  # commit of the line that opens its list.
-  /^[ \t]*$/ { last = ""; next }
+  # A paragraph, a list item and a table row start with no path. An item and a
+  # row take the commit of the line that opens their list or table. opening is
+  # 1 before the first paragraph of a body or of an "## Also:" section, and 2
+  # in it.
+  /^[ \t]*$/ { last = ""; if (opening == 2) opening = 0; next }
   {
-    item = /^ *([-*+]|[0-9]+[.)]) /
+    if (/^## Also:/) { opening = 1; dated = 0 }
+    else if (/^#+ /) { if (opening == 2) opening = 0 }
+    else if (opening) { opening = 2; if (dates($0)) dated = 1 }
+    item = /^ *(([-*+]|[0-9]+[.)]) |\|)/
     if (item) last = ""
-    sha = commit($0) || (item && leadsha)
+    sha = dated || commit($0) || (item && leadsha)
     scan($0)
     if (!item && !/^  /) leadsha = sha
   }
   END {
-    printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
+    printf "== Lines after the merge of PR #%s\n\n", ENVIRON["PR"]
+    if (unsure) printf "The files that the merge changed:\n%s\n", names
+    printf "%s", (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count
   }' "$tmp/diff" "$tmp/whole" "$tmp/files" "$tmp/issues")
 printf '\n%s\n' "$section" >>"$file"
