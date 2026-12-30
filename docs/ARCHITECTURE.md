@@ -17,8 +17,8 @@ run the checks. The model does the rest.
 The three hosts read the same skills and `rules.md`. Claude Code and Codex
 each have their own `plugin.json`, and ZCode reads the one of Claude Code.
 `hooks/rules.sh` injects `rules.md` at the
-start of each session and each subagent, in two parts split at its marker
-line (ADR 0004). An `Explore` subagent of Claude Code gets none (PDR 0012).
+start of each session and each subagent, in one hook output (ADR 0004). An
+`Explore` subagent of Claude Code gets none (PDR 0012).
 ZCode has no hook at the start of a subagent: there `hooks/subagent-rules.sh`
 puts a line first in the prompt of each subagent but `Explore` that sends it
 to read `rules.md` (ADR 0012). In Claude Code,
@@ -319,12 +319,9 @@ hold 10. A new number needs an ADR.
   Windows, NixOS with no `/bin/bash`: every script starts with
   `#!/usr/bin/env bash`, and every file is LF (`.gitattributes`).
   `tests/rules_test.sh` checks both.
-- **Size.** Each of the two parts of `rules.md` stays under 10,000
-  characters, Claude Code's cap on one hook context; `tests/rules_test.sh`
-  checks it. A host runs the two hooks of an event in parallel and gives
-  no order, so no text points across the marker line with "above" or
-  "below" (ADR 0004): review only. Each `skills/*/SKILL.md` stays at most
-  20,000 characters, what Claude Code keeps of a skill after a compaction;
+- **Size.** `rules.md` stays at most 10,000 characters, Claude Code's cap
+  on one hook context (ADR 0004); `tests/rules_test.sh` checks it. Each
+  `skills/*/SKILL.md` stays at most 20,000 characters, what Claude Code keeps of a skill after a compaction;
   `tests/rules_test.sh` checks it, with a debt list of the files over the
   cap, each at its size there (ADR 0006). ADR 0009 holds the rule that
   admits a sentence for a case into the text of a skill, the rule for a cut, and the size
@@ -357,7 +354,7 @@ status of an ADR that is not accepted.
 - [0001 Each script prints its usage from its header](adr/0001-usage-from-the-header.md)
 - [0002 The plugin is named craft](adr/0002-plugin-name-craft.md)
 - [0003 The flows are specified as host-neutral scenarios in scenarios/](adr/0003-host-neutral-scenarios.md)
-- [0004 rules.md reaches the session in two hook outputs](adr/0004-rules-in-two-hook-outputs.md)
+- [0004 rules.md reaches the session in one hook output](adr/0004-rules-in-two-hook-outputs.md)
 - [0005 A pinned tool prints the import graph for the architecture checks](adr/0005-import-graph-from-a-pinned-tool.md) — rejected
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
 - [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)

@@ -15,6 +15,7 @@
 - 2026-11-24 #485: Decision. Added the sentence on the recorded size of each file, from ADR 0009, and the old choice under *Options considered*.
 - 2026-11-24 #485: Consequences, Bad. Was: "each such file has a recorded size".
 - 2026-11-24 #485: Confirmation. Was: "`tests/rules_test.sh`, beside the cap on the two parts of `rules.md`".
+- 2026-12-30 #664: Confirmation. Was: "beside the cap on the two parts of `rules.md`".
 
 ## Context
 
@@ -89,5 +90,5 @@ None: no `Check:` line sees a `.md` file.
 
 ## Confirmation
 
-`tests/rules_test.sh`, beside the cap on the two parts of `rules.md`, and
+`tests/rules_test.sh`, beside the cap on `rules.md`, and
 `tests/text_size_test.sh` for the record of sizes. `/sessions` counts the compactions after each load of a skill.

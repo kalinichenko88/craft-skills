@@ -4,12 +4,16 @@
 - Level: feature
 - Date: 2026-11-15
 
+## Updates
+
+- 2026-12-30 #664: Decision. Was: "Each other subagent gets both parts". `rules.md` goes in one hook output (ADR 0004).
+
 ## Decision
 
 We will give an `Explore` subagent of Claude Code no part of `rules.md`. It
 has no tool that edits a file, and it reports to the session that sent it.
 `hooks/rules.sh` prints nothing on SubagentStart when the input of the hook
-names that agent type. Each other subagent gets both parts, as each session
+names that agent type. Each other subagent gets all of it, as each session
 does: a `general-purpose` one, a `Plan` one, a custom one, and each subagent
 of Codex. No short text takes the place of the rules.
 

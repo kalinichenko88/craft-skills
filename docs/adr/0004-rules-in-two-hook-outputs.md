@@ -1,4 +1,4 @@
-# 0004 rules.md reaches the session in two hook outputs
+# 0004 rules.md reaches the session in one hook output
 
 - Status: accepted
 - Date: 2026-11-06
@@ -9,80 +9,66 @@
 - 2026-11-11 #343: Consequences, Good. Was: "Each part is far under the Codex limit of about 2,500 tokens: about 1,300 and 1,100".
 - 2026-11-15 #414: Consequences, Bad. Was: "Each session and each subagent pays for each rule added".
 - 2026-11-21 #258: Consequences, Bad. Was: "`hooks/hooks.json` changes, so the release is major and Codex users trust the hooks again".
+- 2026-12-30 #664: Title. Was: "rules.md reaches the session in two hook outputs".
+- 2026-12-30 #664: Decision. Was: "We will keep `rules.md` one file and give it in two parts." The person chose one output. The whole text of the old decision is at `a861cfa`.
+- 2026-12-30 #664: Context, Options considered, Consequences, Invariants, Confirmation. Rewritten for the new decision. The old choice is an option now, with the reason that it was dropped.
 
 ## Context
 
-`rules.md` is the base prompt. `hooks/rules.sh` gave it as one
+`rules.md` is the base prompt. `hooks/rules.sh` gives it as an
 `additionalContext` on SessionStart and SubagentStart. Claude Code caps one
 such string at 10,000 characters. Over the cap, it saves the text to a file,
 shows a preview of 2,000 characters, and does not ask the model to read the
-file. `rules.md` had 9,941 characters, as `tests/rules_test.sh` counts them:
-59 were left. #205 waited in Later until a rule with a measured failing run
-needed more room. #253 has one: with `rules.md` as on `main`, 0 of 7 runs
-corrected the issue that a decision made false, and with one more sentence 5
-of 5 did. That sentence puts `rules.md` at 10,000 of 10,000 characters.
+file. The cap is per string: with two hooks on one event, each has its own.
+Codex limits each hook-output message to about 2,500 tokens by default.
 
-The cap is per string, not per event. The Claude Code hooks reference says
-that it "measures each string on its own, even when several hooks run for the
-same event", and that "Claude receives all of the values". Codex limits each
-hook-output message to about 2,500 tokens by default, and checks each handler
-on its own. `rules.md` was 2,362 tokens (`o200k_base`), so it was near the
-Codex limit too.
+On 2026-11-06 `rules.md` had 9,941 characters, and #253 needed one more
+sentence. So the hook gave the file in two outputs. ADR 0011 then took each
+story and each procedure out of the file. On 2026-12-30 it has about 5,000
+characters, half of the cap, and the reason for two outputs is gone.
 
 ## Options considered
 
-- One file, two hook outputs: a marker line splits `rules.md`, and
-  `hooks/hooks.json` runs `rules.sh` once for each part. The room grows to
-  about 10,000 characters, and each mention of `rules.md` stays true.
-- Two files: the same room, but 88 mentions of `rules.md` in 26 files need
-  a check, and the sentence checks of `tests/rules_test.sh` name two files.
-- Move the general habits, about 6,200 characters, into skills: a habit that
-  must hold in each turn then fires only when a description matches, and
-  each habit needs an eval of its own.
+- One file, one hook output: `rules.md` stays under the cap as a whole.
+- One file, two hook outputs, split at a marker line: the choice of
+  2026-11-06. Dropped on 2026-12-30 (#664): the text needs one. The split
+  cost a second entry for each event in `hooks/hooks.json`, a marker line, a
+  second heading and their checks. A host gives no order for two hooks of
+  one event: in two runs of Claude Code 2.1.319, part 2 came first. So no
+  text could point across the marker with "above" or "below".
+- Two files: 88 mentions of `rules.md` in 26 files needed a check on
+  2026-11-06.
+- Move the general habits into skills: a habit that must hold in each turn
+  then fires only when a description matches.
 - Shorten in place, as PR #163 did: it frees a few hundred characters, and
   the cap comes back after one or two rules.
 
 ## Decision
 
-We will keep `rules.md` one file and give it in two parts. The line
-`<!-- rules.sh splits the rules here: each part stays under 10,000 characters -->`
-stands between two sections. `rules.sh <event> 1` gives the text before it,
-and `rules.sh <event> 2` the text after it. `hooks/hooks.json` runs both for
-SessionStart and for SubagentStart. The marker stands before *Code review*:
-part 1 holds the general habits from the gate to the docs, and part 2 the
-calls of the plugin's skills, the Boy Scout Rule and the trailer rule. Each
-part starts with a heading of its own, as
-"# Global instructions, part 2 of 2", so that a part that comes after the
-context of another plugin is not read as a part of it.
-
-A host runs the hooks of one event in parallel and gives no order: in two
-runs of Claude Code 2.1.319, part 2 came first. So no text points across the
-marker with "above" or "below".
+We will give `rules.md` in one hook output: `hooks/hooks.json` runs
+`rules.sh <event>` once for SessionStart and once for SubagentStart, and the
+output holds the whole file. `rules.md` stays at most 10,000 characters. When
+it comes near the cap, ADR 0011 says first what leaves the file. A second
+output comes back only when the rules that must stay do not fit.
 
 ## Consequences
 
-Good: each part is under the cap of 10,000 characters that
-`tests/rules_test.sh` checks, so a new rule has room in either part. No rule
-leaves the always-on prompt. Each part is under the Codex limit of about
-2,500 tokens.
+Good: one entry for each event, and the model reads the rules in the order of
+the file.
 
-Bad: `hooks/hooks.json` changes, and Codex users trust the hooks again. Each session and each subagent, but an `Explore`
-subagent of Claude Code (PDR 0012), pays for each rule
-added, and no cap stops the total before 20,000 characters. A third part
-needs another change of `hooks/hooks.json`. An editor puts a new rule in the
-part that has room, not only where it reads best. The test counts characters,
-not tokens: at 4.2 characters a token, a full part of 10,000 characters is
-about 2,380 tokens, near the Codex limit.
+Bad: `hooks/hooks.json` changes, and Codex users trust the hooks again, as
+after each update. The room is 10,000 characters for the whole file, not for
+each half. Each session and each subagent, but an `Explore` subagent of
+Claude Code (PDR 0012), pays for each rule. The test counts characters, not
+tokens: at 4.2 characters a token, 10,000 characters are about 2,380 tokens,
+near the Codex limit.
 
 ## Invariants
 
-None. The *Size* concern of `docs/ARCHITECTURE.md` changes from the file to
-each part.
+None. The *Size* concern of `docs/ARCHITECTURE.md` names the file.
 
 ## Confirmation
 
-`tests/rules_test.sh`: for each event, each part stays under 10,000
-characters, the two parts and the marker line rebuild `rules.md` byte for
-byte, each part starts with its own heading, and `hooks/hooks.json` runs
-`rules.sh` under each event with that event and parts 1 and 2. With no part,
-`rules.sh` stops with an error, not with the whole file.
+`tests/rules_test.sh`: for each event, the output stays at most 10,000
+characters and equals `rules.md` but for its last newline, and
+`hooks/hooks.json` runs `rules.sh` once with that event.

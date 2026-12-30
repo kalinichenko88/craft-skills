@@ -105,10 +105,9 @@ rules.md|`craft:react-conventions` too. A subagent invokes them itself. No patte
 # sentence must tell every read-only subagent, a review one included, to file
 # nothing.
 #
-# rules.md reaches the model in two parts, in either order (ADR 0004). The
-# read-only subagent of GitHub once pointed "above" to the Haiku subagents
-# of part 1, and without that word it read as every Haiku subagent. It
-# names the Explore subagent instead.
+# The read-only subagent of GitHub once pointed "above" to the Haiku
+# subagents of other sections, and without that word it read as every Haiku
+# subagent. It names the Explore subagent instead.
 rules.md|A read-only subagent, as a review or an `Explore` subagent, files nothing, whatever the rules below say.
 
 # "In the person's language" named no source: of 81 recorded sessions that began

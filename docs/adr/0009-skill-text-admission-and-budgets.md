@@ -22,6 +22,7 @@
 - 2026-11-25 #466: Decision. Was: the steps, with the 10 runs of step 1, for each text: "We will admit a sentence for a case into the text of a skill, a side file or `rules.md` by these steps."
 - 2026-12-29 #680: Title. Was: "A case gets a sentence in skill text only after a failing run, and each text has a size budget".
 - 2026-12-29 #680: Decision. Added the rule for a cut, with its reason in *Context*, its declined options in *Options considered*, its cost in *Consequences* and its line in *Confirmation*.
+- 2026-12-30 #664: Decision. Was: "The host's cap of 10,000 characters on each of the two parts of `rules.md` holds beside them". `rules.md` goes in one output (ADR 0004).
 
 ## Context
 
@@ -159,7 +160,7 @@ We will keep these budgets, in characters as `jq -Rs length` counts them:
 
 Of these numbers, only the cap of 20,000 fails a check. The others are
 targets: a text past its target fails nothing. The host's cap of 10,000
-characters on each of the two parts of `rules.md` holds beside them, with
+characters on the hook output that holds `rules.md` stays beside them, with
 its check (ADR 0004): this ADR changes no decision of ADR 0004.
 
 We will record the size of each `SKILL.md`, each side file and `rules.md`

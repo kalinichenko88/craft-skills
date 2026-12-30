@@ -7,10 +7,11 @@
 
 - 2026-12-16 #610: Title. Was: "In ZCode, a hook puts a line into the prompt of each subagent that sends it to rules.md".
 - 2026-12-16 #610: Context. Was: "`hooks/hooks.json` gives both parts of `rules.md` to each subagent on `SubagentStart` (ADR 0004)".
+- 2026-12-30 #664: Context. Was: "`hooks/hooks.json` gives both parts of `rules.md` to each subagent on `SubagentStart`".
 
 ## Context
 
-`hooks/hooks.json` gives both parts of `rules.md` to each subagent on
+`hooks/hooks.json` gives `rules.md` to each subagent on
 `SubagentStart`, but an `Explore` subagent of Claude Code (ADR 0004, PDR
 0012). ZCode 4.0.0 has no such event. The plugin load
 gives the warning `plugin_hook_unsupported_event`, and a subagent starts
