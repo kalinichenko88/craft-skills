@@ -64,7 +64,7 @@ The files that the merge changed:
   made-up/move.sh:20 — changed
   :30 (made-up/move.sh) — holds
   :45 (made-up/move.sh) — moved to :46
-  :40 (made-up/move.sh) — holds
+  :40 — no path
   once.sh:3 — moved to once.sh:4
   move.sh:12 — several files
   made-up/gone.sh:5 — changed
@@ -95,10 +95,10 @@ The files that the merge changed:
   :399-402 (made-up/move.sh) — past the end
   made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:12 — moved to made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:13
   :14 (made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx) — moved to :15
-  :13-14 (made-up/move.sh) — moved to :15-16
-  :46 (made-up/move.sh) — moved to :47
-  :47 (made-up/move.sh) — moved to :48
-  :48 (made-up/move.sh) — moved to :49
+  :13-14 — no path
+  :46 — no path
+  :47 — no path
+  :48 — no path
   made-up/move.sh:45-49 — moved to made-up/move.sh:46-50
   :61 (made-up/move.sh) — moved to :62
   made-up/renamed.sh:5 — changed

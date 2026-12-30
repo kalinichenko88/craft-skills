@@ -12,9 +12,10 @@
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
 # :N after a path of its paragraph, list item or table row. In a list, as
-# path:12,20-22, each part is one. After a path, the words "lines 12 and
-# 20-22" are read as :12 and :20-22; with no path before them, as in
-# "Check: lines 400", they are no citation.
+# path:12,20-22, each part is one. The words "lines 12 and 20-22" are :12 and
+# :20-22 when the last path before them is of a file that the merge changed.
+# They get no path all the same: in prose, they can be of another file, as in
+# "line 12 of b.ts", or a count.
 # A path is a file of the merge's parent or one that the merge added, as
 # written or by its last parts, as read.ts for src/parser/read.ts. Each
 # citation of a file that the merge changed gets one line: holds, moved to its
@@ -94,8 +95,8 @@ section=$(PR=$pr LC_ALL=C awk '
     if (/^diff --git /) { head = 1; path = ""; next }
     if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") mark(path); next }
     if (head && /^\+\+\+ / && path == "") { mark(substr($0, 7)); next }
+    if (/^@@ /) head = 0
     if (/^@@ / && path != "") {
-      head = 0
       split($2, o, ","); split($3, w, ",")
       k = ++hunks[path]
       ha[path, k] = substr(o[1], 2) + 0
@@ -159,12 +160,14 @@ section=$(PR=$pr LC_ALL=C awk '
     return off
   }
   # from is the path of the citation, its own or the last one before it: ""
-  # with none, "-" after a path of another repository.
-  function cite(path, lines, from,   r, i, s, e, ns, ne, res, line) {
+  # with none, "-" after a path of another repository. words is 1 for a line
+  # given in words.
+  function cite(path, lines, from, words,   r, i, s, e, ns, ne, res, line) {
     if (from == "-") return
     sub(/^\.\//, "", from)
     r = resolve(from)
     if (r == "?" ? !(from in tailchanged) : r != "" && !(r in changed)) return
+    if (words) { if (r == "") return; r = "" }
     s = e = lines
     if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
     s += 0; e += 0
@@ -184,10 +187,10 @@ section=$(PR=$pr LC_ALL=C awk '
     out = out line "\n"
     count++
   }
-  function scan(s,   tok, path, lines, r, list, part) {
+  function scan(s,   tok, path, lines, r, words, list, part) {
     gsub(/\342\200\223/, "-", s) # an en dash
     # "lines 9-11 and 20" is read as lines:9-11 and 20.
-    while (match(s, /(^|[^A-Za-z-])[Ll]ines? [0-9]/))
+    while (match(s, /(^|[^A-Za-z0-9_.\/:-])[Ll]ines? [0-9]/))
       s = substr(s, 1, RSTART + RLENGTH - 3) ":" substr(s, RSTART + RLENGTH - 1)
     # After a slash, a path can hold the marks of a route: app/(shop)/[id]/@tab
     # and routes/+page.svelte.
@@ -202,24 +205,21 @@ section=$(PR=$pr LC_ALL=C awk '
         path = tok
         sub(/[.:-]+$/, "", path)
       }
-      list = "^,[0-9]+(-[0-9]+)?"
-      if (lines != "" && path ~ /^[Ll]ines?$/) {
-        if (last == "") continue
-        path = ""
-        list = "^(,|, | and |, and )[0-9]+(-[0-9]+)?"
-      }
+      words = lines != "" && path ~ /^[Ll]ines?$/
+      if (words) path = ""
+      list = words ? "^(,|, | and |, and )[0-9]+(-[0-9]+)?" : "^,[0-9]+(-[0-9]+)?"
       if (path != "") {
         r = resolve(path)
         if (r == "") { if (lines != "") last = "-"; continue }
         last = path
       }
       if (lines == "") continue
-      if (!sha) cite(path, lines, last)
+      if (!sha) cite(path, lines, last, words)
       while (match(s, list)) {
         part = substr(s, 1, RLENGTH)
         s = substr(s, RLENGTH + 1)
         sub(/^[^0-9]+/, "", part)
-        if (!sha) cite("", part, last)
+        if (!sha) cite("", part, last, words)
       }
     }
   }

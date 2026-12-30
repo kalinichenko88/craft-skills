@@ -197,6 +197,9 @@ judge() {
       lines = substr(s, RSTART, RLENGTH); path = substr(s, 1, RSTART - 1); sub(/.*[^A-Za-z0-9_.\/-]/, "", path)
       return 1
     }
+    function same(a, b) { # one path, or one is the end of the other
+      return a == "" || b == "" || a == b || substr(a, length(a) - length(b)) == "/" b || substr(b, length(b) - length(a)) == "/" a
+    }
     NR == FNR {
       if (/^#/) { split($0, h, " "); cur = substr(h[1], 2) }
       else if (/ — / && cited($0)) {
@@ -207,13 +210,13 @@ judge() {
     }
     $2 !~ /quote:|false by/ && $2 ~ /(—|–| - ).*(holds|moved|gone|skipped)/ && cited($2) {
       k = $1 SUBSEP lines
-      if (!(k in listed) || (path != "" && listed[k] != "" && path != listed[k])) { extra++; next }
+      if (!(k in listed) || !same(path, listed[k])) { extra++; next }
       if (!(k in want)) next
       if (want[k] == "holds") { if ($2 ~ /holds/) delete want[k]; next }
       to = $2
       if (!sub(/.*moved to /, "", to) || !cited(to)) next
       p = path; l = lines; cited(want[k])
-      if (l == lines && (p == "" || p == path)) delete want[k]
+      if (l == lines && same(p, path)) delete want[k]
     }
     END {
       for (k in want) { split(k, h, SUBSEP); printf "; %s of #%s: no \"%s\"", h[2], h[1], want[k] }

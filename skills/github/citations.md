@@ -49,7 +49,7 @@ not even as `skipped`. One of them that the rule above skips stays `skipped`.
 Give each other `holds` and `moved to` as the section has it, with no check.
 Check by the steps below each one that it gives as `changed` or
 `past the end`. For `no path` and `several files`, the section lists the files
-that the merge changed: check the citation when it is in one of those, and
+that the merge changed: check the citation when it means one of those, and
 else leave it out.
 
 1. Find the file in `Tree:`: the path as given, or, for a path without its

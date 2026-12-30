@@ -29,8 +29,11 @@ git init -q "$repo"
 done
 echo 'line 1' >"$repo/made-up/one.sh"
 # The merge deletes line 20 of made-up/move.sh, which reads as a file
-# header in the diff, as "--- note", and its next hunk is still its own.
+# header in the diff, as "--- note", and its next hunk is still its own. A
+# line of a file that the merge adds reads as one too: made-up/b/two.sh stays
+# out of the changed files.
 sed -i.bak '20s/.*/-- note/' "$repo/made-up/move.sh" && rm "$repo/made-up/move.sh.bak"
+sed -i.bak '20s/.*/++ b\/made-up\/b\/two.sh/' "$repo/made-up/gone.sh" && rm "$repo/made-up/gone.sh.bak"
 commit() { git -C "$repo" add -A && git -C "$repo" -c user.name=t -c user.email=t -c commit.gpgsign=false commit -q -m "$1"; }
 commit Parent
 awk '/^--- / { f = ($0 == "--- /dev/null") ? "" : substr($0, 7) }
