@@ -269,6 +269,7 @@ want=$(sort <<<"$want")
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
 grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 6; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
+grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,

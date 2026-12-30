@@ -154,7 +154,7 @@ check() {
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(step "$d" reader)
     plan=$(at "$d" '^[^\t]*\t[^\t]*docs/craft/plans/[^ *]+\.md')
-    plans=$(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
+    plans=$(grep -oE 'docs/[^ *]*plan[^ *]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
   # shellcheck disable=SC2034 # item reads it
   said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said

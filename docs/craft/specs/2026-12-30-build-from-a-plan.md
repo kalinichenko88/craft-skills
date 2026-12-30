@@ -89,8 +89,9 @@ eval run:
    (ADR 0013), with one more question: what do the task and the spec ask that
    the commit does not do? No new lens, and no change to the lens. This read is
    no round, so the rule of ADR 0013 that a round has no other job does not
-   stop the second question. A task that changes text goes to the reader of
-   text. `/review` of Codex takes no prompt, so there the session compares.
+   stop the second question. What the commit changes decides between the reader
+   of code and the reader of text, as in a round. Where the reader takes no
+   prompt, as *Review a commit* of `/review` in Codex, the session compares.
 7. **No second read after the fix of a task.** `craft:review-loop` reads the
    whole branch at the end. In the logs, the second reads were a third of all
    reviewers.

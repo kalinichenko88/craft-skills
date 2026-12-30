@@ -72,11 +72,10 @@ command with its result, and what you are not sure of.
    and compare `git status --short -uall` with the files of the task.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
-   reads that commit before the next task starts. Send the one that
-   `craft:review-loop` sends to a commit, by its *The rounds* and, for a task
-   that changes text, its `documents.md`, at the level of the task. Add this to
-   its prompt. A reader with no prompt, as `/review` of Codex, leaves this to
-   you:
+   reads that commit before the next task starts: the reader, or the readers,
+   that a round of `craft:review-loop` sends to a commit, at the level of the
+   task. The first one gets this in its prompt too. When it takes no prompt, do
+   this part yourself:
 
    ```
    Then read task <n> of <path of the plan>, and the spec that the plan
