@@ -123,10 +123,10 @@ Codex, which a script runs.
 
 | Reader | Lens | When it reads | `model` | `effort` |
 | --- | --- | --- | --- | --- |
-| The code review | `code-lens.md` | each round and the last pass, on the ranges that `documents.md` gives it when the text of a skill comes with code | `opus` | the level |
+| The code review | `code-lens.md` | each round and the last pass, except the ranges that `documents.md` gives to the review of the text alone | `opus` | the level |
 | The review of the text | `docs-lens.md` | the ranges that `documents.md` gives it | | |
 | The review of the architecture | `architecture-lens.md` | beside round 1, when *A review of the architecture* says so | `opus` | the level, or `high` when the level is lower or there is none |
-| The review of the tests | `tests-lens.md` | at the end of the rounds, at `high` and `xhigh`, and for a change to tests only | `sonnet` | |
+| The review of the tests | `tests-lens.md` | at the end of the rounds, for a change of level `high` or `xhigh`, or to tests only | `sonnet` | |
 | Codex, in Claude Code | in `codex.md` | at the end of the rounds, at each level | | |
 | The security review | `security-lens.md` | at the end of the rounds, at each level | `opus` | `high` |
 
@@ -153,10 +153,9 @@ review:
 - when step 4 stops the rounds, after the nits of round 3 are committed, and
   without the review of the tests.
 
-A later count of rounds, also one that the person asks for, starts none of
-them again. It still starts one that has not started yet, as the review of the
-tests after a step 4 stop. A change to documents only gets none of the three,
-unless the person asks for it: `documents.md` says when Codex reads it.
+A later count of rounds starts none of them again. A change to documents only
+gets none of the three, unless the person asks for it: `documents.md` says
+when Codex reads it.
 
 **The check of a report.** Write the report of the code review and of the
 security review, word for word, to a file in the session's scratchpad
