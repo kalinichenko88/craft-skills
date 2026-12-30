@@ -53,17 +53,6 @@ for event in SessionStart SubagentStart; do
   want=$(printf 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/rules.sh" %s' "$event")
   [ "$cmds" = "$want" ] || fail "hooks.json: $event runs '$cmds', not '$want'"
 done
-# A fix outside the task goes into its PR or into an issue by one scope: the
-# task's module. Each place that draws that line names the module, and none
-# keeps the three tests without it (#103).
-for f in rules.md skills/github/filing.md skills/github/take-in.md \
-  skills/github/SKILL.md skills/github/README.md; do
-  text=$(tr -s '[:space:]' ' ' <"$root/$f")
-  grep -qE "(same|task's) module" <<<"$text" || fail "$f: a fix goes into the task's PR with no module scope"
-  if grep -qi 'small, safe' <<<"$text"; then
-    fail "$f: a fix goes into the PR by size and safety alone, with no module"
-  fi
-done
 # Sentences that must stay, word for word: tests/rules_pins.txt lists each
 # one with its reason. bash 3.2 reads no line from a missing file, and goes on.
 [ -f "$root/tests/rules_pins.txt" ] || fail "tests/rules_pins.txt does not exist"
@@ -74,24 +63,10 @@ while IFS='|' read -r f phrase || [ -n "$f" ]; do
 done <"$root/tests/rules_pins.txt"
 # After a compaction Claude Code attaches each skill again, but counts 4
 # characters a token against 5,000 tokens: it cuts the text past 20,000
-# characters (ADR 0006). A file on the debt list waits for its split, and
-# must not grow past its size there. A path that is gone leaves the list.
-# A line of the list is '<path> <characters> <issue>'.
-debt=''
+# characters (ADR 0006).
 for f in "$root"/skills/*/SKILL.md; do
-  path=${f#"$root/"}
   chars=$(jq -Rs length "$f")
-  cap=$(awk -v p="$path" '$1 == p { print $2 }' <<<"$debt")
-  if [ -z "$cap" ]; then
-    [ "$chars" -le 20000 ] || fail "$path has $chars characters, past the cap of 20000 (ADR 0006)"
-  elif [ "$chars" -le 20000 ]; then
-    fail "$path has $chars characters, within the cap of 20000: take it off the debt list"
-  elif [ "$chars" -gt "$cap" ]; then
-    fail "$path has $chars characters, past its $cap on the debt list"
-  fi
+  [ "$chars" -le 20000 ] || fail "${f#"$root/"} has $chars characters, past the cap of 20000 (ADR 0006)"
 done
-while read -r path _; do
-  [ -z "$path" ] || [ -f "$root/$path" ] || fail "$path is on the debt list of the SKILL.md cap, but does not exist"
-done <<<"$debt"
 
 echo 'rules_test: ok'

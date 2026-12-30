@@ -20,17 +20,11 @@ checkout's.
 
 `make check` runs the lint, the invariants of `docs/ARCHITECTURE.md` and
 every `tests/<name>_test.sh`. The comments of the `Makefile` and of each test
-say what it checks. Two of its rules ask for a step of yours:
+say what it checks.
 
-- `tests/text_size.txt` records the size of `rules.md`, of each `SKILL.md`
-  and of each other `.md` file under `skills/` except a `README.md`.
-  `make check` fails on a text whose size is not its number (ADR 0009,
-  ADR 0010): when you change a text, put the number that the failure prints
-  on its line in the same pull request, and give a new `.md` file of a skill
-  a line.
-- A test passes only when it exits 0 and its last non-empty line on stdout
-  is `<name>_test: ok`: under bash 3.2, a script that `set -u` stops exits 0
-  when it has an EXIT trap. A new test script ends with its `ok` line.
+A new test script ends with the line `<name>_test: ok`. A test passes only
+when it exits 0 and that is its last non-empty line on stdout: under bash
+3.2, a script that `set -u` stops exits 0 when it has an EXIT trap.
 
 ## Evals
 
