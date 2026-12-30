@@ -352,7 +352,7 @@ status of an ADR that is not accepted.
 - [0004 rules.md reaches the session in one hook output](adr/0004-rules-in-two-hook-outputs.md)
 - [0005 A pinned tool prints the import graph for the architecture checks](adr/0005-import-graph-from-a-pinned-tool.md) — rejected
 - [0006 Each SKILL.md stays within the 20,000 characters that a compaction keeps](adr/0006-skill-text-within-the-compaction-budget.md)
-- [0007 CI runs the text eval on each scenario row whose skill files a pull request changes](adr/0007-text-eval-in-ci.md)
+- [0007 CI runs the text eval on each scenario row whose files a pull request changes](adr/0007-text-eval-in-ci.md)
 - [0008 A run is checked by the words that the person reads](adr/0008-scenarios-read-narration-as-messages.md)
 - [0009 A case gets a sentence in skill text only after a failing run, and a cut needs runs on the base and on the branch](adr/0009-skill-text-admission-and-budgets.md)
 - [0010 No text has a recorded size or a size budget](adr/0010-recorded-size-is-exact.md)

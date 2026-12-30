@@ -5,13 +5,11 @@
 # starts by hand, can show it. Each file in scenarios/*/*.md has a row in
 # `rows` below: the scenario file, then the files of the skill that its flow
 # reads. The eval runs each row, or the row of the scenario file that its
-# first argument names, or with --changed each row with a skill file that
-# differs between the base and the
-# working tree, also an untracked one. The rows run side by side, five at a
-# time. Both sides read the scenario file of the working tree, so a change of
-# it alone gives no LOST. CI runs the eval with --changed on each pull request
-# (ADR 0007). A scenario file with no row stops the eval before a run, and so
-# does a file of a row that is missing in the working tree.
+# first argument names, or with --changed each row with a file that differs
+# between the base and the working tree, also an untracked one. The rows run
+# side by side, five at a time. CI runs the eval with --changed on each pull
+# request (ADR 0007). A scenario file with no row stops the eval before a run,
+# and so does a file of a row that is missing in the working tree.
 #
 # Each run is one haiku session of `claude -p` with no tool. It gets the
 # scenario file, its Then and Never items with an id, and the files of the
@@ -29,6 +27,12 @@
 # LOST only when the second set loses it too. On PR #391, both sets lost 5
 # items whose lines no change came near (#393); on PR #438, a dropped pointer
 # to filing.md lost 2, and they stay LOST.
+#
+# An item is NO LINE when most runs on the working tree give no line for it,
+# and it is not LOST: a sign that no file of its row gives it (#666). When no
+# skill file of the row differs, both sides have the same prompt, so the
+# working tree alone gets its k runs: they show an item that a change of the
+# scenario file adds and no file of the row gives.
 #
 # The rule before #328, one set with half of the runs on the base, failed 3 of
 # 8 runs of the CI job on pull requests, on items at 3 of 5 against 1 or 2 of 5
@@ -48,10 +52,12 @@
 # 5 on the base, with the result in the pull request that adds the row.
 #
 # Each run costs about $0.02, so the eval is not part of `make check`. A LOST
-# item is a result, not an error: it exits 0. The runs folder keeps the items,
-# the prompts, near.txt and the answers. With --check, it runs only the
-# checks, on the folder of an earlier run. `make check` runs them so on
-# tests/fixtures/scenarios_text, through tests/scenarios_text_checks_test.sh.
+# item is a result, not an error: it exits 0. So is a NO LINE item, and it
+# fails no job of CI: some stay so by a decision (#359, #367). The runs folder
+# keeps the items, the prompts, near.txt and the answers. With --check, it runs
+# only the checks, on the folder of an earlier run. `make check` runs them so
+# on tests/fixtures/scenarios_text, through
+# tests/scenarios_text_checks_test.sh.
 #
 # Usage: tests/scenarios_text_eval.sh [scenario file | --changed] [runs, default 5] [base, default the merge base with origin/main]
 #        tests/scenarios_text_eval.sh --check <runs folder>
@@ -67,7 +73,7 @@ rows=(
   'scenarios/github/pull-request.md rules.md skills/github/SKILL.md skills/github/merge.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/filing.md skills/github/take-in.md skills/github/tracker.md skills/github/citations.md skills/github/plugin-defect.md'
   'scenarios/review-loop/review.md skills/review-loop/SKILL.md skills/review-loop/documents.md skills/review-loop/walk.md skills/review-loop/architecture-and-tests.md skills/review-loop/codex.md skills/review-loop/summary.md skills/product/spec.md skills/github/SKILL.md skills/github/merge.md skills/github/filing.md'
   'scenarios/product/worth.md rules.md skills/product/SKILL.md skills/product/reader.md skills/product/store.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/take-in.md skills/roadmap/SKILL.md'
-  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/product/build.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
+  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/product/build.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/bug-fix/SKILL.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
   'scenarios/roadmap/next.md skills/roadmap/SKILL.md skills/roadmap/lanes.md skills/roadmap/planning.md'
   'scenarios/roadmap/milestone.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/later.md skills/roadmap/SKILL.md'
@@ -87,12 +93,15 @@ row_of() {
 # the base gives a line of near.txt in the folder, the first of which the LOST
 # line names. When the folder holds a second set of runs in again/, an item is
 # LOST only when each set loses it, and the line gives the counts of both sets
-# together. An item that a run answers none, or leaves out, has no line in
-# that run. A run with no answer counts on neither side.
+# together. A NO LINE line for each other item that most runs on the working
+# tree give no line for, in both sets together. An item that a run answers
+# none, or leaves out, has no line in that run. A run with no answer counts on
+# neither side. With no base*.txt, the working tree alone had its runs.
 check() {
-  local f=(s=1 "$1"/base*.txt "$1"/change*.txt) sets=1
+  local f=(s=1 "$1"/change*.txt) old=("$1"/base*.txt) sets=1 based=
+  [ ! -e "${old[0]}" ] || { f+=("${old[@]}"); based=1; }
   [ ! -d "$1/again" ] || { f+=(s=2 "$1"/again/base*.txt "$1"/again/change*.txt); sets=2; }
-  awk -v sets="$sets" 'FILENAME ~ /near\.txt$/ { near[$0]; next }
+  awk -v sets="$sets" -v based="$based" 'FILENAME ~ /near\.txt$/ { near[$0]; next }
     FILENAME ~ /items\.tsv$/ { split($0, a, "\t"); order[++n] = a[1]; name[a[1]] = a[2] ": " a[3]; next }
     { split($0, w, " ") }
     !(w[1] in name) { next }
@@ -104,7 +113,7 @@ check() {
     }
     END {
       for (s = 1; s <= sets; s++) {
-        if (!runs[s, "change"] || !runs[s, "base"]) { print "no answer on the working tree or on the base" > "/dev/stderr"; exit 2 }
+        if (!runs[s, "change"] || (based && !runs[s, "base"])) { print "no answer on the working tree or on the base" > "/dev/stderr"; exit 2 }
         rc += runs[s, "change"]
         rb += runs[s, "base"]
       }
@@ -122,6 +131,8 @@ check() {
         if (all && id in at) {
           lost++
           printf "LOST %s %s (no line in %d of %d runs, on the base in %d of %d; base line %s, near a change)\n", id, name[id], c, rc, b, rb, at[id]
+        } else if (2 * c > rc) {
+          printf "NO LINE %s %s (in %d of %d runs%s)\n", id, name[id], c, rc, based ? sprintf(", on the base in %d of %d", b, rb) : ""
         }
       }
       printf "%d of %d items lost, %d runs on the working tree and %d on the base\n", lost, n, rc, rb
@@ -159,13 +170,12 @@ if [ -n "$changed" ]; then
   selected=()
   for row in "${rows[@]}"; do
     read -r -a files <<<"$row"
-    files=("${files[@]:1}")
     if ! git -C "$root" diff --quiet "$base" -- "${files[@]}" ||
       [ -n "$(git -C "$root" ls-files --others --exclude-standard -- "${files[@]}")" ]; then
       selected+=("$row")
     fi
   done
-  [ "${#selected[@]}" -gt 0 ] || { echo "No skill file of a row differs from $base."; exit 0; }
+  [ "${#selected[@]}" -gt 0 ] || { echo "No file of a row differs from $base."; exit 0; }
   echo "Changed rows: ${selected[*]%% *}"
 fi
 
@@ -258,11 +268,12 @@ run() {
   jq -r 'select(.is_error != true) | .result // empty' "$1/$2$3.json" >"$1/$2$3.txt" 2>/dev/null || true
   rm -rf "$dir"
 }
-# run_set <folder>: $runs runs on each side, all at once, into <folder>.
+# run_set <folder>: $runs runs on each side, all at once, into <folder>, and
+# none on the base when both sides have the same prompt.
 run_set() {
   local j
   for j in $(seq "$runs"); do
-    run "$1" base "$j" &
+    cmp -s "$logs/base.prompt" "$logs/change.prompt" || run "$1" base "$j" &
     run "$1" change "$j" &
   done
   wait
@@ -272,7 +283,7 @@ run_set() {
 # the eval before a run. A row gets its runs folder only when its runs start.
 for row in "${selected[@]}"; do
   read -r -a files <<<"$row"
-  for f in "${files[@]:1}"; do
+  for f in "${files[@]}"; do
     [ -f "$root/$f" ] || { echo "$0: $f is not in the working tree: the row of ${files[0]} needs a change" >&2; exit 2; }
   done
 done

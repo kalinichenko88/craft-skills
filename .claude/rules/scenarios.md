@@ -15,5 +15,14 @@ paths:
    meaning, gets its row before a scenario uses it.
 4. After the edit, run `scenarios/check.md` by hand, as `CONTRIBUTING.md`
    says: it reads the scenarios against each other.
-   `tests/scenarios_text_eval.sh` cannot fail on an edit of a scenario
-   alone, as both of its sides read the scenario of the working tree.
+5. The job `scenarios-text` of the pull request reads each changed scenario
+   file against the files of its row in `tests/scenarios_text_eval.sh`. Beside
+   `LOST`, it prints `NO LINE` for each other item that most runs on the
+   working tree find in no file of the row, and stays green on it (ADR 0007).
+   Before the merge, read its log for each item of a scenario that you added
+   or changed, also when you changed only its Given or When. A `NO LINE` is a
+   sign, not a proof: look for the item in the files of the row yourself. When
+   they do not give it, correct a wrong item. For a right one, add to the row
+   the file that gives it, when the flow reads that file, or change the skill
+   by `skill-text.md`, next to this file, or say in the pull request why the
+   item stays.

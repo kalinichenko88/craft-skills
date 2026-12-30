@@ -1,4 +1,4 @@
-# 0007 CI runs the text eval on each scenario row whose skill files a pull request changes
+# 0007 CI runs the text eval on each scenario row whose files a pull request changes
 
 - Status: accepted
 - Date: 2026-11-11
@@ -13,6 +13,12 @@
 - 2026-12-29 #652: Decision. Was: "The live eval of the take-in, `tests/scenarios_eval.sh`, stays a run by hand".
 - 2026-12-29 #652: Options considered. Added the live eval of the take-in as a run by hand, the choice until this date, with the reason that it left.
 - 2026-12-29 #652: Consequences, Bad. Added the three sentences on the take-in with no eval of its own.
+- 2026-12-30 #666: Title. Was: "CI runs the text eval on each scenario row whose skill files a pull request changes".
+- 2026-12-30 #666: Options considered. Added the choice until this date, no run for a change of a scenario file alone, and the run by hand that the person declined.
+- 2026-12-30 #666: Decision. Was: "`--changed` runs each row with a skill file that differs between the merge base with `origin/main` and the tree of the pull request. A change of a scenario file alone runs no row: both sides read the scenario file of the working tree, so its run gives no LOST but noise."
+- 2026-12-30 #666: Consequences, Good. Was: "A pull request that changes no skill file of a row costs a runner and no token."
+- 2026-12-30 #666: Consequences, Bad. Added the two sentences on `NO LINE` and on the cost of a change of a scenario file alone.
+- 2026-12-30 #682: Consequences, Bad. Was: "A renamed file of a row gives the base no line, so no item that it produces can be LOST in that pull request; no file of a row was renamed up to 2026-11-10."
 
 ## Context
 
@@ -61,6 +67,11 @@ to 109 row runs in those 15 days, about $12 to $21 a week.
   pull request records a whole run after it. 22 of its 37 recorded runs
   passed its own checks. It checked 37 of the 231 scenarios. The person
   removed it, and #652 asks for a real run of each scenario file.
+- No run for a change of a scenario file alone, as it gives no LOST: the
+  choice of this ADR until 2026-12-30. Dropped by the person (#666): a new
+  item that no text of a skill gives passed with no sign.
+- A run by hand after such a change, and none in CI: no token in CI, but a
+  step that an agent can skip. Declined by the person on 2026-12-30 (#666).
 
 ## Decision
 
@@ -69,18 +80,21 @@ We will run `tests/scenarios_text_eval.sh --changed` in a job of
 repository. The job reads the secret `CLAUDE_CODE_OAUTH_TOKEN`, which
 `claude setup-token` prints, so the runs count against the subscription of
 its owner. It fails when the eval gives a LOST item. `--changed` runs each row
-with a skill file that differs between the merge base with `origin/main` and
-the tree of the pull request. A change of a scenario file alone runs no row:
-both sides read the scenario file of the working tree, so its run gives no
-LOST but noise. The eval of the flows, `tests/flows_eval.sh`, stays a run by
-hand.
+with a file, its scenario file or a skill file, that differs between the
+merge base with `origin/main` and the tree of the pull request. Both sides
+read the scenario file of the working tree, so a change of it alone gives no
+LOST, and such a row runs on the working tree only. The eval prints `NO LINE`
+for each other item that most runs on the working tree find in no file of the
+row, and the job does not fail on it: some of these items stay so by a
+decision (#359, #367). The eval of the flows,
+`tests/flows_eval.sh`, stays a run by hand.
 
 ## Consequences
 
 Good: a change of a skill that drops what a scenario needs makes its pull
 request red, with no step that a person or an agent must remember. A new
 scenario file with no row makes it red too, as the eval stops on it. A pull
-request that changes no skill file of a row costs a runner and no token.
+request that changes no file of a row costs a runner and no token.
 
 Bad: the ruleset of `main` requires the job, and the merge of `craft:github`
 waits for the checks of the pull request: a job that fails blocks the merge.
@@ -92,10 +106,12 @@ secret and no check. A row with a LOST item gets a second set of runs, and an
 item stays LOST only when both sets lose it. An item is LOST only when the
 line that the base gives it is in a paragraph that the change touches, or in
 a file that a changed line names (#393). A change in another paragraph that
-names no such file can drop an item, and the job stays green. A renamed file
-of a row gives the base no line, so no item that it produces can be LOST in
-that pull request; no file of a row was renamed up to 2026-11-10. A push runs
-every changed row again, also when it changes only a test. Since 2026-12-29
+names no such file can drop an item, and the job stays green. A push runs
+every changed row again, also when it changes only a test. A `NO LINE` item
+fails nothing, so only a reader of the job's log sees it. From the start of
+the job on 2026-11-11 to 2026-12-30, 10 of the 35 commits that changed a
+scenario file changed one with no skill file of its row, 23 rows in all: about $0.12 for each, half of
+a row with two sides. Since 2026-12-29
 no eval runs the scenarios of the take-in one by one: four of the seven
 cases of the flows eval start with the take-in of #91, and none has an item
 on it. A run that
