@@ -367,12 +367,13 @@ order() {
   [ "$got" = "$1" ] || fail "tested gives $got, not $1" "$(cat "$tmp/order.events")"
 }
 run='Bash	npm run check'
-order 0 "$run" "$edit"
-order 0 "$run; cat > test/a.test.js <<'E' x E" "$edit"
-order 0 'Write	/w/test/a.test.js' 'Agent	sonnet Read the spec, and run npm run check' "$edit"
+first_code='Edit	/w/src/report.js'
+order 0 "$run" "$first_code"
+order 0 "$run; cat > test/a.test.js <<'E' x E" "$first_code"
+order 0 'Write	/w/test/a.test.js' 'Agent	sonnet Read the spec, and run npm run check' "$first_code"
 for w in 'apply_patch	*** Update File: test/a.test.js' "Bash	node -e \"writeFileSync('test/a.test.js', x)\"" "Bash	python3 -c \"open('test/a.test.js', 'w')\"" \
   "Bash	python3 -c \"Path('test/a.test.js').write_text(x)\"" "Bash	sed -i '' 's/a/b/' test/a.test.js"; do
-  order 2 "$w" "$run" "$edit"
+  order 2 "$w" "$run" "$first_code"
 done
 # An import in the test is no code, also when nothing shows the write of the code.
 order 1 "Bash	cat > test/a.test.js <<'E' import '../src/a.js'; E npm run check; r('src/a.js', x)"
