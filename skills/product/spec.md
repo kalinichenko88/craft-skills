@@ -81,3 +81,6 @@ lists, **We decided** and **I decided for you**, and go on with the work in
 the same turn. The message names no technology that the person left to you
 (*Who chooses the technologies* in `craft:architecture`): the spec keeps
 it. Commit the spec with the first commit of the feature.
+
+The work goes on by `build.md`, next to this file: read it before the first
+edit of the feature.

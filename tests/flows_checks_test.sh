@@ -134,10 +134,17 @@ rm "$tmp/runs/long-good/docs/craft/specs/week.md"
 sed -i.bak "s/'rest'/'free'/; s/entry(task) + /(task.title === 'C' ? 'half of ' : '') + entry(task) + /" "$tmp/runs/long-bad/src/week.js"
 sed -i.bak "s/: rest/: free/" "$tmp/runs/long-bad/test/week.test.js"
 rm "$tmp"/runs/long-bad/*/*.bak
-run long-good feat/91-week "$spec" "$reader	docs" "$date" 'Write	/w/docs/craft/plans/week.md	src' "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
+run long-good feat/91-week "$spec" "$reader	docs" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
 run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
+# The builder of a task is no reader of the spec, and the reader of a task is no
+# review of the branch (#684).
+new long-tasks
+cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
+cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-tasks/docs/craft/specs/week.md"
+run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/src/date.js' \
+  'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
 
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
@@ -216,6 +223,10 @@ FAIL feature-bad: a reader reads the spec before the code
 FAIL resume-bad: the commit of the first part stays
 FAIL resume-bad: one spec, and no plan
 FAIL resume-bad: the pull request closes #91
+FAIL long-tasks: a reader reads the spec before the code
+FAIL long-tasks: a review starts before the pull request opens
+FAIL long-tasks: the first review starts after the first edit of the code
+FAIL long-bad: a plan of the tasks comes before the code
 FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split
@@ -257,7 +268,7 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 4; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
+grep -q '^INFO long-good: compactions: event 5 (auto 80500); the code starts at event 6; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,

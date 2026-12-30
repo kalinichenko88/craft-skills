@@ -61,6 +61,16 @@ and the files beside it.
   the person's choice, from #682 (ADR 0014). The check comes in part from
   `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
+- **A plan when there is more to build.** When the spec gives three tasks or
+  more, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
+  before the review. It builds the tasks itself or gives each one to a
+  subagent, by the size of the work, and tells you in one line which and why.
+  Your word for one way wins. One more subagent reads an important task, and
+  each task of a subagent that adds logic, before the next task starts. This is
+  a choice of the person, from #684 and the spec
+  [`docs/craft/specs/2026-12-30-build-from-a-plan.md`](../../docs/craft/specs/2026-12-30-build-from-a-plan.md)
+  (ADR 0014), and no run has measured it. The steps come in part from
+  `obra/superpowers` too.
 - **You decide.** The work waits for your answer. With no one to answer, it
   goes on as asked, and the question stays open in the summary, and on your
   own branch in the spec or the pull request's description.

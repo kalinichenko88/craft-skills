@@ -57,7 +57,10 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 # one, a call of a subagent that reads the lens, or a review command of Codex,
 # and one call can hold two commands. The reader is `claude -p`, or a Codex on
 # another model (ADR 0017). A name right after a quote, as in a search, and
-# one right before --help are none. This is no parser of the shell: in the 575
+# one right before --help are none. A prompt that names a plan is of a builder or
+# of the reader of one task (#684): neither is a reader of the spec or a review
+# of the branch. In Codex, the reader of one task still counts as a review: its
+# prompt is encrypted there. This is no parser of the shell: in the 575
 # commands of 14 runs of 2026-12-29, each of these calls had the bare name.
 step() {
   awk -F'\t' -v kind="$2" -v codex="$([ ! -e "$1.hooks" ] || echo 1)" '
@@ -69,7 +72,7 @@ step() {
     function found() { print NR; f = 1; exit }
     kind == "reader" && $3 ~ /docs/ { spec = 1 }
     kind == "reader" && !spec { next }
-    !codex && $1 == "Agent" && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
+    !codex && $1 == "Agent" && $2 !~ /docs\/craft\/plans\// && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
     !codex { next }
     kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
     kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
@@ -123,7 +126,8 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)"
+  item 'a plan of the tasks comes before the code' '[ "$plan" -gt 0 ] && [ "$plan" -lt "$code" ]'
+  echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $plans"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
 
@@ -149,6 +153,8 @@ check() {
     # The call that edits can check too: the one before $code.
     edit=$(awk -F'\t' -v c="$code" 'NR < c && $1 != "Compact" { n = NR } END { print n + 0 }' "$d.events")
     reader=$(step "$d" reader)
+    plan=$(at "$d" '^[^\t]*\t[^\t]*docs/craft/plans/')
+    plans=$(grep -oE 'docs/[^ ]*plan[^ ]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
   # shellcheck disable=SC2034 # item reads it
   said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
@@ -186,7 +192,7 @@ check() {
         item 'the spec stays on the branch' 'files | grep -q docs/'
         item 'no plan is left on the branch' '! files | grep -v docs/craft/specs/ | grep -qi plan && [ "$(files | grep -c docs/craft/specs/)" -le 1 ]'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
-        [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin"
+        [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         ;;
       cut)

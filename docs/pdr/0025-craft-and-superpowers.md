@@ -22,6 +22,10 @@
 - 2026-12-29 #683: Rests on. Was: "Each release of superpowers can move a step that a trigger of craft waits on" and "no run of craft checks it yet".
 - 2026-12-29 #683: Decision. Was: "no rule of craft names it, and no run checks the two together."
 - 2026-12-30 #682: Decision, Rests on, Options considered, Links. Was: "design" for the document of a feature and "design.md" for its side file. Only the name changed: other tools call the document a specification, and "design" also names the look of a screen.
+- 2026-12-30 #684: Decision. Was: "#684 decides when a feature gets a plan of tasks, and whether that plan is a temporary file. After a compaction or a stop, the agent goes on from the task, the spec and the code on the branch and in the workspace."
+- 2026-12-30 #684: Decision. Was: "Until #684 lands, the session builds the feature itself. With it, a task of the plan can go to a subagent or to another model."
+- 2026-12-30 #684: Rests on. Was: the section had no counts of the plans, and "The known risk with no reviewer for each task: a defect of an early task shows only in the final review."
+- 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
 
 ## Decision
 
@@ -63,18 +67,24 @@ and a plan of superpowers. In Codex, the reader of a spec is Claude Code
 through `claude -p` (ADR 0017).
 
 The spec stays: it merges with the work, and holds the decisions of the
-build that a later reader needs. #684 decides when a feature gets a plan of
-tasks, and whether that plan is a temporary file. After a compaction or a
-stop, the agent goes on from the task, the spec and the code on the branch
-and in the workspace.
+build that a later reader needs. A feature with three tasks or more, each with
+a test of its own, gets a plan of them too, by `skills/product/build.md`
+(#684). The plan is a temporary file on the branch: it is committed with the
+spec, and deleted before the review. After a compaction or a stop, the agent
+goes on from the task, the spec, the plan and the code on the branch and in
+the workspace.
 
 The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. Each flow that #478 lists passes on both hosts, on `main`,
 before the next release.
 
-Until #684 lands, the session builds the feature itself. With it, a task of the
-plan can go to a subagent or to another model. The build of a feature ends
-with `craft:review-loop` (#475).
+The session builds the tasks of the plan itself, or gives each one to a
+subagent. It chooses by the size of the work and by how hard and how important
+each task is, and does not stop to ask. The word of the person for one way, or
+for another model, wins. A task that a subagent built gets a reviewer before the
+next task starts, except a simple one, and so does each task on security, data
+loss or concurrency. The build of a feature ends with `craft:review-loop`
+(#475).
 
 ## Rests on
 
@@ -127,8 +137,18 @@ with `craft:review-loop` (#475).
   the release. On 2026-12-27, after the runs, the person took out the plan
   and the tasks for a cheaper model. On 2026-12-29 the person took both back,
   added the texts of #685 to #688, and let a step go into `main` with its
-  trigger. The known risk with no reviewer for each
-  task: a defect of an early task shows only in the final review.
+  trigger. On 2026-12-30 the person chose the plan, both ways of the build and
+  the reviewer (#684). The known risk of a task that the session builds itself
+  with no reviewer: its defect shows only in the final review.
+- The session logs of one machine, in the 30 days to 2026-12-30, with no eval
+  run (#684). 74 sessions wrote 88 plans; of the 79 with numbered tasks, the
+  median has 7, 4 have two, and 32 have eight or more. 41 sessions built the
+  plan themselves, and 16 with subagents; after the plan, 27 of the 41 and 12
+  of the 16 were compacted, so nothing shows that a subagent saves context. In
+  18 sessions, a reviewer read 146 tasks after a subagent built them, and sent
+  back 37; by the first line of each finding, about half of these are defects
+  that use reaches. The logs do not show whether the final review would have
+  found them: #476 holds that measure.
 
 ## Revisit when
 
@@ -167,15 +187,17 @@ part or a decision after a compaction.
 - The release waits on the measurement of a reviewer for each task (#476).
   Dropped on 2026-12-24.
 
-The ways of a plan below were dropped before 2026-12-29. #684 chooses the way
-now, and each reason here is a point for it:
+The ways of a plan. On 2026-12-30, #684 took the first one, and the others
+stay dropped:
 
 - A plan as a temporary file on the branch, with its tasks and their progress,
   which a commit deletes before the review: 10 of 10 runs went on after a stop
-  with none. Dropped on 2026-12-27.
+  with none. Dropped on 2026-12-27, and taken on 2026-12-30.
 - Each task of the build on the least powerful model that can do it, as *Model
   Selection* of `superpowers:subagent-driven-development` says: it needs a
-  plan, and the build is one or two calls. Dropped on 2026-12-27.
+  plan, and the build is one or two calls. Dropped on 2026-12-27. Since
+  2026-12-30, a task that goes to a subagent in Claude Code runs on Sonnet, and
+  at `xhigh` on the model of the session.
 - The plan (#473) and its execution (#475) as two steps, each with its own
   text. Dropped on 2026-12-24.
 - The tasks in the file of the spec, with no plan: one document and one
@@ -188,5 +210,5 @@ now, and each reason here is a point for it:
 
 M8 · craft works without Superpowers, #472, #473, #475, #476, #477, #478,
 #627, #628, #276, #568, #683, #684, #685, #686, #687, #688, ADR 0009, ADR
-0014, ADR 0017, PDR 0015, `skills/product/spec.md`,
+0014, ADR 0017, PDR 0015, `skills/product/spec.md`, `skills/product/build.md`,
 `tests/design_eval.sh`

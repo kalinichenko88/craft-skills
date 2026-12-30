@@ -72,7 +72,7 @@ covers the part.
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
 | `skills/github/take-in.md` | `tests/scenarios_text_eval.sh --changed` |
-| `skills/product/spec.md`, or a step of a feature, a small change or a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex` |
+| `skills/product/spec.md`, `skills/product/build.md`, or a step of a feature, a small change or a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex` |
 | A file of `scenarios/` | `scenarios/check.md`, below |
 
 A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured
