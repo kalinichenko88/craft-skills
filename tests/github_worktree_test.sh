@@ -228,4 +228,113 @@ case $out in *"dry run: git worktree add $top/.claude/worktrees/fix/5-old fix/5-
 esac
 git -C "$tmp/repo" worktree remove --force "$tmp/wt"
 
+# worktree.sh --no-issue, for a change with no issue (#687). git makes the
+# branch, from the newest commit of origin, which this checkout has not
+# fetched yet. The change of another session in the main checkout stays.
+git init -q --bare -b trunk "$tmp/origin.git"
+git clone -q "$tmp/origin.git" "$tmp/seed" 2>/dev/null
+seed() { git -C "$tmp/seed" -c user.name=t -c user.email=t commit -q --allow-empty -m "$1" && git -C "$tmp/seed" push -q origin HEAD:trunk; }
+seed 'First commit'
+git clone -q "$tmp/origin.git" "$tmp/plain"
+seed 'Newer commit'
+echo other >"$tmp/plain/other.txt"
+plain=$(git -C "$tmp/plain" rev-parse --show-toplevel)
+start() { (cd "$tmp/plain" && bash "$scripts/worktree.sh" --no-issue "$@" 2>&1); }
+state() { git -C "$plain" status --short --branch; git -C "$plain" rev-parse HEAD; git -C "$plain" for-each-ref; }
+before=$(state)
+: >"$tmp/calls"
+check 'worktree.sh --no-issue with DRY_RUN=1 prints its writes and the path' \
+  "$(printf 'dry run: git fetch -q origin +refs/heads/trunk:refs/remotes/origin/trunk\ndry run: git worktree add -q --no-track -b fix/csv %s refs/remotes/origin/trunk\ndry run: echo .claude/worktrees/ >>%s\n%s' \
+    "$plain/.claude/worktrees/fix/csv" "$plain/.git/info/exclude" "$plain/.claude/worktrees/fix/csv")" "$(DRY_RUN=1 start fix/csv)"
+check 'worktree.sh --no-issue with DRY_RUN=1 changes nothing' "$before" "$(state)"
+check 'worktree.sh --no-issue prints the path' "$plain/.claude/worktrees/fix/csv" "$(start fix/csv)"
+check 'worktree.sh --no-issue calls no gh' '' "$(cat "$tmp/calls")"
+check 'worktree.sh --no-issue starts from the newest commit of origin' 'fix/csv Newer commit' \
+  "$(git -C "$plain/.claude/worktrees/fix/csv" log -1 --format='%S %s' fix/csv)"
+check 'the new branch tracks no branch: a bare push cannot go to the default branch' '' \
+  "$(git -C "$plain" for-each-ref --format='%(upstream)' refs/heads/fix/csv)"
+check 'worktree.sh --no-issue leaves the main checkout as it was' "$(printf '## trunk...origin/trunk [behind 1]\n?? other.txt')" \
+  "$(git -C "$plain" status --short --branch)"
+# The branch is there now: its commits can be other work, so a second call of
+# the name stops, and --local takes it.
+out=$(start fix/csv) && fail 'worktree.sh --no-issue takes a local branch of the name' "$out"
+case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
+  *) fail 'worktree.sh --no-issue names the local branch that stops it' "$out" ;;
+esac
+check 'worktree.sh --no-issue --local takes the branch where it is' \
+  "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
+# A worktree that is not in its folder can be moved, or on a disk that is not
+# mounted: the script stops, and leaves its record and its staged changes. The
+# folder can also hold a rest of it, or another checkout.
+start fix/gone >/dev/null
+gone=$plain/.claude/worktrees/fix/gone
+echo staged >"$gone/staged"
+git -C "$gone" add staged
+mv "$gone" "$tmp/moved"
+before=$(state; git -C "$plain" worktree list)
+for there in nothing rest checkout; do
+  case $there in
+    rest) mkdir "$gone" && echo rest >"$gone/rest" ;;
+    checkout) git clone -q "$tmp/origin.git" "$gone" && git -C "$gone" switch -q -c fix/gone ;;
+  esac
+  out=$(start fix/gone --local) && fail "worktree.sh takes a worktree that is not there, with $there in its folder" "$out"
+  case $out in "fix/gone is checked out in $gone. That worktree is not there."*) ;;
+    *) fail "worktree.sh names the worktree that is not there, with $there in its folder" "$out" ;;
+  esac
+  rm -rf "$gone"
+done
+out=$(start fix/gone) && fail 'worktree.sh takes a local branch whose worktree is not there' "$out"
+case $out in 'the local branch fix/gone exists'*'That worktree is not there.'*) ;;
+  *) fail 'worktree.sh stops on the name, and says that the worktree is not there' "$out" ;;
+esac
+check 'worktree.sh leaves the record of a worktree that is not there' "$before" "$(state; git -C "$plain" worktree list)"
+mv "$tmp/moved" "$gone"
+check 'the staged change of a moved worktree is there when it is back' 'A  staged' "$(git -C "$gone" status --short)"
+# A branch below the name is another branch, with a worktree of its own.
+start feat/x >/dev/null
+out=$(start feat --local) || true
+case $out in *feat/x*) fail 'worktree.sh takes feat/x for feat' "$out" ;; esac
+# --here, for "a branch only".
+check 'worktree.sh --no-issue --here makes the branch in the checkout' "$plain" "$(start fix/here --here)"
+check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf '## fix/here\n?? other.txt')" \
+  "$(git -C "$plain" status --short --branch)"
+# An empty number, as from a variable that is not set, is no call for a change
+# with no issue.
+(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" '' fix/empty >/dev/null 2>&1) && fail 'worktree.sh takes an empty issue number'
+case $(start '') in usage:*) ;; *) fail 'worktree.sh takes an empty branch' ;; esac
+out=$(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" --no-issue5 fix/word 2>&1) || true
+case $out in *'gh issue edit 5 '* | *'worktree add'*) fail 'worktree.sh takes --no-issue5 for --no-issue or for issue 5' "$out" ;; esac
+# A gh older than 2.99 makes no worktree: git fetches the linked branch.
+git -C "$tmp/origin.git" branch feat/5-old trunk
+printf 'feat/5-old\thttps://github.com/kalinichenko88/agent-skills/tree/feat/5-old\n' >"$tmp/linked"
+(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-old >/dev/null 2>&1) || true
+check 'worktree.sh makes the worktree of a linked branch with an older gh' 'feat/5-old' \
+  "$(git -C "$plain/.claude/worktrees/feat/5-old" branch --show-current 2>&1)"
+# The name of the default branch comes from origin, and git takes a name with a
+# dash first as an option: this one ran a command. The clone also fetches one
+# other branch only, so a fetch by name leaves its default branch as it was.
+seed 'Newest commit'
+evil="--upload-pack=touch\${IFS}pwned;git-upload-pack"
+git -C "$tmp/origin.git" update-ref "refs/heads/$evil" refs/heads/trunk
+git -C "$tmp/origin.git" symbolic-ref HEAD "refs/heads/$evil"
+git -C "$plain" config remote.origin.fetch '+refs/heads/other:refs/remotes/origin/other'
+start fix/evil >/dev/null || true
+[ ! -e "$plain/pwned" ] || fail 'worktree.sh --no-issue runs the name of the default branch of origin'
+check 'worktree.sh --no-issue starts from the newest commit in a clone of one branch' 'Newest commit' \
+  "$(git -C "$plain" log -1 --format=%s fix/evil)"
+# So does the name of a linked branch, which a gh older than 2.99 leaves to git.
+printf '%s\thttps://github.com/kalinichenko88/agent-skills/tree/%s\n' "$evil" "$evil" >"$tmp/linked"
+(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-b >/dev/null 2>&1) || true
+[ ! -e "$plain/pwned" ] || fail 'worktree.sh runs the name of a linked branch'
+rm "$tmp/linked"
+# An origin with no commit, and one that git cannot read: no write.
+before=$(state)
+git init -q --bare "$tmp/empty.git"
+git -C "$plain" remote set-url origin "$tmp/empty.git"
+out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an empty origin' "$out"
+check 'worktree.sh --no-issue names an empty origin' 'origin names no default branch, as when it has no commit' "$out"
+git -C "$plain" remote set-url origin "$tmp/nowhere.git"
+out=$(start fix/none) && fail 'worktree.sh --no-issue goes on with an origin that git cannot read' "$out"
+check 'worktree.sh --no-issue writes nothing with no default branch' "$before" "$(state)"
+
 echo 'github_worktree_test: ok'

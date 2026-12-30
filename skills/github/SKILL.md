@@ -7,10 +7,10 @@ description: Use when touching a repository's GitHub surface — writing a commi
 
 Everything here needs `gh` authenticated against a GitHub remote. Where it is
 not — `gh auth status` fails, or the remote is elsewhere — skip the step and say
-so in the final report rather than inventing a substitute. There are two
+so in the final report rather than inventing a substitute. There are three
 exceptions. In *Public repositories*, the target counts as public.
 `plugin-defect.md` names the tracker of this plugin, so the remote does not
-matter there.
+matter there. `start.md` needs only `git` and an `origin`, on any host.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ matter there.
 | Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR, under **Also fixed**; clear but for a choice, the same after the person chooses. Otherwise add it to an open issue on the same code with `add-finding.sh`, or file a new one. A nit, or a failure that `filing.md` rules out: one line in the final report, no issue | `filing.md` |
 | A rule, a skill or a script of this plugin is wrong | Search `kalinichenko88/craft-skills`; show the person the issue, with nothing from their project; file it only after a yes. A step the person had to point out: do it at once, and *Finishing* in `merge.md` drafts it. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
 | Filing next to an existing issue | Name the relation, and correct the other side | `filing.md` |
+| Starting a change that has no issue, before its first edit | Unless the person or the project says to work here, the work is on changes that only this checkout holds or on its branch, or there is no `origin` with a commit: `worktree.sh --no-issue fix/what-it-does`, then move to the path that it prints | `start.md` |
 | Picking an issue up — `#91` or its URL | `take-in-check.sh`; before the next step, give the issue's number, its title and two or three sentences on what it asks; on `continue #91 on <branch>`, `continue.md` says which of the steps below run; close its duplicates; unless told otherwise, `worktree.sh` with `fix/91-what-it-does`; read what it is wired to; re-check its `path:line`; check every open bug and debt issue in the same area first; take along settled issues on the same code, and assign each one and put the label `in progress` on it when it joins; after the work, the check and the review, then the PR and the merge question, in the same turn, on the conditions in *The pull request* of `craft:review-loop` | `take-in.md`; `continue.md` after a `continue` line |
 | Writing to a repository — an issue, a comment, a PR, a branch, a commit | `gh repo view <owner/name> --json visibility` on each repository that gets it, and when it fails, take it as `PUBLIC`; `PUBLIC`: no names, numbers, titles, paths or code from a private source. Write "a private tracker with 100 open issues" | *Public repositories* below |
 | Editing a workflow | Pin `uses:` to the latest major; runtime ≥ host | *GitHub Actions* below |
@@ -100,7 +101,7 @@ change fixes some of them, the description says `Part of #15` instead of
 `Closes #15`.
 
 A `Part of #15` PR still closes #15 on merge when its branch is linked to #15,
-and `worktree.sh` links every branch it makes: when the PR opens, GitHub turns
+and `worktree.sh` links every branch it makes for an issue: when the PR opens, GitHub turns
 the branch's link into a link of the PR. So right after `gh pr create`, remove
 that link: `bash <dir>/scripts/keep-open.sh <PR> 15`, where `<dir>` is this
 skill's base directory.

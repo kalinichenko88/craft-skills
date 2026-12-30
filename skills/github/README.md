@@ -9,6 +9,7 @@ time.
 
 - You write a commit message, open a pull request or merge one.
 - You name an issue on its own — `#91` or its URL — to start work on it.
+- You ask for a change that has no issue, before its first edit.
 - You find something worth fixing that is outside the task.
 - You check whether a finding is already filed.
 - A rule, a skill or a script of this plugin is wrong.
@@ -26,6 +27,10 @@ and the files beside it.
   issue again after you closed the terminal, and the work goes on in its
   branch on this computer. In Claude Code, when your message is the issue
   alone, the session takes its number and a short title as its name.
+- **A change with no issue gets a worktree too.** Describe a feature, a fix or
+  a document in your own words, and the agent works on a new branch in a
+  worktree of its own, and tells you where. Say "here", "on main" or "a branch
+  only", and it makes no worktree.
 - **Nothing is lost in the chat.** A small, clear finding in the task's module
   goes into the current PR, after your answer when it needs a choice; any
   other one goes into an open issue on the same code, or into a new one. The
@@ -81,11 +86,27 @@ the merge moved. In Claude Code a Haiku subagent reads a tracker file of
 also checks the other `path:line` citations in issues against the code, and
 after a merge, the issues' sentences against the decisions of the PR.
 
+## What it does not do
+
+- **No step for an issue whose result is a comment.** In the sessions recorded
+  on one computer from 2026-10-04 to 2026-12-28, six took an issue in and ended
+  with no pull request. In all six, the agent removed the empty branch and its
+  worktree with no text that asks for it (ADR 0009, #516).
+
+## Where the text on a change with no issue comes from
+
+It is a house choice of the author (#683, #687, PDR 0025), and no failing run
+stands behind it (ADR 0014). In the sessions of one computer from 2026-11-25 to
+2026-12-29, 29 edited the main checkout, and two of them did so at the same
+time. The moment, before the first edit, is the author's choice too. No agent
+ran on the text.
+
 ## Needs
 
 `bash`, `git`, `awk` and `gh`, authenticated against a GitHub remote, and
 `pgrep`, which stops the watch of the checks before a merge at its time
 limit, with each process under it. When `gh` is not logged in, or the remote is
-not on GitHub, the skill skips its GitHub steps and says so. A defect in this
+not on GitHub, the skill skips its GitHub steps and says so. The worktree of a
+change with no issue needs only `git`, `awk` and an `origin`. A defect in this
 plugin needs only `gh` logged in to github.com. Without it, you get the draft
 of the issue and a link to file it by hand.

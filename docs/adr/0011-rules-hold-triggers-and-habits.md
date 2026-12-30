@@ -12,6 +12,7 @@
 - 2026-12-30 #688: Decision. Was: "A new skill is worth it only when the rules and its description together get shorter (#639)."
 - 2026-12-30 #688: Decision. Was: "A new sentence needs a failing run first (ADR 0009)."
 - 2026-12-30 #664: Context, Options considered, Decision, Consequences, Confirmation. Cut, with no sentence corrected and no change of the decision. The cut text, with the list of the parts that left `rules.md` with no new place, is at `94e3e25`.
+- 2026-12-30 #687: Decision. Was: "A new sentence needs a failing run first (ADR 0009), except the trigger of a skill that enters by a decision of the person (PDR 0025)."
 
 ## Context
 
@@ -97,8 +98,9 @@ The other labels leave the text:
   `AGENTS.md`.
 
 A sentence that `tests/rules_test.sh` pins stays word for word. A new
-sentence needs a failing run first (ADR 0009), except the trigger of a skill
-that enters by a decision of the person (PDR 0025).
+sentence needs a failing run first (ADR 0009), except a trigger that enters by
+a decision of the person: the trigger of a skill (PDR 0025), or of a step that
+is a house choice (ADR 0014).
 
 ## Consequences
 
