@@ -52,8 +52,8 @@ report starts that message too.
 The pull request description carries the same summary under `## Review`, and
 each later fix commit adds its lines there. A later review then recognises a
 declined finding instead of arguing it again. On someone else's pull request,
-leave the verdict of *Worth first* out: *The trace* of `craft:product` says
-where it goes.
+leave out the report of `craft:product` and its verdict: *The trace* of that
+skill says where they go.
 
 In a public repository, the `## Review` section and each reply to a review
 comment are public. An example from a private source goes in without its
@@ -91,8 +91,9 @@ Then:
    *The rounds* stopped the rounds, the question has one more answer: up to
    three more rounds, the first on the fix of the defects that step 4 left
    open. After those rounds come *The summary* and this section again, its
-   conditions first. When the last of those rounds confirms no defect, step 5
-   comes before them, with the review of the tests that starts with it.
+   conditions first. When the last of those rounds confirms no defect and
+   step 5 has not run, it comes before them, with the review of the tests
+   that starts with it.
    On a merge answer, run the merge in the checkout that holds the branch,
    as that file says. When it succeeds, file the defects that step 4
    left open, through that skill. Its Boy Scout check does not apply to

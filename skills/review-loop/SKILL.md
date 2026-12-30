@@ -13,9 +13,9 @@ Then a change to a screen is walked once in the app, and the agent looks at
 each screen. The first round reads the whole branch. Each later round reads
 only the fixes of the round before. The loop stops at the first round that
 confirms no defect, and at the latest after round 3. A defect is a wrong
-result that real use reaches, or data loss or a security hole on any input,
-also in a fix of the loop; a test, a comment or wording is a nit, fixed with
-no round. A finding that needs a particular input is counted against real
+result that real use reaches, data loss or a security hole on any input, or a
+break of the architecture that code must fix, also in a fix of the loop; a
+test, a comment or wording is a nit, fixed with no round. A finding that needs a particular input is counted against real
 data first, and a count of zero declines it, except for data loss or a
 security hole. A lost check that kept the input out gets no count. When the
 loop had more than one round, one last pass reads the whole branch again, once. In Claude Code, Codex reads the whole branch
