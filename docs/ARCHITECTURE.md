@@ -324,10 +324,9 @@ hold 10. A new number needs an ADR.
   on one hook context (ADR 0004); `tests/rules_test.sh` checks it. Each
   `skills/*/SKILL.md` stays at most 20,000 characters, what Claude Code keeps of a skill after a compaction;
   `tests/rules_test.sh` checks it (ADR 0006). No other text has a limit, a
-  recorded size or a size budget: at a release, a reader of the growth report
-  says what each growth bought (ADR 0010). ADR 0009 holds the rule that admits
-  a sentence for a case into the text of a skill, and the rule for a cut:
-  review only. Pictures are WebP, since the
+  recorded size or a size budget (ADR 0010). ADR 0009 holds the rule that
+  admits a sentence for a case into the text of a skill, and the rule for a
+  cut: review only. Pictures are WebP, since the
   plugin installs as a copy of the repository.
 - **Safety.** No step of the debt and architecture skills runs the code of
   the project it reads. Nothing from a private source goes into a public

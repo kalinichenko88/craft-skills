@@ -20,10 +20,11 @@ checkout's.
 
 `make check` runs the lint, the invariants of `docs/ARCHITECTURE.md` and
 every `tests/<name>_test.sh`. The comments of the `Makefile` and of each test
-say what it checks. One of its rules asks for a step of yours: a test
-passes only when it exits 0 and its last non-empty line on stdout is
-`<name>_test: ok`, since under bash 3.2 a script that `set -u` stops exits 0
-when it has an EXIT trap. A new test script ends with its `ok` line.
+say what it checks.
+
+A new test script ends with the line `<name>_test: ok`. A test passes only
+when it exits 0 and that is its last non-empty line on stdout: under bash
+3.2, a script that `set -u` stops exits 0 when it has an EXIT trap.
 
 ## Evals
 

@@ -18,7 +18,7 @@
 - 2026-12-30 #664: Confirmation. Was: "beside the cap on the two parts of `rules.md`".
 - 2026-12-30 #645: Decision. Was: "A file over the cap is on a debt list in the check, with its size and its debt issue: it must not grow past that size, and it leaves the list when it is within the cap."
 - 2026-12-30 #645: Decision. Was: "Each file also has its size on a line of the record of ADR 0009: a pull request that changes the size, a cut too, changes that line (ADR 0010)."
-- 2026-12-30 #645: Options considered. Was: "from the host's cut: two files go on a debt list" and "The cap alone, with a file under it free to grow up to it: dropped by ADR 0009, as a growth under the cap shows in no line of a diff."
+- 2026-12-30 #645: Options considered. Was: "from the host's cut: two files go on a debt list", "four files go on the list", "a debt list with sizes does not fit a recipe line" and "The cap alone, with a file under it free to grow up to it: dropped by ADR 0009, as a growth under the cap shows in no line of a diff."
 - 2026-12-30 #645: Consequences, Good. Was: "The debt list is empty: architecture left it with its split (#284), and review-loop with its own (#283)."
 - 2026-12-30 #645: Consequences, Bad. Was: "each such file, and each `SKILL.md`, has a recorded size, which a change of the file changes in the same pull request, and a flow is a recorded list of its files (ADR 0009, ADR 0010)."
 - 2026-12-30 #645: Confirmation. Was: "and `tests/text_size_test.sh` for the record of sizes".
@@ -50,7 +50,8 @@ agent reads the file again. Codex was not measured.
 - 20,000 characters on each `SKILL.md`, from the host's cut. The number has
   a reason that a reader can check again.
 - 15,000 characters, from 5,000 model tokens at 3 characters a token: four
-  files go on the list, github among them, which #10 split by moment already.
+  files were past it on 2026-11-09, github among them, which #10 split by
+  moment already.
   The host does not cut at 15,000, so the reason is cost, not the loss of
   text.
 - Lines, as I-8 caps a code file: the context and the cut depend on the
@@ -59,14 +60,14 @@ agent reads the file again. Codex was not measured.
   characters by locale, and I-2 forbids `jq` there; `invariants.sh` has 286
   of its 330 lines; and the `.md` files are data to the checks.
 - Real tokens from the API: a test that calls the network breaks I-7.
-- A line in the `lint` target of the `Makefile`: a debt list with sizes does
-  not fit a recipe line.
+- A line in the `lint` target of the `Makefile`: the debt list of 2026-11-09,
+  with a size for each file on it, did not fit a recipe line.
 - The cap with a debt list, which let a file over it stay at its size until
   its split: the decision from 2026-11-09 to 2026-12-30. Two files were on
   it, review-loop until #283 and architecture until #284. Dropped by the
   person as empty (#645).
 - The cap with a recorded size for each file under it: the decision from
-  2026-11-24 to 2026-12-30. Dropped by ADR 0010 (#645).
+  2026-11-15 to 2026-12-30. Dropped by ADR 0010 (#645).
 
 ## Decision
 

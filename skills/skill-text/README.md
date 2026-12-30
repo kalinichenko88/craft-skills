@@ -30,7 +30,7 @@ In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
 
 - **No guide to the format of a skill.** The documentation of the host has it.
 - **No budget for the size.** This repository has none for its own skills
-  either: ADR 0010 gives the reason.
+  either, only two limits that the host sets: ADR 0010 gives the reason.
 - **No fixed number of runs and no rule for a cut.** This repository has them
   for its own skills, in ADR 0009.
 

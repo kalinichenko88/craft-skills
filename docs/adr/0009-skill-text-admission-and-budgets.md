@@ -25,9 +25,10 @@
 - 2026-12-30 #664: Decision. Was: "The host's cap of 10,000 characters on each of the two parts of `rules.md` holds beside them". `rules.md` goes in one output (ADR 0004).
 - 2026-12-30 #645: Title. Was: "A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget".
 - 2026-12-30 #645: Decision. Was: "We will keep these budgets, in characters as `jq -Rs length` counts them", with their table, and "We will record the size of each `SKILL.md`, each side file and `rules.md` in the repository, and the files of each flow that has a named list of them." ADR 0010 holds this point, and why the budgets and the record went.
-- 2026-12-30 #645: Consequences. Was: "Growth of a text past its record is a line in a diff that a reviewer sees." and "A record of sizes changes in most pull requests that edit a skill, and two branches that edit one text conflict on its line."
+- 2026-12-30 #645: Options considered. Was: "An admission rule in an ADR, a budget for each kind of text, and a record of each text's size that a check holds" and "A ceiling for each text, and a size of its own for a flow: dropped by ADR 0010."
+- 2026-12-30 #645: Consequences. Was: "The numbers other than 20,000, and the 3 of 10 of step 1, have no measurement behind them and can be wrong.", "Growth of a text past its record is a line in a diff that a reviewer sees." and "A record of sizes changes in most pull requests that edit a skill, and two branches that edit one text conflict on its line."
 - 2026-12-30 #645: Confirmation. Was: "`tests/rules_test.sh` for the cap of 20,000. The record of sizes is `tests/text_size.txt`, and `tests/text_size_test.sh` checks it in `make check`, in the form of ADR 0010."
-- 2026-12-30 #664: Context and Options considered. Cut, with no sentence corrected; the cut text is at `b77d01b`.
+- 2026-12-30 #664: Context, and the other points of Options considered. Cut, with no sentence corrected; the cut text is at `b77d01b`.
 
 ## Context
 

@@ -16,12 +16,13 @@
 
 From 2026-11-15 to 2026-12-30, `tests/text_size.txt` recorded the exact size
 of `rules.md`, of each `SKILL.md` and of each side file, a `.md` file beside
-a `SKILL.md` that the skill sends the agent to read. It also held a target
-for each flow, the files that one moment reads into one context. A test
-failed `make check` on a text whose size was not its number (#412). ADR 0009
-gave a budget to each kind of text: 15,000 characters for a `SKILL.md`,
-10,000 for a side file, 6,000 for `rules.md`. No measurement stood behind
-these three numbers, and a text past its budget failed nothing.
+a `SKILL.md` that the skill sends the agent to read. It also named the files
+of some flows, those that one moment reads into one context, each with a
+target since 2026-11-16 (#415). A test failed `make check` on a text whose
+size was not its number (#412). ADR 0009 gave a budget to each kind of text:
+15,000 characters for a `SKILL.md`, 10,000 for a side file, 6,000 for
+`rules.md`. No measurement stood behind these three numbers, and a text past
+its budget failed nothing.
 
 The record was there to show each growth on a line of a diff, so that a
 review sees it. Each of the 56 commits that changed one of these texts
@@ -37,8 +38,7 @@ missed 480 KB of copied files
 
 ## Options considered
 
-- No recorded size and no budget: the diff of a text shows its growth, and a
-  reader says at each release what the growth bought.
+- No recorded size and no budget: the diff of a text shows its growth.
 - The exact size of each text, and a flow as a list of files with a target:
   the decision from 2026-11-15 to 2026-12-30. Dropped by the person (#645):
   each change of a text moved its number, and no growth stopped.
@@ -63,10 +63,11 @@ Good: a pull request that changes a text changes no number beside it, and
 two branches that change two texts of one skill have no conflict on the
 lines of a record.
 
-Bad: no check shows that a text grew by small steps: only the growth report
-of a release adds them up, for each skill. A side file can grow so long that
-an agent reads it in part, and nothing fails. The size of a flow is written
-nowhere: who needs it adds up its files.
+Bad: no check shows that a text grew by small steps. The growth report of a
+release adds them up for each skill, but its reader judges only the ten
+places of the repository that gained the most lines. A side file can grow so
+long that an agent reads it in part, and nothing fails. The size of a flow is
+written nowhere: who needs it adds up its files.
 
 ## Invariants
 
@@ -75,5 +76,4 @@ None: no `Check:` line sees a `.md` file.
 ## Confirmation
 
 Review only. At a release, `.claude/skills/release/scripts/growth.sh` prints
-the size of the text of each skill that changed, and a reader with
-`.claude/skills/release/growth-lens.md` says what the growth bought.
+the size of the text of each skill that changed.

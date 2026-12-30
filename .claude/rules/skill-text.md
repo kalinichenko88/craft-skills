@@ -70,10 +70,10 @@ again.
 
 ## Size
 
-`tests/rules_test.sh` checks two limits, both set by the host, in characters
-as `jq -Rs length` counts them: 20,000 for each `SKILL.md` (ADR 0006), and
-10,000 for `rules.md` (ADR 0004). No text has a recorded size or a size
-budget (ADR 0010).
+`tests/rules_test.sh` checks two limits, both set by the host: 20,000
+characters for each `SKILL.md`, as `jq -Rs length` counts them (ADR 0006),
+and 10,000 for the hook output that holds `rules.md` (ADR 0004). No text has
+a recorded size or a size budget (ADR 0010).
 
 ## What Anthropic and OpenAI advise
 
