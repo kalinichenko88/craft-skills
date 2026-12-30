@@ -60,7 +60,8 @@ if [ "${1:-}" = --craft ]; then
   shift 2
 fi
 runs=${1:-3} cases=${2:-217 715}
-[ "$#" -le 2 ] && [ "$runs" -ge 1 ] 2>/dev/null || usage
+# A case alone is no number of runs: 715 would start 1,430 paid sessions.
+[ "$#" -le 2 ] && [ "$runs" -ge 1 ] 2>/dev/null && [ "$runs" -le 100 ] || usage
 case $cases in 217 | 715 | '217 715') ;; *) usage ;; esac
 
 # facts <case>: sets merge, subject and decisions, the lines that *Finishing*
@@ -121,18 +122,11 @@ prepare() {
     (.[] | "==> " + line, "status: free", "also: 0", "", .body, "",
       ((.comments // [])[] | "-- comment by \(.author)", "", .body, "")),
     "== end: \(length) entries"' "$issues" >"$logs/$1.collect.txt"
-  # map-citations.sh reads the merge and the open issues with gh: this one
-  # answers from the case.
-  cat >"$logs/$1.bin/gh" <<EOF
-#!/usr/bin/env bash
-filter=.
-for ((i = 1; i < \$#; i++)); do j=\$((i + 1)); [ "\${!i}" != --jq ] || filter=\${!j}; done
-case "\$1 \$2" in
-  'pr view') echo '{"mergeCommit":{"oid":"$merge"}}' | jq -r "\$filter" ;;
-  'issue list') jq -r "\$filter" '$issues' ;;
-  *) echo "fake gh: no answer for: \$*" >&2; exit 1 ;;
-esac
-EOF
+  # map-citations.sh reads the merge and the open issues with gh.
+  jq --argjson pr "$1" --arg merge "$merge" '{me: "eval", repo: "kalinichenko88/craft-skills",
+    issues: map({number, title, body, state: "OPEN", assignees: [], comments: [], labels: [.labels[].name]}),
+    prs: [{number: $pr, state: "MERGED", mergeCommit: {oid: $merge}}]}' "$issues" >"$logs/$1.state.json"
+  printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$logs/$1.state.json" >"$logs/$1.bin/gh"
   chmod +x "$logs/$1.bin/gh"
   (cd "$root" && PATH="$logs/$1.bin:$PATH" bash "$craft/skills/github/scripts/map-citations.sh" "$logs/$1.collect.txt" "$1") >"$logs/$1.section"
 }
@@ -220,5 +214,6 @@ for c in $cases; do
     cat "$logs/$c.$i.txt"
   done
 done
+[ -n "${verdict:-}" ] || { echo "$0: $logs holds no report" >&2; exit 2; }
 echo "Logs: $logs"
 exit "$failed"

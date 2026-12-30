@@ -3,6 +3,7 @@
 The files that the merge changed:
   CONTRIBUTING.md
   docs/ARCHITECTURE.md
+  made-up/app/(shop)/[id]/@modal/+page.tsx
   made-up/gone.sh
   made-up/move.sh
   made-up/once.sh
@@ -83,7 +84,15 @@ The files that the merge changed:
   :14 (move.sh) — several files
 #904 The first lines name the commit of each line below, as in #653 and #660 [bug] open
   made-up/move.sh:12 — moved to made-up/move.sh:14
+#906 Lists of lines after one path, as in #185, and a path of a web framework [bug] open
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+  :20 (made-up/move.sh) — changed
+  :30-31 (made-up/move.sh) — holds
+  :45 (made-up/move.sh) — moved to :46
+  :399-402 (made-up/move.sh) — past the end
+  made-up/app/(shop)/[id]/@modal/+page.tsx:12 — moved to made-up/app/(shop)/[id]/@modal/+page.tsx:13
+  :14 (made-up/app/(shop)/[id]/@modal/+page.tsx) — moved to :15
 #905 A report of a defect in the plugin names its version, and gives the lines of main [bug] open
   made-up/move.sh:12 — moved to made-up/move.sh:14
   made-up/move.sh:30 — holds
-== end: 53 citations
+== end: 60 citations

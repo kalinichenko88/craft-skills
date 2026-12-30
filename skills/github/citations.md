@@ -45,11 +45,12 @@ code block or a log: it tells where the code was then. Give it as `skipped`.
 After a merge, the section `== Lines after the merge` of the file lists each
 citation that the merge can have moved, with a result from its diff. Take the
 citations from that section alone: check no other one, and give no other one,
-not even as `skipped`. Give each `holds` and `moved to` as the section has it,
-with no check. Check by the steps below each one that it gives as `changed` or
-`past the end`. For `no path` and `several files`, first find the file that
-the sentence means. When the section's list of the files that the merge
-changed does not have it, leave the citation out. Else check it too.
+not even as `skipped`. One of them that the rule above skips stays `skipped`.
+Give each other `holds` and `moved to` as the section has it, with no check.
+Check by the steps below each one that it gives as `changed` or
+`past the end`. For `no path` and `several files`, the section lists the files
+that the merge changed: check the citation when its sentence means one of
+those, and else leave it out.
 
 1. Find the file in `Tree:`: the path as given, or, for a path without its
    directories, the files of that name: `git -C <tree> ls-files --

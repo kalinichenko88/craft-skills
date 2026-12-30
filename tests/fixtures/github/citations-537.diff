@@ -69,3 +69,6 @@
 --- a/skills/review-loop/README.md
 @@ -82,2 +82,2 @@
 @@ -92,3 +92,5 @@
+--- a/made-up/app/(shop)/[id]/@modal/+page.tsx
++++ b/made-up/app/(shop)/[id]/@modal/+page.tsx
+@@ -1 +1,2 @@

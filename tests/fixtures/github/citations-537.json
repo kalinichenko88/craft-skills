@@ -80,6 +80,16 @@
   "title": "The first lines name the commit of each line below, as in #653 and #660"
  },
  {
+  "body": "The calls are at `made-up/move.sh:12,20,30-31` and, 45 lines on, at `:45,399-402`.\n\nThe page is `made-up/app/(shop)/[id]/@modal/+page.tsx:12`, and `:14` closes it. [`made-up/move.sh:12`](https://example.com/a) links to the call.\n",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "number": 906,
+  "title": "Lists of lines after one path, as in #185, and a path of a web framework"
+ },
+ {
   "body": "**Plugin:** craft 2.12.0 (commit 9cf971e49d2e), Claude Code.\n\n**The rule:** `made-up/move.sh:12` gives the call.\n\nIt ran 3 of 3 times at `0b9726d`.\n\nThe next call is `made-up/move.sh:30`.\n",
   "labels": [
    {

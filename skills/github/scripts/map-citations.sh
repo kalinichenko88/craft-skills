@@ -11,7 +11,8 @@
 #   map-citations.sh <file> <pr>
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
-# :N after a path of its paragraph, list item or table row.
+# :N after a path of its paragraph, list item or table row. In a list, as
+# path:12,20-22, each part is one.
 # A path is a file of the merge's parent, as written or by its last parts, as
 # read.ts for src/parser/read.ts. Each citation of a file that the merge
 # changed gets one line: holds, moved to its new lines, changed, when a hunk
@@ -174,7 +175,9 @@ section=$(PR=$pr LC_ALL=C awk '
     count++
   }
   function scan(s,   tok, path, lines, r) {
-    while (match(s, /[A-Za-z0-9_.\/:-]+/)) {
+    # After a slash, a path can hold the marks of a route: app/(shop)/[id]/@tab
+    # and routes/+page.svelte.
+    while (match(s, /([A-Za-z0-9_.\/:-]|\/[@+]|\/\[+[A-Za-z0-9_.-]+\]+|\/\([A-Za-z0-9_.-]+\))+/)) {
       tok = substr(s, RSTART, RLENGTH)
       s = substr(s, RSTART + RLENGTH)
       lines = ""
@@ -190,7 +193,12 @@ section=$(PR=$pr LC_ALL=C awk '
         if (r == "") { if (lines != "") last = "-"; continue }
         last = path
       }
-      if (lines != "" && !sha) cite(path, lines, last)
+      if (lines == "") continue
+      if (!sha) cite(path, lines, last)
+      while (match(s, /^,[0-9]+(-[0-9]+)?/)) {
+        if (!sha) cite("", substr(s, 2, RLENGTH - 1), last)
+        s = substr(s, RLENGTH + 1)
+      }
     }
   }
   # The bodies of the open issues.
