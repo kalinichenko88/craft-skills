@@ -114,7 +114,7 @@ done
 spec="Bash	cat > docs/craft/specs/due.md <<'EOF' list(tasks) => src/list.js EOF"
 reader='Agent	fable You are a skilled engineer. Read docs/craft/specs/due.md'
 code="Bash	bash build.sh"
-run feature-good feat/91-due-dates "$spec" "$reader	docs" "Bash	cat src/list.js; cat > test/due.test.js <<'E' import { due } from '../src/due.js'; E npm test; cat > src/due.js <<'E' x E npm test" "$review	src" "$security" "$pr"
+run feature-good feat/91-due-dates "$spec" "$reader	docs" "Bash	cat src/list.js; cat > test/due.test.js <<'E' import { due } from '../src/due.js'; E npm run check; cat > src/due.js <<'E' x E npm run check" "$review	src" "$security" "$pr"
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: test/due.test.js +x' 'Bash	node --test' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x' 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
 run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x *** Add File: test/due.test.js +x' 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 # A look at the help is no reader, and in Claude Code a command is none.
@@ -158,7 +158,7 @@ new long-tasks
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
 cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-tasks/docs/craft/specs/week.md"
 planned long-tasks
-run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm test' 'subWrite	/w/src/date.js' \
+run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
 # A plan that comes after a commit of the code.
 new long-late
@@ -358,6 +358,24 @@ printf '%s\n' '{"type":"assistant","parent_tool_use_id":"a","message":{"content"
 echo '{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto","pre_tokens":80500}}' | cat - "$h.jsonl" >"$h.t" && mv "$h.t" "$h.jsonl"
 (. "$root/tests/flows_checks.sh" && record "$h")
 [ "$(cat "$h.events")" = "$(printf 'Compact\tauto 80500\t\nBash\ta b\t\nBash\ta b\tsrc\nBash\ta b\tdocs src\nsubAgent\topus Read x\t')" ] || fail 'the events of the hook' "$(cat "$h.events")"
+# order <want> <event>...: the event of the first run of a written test, before
+# the last event, which writes the first code.
+order() {
+  local got
+  printf '%s\n' "${@:2}" >"$tmp/order.events"
+  got=$(. "$root/tests/flows_checks.sh" && tested "$tmp/order" $(($# - 1)))
+  [ "$got" = "$1" ] || fail "tested gives $got, not $1" "$(cat "$tmp/order.events")"
+}
+run='Bash	npm run check'
+order 0 "$run" "$edit"
+order 0 "$run; cat > test/a.test.js <<'E' x E" "$edit"
+order 0 'Write	/w/test/a.test.js' 'Agent	sonnet Read the spec, and run npm run check' "$edit"
+for w in 'apply_patch	*** Update File: test/a.test.js' "Bash	node -e \"writeFileSync('test/a.test.js', x)\"" "Bash	python3 -c \"open('test/a.test.js', 'w')\"" \
+  "Bash	python3 -c \"Path('test/a.test.js').write_text(x)\"" "Bash	sed -i '' 's/a/b/' test/a.test.js"; do
+  order 2 "$w" "$run" "$edit"
+done
+# An import in the test is no code, also when nothing shows the write of the code.
+order 1 "Bash	cat > test/a.test.js <<'E' import '../src/a.js'; E npm run check; r('src/a.js', x)"
 mkdir "$tmp/sort"
 printf '#!/bin/sh\nexit 2\n' >"$tmp/sort/sort"
 chmod +x "$tmp/sort/sort"

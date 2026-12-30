@@ -79,7 +79,7 @@ Now the readers are done. Put this line under the title of the spec, as a new
 session finds the spec and not this text:
 
 ```markdown
-Built by `build.md` of `craft:product`.
+To go on with this build, read `build.md` of `craft:product`.
 ```
 
 Then do not ask the person to approve the spec or to read it: the readers

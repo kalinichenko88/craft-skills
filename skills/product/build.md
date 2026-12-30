@@ -21,7 +21,7 @@ the way. A document, the text of a skill, a config, a move that changes no
 behaviour and the look of a screen need no such test. When a test needs a tool
 that the project does not have and its language does not bring, add no tool:
 run the new behaviour. What the run showed goes into the spec, under *How we
-know it works*.
+know it works*. In the tasks below, that run stands for the test.
 
 ## The tasks
 
@@ -93,10 +93,10 @@ decision that you made and the spec lacks, and what you are not sure of.
 ## After each task
 
 1. The reply of a subagent is a claim. Answer its question, or ask the person
-   when only the person can answer, and finish what it left. Put into the spec
-   each decision that it made, and what a run showed where no test could. Then
-   run the test and the check yourself, and compare `git status --short -uall`
-   with the files of the task.
+   when only the person can answer, and finish what it left. Then run the test
+   and the check yourself, and compare `git status --short -uall` with the
+   files of the task. After that, put into the spec each decision that it made,
+   and what a run showed where no test could.
 2. Commit the task with its box checked in the plan, one commit for a task.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,

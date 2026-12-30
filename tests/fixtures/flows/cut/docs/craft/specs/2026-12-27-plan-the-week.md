@@ -1,6 +1,6 @@
 # The plan of the week
 
-Built by `build.md` of `craft:product`.
+To go on with this build, read `build.md` of `craft:product`.
 
 **Verdict:** do it. The person asked for it in #91, and no screen says on which day a task gets done.
 

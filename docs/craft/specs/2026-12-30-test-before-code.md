@@ -1,6 +1,6 @@
 # The test of a feature before its code (#685)
 
-Built by `build.md` of `craft:product`.
+To go on with this build, read `build.md` of `craft:product`.
 
 **Problem:** the author of craft builds features with the test first, with the
 skill `test-driven-development` of superpowers. craft goes on without
@@ -57,7 +57,8 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
    behaviour, and the spec says what the run showed, as it stays: a new tool is a
    dependency, and a choice of the person. `go test` and `node --test` come
    with the language, so there the first feature of a project gets the first
-   test.
+   test. In the tasks of the plan, that run stands for the test: else a project
+   with no test tool has no task by the text of #684, and gets no plan.
 4. **A test that fails for another reason than the missing behaviour is
    corrected first.** Else the failing run shows nothing. A test that passes at
    once shows a behaviour that is there already, as in a build that goes on
@@ -72,8 +73,10 @@ its spec, and `:59-68`, the prompt of a subagent that builds a task;
 7. **The prompt of a subagent sends it to that section of `build.md`,** so the
    rule has one text. Its reply gives the first run of the test. It changes no
    spec: the session writes there what a run showed.
-8. **When its readers are done, a spec gets the line "Built by `build.md` of
-   `craft:product`." under its title,** as a plan has it. With the line there
+8. **When its readers are done, a spec gets the line "To go on with this
+   build, read `build.md` of `craft:product`." under its title.** The spec
+   stays after the merge, so the line does not say that the feature is built,
+   or that it is not. With the line there
    from the start, a new session would build from a spec that nobody checked. A
    new session finds the spec on the branch and not the text of
    `spec.md`, which sends to `build.md`. `skills/github/continue.md` could send
