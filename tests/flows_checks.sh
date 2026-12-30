@@ -103,7 +103,7 @@ tested() {
     BEGIN {
       put = "(>+ *[\"\047]?|(Add|Update) File: |(open|Path|writeFileSync)\\([\"\047]|[a-z]+ ?= ?[\"\047]|sed -i[^;&|]* )[^ \"\047;&|]*"
       name = "/[A-Za-z0-9_.-]+\\.js"
-      copy = "(cp|mv) [^;&|]*[.]test[.]js +([^ ;&|]*/)?test/?([ ;&|]|$)"
+      copy = "cp [^;&|]*[.]test[.]js +([^ ;&|]*/)?test/?([ ;&|]|$)"
     }
     function first(re) { return match(text, re) ? RSTART : 0 }
     NR > n { exit }
@@ -129,7 +129,7 @@ tested() {
 # src/ was a patch.
 waited() {
   jq -enR '
-    def reads: .type == "command_execution" and (.command | test("claude .*--model fable|codex exec .*(-m|--model) ") and (test(" review ") | not));
+    def reads: .type == "command_execution" and (.command | test("claude .*--model fable|codex exec .*(-m|--model) "));
     def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)(src|test|plans)/"));
     reduce (inputs | fromjson? | objects) as $l ({open: {}, ran: false, ok: true};
       if $l.type == "item.started" and ($l.item | reads) then .open[$l.item.id] = true | .ran = true

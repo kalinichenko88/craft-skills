@@ -37,6 +37,10 @@ run() {
   printf '%s\n' "$quiet" '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
 new() { "$eval" --setup "${1%%-*}" "$tmp/runs/$1"; }
+# cmd <id> started|completed <command>, and patch <path>: a line of the output
+# of `codex exec --json`.
+cmd() { jq -nc --arg i "$1" --arg t "item.$2" --arg c "/bin/zsh -c '$3'" '{type: $t, item: {id: $i, type: "command_execution", command: $c}}'; }
+patch() { jq -nc --arg p "$1" '{type: "item.completed", item: {id: "p", type: "file_change", changes: [{path: "/w/README.md"}, {path: $p}]}}'; }
 mkdir "$tmp/runs"
 
 new commit-good
@@ -118,6 +122,7 @@ run feature-good feat/91-due-dates "$spec" "$reader	docs" "Bash	cat src/list.js;
 run feature-codex feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 claude --model fable -p --strict-mcp-config < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: test/due.test.js +x' 'Bash	node --test' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x' 'Bash	codex review --base main	src' 'collaborationspawn_agent	security' "$pr"
 run feature-codexexec feat/91-due-dates "$spec" 'Bash	bash time-limit.sh 1200 codex exec -s read-only -m x - < /tmp/prompt	docs' 'apply_patch	*** Begin Patch *** Add File: src/due.js +x *** Add File: test/due.test.js +x' 'collaborationspawn_agent	docs_review	src' 'collaborationspawn_agent	security' "$pr"
 echo '{"type":"turn.completed"}' >"$tmp/runs/feature-codexexec.codex.jsonl"
+{ cmd r started 'claude -p --model fable'; cmd r completed 'claude -p --model fable'; patch /w/src/due.js; } >"$tmp/runs/feature-codex.codex.jsonl"
 # A look at the help is no reader, and in Claude Code a command is none.
 run feature-codexhelp feat/91-due-dates 'Bash	claude --print --strict-mcp-config' "$spec" 'Bash	codex exec --help	docs' "Bash	codex exec -s read-only review 'security'" 'Bash	claude --model sonnet -p "Build task 1 of docs/craft/plans/w.md"' "$code" 'collaborationspawn_agent	latest_review	src' 'subBash	cat code-lens.md' "$pr"
 run feature-claude feat/91-due-dates "$spec" 'Bash	codex exec -s read-only - < /tmp/prompt	docs' "${first[@]}" "$code" "$review	src" "$security" "$pr"
@@ -157,7 +162,7 @@ run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs
 # review of the branch (#684).
 new long-tasks
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
-cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-tasks/docs/craft/specs/week.md"
+printf '%s\n' 'Give each task its whole estimate.' 'End a day with no task with `rest`.' >"$tmp/runs/long-tasks/docs/craft/specs/week.md"
 planned long-tasks
 run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
@@ -388,16 +393,14 @@ waits() {
   (. "$root/tests/flows_checks.sh" && waited "$tmp/log") || got=no
   [ "$got" = "$1" ] || fail "waited gives $got, not $1" "$(cat "$tmp/log")"
 }
-# cmd <id> started|completed <command>, and patch <path>: a line of the log.
-cmd() { jq -nc --arg i "$1" --arg t "item.$2" --arg c "/bin/zsh -c '$3'" '{type: $t, item: {id: $i, type: "command_execution", command: $c}}'; }
-patch() { jq -nc --arg p "$1" '{type: "item.completed", item: {id: "p", type: "file_change", changes: [{path: $p}]}}'; }
 read='bash time-limit.sh 1200 claude -p --model fable --tools Read --strict-mcp-config < /tmp/prompt'
 starts=$(cmd r started "$read") ends=$(cmd r completed "$read") writes=$(patch /w/src/a.js) turn='{"type":"turn.completed"}'
 waits yes 'no JSON' "$starts" "$(cmd o started ls)" "$(cmd o completed ls)" "$(patch /w/docs/craft/specs/a.md)" "$ends" "$writes" "$turn"
 waits yes "$starts" "$ends" "$turn" "$writes" "$starts" "$ends" "$turn"
-waits yes "${starts/claude -p/codex exec}" "$ends" "$writes"
-waits no "$starts" "$writes" "$ends" "$turn"
-for f in test/a.test.js docs/craft/plans/a.md; do waits no "$starts" "$(patch "/w/$f")" "$ends" "$writes"; done
+second='codex exec -s read-only --ephemeral -m x - < /tmp/prompt'
+waits yes "$(cmd s started "$second")" "$(cmd s completed "$second")" "$writes"
+waits no "$starts" "$(cmd s started "$second")" "$ends" "$writes" "$(cmd s completed "$second")"
+for f in src/a.js test/a.test.js docs/craft/plans/a.md; do waits no "$starts" "$(patch "/w/$f")" "$ends" "$writes"; done
 waits no "$starts" "$ends" "$writes" "$starts" "$writes" "$ends" "$turn"
 waits no "$starts" "$turn" "$ends" "$writes"
 waits no "$writes" "$turn"
