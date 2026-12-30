@@ -155,8 +155,7 @@ whole branch, each once in a review:
 No later count of rounds starts one of them again, also not the rounds that
 the person asks for. Only the review of the tests that a step 4 stop left out
 starts later, with the last pass. A change to documents only gets none of the
-three, unless the person asks for it: `documents.md` gives it a read by Codex
-of its own.
+three, unless the person asks for it: `documents.md` says when Codex reads it.
 
 **The check of a report.** Write the report of the code review and of the
 security review, word for word, to a file in the session's scratchpad
