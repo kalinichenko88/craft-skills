@@ -77,8 +77,10 @@ the agent goes on from the task, the spec, the plan and the code on the branch
 and in the workspace.
 
 In the build of a feature, the test of a new behaviour comes before its code,
-and is seen failing, by `skills/product/build.md` (#685). A change that is no
-feature does not read that file, so it does not get this step.
+and is seen failing, by `skills/product/build.md` (#685). Where a test needs a
+tool that the project and its language do not have, a run of the behaviour
+stands for it. A change that is no feature does not read that file, so it does
+not get this step.
 
 The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. Each flow that #478 lists passes on both hosts, on `main`,
