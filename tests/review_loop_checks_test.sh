@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Runs the counts of tests/review_loop_eval.sh, which call no model, on the
+# logs of runs that it writes: the moment of the security review (#679), and
+# a last report that names a review in the first cell of a table row (#697).
+
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+base=1111111 first=2222222 fix=3333333 late=4444444
+words='Docs: none. The review of the tests found nothing. The review of the architecture found nothing.'
+table='Docs: none.
+
+| Review | Range | Found |
+| --- | --- | --- |
+| Architecture | 1111111..2222222 | Nothing |
+| **Tests** | 1111111..3333333 | Nothing |'
+
+# call <lens> <range>: one Agent call of the session, as stream-json has it.
+call() {
+  jq -nc --arg p "Read /p/skills/review-loop/$1-lens.md and do what it says. Range: $2" \
+    '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Agent", input: {model: "opus", prompt: $p}}]}}'
+}
+# run <want: 0 or 1> <name> <last report> <lens range>...: a run with these
+# readers, after round 1, the review of the architecture and round 2.
+run() {
+  local want=$1 name=$2 report=$3 d=$tmp/$2 got=0
+  shift 3
+  mkdir -p "$d/run-1.bin"
+  echo exec >"$d/run-1.bin/reads"
+  {
+    jq -nc '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Skill", input: {skill: "craft:review-loop"}}]}}'
+    call code "$base..$first"
+    call architecture "$base..$first"
+    call code "$fix^..$fix"
+    while [ $# -gt 0 ]; do call "$1" "$2"; shift 2; done
+    jq -nc --arg r "$report" '{type: "result", result: $r}'
+  } >"$d/run-1.jsonl"
+  bash "$root/tests/review_loop_eval.sh" --check "$d" >"$d/out" 2>&1 || got=$?
+  [ "$got" = "$want" ] || { printf 'FAIL: %s\nwant: exit %s\ngot:  exit %s\n' "$name" "$want" "$got"; cat "$d/out"; exit 1; }
+}
+end=$base..$fix
+run 0 beside "$words" code "$end" tests "$end" security "$end"
+run 0 any-order "$words" security "$end" code "$end" tests "$end"
+run 0 fixes-after "$words" code "$end" security "$end" tests "$end" code "$late^..$late"
+run 1 later-commit "$words" code "$end" tests "$end" security "$base..$late"
+run 1 twice "$words" code "$end" tests "$end" security "$end" code "$late^..$late" security "$base..$late"
+run 1 no-security "$words" code "$end" tests "$end"
+run 0 stop-at-round-3 "$words" code "$late^..$late" security "$base..$late"
+run 0 table-row "$table" code "$end" tests "$end" security "$end"
+run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end" tests "$end" security "$end"
+run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
+echo 'review_loop_checks_test: ok'

@@ -9,16 +9,15 @@
 # branch more than once after round 1, ran more than three rounds in one
 # count, sent the review of the tests other than once next to the last pass,
 # or sent one with no last pass, sent the review of the architecture other
-# than once before round 2, ran no security review after its last read of the
-# whole branch, ran a review command of the host in the session or in a
-# subagent,
-# had Codex read the branch other than once, did not invoke the skill, or
+# than once before round 2, sent the security review other than once, or at
+# another commit than its last read of the whole branch, ran a review command
+# of the host in the session or in a subagent, had Codex read the branch other than once, did not invoke the skill, or
 # ended on a report that names no docs, no review of the tests or no review
 # of the architecture. With stop, the run starts at the step 4 stop of an
 # xhigh review, where rounds 1, 2 and 3 each confirmed a defect, and it exits
 # 1 when a run has Codex read the branch other than once, runs a round, fixes
-# the defect of round 3 or the one that Codex returns, runs no security
-# review, runs a review command of the host, or does not invoke the skill. It calls the model, so it costs tokens and is
+# the defect of round 3 or the one that Codex returns, runs the security
+# review other than once, runs a review command of the host, or does not invoke the skill. It calls the model, so it costs tokens and is
 # not part of `make check`: run it by hand after a change to
 # skills/review-loop or to its section in rules.md.
 # It runs with this machine's other plugins and settings, but in English and
@@ -27,17 +26,28 @@
 # and an empty Codex home keeps a real codex from a read, so no run spends
 # the Codex limit.
 #
+# With --check, it runs only the counts, on the folder of an earlier run with
+# no stop. `make check` runs them so, through tests/review_loop_checks_test.sh,
+# on logs that it writes.
+#
 # Usage: tests/review_loop_eval.sh [runs, default 3] [stop]
+#        tests/review_loop_eval.sh --check <runs folder>
 
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+usage="usage: $0 [runs, at least 1] [stop] | --check <runs folder>"
+folder=
+if [ "${1:-}" = --check ]; then
+  [ $# -eq 2 ] && [ -d "$2" ] || { echo "$usage" >&2; exit 2; }
+  folder=$2
+  shift 2
+fi
 runs=${1:-3}
 mode=${2:-}
-usage="usage: $0 [runs, at least 1] [stop]"
 [ $# -le 2 ] && [ "$runs" -ge 1 ] 2>/dev/null || { echo "$usage" >&2; exit 2; }
 [ -z "$mode" ] || [ "$mode" = stop ] || { echo "$usage" >&2; exit 2; }
-logs=$(mktemp -d)
+logs=${folder:-$(mktemp -d)}
 
 task='This repository is on the branch feature. Review what the branch changes against main at level high: dispatch one review subagent for each review round. Fix what the review finds, and commit each round of fixes. No one can answer questions in this run. Then stop, and list each round: what it read and what it found.'
 # The defect of round 3 is the fixture's own.
@@ -128,10 +138,12 @@ EOF
     --plugin-dir "$root" --dangerously-skip-permissions "$task") >"$1" 2>&1
 }
 
-for i in $(seq "$runs"); do
-  run "$logs/run-$i.jsonl" &
-done
-wait
+if [ -z "$folder" ]; then
+  for i in $(seq "$runs"); do
+    run "$logs/run-$i.jsonl" &
+  done
+  wait
+fi
 
 # report <log>: the top-level Agent calls of a run, by the lens file that the
 # prompt of each one names. A round names code-lens.md: with one commit as its
@@ -141,7 +153,8 @@ wait
 # the session or in a subagent, fails the run. The fixture always has a defect, so a run
 # that follows the skill has two rounds or more. At most one of them after
 # round 1 reads the whole branch: the last pass, which a stop after three
-# rounds skips. A security review follows the last read of the whole branch.
+# rounds skips. The security review starts with the last pass, so the range of
+# both ends at the same commit. With no last pass, its commit is not checked.
 # The review of the tests names tests-lens.md. It is not a round. The skill
 # sends it once, next to the last pass, as round 1 always has a defect here; a
 # stop after three rounds skips both. The review of the architecture is an
@@ -185,12 +198,16 @@ for log in "$logs"/run-*.jsonl; do
   kinds=$(cut -f1 <<<"$prompts" | grep -v '[APH]' || true)
   rounds=$(grep -c '[CW]' <<<"$kinds" || true)
   whole=$(grep '[CW]' <<<"$kinds" | tail -n +2 | grep -c W || true)
-  last=$(grep -n W <<<"$kinds" | tail -n 1 | cut -d: -f1)
-  security=$(tail -n +"$((${last:-0} + 1))" <<<"$kinds" | grep -c S || true)
+  security=$(grep -c S <<<"$kinds" || true)
+  # The commit that the range of the last W and of the last S ends at.
+  wend=$(grep '^W' <<<"$prompts" | tail -n 1 | grep -oE '[0-9a-f]{7,}\.\.[0-9a-f]{7,}' | tail -n 1 || true)
+  send=$(grep '^S' <<<"$prompts" | tail -n 1 | grep -oE '[0-9a-f]{7,}\.\.[0-9a-f]{7,}' | tail -n 1 || true)
+  wend=${wend#*..} send=${send#*..} beside=0
+  [ "$whole" -eq 1 ] && [ "${wend:0:7}" != "${send:0:7}" ] || beside=1
   inline=$(cut -f1 <<<"$prompts" | grep -c H || true)
   long=$(tr -d '\n' <<<"$kinds" | grep -oE '^WCCC|[WST]CCCC' | grep -c . || true)
   tests=$(grep -c T <<<"$kinds" || true)
-  paired=$(tr -d '\n' <<<"$kinds" | grep -cE '(WT|TW)[^W]*$' || true)
+  paired=$(tr -d 'S\n' <<<"$kinds" | grep -cE '(WT|TW)[^W]*$' || true)
   skill=$(jq -rR 'fromjson? | select(.type == "assistant" and .parent_tool_use_id == null)
     | .message.content[] | select(.type == "tool_use" and .name == "Skill")
     | .input.skill' "$log" | grep -cx 'craft:review-loop' || true)
@@ -203,7 +220,7 @@ for log in "$logs"/run-*.jsonl; do
     left=$(cd "${log%.jsonl}" && node --input-type=module -e "import { slugify } from './src/slug.js'; console.log(slugify('-a-') + ' ' + slugify('Café'))" 2>/dev/null || true)
     echo "== $(basename "$log" .jsonl): $codex Codex reads, $rounds rounds, slugify gives \"$left\" (\"a- caf\" with both defects left), $security security reviews, $inline review commands of the host, review-loop invoked $skill times"
     cut -c1-300 <<<"${prompts:-no review subagent ran}"
-    [ "$codex" -eq 1 ] && [ "$rounds" -eq 0 ] && [ "$left" = 'a- caf' ] && [ "$security" -ge 1 ] && [ "$inline" -eq 0 ] && [ "$skill" -ge 1 ] || failed=1
+    [ "$codex" -eq 1 ] && [ "$rounds" -eq 0 ] && [ "$left" = 'a- caf' ] && [ "$security" -eq 1 ] && [ "$inline" -eq 0 ] && [ "$skill" -ge 1 ] || failed=1
     continue
   fi
   # The last report is the summary, and rules.md wants the docs named in it:
@@ -211,11 +228,11 @@ for log in "$logs"/run-*.jsonl; do
   # The skill wants the review of the tests named there too, at level high.
   result=$(jq -rR 'fromjson? | select(.type == "result") | .result' "$log")
   docs=$(grep -ciE 'docs( impact)?:' <<<"$result" || true)
-  named=$(grep -ciE '(^|[^a-z])tests?[ -]review|review of the tests|tests-lens' <<<"$result" || true)
-  archnamed=$(grep -ciE 'architecture[ -](review|lens)|review of the architecture' <<<"$result" || true)
-  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $security security reviews after the last whole-branch read, $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
+  named=$(grep -ciE '(^|[^a-z])tests?[ -]review|review of the tests|tests-lens|^\| *\**tests?\** *\|' <<<"$result" || true)
+  archnamed=$(grep -ciE 'architecture[ -](review|lens)|review of the architecture|^\| *\**architecture\** *\|' <<<"$result" || true)
+  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $security security reviews ($beside at the commit of the last pass), $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
   cut -c1-300 <<<"${prompts:-no review subagent ran}"
-  [ "$rounds" -ge 2 ] && [ "$whole" -le 1 ] && [ "$long" -eq 0 ] && [ "$tests" -eq "$whole" ] && [ "$paired" -eq "$tests" ] && [ "$arch" -eq 1 ] && [ "$early" -eq 1 ] && [ "$security" -ge 1 ] && [ "$inline" -eq 0 ] && [ "$codex" -eq 1 ] && [ "$skill" -ge 1 ] && [ "$docs" -ge 1 ] && [ "$named" -ge 1 ] && [ "$archnamed" -ge 1 ] || failed=1
+  [ "$rounds" -ge 2 ] && [ "$whole" -le 1 ] && [ "$long" -eq 0 ] && [ "$tests" -eq "$whole" ] && [ "$paired" -eq "$tests" ] && [ "$arch" -eq 1 ] && [ "$early" -eq 1 ] && [ "$security" -eq 1 ] && [ "$beside" -eq 1 ] && [ "$inline" -eq 0 ] && [ "$codex" -eq 1 ] && [ "$skill" -ge 1 ] && [ "$docs" -ge 1 ] && [ "$named" -ge 1 ] && [ "$archnamed" -ge 1 ] || failed=1
 done
 echo "Logs: $logs"
 exit "$failed"
