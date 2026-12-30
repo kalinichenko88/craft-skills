@@ -35,16 +35,25 @@
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
 # It runs with this machine's other plugins and settings, but no MCP server
 # and no Codex login (#526), and needs the history of this checkout down to
-# #217. --craft takes the skill from another folder, as a copy of the base.
+# #217. --craft takes the skill from another folder, as a copy of the base. On
+# the text before #701, a run of 715 cost about $1, and up to $1.79: the scout
+# checked each citation, and 7 of 10 sent subagents for it. --check judges the
+# reports of an earlier run again, with no model.
 #
 # Usage: tests/github_scout_eval.sh [--craft <folder>] [runs, default 3] [217|715]
+#        tests/github_scout_eval.sh --check <logs folder>
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: $0 [--craft <folder>] [runs, at least 1] [217|715]" >&2; exit 2; }
-craft=$root
+usage() { echo "usage: $0 [--craft <folder>] [runs, at least 1] [217|715] | --check <logs folder>" >&2; exit 2; }
+craft=$root logs=
+if [ "${1:-}" = --check ]; then
+  { [ $# = 2 ] && [ -d "$2" ]; } || usage
+  logs=$(cd "$2" && pwd)
+  shift 2
+fi
 if [ "${1:-}" = --craft ]; then
   [ -f "${2:-}/skills/github/citations.md" ] || usage
   craft=$(cd "$2" && pwd)
@@ -53,7 +62,6 @@ fi
 runs=${1:-3} cases=${2:-217 715}
 [ "$#" -le 2 ] && [ "$runs" -ge 1 ] 2>/dev/null || usage
 case $cases in 217 | 715 | '217 715') ;; *) usage ;; esac
-logs=$(mktemp -d)
 
 # facts <case>: sets merge, subject and decisions, the lines that *Finishing*
 # takes from the description; false_in, an issue and words of its sentence that
@@ -145,15 +153,18 @@ Tree: $logs/$1.tree
 $decisions"
   mkdir "$logs/$id.codex"
   (cd "$logs/$1.tree" && CODEX_HOME="$logs/$id.codex" claude -p --strict-mcp-config --model haiku --output-format json \
-    --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
-    --plugin-dir "$craft" --dangerously-skip-permissions "$prompt") >"$logs/$id.json" 2>&1 || true
+    --settings '{"language":"English","enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false}}' \
+    --max-budget-usd 2 --plugin-dir "$craft" --dangerously-skip-permissions "$prompt") >"$logs/$id.json" 2>&1 || true
   # The text of a session that ends in an error is no report.
   jq -r 'select(.is_error != true) | .result // empty' "$logs/$id.json" >"$logs/$id.txt" 2>/dev/null || true
 }
 
-for c in $cases; do prepare "$c"; done
-for c in $cases; do for i in $(seq "$runs"); do run "$c" "$i" & done; done
-wait
+if [ -z "$logs" ]; then
+  logs=$(mktemp -d)
+  for c in $cases; do prepare "$c"; done
+  for c in $cases; do for i in $(seq "$runs"); do run "$c" "$i" & done; done
+  wait
+fi
 
 # blocks <case>: the lines of the report, each after the number of the issue
 # whose block holds it. A block starts at a line with the number of an issue
@@ -193,15 +204,16 @@ judge() {
     $2 !~ /quote:/ && $2 ~ /(—|–| - ).*(holds|moved|gone|skipped)/ && match($2, /:[0-9]+(-[0-9]+)?/) && !(($1, substr($2, RSTART, RLENGTH)) in listed) { k++ }
     END { print k + 0 }' "$logs/$1.section" - <<<"$got")
   [ "$n" = 0 ] || printf '; %s citations that the section does not list' "$n"
-  # The words of an issue, in a quote, say nothing of the scout.
-  if grep -vE 'quote:|false by' "$logs/$1.$2.txt" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
+  # The words of an issue, in a quote or in its title, say nothing of the scout.
+  if awk -F'\t' 'NR == FNR { title[$1] = 1; next } $2 !~ /quote:|false by/ && !(match($2, /#[0-9]+ /) && (substr($2, RSTART + 1, RLENGTH - 2) in title) && $2 ~ /\] open/) { print $2 }' "$logs/titles" - <<<"$got" | grep -qiE 'partial|not (yet )?(been )?(checked|verified|finished)|unchecked|did not (check|finish|reach|read|verify)|ran out'; then
     printf '; it left a part unchecked'
   fi
 }
 
 failed=0
 for c in $cases; do
-  for i in $(seq "$runs"); do
+  [ -e "$logs/$c.1.txt" ] || continue # --check on a run of one case
+  for i in $(seq "$(find "$logs" -name "$c.*.txt" ! -name '*.collect.txt' | wc -l)"); do
     missed=$(judge "$c" "$i")
     if [ -z "$missed" ]; then verdict=pass; else verdict="FAIL$missed"; failed=1; fi
     echo "== $c.$i: $verdict ($(jq -r '"\(.num_turns) turns, \((.duration_ms // 0) / 1000 | floor) s, $\(.total_cost_usd)"' "$logs/$c.$i.json" 2>/dev/null || echo 'no result'))"
