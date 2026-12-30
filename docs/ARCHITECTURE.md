@@ -26,9 +26,8 @@ to read `rules.md` (ADR 0012). In Claude Code,
 is the issue alone, and shows the person the issue's number and title
 (PDR 0014). A skill loads when its
 `description` matches the moment. The plugin installs as a copy of the whole
-repository: a subfolder as its source would change each path and can break
-the update of each existing install, and a file costs tokens only when a run
-reads it (#665).
+repository: a subfolder as its source would save disk space, but it changes
+each path and can break the update of each existing install (#665).
 
 `scenarios/` says what the flows do as seen from outside, with no word of an
 agent host (ADR 0003). No skill reads it: it is the text that craft and any
@@ -49,7 +48,8 @@ reasons.
 ## Codemap
 
 - `rules.md` — the base prompt. `hooks/` — the scripts that bring it to each
-  session and subagent, and the one that names a session.
+  session and to each subagent but `Explore`, and the one that names a
+  session.
 - `skills/<name>/` — one skill: `SKILL.md`, `README.md`, its other `.md`
   files, `scripts/`, and the config that the skill copies into a project,
   as `golangci.yml` of go-conventions.
@@ -62,8 +62,9 @@ reasons.
   runs that I-7 describes.
 - Each other script in `tests/` — a part that a test or an eval sources or
   runs, as `<module>_harness.sh`, the setup of a module's tests, or
-  `fake_gh.sh`, the fake `gh` of the evals. Its header says what it does, and
-  `git grep` of its name gives the scripts that a change to it changes.
+  `fake_gh.sh`, the fake `gh` of the evals. Its header says what it does. A
+  change to it changes each script that reaches it, also through an eval or a
+  harness: `git grep` its name, and then the names that this gives.
 - `tests/fixtures/<area>/` — the recorded payloads and trees that
   `tests/<area>_<kind>_test.sh`, `tests/<area>_eval.sh` and
   `tests/<area>_<kind>_eval.sh` read, where `<kind>` is one word, as
@@ -85,8 +86,9 @@ reasons.
   repository, not of the plugin.
 - `.claude/CLAUDE.md`, `AGENTS.md` — the instructions for an agent that works
   in this repository. `.claude/rules/` — the rules for an edit of a skill's
-  text, a scenario or an eval: Claude Code loads one by its `paths`, and
-  `AGENTS.md` sends Codex and ZCode to them. An installed plugin loads none.
+  text or of a scenario, and for an edit or a run of an eval: Claude Code
+  loads one by its `paths`, and `AGENTS.md` sends Codex and ZCode to them. No
+  host loads them from an installed plugin.
 - `.claude-plugin/`, `.codex-plugin/` — the manifests. `Makefile` — `check:
   lint invariants test`. `.github/workflows/check.yml` — CI.
 
@@ -98,8 +100,9 @@ module too: the text that the flows are checked against.
 A module's tests and evals are `tests/<module>_*`, and its fixtures
 `tests/fixtures/<module>*/`, with an underscore for each hyphen of its name.
 They are outside its folder, because the Makefile finds a test only as
-`tests/<name>_test.sh`: a change to a script changes two folders. The last
-column gives only what this rule does not find.
+`tests/<name>_test.sh`: a change to a script changes two folders. Its
+pictures, when it has some, are in `docs/<module>/`. The last column gives
+only what these names do not find.
 
 | Module | Folder | Also |
 | --- | --- | --- |
@@ -111,14 +114,14 @@ column gives only what this rule does not find.
 | architecture | `skills/architecture/` | |
 | product | `skills/product/` | `tests/design_*`: the questions, the spec and its readers |
 | bug-fix | `skills/bug-fix/` | `tests/flows_edits.sh` and `tests/flows_checks.sh`, which its eval uses |
-| typescript-conventions, react-conventions | `skills/<name>/` | `tests/skill_load_*`: the loads of these two and of go-conventions |
-| go-conventions | `skills/go-conventions/` | `tests/skill_load_*` |
-| docker, readme, skill-text | `skills/<name>/` | text only, with no test |
+| typescript-conventions, react-conventions | `skills/<name>/` | `tests/skill_load_*` and `tests/fixtures/skill_load/`: the loads of these two and of go-conventions |
+| go-conventions | `skills/go-conventions/` | `tests/skill_load_*` and its fixtures, as above |
+| docker, readme, skill-text | `skills/<name>/` | text only |
 | writing | `skills/writing/` | |
-| scenarios | `scenarios/` | `tests/flows_*`, the flows of `scenarios/product/build.md` with craft alone; `tests/fake_gh*`; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
+| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
 | release | `.claude/skills/release/` | |
-| infographic | `.claude/skills/infographic/` | text only, with no test |
+| infographic | `.claude/skills/infographic/` | text only |
 | plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`, `tests/eval_sessions_test.sh`, `tests/glm*` |
 
 **Public API.** A skill's API is its `SKILL.md`, whose `description` is the
@@ -129,9 +132,9 @@ that another module names. One skill uses another by its name,
 a file or a section, grep the whole repository for the words of its name,
 and for a section also for its anchor, as `#the-ponytail-step`.
 
-**Direction in text.** The texts name each other both ways, as architecture
-and debt do, so a cycle in text is no breach: `git grep` of `craft:<name>`
-and of `<name>/` gives who names a skill. No cycle closes in code (I-5).
+**Direction in text.** Two skills can name each other, as architecture and
+debt do: a cycle in text is no breach. `git grep -w` of a skill's name gives
+who names it. No cycle closes in code (I-5).
 
 ## Layers
 
