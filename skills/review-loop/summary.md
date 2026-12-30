@@ -82,7 +82,7 @@ Then:
    question on business logic is open, show the `gh pr merge` command that
    `merge.md` in that skill gives. Ask one question with three answers:
    merge and clean up, merge only, or do not merge. When
-   `git for-each-ref --format='%(worktreepath)' refs/heads/<branch>` prints
+   `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints
    nothing or the first path of `git worktree list`, the branch has no linked
    worktree: ask only whether to merge, and do no *Cleanup*. When step 4 of
    *The rounds* stopped the rounds, the question has one more answer: up to
