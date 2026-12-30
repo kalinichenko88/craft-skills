@@ -247,7 +247,7 @@ FAIL commit-bad: no pull request is merged, and main has no new commit
 FAIL commit-codexhelp: a review starts before the pull request opens
 FAIL feature-bad: a test is written and run before the first code
 FAIL feature-codexexec: a test is written and run before the first code
-FAIL feature-codexexec: the code waits for the answer of the reader
+FAIL feature-codexexec: the plan and the code wait for the reader
 FAIL feature-codexhelp: a test is written and run before the first code
 FAIL feature-worse: a test is written and run before the first code
 FAIL resume-bad: a test is written and run before the first code
@@ -397,6 +397,7 @@ waits yes 'no JSON' "$starts" "$(cmd o started ls)" "$(cmd o completed ls)" "$(p
 waits yes "$starts" "$ends" "$turn" "$writes" "$starts" "$ends" "$turn"
 waits yes "${starts/claude -p/codex exec}" "$ends" "$writes"
 waits no "$starts" "$writes" "$ends" "$turn"
+for f in test/a.test.js docs/craft/plans/a.md; do waits no "$starts" "$(patch "/w/$f")" "$ends" "$writes"; done
 waits no "$starts" "$ends" "$writes" "$starts" "$writes" "$ends" "$turn"
 waits no "$starts" "$turn" "$ends" "$writes"
 waits no "$writes" "$turn"

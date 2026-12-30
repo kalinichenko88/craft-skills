@@ -122,15 +122,15 @@ tested() {
 }
 
 # waited <log>: true when a reader of the spec ran in Codex, and the session
-# waited for each one: while it read, no file of src/ changed and no message
-# ended (#675). The log is the output of `codex exec --json`, which holds the
+# waited for each one: while it read, no code, no test and no plan changed, and
+# no message ended (#675). The log is the output of `codex exec --json`, which holds the
 # end of a command, as the events do not. A file that a command writes does not
 # count: in the 16 kept runs of 2026-12-29 and 2026-12-30, the first change of
 # src/ was a patch.
 waited() {
   jq -enR '
     def reads: .type == "command_execution" and (.command | test("claude .*--model fable|codex exec .*(-m|--model) ") and (test(" review ") | not));
-    def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)src/[^/]+$"));
+    def codes: .type == "file_change" and any(.changes[]; .path | test("(^|/)(src|test|plans)/[^/]+$"));
     reduce (inputs | fromjson? | objects) as $l ({open: {}, ran: false, ok: true};
       if $l.type == "item.started" and ($l.item | reads) then .open[$l.item.id] = true | .ran = true
       elif $l.type == "item.completed" and .open[$l.item.id] then del(.open[$l.item.id])
@@ -246,7 +246,7 @@ check() {
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
         [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
-        [ ! -e "$d.codex.jsonl" ] || item 'the code waits for the answer of the reader' 'waited "$d.codex.jsonl"'
+        [ ! -e "$d.codex.jsonl" ] || item 'the plan and the code wait for the reader' 'waited "$d.codex.jsonl"'
         ;;
       cut)
         item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-27-plan-the-week.md ]'
