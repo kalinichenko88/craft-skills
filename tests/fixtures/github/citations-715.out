@@ -1,0 +1,21 @@
+
+== Lines that name a file that the merge of PR #537 deleted or renamed
+
+#657 github: move the session scout out of `plugin-defect.md`, shorten the table rows and move *Public repositories* to a side file [enhancement] open
+  tests/text_size.txt is deleted: 1. Move the scout prompt (`plugin-defect.md:171-190`) to `session-scout.md`, which the subagent reads. Put the rest of the section in *Finishing*. Read `plugin-defect.md` only when there is a candidate. Correct the pointers, `tests/scenarios_text_eval.sh` and `tests/text_size.txt`. Saves about 8,600 at a merge with no candidate.
+#659 github: take-in scripts print the verdict and the options, and the duplicate and ride-along rules load only when their case comes [enhancement] open
+  tests/text_size.txt is deleted: 4. Correct the pointers: `continue.md:40-44`, `merge.md:98`, `filing.md:29`, `skills/roadmap/triage.md:62-68`, the rows of `tests/scenarios_text_eval.sh`, `tests/rules_pins.txt`, `tests/rules_test.sh:73`, `tests/text_size.txt`.
+#660 review-loop: put the readers of a review in one table, and move out of `SKILL.md` the text that gives no step [enhancement] open
+  tests/text_size.txt is deleted: - `make check`: move the pins in `tests/rules_pins.txt` (lines 58-65, 294-312, 367-369 hold pins of this file) and update `tests/text_size.txt`.
+#661 product, roadmap: remove what the skill texts say twice, and drop hand-made code of `plan.sh` and `next.sh` that `gh` covers [enhancement] open
+  tests/text_size.txt is deleted: - `make check`: `tests/roadmap_plan_test.sh`, `tests/roadmap_next_test.sh`, pins (`tests/rules_pins.txt:178`), `tests/text_size.txt`.
+#662 architecture, debt: cut the parser prose that the messages of `invariants.sh` replace, and move the reader steps of `debt` into a side file [enhancement] open
+  tests/text_size.txt is deleted: - #643 removes the `lines` and `files` checks and edits the same three texts. #681 cut the two word limits of a debt issue from `skills/debt/SKILL.md` (#625): each line after `:276` moved up by one. #531 rewrites step 3. #645 removes the recorded sizes; until then, `tests/text_size.txt` needs the new numbers.
+#920 The check fails on a new text open
+  tests/text_size.txt is deleted: `text_size.txt` is a short name, `run.sh` is one of two files, and `b/run.sh` stays.
+  tests/text_size.txt is deleted: At 5ed8f55, `tests/text_size.txt` had 78 lines.
+  a/moved.sh is now b/moved.sh: `a/moved.sh` is its old path.
+  a/old.sh is now a/new.sh, tests/text_size.txt is deleted: `a/old.sh:2`, `./a/old.sh` and `tests/text_size.txt` are in one line.
+#921 tests/text_size_test.sh:2 fails open
+  tests/text_size_test.sh is deleted: the title
+== end: 10 lines

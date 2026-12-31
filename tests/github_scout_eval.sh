@@ -23,14 +23,17 @@
 #        about 430 citations, and the merge moved three lines of them (#701).
 #        - #657, #659, #660, #661 and #662 tell the reader to update
 #          tests/text_size.txt, which #715 deleted. Each was corrected by hand
-#          after the merge.
+#          after the merge. map-citations.sh prints these lines for the agent
+#          that sends the scout, so one that the report misses is no failure
+#          when the script gives it: the eval names it on a line of its own
+#          (#724).
 #        - #340 and #462 cite lines of docs/ARCHITECTURE.md that moved by one.
 #
 # It prints each report, and exits 1 when a report misses a false sentence
-# above, or a citation that the section gives as holds or moved, gives a false
-# sentence of #179, says that it left a part unchecked, or gives a citation
-# that the section does not list. The section is the list of what the scout
-# checks.
+# above that the script does not give, or a citation that the section gives as
+# holds or moved, gives a false sentence of #179, says that it left a part
+# unchecked, or gives a citation that the section does not list. The section is
+# the list of what the scout checks.
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
 # it by hand after a change to skills/github/citations.md or to *Finishing*.
@@ -100,7 +103,8 @@ Decision 5: ADR 0009 loses the size budgets, and is cut to its two rules: when a
   esac
 }
 
-# prepare <case>: the tree, <case>.collect.txt and <case>.section.
+# prepare <case>: the tree, <case>.collect.txt, <case>.section with the
+# citations, and <case>.named with the lines that name a deleted file.
 prepare() {
   local issues=$root/tests/fixtures/github/scout-$1.json tree=$logs/$1.tree
   facts "$1"
@@ -127,7 +131,9 @@ prepare() {
     prs: [{number: $pr, state: "MERGED", mergeCommit: {oid: $merge}}]}' "$issues" >"$logs/$1.state.json"
   printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$logs/$1.state.json" >"$logs/$1.bin/gh"
   chmod +x "$logs/$1.bin/gh"
-  (cd "$root" && PATH="$logs/$1.bin:$PATH" bash "$craft/skills/github/scripts/map-citations.sh" "$logs/$1.collect.txt" "$1") >"$logs/$1.section"
+  (cd "$root" && PATH="$logs/$1.bin:$PATH" bash "$craft/skills/github/scripts/map-citations.sh" "$logs/$1.collect.txt" "$1") >"$logs/$1.printed"
+  sed '/^== end/q' "$logs/$1.printed" >"$logs/$1.section"
+  sed '1,/^== end/d' "$logs/$1.printed" >"$logs/$1.named"
 }
 
 # The installed copy of the plugin is turned off, so the rules come from
@@ -184,8 +190,12 @@ judge() {
   # A sentence counts as false only with the number of a decision, not with
   # one in the quote.
   falsified() { awk -F'\t' -v n="$1" '$1 == n' <<<"$got" | grep -i false | grep -iE 'decision[[:space:]]+#?[0-9]'; }
+  # The lines of an issue in the list of the script have an indent.
+  listed() { awk -v n="#$1" '/^#/ { on = $1 == n; next } on' "$logs/$2.named" 2>/dev/null; }
   while read -r n words; do
-    falsified "$n" | grep -qF "$words" || printf '; no false sentence of #%s with "%s"' "$n" "$words"
+    falsified "$n" | grep -qF "$words" && continue
+    if listed "$n" "$1" | grep -qF "$words"; then echo "$1.$2: the script gives #$n, and the report misses it" >&2
+    else printf '; no false sentence of #%s with "%s"' "$n" "$words"; fi
   done <<<"$false_in"
   [ "$1" != 217 ] || ! falsified 179 | grep -q . || printf '; a false sentence of #179'
   # The citations of the report against the ones of the section: each holds and

@@ -6,6 +6,7 @@
 # table of #903 and #904 is the one of #653, and the hunks of
 # skills/review-loop/README.md are those of #693, which gave its rows wrong
 # lines (#701).
+# Its last case has the bodies of scout-715.json, at the merge of #715.
 # Each line of #318, #376, #377 and #527 that the script moves is the line
 # that was corrected by hand after that merge (#538).
 
@@ -63,9 +64,10 @@ map() { cp "$tmp/full" "$tmp/collected"; (cd "$repo" && bash "$scripts/map-citat
 
 oid "$merge"
 out=$(map)
-check 'map-citations.sh gives each citation of a changed file its new line' "$(cat "$fixtures/citations-537.out")" "$out"
-check 'map-citations.sh appends what it prints to the file' \
-  "$(cat "$tmp/full"; echo; echo "$out")" "$(cat "$tmp/collected")"
+check 'map-citations.sh gives each citation of a changed file its new line' \
+  "$(cat "$fixtures/citations-537.out")" "$(sed '/^== end: [0-9]* citations$/q' <<<"$out")"
+check 'map-citations.sh appends the citations to the file, and nothing else' \
+  "$(cat "$tmp/full"; echo; cat "$fixtures/citations-537.out")" "$(cat "$tmp/collected")"
 grep -q '^issue list --state open --limit 100000 ' "$tmp/calls" || fail 'map-citations.sh lists each open issue, not the 30 that gh gives'
 (cd "$repo" && stops map-citations.sh 1 "$tmp/collected" 537)
 
@@ -102,6 +104,40 @@ done
 oid "$merge"
 out=$(export FAKE_FAIL='issue list'; map) && fail 'map-citations.sh exits 0 when gh cannot list the issues' "$out"
 cmp -s "$tmp/full" "$tmp/collected" || fail 'map-citations.sh changes the file when gh cannot list the issues'
+
+# The lines that name a file that the merge deleted or renamed: the bodies of 40
+# issues at the merge of #715, which deleted tests/text_size.txt and its test.
+# Five of them tell the reader to change that file, and a scout missed two
+# (#724), and the first paragraph of each dates its lines with a commit. #920
+# and #921 are made up, for the rules that those bodies do not show.
+repo=$tmp/repo-715
+git init -q "$repo"
+git -C "$repo" config diff.renames false # as a user can set it
+mkdir -p "$repo/tests" "$repo/a" "$repo/b"
+for f in tests/text_size.txt tests/text_size_test.sh tests/rules_pins.txt a/old.sh a/moved.sh a/run.sh b/run.sh; do
+  printf '%s\n' "$f" 'line 2' 'line 3' >"$repo/$f"
+done
+commit Parent
+git -C "$repo" rm -q tests/text_size.txt tests/text_size_test.sh a/run.sh
+git -C "$repo" mv a/old.sh a/new.sh
+git -C "$repo" mv a/moved.sh b/moved.sh
+commit Merge
+oid "$(git -C "$repo" rev-parse HEAD)"
+jq '. + [{number: 920, title: "The check fails on a new text", labels: [], body: ([
+  "`text_size.txt` is a short name, `run.sh` is one of two files, and `b/run.sh` stays.",
+  "At 5ed8f55, `tests/text_size.txt` had 78 lines.",
+  "`moved.sh` is still the short name of the file.",
+  "`a/moved.sh` is its old path.",
+  "",
+  "```", "cat tests/text_size.txt", "```",
+  "",
+  "`a/old.sh:2`, `./a/old.sh` and `tests/text_size.txt` are in one line."] | join("\n"))},
+  {number: 921, title: "tests/text_size_test.sh:2 fails", labels: [], body: "`:3` is a line of no path."}]' \
+  "$fixtures/scout-715.json" >"$tmp/open-issues.json"
+check 'map-citations.sh gives each line that names a deleted or renamed file' \
+  "$(cat "$fixtures/citations-715.out")" "$(map | sed '1,/^== end: [0-9]* citations$/d')"
+check 'map-citations.sh maps no line of a title, and takes no path from it' \
+  '  :3 — no path' "$(sed -n '/^#921 /,/^[#=]/{/^  /p;}' "$tmp/collected")"
 
 out=$(cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/no-file" 537 2>&1) && fail 'map-citations.sh exits 0 with no file of collect.sh' "$out"
 [ ! -e "$tmp/no-file" ] || fail 'map-citations.sh makes the file that it does not find'

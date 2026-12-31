@@ -139,8 +139,10 @@ files. Then run
 `(cd <the mktemp path> && bash <dir>/scripts/map-citations.sh <the path collect.sh printed> <PR>)`:
 from the diff of the merge, it adds to that file one line for each citation
 that the merge can have moved, in the body of any open issue: `holds`, the new
-lines, or a word that says why a reader has to check it. A scout then checks
-those, and reads the issues against what the PR decided. In Codex, the agent
+lines, or a word that says why a reader has to check it. After those, it
+prints, for you and not into that file, the lines of the open issues that name
+a file that the merge deleted or renamed. A scout then checks the citations,
+and reads the issues against what the PR decided. In Codex, the agent
 does this job itself (`tracker.md`). The job is the citations prompt of
 `tracker.md` with `Job: citations.`, that checkout as `Tree:`, and under it one
 `Decision <n>: <one line>` for each thing the PR decided. That is a rule, a
@@ -156,12 +158,13 @@ decision with its new size and the check's limit, also when the description
 does not give them.
 
 Check each citation that moved or is gone, and each sentence that the scout
-gives as false. Correct each one in the body of the issue that holds it, with
-no new issue, and leave one one-line comment on that issue that says what
-moved and why: a body edit notifies nobody. The body says what was decided
-and in which PR, and a false title is rewritten too. A host's title still
-names every problem in it. A problem marked `Done in #<PR>.` needs no other
-correction, and an issue with a problem left in it stays open. A question
+gives as false. Of the lines that the script gives for a deleted or renamed
+file, take those that are now false. Correct each one in the body of the issue
+that holds it, with no new issue, and leave one one-line comment on that issue
+that says what moved and why: a body edit notifies nobody. The body says what
+was decided and in which PR, and a false title is rewritten too. A host's
+title still names every problem in it. A problem marked `Done in #<PR>.` needs no
+other correction, and an issue with a problem left in it stays open. A question
 that the PR answered is marked answered. A
 proposal that it ruled out is rewritten. An issue whose premise is gone closes
 with a comment that names the PR. A busy issue (`tracker.md`) gets only the
