@@ -56,8 +56,9 @@
 # but keeps the Codex login of this machine, as start needs it. A run that
 # does not end, or ends in an error, fails. Its runs call the model, so they
 # cost tokens and are not part of `make check`: run it by hand after a change
-# to skills/product, to the start of a feature in skills/architecture or to
-# the worth step of skills/review-loop. A failing count is a result, not an
+# to skills/product, to the start of a feature in skills/architecture, or to
+# the worth step of skills/review-loop or its rule on a finding that the
+# capability gives its users nothing. A failing count is a result, not an
 # error: it exits 0.
 #
 # With --check, it runs only the checks, on the logs folder of an earlier run.
