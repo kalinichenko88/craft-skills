@@ -6,6 +6,64 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 3.0.0 - 2026-12-31
+
+### Added
+
+- (review-loop) start the security review with the last pass, and fix what both find in one commit (#721)
+- (tests) print each scenario item that no text gives, and run a row on a change of its scenario (#717)
+- (product) write the test of a feature before its code (#716)
+- (product) write a plan of tasks from the spec of a feature, and choose who builds each task (#710)
+- (github) start a change that has no issue in a worktree too (#706)
+- (skill-text) add a skill for writing and changing a skill (#707)
+- (bug-fix) find the cause of a bug before the fix (#703)
+- (plugin) turn on the steps of craft and remove each skill name of superpowers (#620) (breaking)
+- (release) report what the repository gained since the last release, with a reader's verdict (#647)
+- (github) review a change before its pull request, also with no issue (#636)
+- (product) write the design of a feature with craft alone, before its trigger in #477 (#619)
+
+### Changed
+
+- (review-loop) take the rules that craft:product holds from there, and name a proven move once (#730)
+- (pdr) make the next release wait only on the runs of the seven flows in Claude Code (#729)
+- (review-loop) put the readers of a review in one table, in a file that round 1 reads first (#728)
+- (go-conventions) put the mock of `launcher` into `mocks/` in the positive sample `cli` (#722)
+- (architecture) give each folder and module one line, and say why an install is a copy of the repository (#718)
+- (tests) remove the recorded sizes of texts and the empty debt list (#715)
+- (plugin) delete the 13 old plans of docs/superpowers/plans (#711)
+- (hooks) give rules.md to the session in one hook output (#709)
+- (adr) accept ADR 0003 again, cut ADR 0011 and ADR 0014 to their decisions, and give the reason for no install step (#708)
+- (product) call the document that a feature gets before its code a spec, not a design (#705)
+- (plugin) cut what each skill README repeats from its SKILL.md (#704)
+- (evals) cut the kept lines, the copied samples, the reads diagnostic and the run log of go-conventions (#698)
+- (evals) remove the take-in eval and move the rules_ci case into bug_fix_eval (#695)
+- (evals) remove the ZCode runner and the HOST=zcode mode of two evals (#694)
+- (adr) record that a cut of skill text needs the eval of its part on the base and on the branch (#692)
+- (product) run each flow with craft alone in Codex too (#677)
+- (scenarios) remove the take-in eval, its cases and its recorded runs (#673)
+- (pdr) keep GitHub only, and revisit it when another person asks for another host (#651)
+- (pdr) put the Claude plugin directory off and keep the name craft: craft keeps its scripts (#650)
+- (rules) move the procedure of a bug fix from rules.md into craft:bug-fix (#641)
+- (product) take the plan and its execution out of what craft takes over from superpowers (#640)
+- (product) write the five flows of work with craft alone, and the eval that runs them (#632)
+- (pdr) keep the design, drop the plan after the build, and run the flows first (#630)
+
+### Fixed
+
+- (github) list by script the lines of open issues that name a file the merge deleted or renamed (#726)
+- (github) map only the citations that a merge can have moved, and send the scout to those alone (#725)
+- (rules) load craft:product for a feature whose task holds a worth report (#723)
+- (product) wait in Codex for the reader of a spec before the plan and the code (#720)
+- (review-loop) make the text, the scenarios and the terms of a review give one answer (#714)
+- (github) look for an open session before the first message on a task that continues (#713)
+- (github) ask about a defect of the plugin after the merge, not beside the merge question (#712)
+- (github) say where take-in gets the person's language when the first message is a bare number (#702)
+- (review-loop) end only the processes that a reviewer or the walk started (#693)
+- (github) map the citations of each open issue after a merge, and guard what the merge deletes (#696)
+- (github) keep the check and the merge question in a project that only says how it merges (#691)
+- (debt) cut the two word limits of a debt issue (#681)
+- (github) keep a pull request open when its base branch merges (#631)
+
 ## 2.15.0 - 2026-12-22
 
 ### Added
