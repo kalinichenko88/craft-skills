@@ -41,8 +41,9 @@ finding outside the task.
 `Check: lines` or a `Check: files` line, from an earlier version of this
 skill. It is no gate and gives no finding, whatever number its statement
 holds: *Decomposition* in `SKILL.md` counts the jobs of a file. When the
-change edits the architecture file for another reason, ask the person once
-whether this invariant and its `debt` list go out of it. That needs no ADR.
+change edits the architecture file for another reason, ask the person once in
+that change whether this invariant and its `debt` list go out of it. That needs
+no ADR; an accepted ADR that sets the limit is corrected in its own file.
 In a change that does not edit the file, say nothing of it.
 
 Four cases mark hits `new` that are not the branch's. Read the diff for them:

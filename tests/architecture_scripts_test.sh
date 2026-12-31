@@ -189,6 +189,7 @@ check 'prose that starts with debt or in' "0 $(printf '%s\n' 'I-1 PASS' '  debt 
 # cuts that invariant short: the run leaves it out, and checks the next one.
 # After a blank line or another line, a list line is prose.
 for c in 'Check: grep `fetch\(` in `src/`.|a Check: line outside an invariant, after I-1: Check: grep `fetch\(` in `src/`.' \
+  'Check: lines 1 in `src/`.|a Check: line outside an invariant, after I-1: Check: lines 1 in `src/`.' \
   '  Check: grep `fetch\(` in `src/`.;debt `src/a.ts`.|a debt line outside an invariant, after I-1: debt `src/a.ts`.' \
   '  Check: grep `fetch\(` in `src/`;`lib/`.|I-1: cannot read: `lib/`.' \
   '  Check: grep `fetch\(` in `src/`;except `src/a.ts`.|I-1: cannot read: except `src/a.ts`.'; do

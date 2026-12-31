@@ -88,7 +88,7 @@ Report:
   `except` paths of the invariant. Put its `I-n` in the claim. No ADR excuses a
   FAIL: an ADR that amends an invariant changes its `Check:` line in the same
   change. An invariant that the script prints as `size check, not run` gives no
-  finding.
+  finding, and its removal needs no ADR.
 - **No ADR.** A decision that needs an ADR by the four reasons of `adrs.md`,
   with no ADR in the range.
 - **ADR.** A change against an accepted ADR, as it stands at the head of

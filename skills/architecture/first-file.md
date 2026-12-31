@@ -165,8 +165,9 @@ the fence hides could hold a check.
   error, so a typo cannot pass forever. While the tree has no code file at
   all, the invariant gives `no code yet` instead, and no error.
 - An invariant with no `Check:` line is review only. Any other text after
-  `Check:` is a line that the script cannot read. At each line that it
-  cannot read, the script says why, does not check the invariant of the
+  `Check:` is a line that the script cannot read, except a `lines` or `files`
+  check of an earlier version (*A size check* in `invariants.md`). At each line
+  that it cannot read, the script says why, does not check the invariant of the
   line, and checks the others.
 - A `Check:` line and a `debt` line are one line each: do not wrap them. The
   script does not drop such a line. It cannot read:

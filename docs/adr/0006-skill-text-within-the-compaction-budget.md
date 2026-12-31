@@ -22,6 +22,7 @@
 - 2026-12-30 #645: Consequences, Good. Was: "The debt list is empty: architecture left it with its split (#284), and review-loop with its own (#283)."
 - 2026-12-30 #645: Consequences, Bad. Was: "each such file, and each `SKILL.md`, has a recorded size, which a change of the file changes in the same pull request, and a flow is a recorded list of its files (ADR 0009, ADR 0010)."
 - 2026-12-30 #645: Confirmation. Was: "and `tests/text_size_test.sh` for the record of sizes".
+- 2026-12-31 #643: Options considered. Was: "Lines, as I-8 caps a code file" and "`invariants.sh` has 286 of its 330 lines".
 
 ## Context
 
@@ -54,11 +55,10 @@ agent reads the file again. Codex was not measured.
   moment already.
   The host does not cut at 15,000, so the reason is cost, not the loss of
   text.
-- Lines, as I-8 caps a code file: the context and the cut depend on the
-  characters, not on the lines.
+- Lines: the context and the cut depend on the characters, not on the lines.
 - A `chars` check kind in `invariants.sh`: bash, git and awk count bytes or
-  characters by locale, and I-2 forbids `jq` there; `invariants.sh` has 286
-  of its 330 lines; and the `.md` files are data to the checks.
+  characters by locale, and I-2 forbids `jq` there; and the `.md` files are
+  data to the checks.
 - Real tokens from the API: a test that calls the network breaks I-7.
 - A line in the `lint` target of the `Makefile`: the debt list of 2026-11-09,
   with a size for each file on it, did not fit a recipe line.

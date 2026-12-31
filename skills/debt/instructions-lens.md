@@ -37,10 +37,10 @@ no file, and run no code of the project.
 4. Name the fix of each finding. For a repeat, it is the place that keeps
    the text. The architecture file keeps what its parts hold: the codemap,
    the modules, the layers and the direction of imports, the patterns that
-   the code keeps everywhere, the invariants and the limits. An instruction
-   file keeps how to work, as the commands and the environment, and the
-   nested file of a folder keeps a detail inside that folder, as its own
-   layout. For a contradiction, it is the true text in place of the false
+   the code keeps everywhere, and the invariants. An instruction file keeps how
+   to work, as the commands and the environment, and the nested file of a
+   folder keeps a detail inside that folder, as its own layout. For a
+   contradiction, it is the true text in place of the false
    one: from the code, or a person's choice. When that choice is
    architectural, it is an ADR through `craft:architecture`. For a
    redundancy, it is the removal.

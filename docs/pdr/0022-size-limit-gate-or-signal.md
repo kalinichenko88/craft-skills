@@ -34,7 +34,10 @@ that edits the architecture file for another reason.
 - What that measure does not count, in the same 10 runs: 6 also put the
   percent of the discount outside the cart file, and 4 left it in the cart's
   total. 1 split the jobs that the cart file already had, in a commit before
-  the feature, against 7 of 10 and 6 of 10 with the limit.
+  the feature. The December runs gave 7 of 10 and 6 of 10 here, but by a looser
+  counter, which also took a feature commit with a later commit after it: by
+  that counter, these 10 runs give 8 of 10. The logs of December are gone, so
+  nothing says how many of the 7 and the 6 were such splits.
 - A check that failed the run, in the sessions of the author in two private
   projects with a limit of 400 lines (#520): it failed in 31 of 183 sessions,
   and in 4 of them the agent cut code or moved it out only to meet the number.
