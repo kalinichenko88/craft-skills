@@ -140,7 +140,7 @@ files. Then run
 from the diff of the merge, it adds to that file one line for each citation
 that the merge can have moved, in the body of any open issue: `holds`, the new
 lines, or a word that says why a reader has to check it. After those, it
-prints, for you and not into that file, each line of an open issue that names
+prints, for you and not into that file, the lines of the open issues that name
 a file that the merge deleted or renamed. A scout then checks the citations,
 and reads the issues against what the PR decided. In Codex, the agent
 does this job itself (`tracker.md`). The job is the citations prompt of
@@ -159,11 +159,10 @@ does not give them.
 
 Check each citation that moved or is gone, each sentence that the scout
 gives as false, and each line that the script gives for a deleted or renamed
-file, also when the scout does not give it. Correct each one in the body of
-the issue that holds it, with no new issue, and leave one one-line comment on
-that issue that says what moved and why: a body edit notifies nobody. The
-body says what was decided and in which PR, and a false title is rewritten
-too. A host's title still
+file. Correct each one in the body of the issue that holds it, with no new
+issue, and leave one one-line comment on that issue that says what moved and
+why: a body edit notifies nobody. The body says what was decided
+and in which PR, and a false title is rewritten too. A host's title still
 names every problem in it. A problem marked `Done in #<PR>.` needs no other
 correction, and an issue with a problem left in it stays open. A question
 that the PR answered is marked answered. A
