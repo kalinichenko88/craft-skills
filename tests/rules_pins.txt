@@ -38,11 +38,12 @@ rules.md|When the person points out a step of the plugin that you skipped or rea
 # or a security hole: the rule for a person's report, in bug-fix, and the
 # rule for a review finding, in review-loop, each name that exception (#151).
 # A project with no real source to sample has nothing to count: both rules
-# say that the count then stops nothing (#161). The sample and the input of
-# the test are in bug-fix alone, and review-loop sends there (#727).
+# say that the count then stops nothing (#161). Only bug-fix names the input
+# of the test. The other sentences stay in both: 9 of 20 runs of
+# tests/review_loop_count_eval.sh loaded craft:bug-fix (#727).
 skills/bug-fix/SKILL.md|For a report of data loss or a security hole, a zero count does not stop the fix. An attacker can make the input, so the test of that fix uses the input of the report.
 skills/review-loop/SKILL.md|A zero count does not decline a finding of data loss or a security hole: an attacker can make the input.
-skills/review-loop/SKILL.md|needs the count of *The input comes from the source, not from your head* in `craft:bug-fix`.
+skills/review-loop/SKILL.md|needs a count too: how many of a sample of the real source carry that shape
 skills/bug-fix/SKILL.md|With no real source to sample, the count stops nothing, and the test uses the input of the report.
 skills/review-loop/SKILL.md|With no real source to sample, the count declines nothing.
 

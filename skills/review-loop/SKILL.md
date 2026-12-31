@@ -231,13 +231,14 @@ more: see `documents.md`.
    A finding that the change lost a check gets no count when that check kept
    the input out of the sample, as a CI step that stopped a wrong import: the
    count is zero for each such check that worked. Any other finding that
-   fails only on a particular input or state needs the count of *The input
-   comes from the source, not from your head* in `craft:bug-fix`. A count of
-   zero declines the finding in the same round. Give the count as its reason
-   on the summary's **Declined** line, so that `## Review` carries it to
-   later reviews and sessions. A zero count does not decline a finding of
-   data loss or a security hole: an attacker can make the input. With no real
-   source to sample, the count declines nothing.
+   fails only on a particular input or state needs a count too: how many of a
+   sample of the real source carry that shape, as *The input comes from the
+   source, not from your head* in `craft:bug-fix` says. A count of zero
+   declines the finding in the same round. Give the count as its reason on
+   the summary's **Declined** line, so that `## Review` carries it to later
+   reviews and sessions. A zero count does not decline a finding of data loss
+   or a security hole: an attacker can make the input. With no real source to
+   sample, the count declines nothing.
 2. **Fix every obvious one now, without asking:** real bugs, dead code,
    accessibility and contrast failures, code that contradicts its own
    documentation, wrong numbers in documents.
