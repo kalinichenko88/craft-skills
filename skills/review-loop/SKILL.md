@@ -238,7 +238,8 @@ more: see `documents.md`.
    the summary's **Declined** line, so that `## Review` carries it to later
    reviews and sessions. A zero count does not decline a finding of data loss
    or a security hole: an attacker can make the input. With no real source to
-   sample, the count declines nothing.
+   sample, the count declines nothing. In both cases, the test of the fix uses
+   the input of the finding.
 2. **Fix every obvious one now, without asking:** real bugs, dead code,
    accessibility and contrast failures, code that contradicts its own
    documentation, wrong numbers in documents.
