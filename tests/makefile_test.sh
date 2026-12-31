@@ -52,16 +52,15 @@ run late && fail 'make test passes a test that exits 3 after its ok line' "$(cat
 run after && fail 'make test passes a test whose ok line is not its last' "$(cat "$tmp/out")"
 run 'unbound pass' && fail 'make test passes when an earlier test stops' "$(cat "$tmp/out")"
 
-# make check runs invariants.sh on this repository: without it, #129 broke I-8
-# of docs/ARCHITECTURE.md and CI passed (#134).
+# make check runs invariants.sh on this repository: without it, #129 broke an
+# invariant of docs/ARCHITECTURE.md and CI passed (#134).
 make -n -s -C "$root" check >"$tmp/out" 2>&1 || fail 'make -n check fails' "$(cat "$tmp/out")"
 grep -qx 'bash skills/architecture/scripts/invariants.sh' "$tmp/out" ||
   fail 'make check does not run invariants.sh' "$(cat "$tmp/out")"
 # make -n prints a recipe without its - prefix, so the line above passes a
 # recipe that ignores the exit code. The target must fail on a broken
-# invariant: here a grep that finds a line of a file that the test writes,
-# since a size check fails nothing (#520). A script that stops before its check fails too,
-# so the output must hold the FAIL.
+# invariant: here a grep that finds a line of a file that the test writes. A
+# script that stops before its check fails too, so the output must hold the FAIL.
 inv=$tmp/inv
 mkdir -p "$inv/skills/architecture/scripts" "$inv/skills/debt/scripts" "$inv/docs"
 cp "$root/skills/architecture/scripts/"* "$inv/skills/architecture/scripts/"

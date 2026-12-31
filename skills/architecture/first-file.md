@@ -39,13 +39,6 @@ project keeps no `docs/ARCHITECTURE.md`."
    - the modules, and the role of each folder (*Modules and layers*);
    - only the patterns that the code keeps everywhere and that are not
      obvious;
-   - the limits of decomposition from the project's own sizes: for a file,
-     the lines that 90% of the code files stay under, and for a folder, the
-     code files of its own that 90% of the folders stay under, each rounded
-     up. Count with `git grep -I -c -e '' -- <path>`, and leave out the data
-     files that `<skills>/debt/scripts/data.ere` matches. So about a tenth of
-     them start past it, as a signal; a person who wants fewer picks a
-     larger limit;
    - the moves. A passage of an instruction file that holds what a part of
      the file holds (*The parts of the file*) moves into the draft, and
      leaves the instruction file: the list and the roles of the modules,
@@ -106,8 +99,7 @@ cannot tell: a file that restates the code costs each reader and helps none.
 - the invariants, numbered `I-1`, `I-2` and on. A number is never given to a
   second invariant, and an invariant keeps its number: a finding and an ADR
   cite it by that number, and `--new-since` of `invariants.sh` finds it at
-  the base by its number and its kind of check;
-- the limits of decomposition;
+  the base by it;
 - the cross-cutting concerns;
 - an index of the accepted ADRs.
 
@@ -121,13 +113,9 @@ an invariant that the project can break is not an invariant.
 ## Invariants
 
 - **I-1.** Only `src/api/client.ts` calls `fetch`.
-  Check: grep `fetch\(` in `src/` except `src/api/client.ts`.
+  Check: grep `fetch\(` in `src/` except `src/api/client.ts` debt `src/legacy/report.ts`.
   ADR: 0001.
-- **I-2.** No code file in `src/` has more than 400 lines.
-  Check: lines 400 in `src/` debt `src/legacy/report.ts`.
-- **I-3.** No folder in `src/` holds more than 12 code files of its own.
-  Check: files 12 in `src/`.
-- **I-4.** Modules talk through their index files.
+- **I-2.** Modules talk through their index files.
 ```
 
 ## The `Check:` line
@@ -153,17 +141,12 @@ the fence hides could hold a check.
 
 ```
   Check: grep `<ERE>` in `<path>`... [except `<path>`...] [debt `<path>`...]
-  Check: lines <N> in `<path>`... [except `<path>`...] [debt `<path>`...]
-  Check: files <N> in `<path>`... [except `<path>`...] [debt `<path>`...]
   debt `<path>`...
 ```
 
-- `grep`: the pattern must find nothing. It is an extended regular
+- The pattern must find nothing. It is an extended regular
   expression, as `git grep -E` reads it: write `[0-9]`, not `\d`; `\b` does
   not work on macOS.
-- `lines` counts the lines of each code file, and `files` the code files of
-  each folder, not those of its subfolders. A path past `<N>` is a hit: a
-  signal, which fails nothing.
 - Each pattern and path is in backticks, so it can hold spaces but not a
   backtick. Items are separated by spaces, and a comma may follow an item. A
   `.` may end the line.
@@ -172,9 +155,7 @@ the fence hides could hold a check.
   path each.
 - A path is literal, from the root of the repository: a file or a folder,
   with or without a trailing `/`. A path P is under an entry E when P is E,
-  or P starts with E and `/`. In a `files` check, a folder is under a
-  `debt` entry only when it is that entry: a subfolder of the entry past the
-  limit is a hit of its own, and joins the list only by its own path.
+  or P starts with E and `/`.
 - `except` paths are out of the check, by design: a hit under one is never
   printed. `debt` paths are known debt: a hit under one is printed, and does
   not fail the check.
@@ -201,5 +182,5 @@ the fence hides could hold a check.
   Other prose under an invariant is not read. A line is a `debt` line only
   when a path in backticks comes right after `debt`, with only spaces or
   commas between them: `debt:` or `debt of` starts prose.
-- Empty code files count as code files of 0 lines.
+- An empty code file counts as a code file.
 - Neither of two invariants with one number is checked.

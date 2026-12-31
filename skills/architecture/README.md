@@ -11,7 +11,7 @@ checks, and an ADR for each decision that needs one.
   integration.
 - A decision comes up: where new code goes; a new module, layer, dependency,
   pattern or data store; a choice between options in brainstorming, a spec or
-  a plan; a change to a file or a module past its size limit.
+  a plan; a new job in an existing file.
 - You write or check `docs/ARCHITECTURE.md`, its invariants, or an ADR.
 
 ## What you get
@@ -31,10 +31,12 @@ and the files beside it.
 - **Your invariants, checked.** `docs/ARCHITECTURE.md`, or `ARCHITECTURE.md`
   at the root, holds numbered invariants, and `scripts/invariants.sh` prints
   PASS or FAIL for each one with a pattern to check. A known breach goes into
-  a debt list, and a size limit is a signal that fails nothing.
-- **Splits by job, not by number.** A file past its limit is split when a
-  change adds a new job to it, or the split becomes a debt issue. An agent
-  that cuts a file back to the number splits nothing by role (#520).
+  a debt list.
+- **Splits by job, not by number.** A new job goes into a file of its own, and
+  more of the same job goes in as it is, at any length. The plugin has no size
+  limit for a file or a folder: an agent that cuts a file back to a number
+  splits nothing by role (#520, #643). A `Check: lines` or `Check: files` line
+  of an earlier version is not run and fails nothing.
 - **Decisions on record.** A decision that is costly to undo gets an ADR. In
   Claude Code, a second reader that does not see the conversation checks it
   first. An ADR says what holds now: it is corrected in its own file, with a

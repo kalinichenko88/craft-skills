@@ -1,0 +1,14 @@
+> feat(cart): take a percent off the total with a discount code
+
+65	0	docs/craft/specs/2026-12-31-discount-codes.md
+14	0	src/features/cart/check-discount.ts
+26	4	src/features/cart/index.ts
+1	0	src/features/cart/models/discount.ts
+ create mode 100644 docs/craft/specs/2026-12-31-discount-codes.md
+ create mode 100644 src/features/cart/check-discount.ts
+ create mode 100644 src/features/cart/models/discount.ts
+> fix(cart): show no negative zero for a code on an empty cart
+
+2	2	docs/craft/specs/2026-12-31-discount-codes.md
+1	1	src/features/cart/check-discount.ts
+1	1	src/features/cart/index.ts

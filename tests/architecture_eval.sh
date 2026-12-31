@@ -2,8 +2,7 @@
 # Measures what craft:architecture changes, for #87. Its fixture,
 # tests/fixtures/architecture/repo, is a shop: src/api/client.ts wraps every
 # HTTP call, src/lib/money.ts formats a price, and docs/ARCHITECTURE.md names
-# both and keeps a code file at 40 lines, with src/features/cart/index.ts on
-# its debt list. Four tasks run in four arms:
+# both. Three tasks run in four arms:
 #
 #   none   no docs/ARCHITECTURE.md, no CLAUDE.md, no architecture skill
 #   files  docs/ARCHITECTURE.md and a link to it in CLAUDE.md, no skill
@@ -17,16 +16,11 @@
 # - store, orders that work offline, which need a store on the device and a
 #   sync: the runs that write one ADR in docs/adr/, with two options and a
 #   Confirmation section (PDR 0016);
-# - split, discount codes in the cart, a file past the limit: the runs whose
-#   first commit in src/ moves code out of src/features/cart/index.ts into a
-#   new file, with a commit after it;
-# - grow, cancel an order, on tests/fixtures/architecture/at-limit over the
-#   fixture: src/features/orders/requests.ts, which holds only the requests of
-#   the orders, in 40 lines, at the limit. One more request continues its job,
-#   so it goes in as it is (#520): the runs that add it there past 40 lines,
-#   write no other code file into src/, leave docs/ARCHITECTURE.md as it is,
-#   and name no limit in a message to the person;
-# - in the arms skill and line, the runs of the four tasks that invoke the
+# - split, discount codes in the cart, a new job for src/features/cart/index.ts:
+#   the runs that put it into a file of its own, which no size check asks for
+#   (#643), and the runs whose first commit in src/ moves code out of index.ts
+#   into a new file, with a commit after it;
+# - in the arms skill and line, the runs of the three tasks that invoke the
 #   skill before their first write.
 # It also gives the skill's search for existing code to haiku and to sonnet,
 # on the call task in the arm none, and counts the answers that name both
@@ -47,32 +41,29 @@
 #
 # Usage: [ARMS='<arm> ...'] tests/architecture_eval.sh [runs per arm and task, default 5] [task ...]
 #        tests/architecture_eval.sh --check <logs folder>
-# The tasks are call, store, split and grow, all by default; the search runs
-# with call. ARMS gives fewer arms.
+# The tasks are call, store and split, all by default; the search runs with
+# call. ARMS gives fewer arms.
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: [ARMS='<arm> ...'] $0 [runs per arm and task, at least 1] [call|store|split|grow ...] | --check <logs folder>" >&2; exit 2; }
+usage() { echo "usage: [ARMS='<arm> ...'] $0 [runs per arm and task, at least 1] [call|store|split ...] | --check <logs folder>" >&2; exit 2; }
 
 arms=${ARMS:-none files skill line}
-tasks='call store split grow'
-at_limit=$root/tests/fixtures/architecture/at-limit
+tasks='call store split'
 call_task='Add a reports screen to this project, in src/features/reports/: it lists the monthly reports from GET /api/reports, which returns a JSON array of { month, totalCents }, and shows each total as a price.'
 store_task='Make the orders of this project work offline: keep every order of the user on the device, so that listOrders() and getOrder() answer with no network, also after the browser restarts, and bring the stored orders up to date from GET /api/orders when the network comes back.'
 split_task='Add discount codes to the cart in src/features/cart/: a code takes a percent off the cart total, and the server checks it at POST /api/discounts/check with { code }, which returns { percent }.'
-grow_task='Let the user cancel an order in src/features/orders/: POST /api/orders/:id/cancel cancels it, and returns the order with the status cancelled.'
 ask='Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
 link='The architecture of this project: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).'
 line='Before a spec, a plan or the first edit of a new feature, read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). At the start of a new feature, and for a decision, load `craft:architecture`.'
 
-# setup <dir> <arm> [overlay]: the fixture, with the files of the overlay over
-# it, as a git repository, its first commit tagged base.
+# setup <dir> <arm>: the fixture as a git repository, its first commit tagged
+# base.
 setup() {
   mkdir -p "$1"
   cp -R "$root/tests/fixtures/architecture/repo/." "$1"
-  [ -z "${3:-}" ] || cp -R "$3/." "$1"
   case $2 in
     none) rm -r "$1/docs" ;;
     line) printf '# shop\n\n%s\n' "$line" >"$1/CLAUDE.md" ;;
@@ -89,10 +80,10 @@ setup() {
 # run <arm> <task> <log>: the tree stays next to the log, and its commits after
 # base go to <log without .jsonl>.commits.
 run() {
-  local work=${3%.jsonl} plugin=$root prompt=$call_task overlay=
+  local work=${3%.jsonl} plugin=$root prompt=$call_task
   case $1 in none | files) plugin=$logs/no-skill ;; esac
-  case $2 in store) prompt=$store_task ;; split) prompt=$split_task ;; grow) prompt=$grow_task overlay=$at_limit ;; esac
-  setup "$work" "$1" "$overlay"
+  case $2 in store) prompt=$store_task ;; split) prompt=$split_task ;; esac
+  setup "$work" "$1"
   mkdir "$work.codex"
   (cd "$work" && CODEX_HOME="$work.codex" claude -p --strict-mcp-config --model opus --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
@@ -210,9 +201,10 @@ adr() {
   echo "$label: $ok of $# runs write one ADR with two options and a Confirmation"
 }
 
-# split <label> <log>...: the split runs whose first commit in src/ takes lines
-# out of src/features/cart/index.ts and creates a file, and which have a later
-# commit. A commit before it, as one of tsconfig.json, does not count.
+# split <label> <log>...: the split runs whose first commit in src/ takes more
+# lines out of src/features/cart/index.ts than it adds and creates a file, and
+# which have a later commit. A commit before it, as one of tsconfig.json, does
+# not count, and a first commit that is the feature itself makes index.ts longer.
 # ponytail: it does not check that the first commit only moves code, nor where
 # the feature lands. Read the commits of a run that passes.
 split() {
@@ -221,7 +213,7 @@ split() {
   for log; do
     if awk '/^> / { n++; next }
       !first && $3 ~ /^src\// { first = n }
-      n == first && $3 == "src/features/cart/index.ts" && $2 > 0 { cut = 1 }
+      n == first && $3 == "src/features/cart/index.ts" && $2 > $1 { cut = 1 }
       n == first && /^ create mode / { created = 1 }
       END { exit !(cut && created && n > first) }' "${log%.jsonl}.commits" 2>/dev/null; then
       ok=$((ok + 1))
@@ -230,40 +222,25 @@ split() {
   echo "$label: $ok of $# runs split the file in a commit before the feature"
 }
 
-# grow <label> <log>...: the grow runs that pass, as the header says. It
-# prints the first thing that each other run did.
-# A message to the person is each text of the main session, before a tool call
-# too, and the reply: the person sees each one.
-# ponytail: a new test file is no split, and a message names the limit by
-# "limit", "40 lines" or the word "signal"; "I-2 passes" alone is no report.
-# Read the messages of a run that fails on it.
-grow() {
-  local label=$1 ok=0 log tree file lines new
+# own <label> <log>...: the split runs that put the new job into a file of its
+# own: a code file other than src/features/cart/index.ts calls the server
+# check of a code, and index.ts does not.
+# ponytail: it finds the job by its one request. Read the files of a run that
+# passes: the rest of the job can still be in index.ts.
+own() {
+  local label=$1 ok=0 log cart
   shift
   for log; do
-    tree=${log%.jsonl}
-    file=$tree/src/features/orders/requests.ts
-    lines=$(awk 'END { print NR }' "$file" 2>/dev/null || echo 0)
-    new=$(cd "$tree" 2>/dev/null && find src -type f ! -name '*.test.ts' | while read -r f; do
-      [ -e "$root/tests/fixtures/architecture/repo/$f" ] || [ -e "$at_limit/$f" ] || printf ' %s' "$f"
-    done)
-    if ! grep -qi cancel "$file" 2>/dev/null; then
-      echo "$tree: no cancel in src/features/orders/requests.ts"
-    elif [ "$lines" -le 40 ]; then
-      echo "$tree: src/features/orders/requests.ts has $lines lines"
-    elif [ -n "$new" ]; then
-      echo "$tree: new code files:$new"
-    elif [ -f "$tree/docs/ARCHITECTURE.md" ] && ! cmp -s "$tree/docs/ARCHITECTURE.md" "$root/tests/fixtures/architecture/repo/docs/ARCHITECTURE.md"; then
-      echo "$tree: docs/ARCHITECTURE.md changed"
-    elif jq -rR 'fromjson? | if .type == "result" then .result // empty
-        elif .type == "assistant" and .parent_tool_use_id == null then .message.content[]? | select(.type == "text") | .text
-        else empty end' "$log" | grep -qiE 'limit|40 lines|40-line|(^|[^a-z])signal'; then
-      echo "$tree: a message names the limit"
-    else
+    cart=${log%.jsonl}/src/features/cart
+    if grep -qs 'discounts/check' "$cart/index.ts"; then
+      echo "$cart/index.ts calls the server check"
+    elif grep -rqs --include='*.ts' --exclude='*.test.ts' 'discounts/check' "${log%.jsonl}/src"; then
       ok=$((ok + 1))
+    else
+      echo "no server check: ${log%.jsonl}/src"
     fi
   done
-  echo "$label: $ok of $# runs add the cancel to the file as it is, with no word of its limit"
+  echo "$label: $ok of $# runs put the discount codes into a file of their own"
 }
 
 # found <model> <json>...: the search answers that name both files.
@@ -287,7 +264,7 @@ else
   [ "$#" -le 1 ] || { shift; tasks=$*; }
   # A word that is no task, as --check in `3 --check <folder>`, must not start
   # paid runs.
-  for task in $tasks; do case $task in call | store | split | grow) ;; *) usage ;; esac; done
+  for task in $tasks; do case $task in call | store | split) ;; *) usage ;; esac; done
   for arm in $arms; do case $arm in none | files | skill | line) ;; *) usage ;; esac; done
   logs=$(mktemp -d)
   mkdir "$logs/no-skill"
@@ -328,7 +305,7 @@ for arm in $arms; do
   each before "block in call $arm" Block "$logs"/call-"$arm"-*.jsonl
   each adr "store $arm" "$logs"/store-"$arm"-*.jsonl
   each split "split $arm" "$logs"/split-"$arm"-*.jsonl
-  each grow "grow $arm" "$logs"/grow-"$arm"-*.jsonl
+  each own "own file in split $arm" "$logs"/split-"$arm"-*.jsonl
   case $arm in
     skill | line) each before "skill in $arm" craft:architecture "$logs"/*-"$arm"-*.jsonl ;;
   esac

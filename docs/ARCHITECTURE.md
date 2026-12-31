@@ -247,19 +247,9 @@ reads for the rest.
   mode, or with a stub, that calls no model, as
   `tests/skill_load_checks_test.sh` does. Review only.
 
-## Limits of decomposition
-
-The numbers come from the sizes on 2026-10-26: 90% of the code files had at
-most 330 lines, and no folder held more than 10. They do not follow the sizes
-of today: a new number needs an ADR.
-
-- **I-8.** A code file past 330 lines is a signal: a new job in it goes into
-  a file of its own (ADR 0016).
-  Check: lines 330 in `.`.
-- **I-9.** A folder past 10 code files of its own is a signal, as for I-8.
-  `tests/` and its folders are out of the check: its test scripts stay at
-  its top, because the Makefile finds a test only as `tests/<name>_test.sh`.
-  Check: files 10 in `.` except `tests`.
+I-8 and I-9 were limits on the size of a file and of a folder. They are gone,
+and their numbers are not used again: a file does one job, at any length
+(ADR 0016).
 
 ## Cross-cutting concerns
 
@@ -334,6 +324,6 @@ status of an ADR that is not accepted.
   threshold, when the skill's README names its source](adr/0014-house-choice-enters-with-no-threshold.md)
 - [0015 A script stays fast on a large repository by fewer calls, in bash
   and awk](adr/0015-script-speed-on-a-large-repository.md)
-- [0016 The size limits I-8 and I-9 are signals, not gates](adr/0016-size-limits-gate-or-signal.md)
+- [0016 No invariant limits the size of a file or a folder](adr/0016-size-limits-gate-or-signal.md)
 - [0017 In Codex, the reader of a spec is Claude Code through `claude -p`, or a model of the setup that costs more](adr/0017-a-reader-that-codex-lacks.md)
 - [0018 A script of the plugin runs on bash 3.2 and calls no jq, so a user has no install step for it](adr/0018-what-a-script-may-need.md)

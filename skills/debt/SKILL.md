@@ -79,13 +79,11 @@ start there.
    `<tree>`, and keep the hits under the scope:
    - a hit under `I-<n> FAIL`, with no `debt` before it, is a broken rule,
      and its issue cites `I-<n>`;
-   - a `debt` hit of a `grep` check is a broken rule too. A hit of a `lines`
-     or `files` check, under `I-<n> signal` or as `debt`, is a hotspot,
-     which *Choose the places* makes a place or puts into *next*. A path can
-     be on a `debt` list with no issue, as one that a first architecture
-     file put there;
+   - a `debt` hit is a broken rule too. A path can be on a `debt` list with no
+     issue, as one that a first architecture file put there;
    - an invariant that the script prints as `review only` has no `Check:`
-     line: name it in the report, as a rule that a grep cannot test.
+     line: name it in the report, as a rule that a grep cannot test;
+   - one that it prints as `size check, not run` is no rule: leave it out.
 
    When the script exits with 2, it gives the causes on stderr, and each
    invariant that it did not print did not run. Give the messages, and name
@@ -209,10 +207,7 @@ start there.
 A place is one fix: a file to split, a broken rule, the clones that one
 shared helper removes, or a piece of over-engineering to remove. The hits
 of one `grep` rule, its `debt` hits included, are one place over several
-files. Each path of a `lines` or `files` check is weighed as a place of its
-own: a file with its own score, and a folder with the highest score of its
-own files, not those of its subfolders, as the check counts them. Rank the
-places by their file's score from `measure.sh`: a
+files. Rank the places by their file's score from `measure.sh`: a
 broken rule takes the importer's score, and a place over several files —
 the hits of one rule, clones, a dependency and its importers, a bundled
 finding — the highest of its files. A file outside the table gets its score
@@ -226,9 +221,8 @@ and no other. Its re-measure, below, writes the issue of step 5 again from
 this run's findings and the old findings outside the scope, and ends it with
 the line of a re-measure.
 
-A hotspot, a file or a folder from a hit of a `lines` or `files` check
-included, is a place only when it holds more than one concern, the
-split can be named, and no rule of the files of step 2 keeps it whole. For
+A hotspot is a place only when it holds more than one concern, the split can
+be named, and no rule of the files of step 2 keeps it whole. For
 example, a rule that puts all of a module's rules in its service keeps that
 service whole. A high score alone is not a place: a short file
 that changes often, a large file of one concern, or a file that a rule keeps
@@ -242,10 +236,7 @@ Sort the hits as `filing.md` does — *Already decided*, as a closed issue that
 settles a size cap or a layout; *Already filed*; *Fixed before* — and then:
 
 - **An open debt issue** whose `## Where` names the same file covers it. A
-  directory or a whole app named there does not. A folder of a `files` check
-  is covered only by an issue whose `## Where` names the same folder as its
-  place. That issue covers no file in the folder, and the issue of a file in
-  it does not cover the folder. Re-measure the issue that covers the place: put this run's
+  directory or a whole app named there does not. Re-measure the issue that covers the place: put this run's
   table in its `## Where`, in place of the old one or as the first, end the
   body with "Re-measured on <date> at <sha>.", and comment one line on what
   moved. It does not count towards the three. A busy issue, by
@@ -274,8 +265,7 @@ The title states the problem as a sentence: "`collect.sh` holds four jobs in
 and no assignee. Its body has these parts, each under its own `##` heading:
 
 1. `## Where`: the rows of `measure.sh` for the place's files, and the
-   "Measured on" line of the scope's run. A folder of a `files` check is
-   named as the place by its path, above the rows of its own files. No line
+   "Measured on" line of the scope's run. No line
    numbers: a hot file's lines
    move with the next pull request, and the SHA dates the evidence.
 2. `## What is broken`: the rule, quoted with its file and heading, or with
