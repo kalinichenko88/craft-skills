@@ -9,10 +9,9 @@ A review runs in rounds. Its steps, in order: *Someone else's pull request* for
 someone else's work, *The level*, *Worth first*, *Over-engineering first*, *The
 walk*, *The rounds*, then the summary and the pull request.
 Beside the rounds, four other reviews read the branch, each once when its
-conditions in `readers.md` hold: the review of the architecture with round 1,
-in a project with an architecture file or ADRs, and at the end of the rounds
-the review of the tests, the read by Codex in Claude Code, and the security
-review. The agent fixes and decides by itself, except for a change to business
+conditions hold: the review of the architecture with round 1, in a project with
+an architecture file or ADRs, and at the end of the rounds the review of the
+tests, the read by Codex in Claude Code, and the security review. The agent fixes and decides by itself, except for a change to business
 logic and a choice for a finding outside the task. When the task is an issue
 taken into work, the person asked for a pull request, or the branch has an open
 one, the push and the pull request follow in the same turn, on the conditions
