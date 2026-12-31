@@ -47,6 +47,12 @@ skills/review-loop/SKILL.md|needs a count too: how many of a sample of the real 
 skills/bug-fix/SKILL.md|With no real source to sample, the count stops nothing, and the test uses the input of the report.
 skills/review-loop/SKILL.md|With no real source to sample, the count declines nothing.
 
+# On someone else's pull request, craft:product alone gives two depths for a
+# finding that shows that the capability gives its users nothing: its row on
+# such a finding, and none or full by the depth of the review. This sentence
+# decides (#727).
+skills/review-loop/SKILL.md|do not rebuild the feature. Run `craft:product` at the light depth, and ask with its options.
+
 # A count of past inputs is zero for each check that worked. On Opus 5.6, 38
 # of 60 runs of tests/review_loop_count_eval.sh dropped the lost check on
 # that count, and 0 of 44 with this sentence (#548, #639).

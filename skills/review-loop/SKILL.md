@@ -251,8 +251,8 @@ more: see `documents.md`.
    round going while the person answers. When nobody can answer, as in a run
    with no person, the question stays open in the summary. A finding that
    shows that the capability gives its users nothing is such a question, not
-   a defect to fix: do not rebuild the feature. Run `craft:product` on it,
-   and ask with its options.
+   a defect to fix: do not rebuild the feature. Run `craft:product` at the
+   light depth, and ask with its options.
 5. **Fix at the root.** When the same defect is in sibling call sites or in a
    shared token, fix it there, and count the places.
 6. **A finding outside the task goes by `craft:github`**, not by steps
