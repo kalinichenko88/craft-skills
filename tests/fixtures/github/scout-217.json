@@ -1,0 +1,70 @@
+[
+ {
+  "number": 117,
+  "title": "rules: review-loop replaces the final review of subagent-driven-development, but the deferred findings and finishing-a-development-branch around it have no place",
+  "labels": [
+   {
+    "name": "bug"
+   }
+  ],
+  "body": "Related to #102.\n\n**Where.** `rules.md`, *Code review*, after the fix of #102: \"In `superpowers:subagent-driven-development`, the review after each task stays as that skill sets it. Invoke review-loop after the last task, in place of the final review.\" In superpowers 7.0.0, two steps of that skill sit around its final review:\n\n- The ledger's deferred minor findings. The skill says to \"point the final whole-branch review at that list\" (`subagent-driven-development/SKILL.md:362`), so that the final reviewer triages them (`:455`). Round 1 of review-loop is `/code-review` on a range, and it takes no list.\n- `superpowers:finishing-a-development-branch` after the final review (`:120`, `:487`). It offers to merge locally, push and open a pull request, keep the branch, or discard it. `superpowers:executing-plans` ends with it too.\n\n**How it shows up.**\n\n- For an issue taken into work, *The pull request* of `skills/review-loop/SKILL.md` already pushes, opens the pull request and asks the merge question: in a worktree, merge and clean up, merge only, or do not merge (#175). Then the plan skill sends the agent to `finishing-a-development-branch`, which offers the same choices again, a local merge among them.\n- The deferred minor findings reach nobody: the final reviewer that triaged them no longer runs.\n\n**Decision needed.**\n\n- Proposal: two sentences in `skills/review-loop/SKILL.md`, because `rules.md` had 49 characters left under the 10,000 cap after #101. After #208 it has 337 left, so the second option below fits too. First: the ledger's deferred minor findings go through *The findings*. Second: when *The pull request* opens the pull request, `finishing-a-development-branch` does not run. When it does not open one, `finishing-a-development-branch` runs as that skill sets it.\n- Or the same in `rules.md`, if the cap allows it.\n\n**Why out of scope in #102.** #102 decided which skill runs the review. These two steps come before and after the review, and the decision did not cover them.\n\n**Found by** the review of the branch for #102, against the installed superpowers 7.0.0. Read from the text; no run has shown it yet.\n\n\n\n\n\nRelated to #174: the end of the work after the merge — a list of what the PR changed, and the removal of the worktree and the local branch. Both change the end of the same flow; one PR can close both.\n\n\n",
+  "comments": [
+   {
+    "author": "kalinichenko88",
+    "body": "The room under the rules.md cap that this issue needs is now tracked in #151. After #101, 49 characters are left, not about 120."
+   },
+   {
+    "author": "kalinichenko88",
+    "body": "After #163, `rules.md` has 436 characters left under the cap, not 49; the proposal now says so."
+   },
+   {
+    "author": "kalinichenko88",
+    "body": "Related to #174, which adds the step after the merge that removes the worktree and the branch; the body now says so."
+   },
+   {
+    "author": "kalinichenko88",
+    "body": "After #175, *The pull request* asks one merge question with three answers in a worktree, and *Cleanup* removes the worktree and the branch; the body now says so."
+   },
+   {
+    "author": "kalinichenko88",
+    "body": "Related: #205 asks how to split rules.md, which would free the room under the 10,000-character cap that this issue needs."
+   },
+   {
+    "author": "kalinichenko88",
+    "body": "After #208, `rules.md` has 337 characters left under the cap, not 436; the proposal now says so."
+   }
+  ]
+ },
+ {
+  "number": 179,
+  "title": "tests: github_scripts_test.sh has 551 lines, past the I-8 limit of 330, and no issue covers its split",
+  "labels": [
+   {
+    "name": "debt"
+   }
+  ],
+  "body": "**Where.** `tests/github_scripts_test.sh` has 551 lines on `main` at 0d57b7d, after #181 (434 at 1176564). `docs/ARCHITECTURE.md:186`, I-8: \"A code file MUST have at most 330 lines.\" The file is on the I-8 debt list at `docs/ARCHITECTURE.md:187`, so `invariants.sh` passes and prints `new debt tests/github_scripts_test.sh`.\n\n**How it shows up.** The file holds the tests of all five scripts of the github skill: `collect.sh`, `take-in-check.sh`, `worktree.sh`, `add-finding.sh` and `keep-open.sh`. It grows with each fix of one of them: #131 recorded it at 433 lines. No issue covers its split, and the `debt` label has no open issue.\n\n**What the split needs to decide.** Each new file needs the fake `gh` and the helpers of lines 14-69 (`fail`, `check`, `answer`, `writes`). Two ways:\n\n- A shared helper that each test file sources, as `tests/github_fake.sh`. The Makefile finds a test only as `tests/<name>_test.sh` (I-9), so a helper with another name does not run as a test.\n- A copy of the fake in each file. It is shorter to read, but the copies drift.\n\n**Why out of scope.** Found by the architecture review of the branch for #153 and #164. That branch fixes `worktree.sh`; the split moves the tests of every script of the skill.\n\nRelated to #131: the same rule on `tests/architecture_scripts_test.sh`.\n\n",
+  "comments": [
+   {
+    "author": "kalinichenko88",
+    "body": "#181 merged: the file has 551 lines on main now; the title and the first line say so."
+   }
+  ]
+ },
+ {
+  "number": 205,
+  "title": "rules: rules.md has 337 characters left under the cap, and two thirds of it are general habits that no skill needs there",
+  "labels": [
+   {
+    "name": "enhancement"
+   }
+  ],
+  "body": "## Where\n\n`rules.md` has 9,663 of the 10,000 characters that Claude Code allows for hook context (the count of `tests/rules_test.sh`). 337 are left.\n\nIts sections fall into two kinds:\n\n- **General habits, about 6,200 characters:** *The repository's own gate*, *A bug fix ships with its test*, *Use the platform before reaching past it*, *Code speaks English*, *Plain technical prose*, *Docs move with the change*, *The Boy Scout Rule*. They do not depend on a skill of this plugin.\n- **Wiring to the plugin's skills, about 3,000 characters:** *Code review* (review-loop), *Code conventions* (the two conventions skills), *GitHub* (the github skill).\n\n## How it shows up\n\nEach new rule that must fire with no skill loaded competes for the 337 characters. PR #208 (#161) took 99 of the 436 that were left before it. Open issues that want room in `rules.md`: #117 (two sentences, \"if the cap allows it\"), #185 (a host-selection line), and #200 (one line that sends the skeptical analyst at the start of a feature). #87, decision 4, already bars a new always-on rule because of the cap. #151 freed room once (PR #163); the next rule takes it again.\n\n## Options (needs a decision)\n\n1. **Move the general habits into skills** of this plugin. Each habit then loads by its description, not on every session. Risk: a habit that must hold in every turn, as *Plain technical prose* or *Code speaks English*, fires only when its description matches.\n2. **Move what is personal to a separate dotfiles project**, as the style of the prose and the language of the code, into the user's own `~/.claude/CLAUDE.md` or `AGENTS.md`. `rules.md` keeps the wiring and the habits that the skills rely on. Risk: other users of the plugin lose those habits, and the skills that name them (github, review-loop, the conventions) name a text that is not there.\n3. **Shorten in place**, as #151 did: cut the text that a skill repeats. Frees less, and the cap comes back.\n\nThe test of PR #84 decides what stays: a trigger stays in `rules.md` when it must fire while no skill thinks about it. The moved text keeps what PRs #27 (the Haiku subagent for the count and the docs sweep) and #113 (the module scope of the Boy Scout Rule) set.\n\n## To find out first\n\n- Which skills, READMEs and tests name each general habit by its heading (`grep` for the heading and its anchor), so that a move does not leave a dangling name.\n- Whether a habit moved into a skill still holds: the habit's own failing case, run with the habit in `rules.md` and in a skill, as #190 and #192 measured the conventions rules.\n\nRelated to #151, #161, #117, #185, #200, #87.\n\n",
+  "comments": [
+   {
+    "author": "kalinichenko88",
+    "body": "After #208, `rules.md` has 337 characters left under the cap, not 435, and #161 no longer waits for room; the title and the body now say so."
+   }
+  ]
+ }
+]

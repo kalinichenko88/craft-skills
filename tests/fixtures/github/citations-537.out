@@ -1,5 +1,31 @@
 == Lines after the merge of PR #537
 
+The files that the merge changed:
+  CONTRIBUTING.md
+  docs/ARCHITECTURE.md
+  made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx
+  made-up/gone.sh
+  made-up/move.sh
+  made-up/once.sh
+  made-up/one.sh
+  made-up/renamed.sh
+  skills/review-loop/README.md
+  tests/architecture_eval.sh
+  tests/debt_lens_eval.sh
+  tests/github_filing_eval.sh
+  tests/github_scout_eval.sh
+  tests/go_conventions_eval.sh
+  tests/product_eval.sh
+  tests/review_loop_eval.sh
+  tests/review_loop_lens_eval.sh
+  tests/review_loop_reader_eval.sh
+  tests/review_loop_text_eval.sh
+  tests/rules_decision_eval.sh
+  tests/scenarios_eval.sh
+  tests/scenarios_text_eval.sh
+  tests/skill_load_eval.sh
+  tests/writing_eval.sh
+
 #318 evals: architecture, rules_decision and github_filing read a message only from text blocks, and miss a narration [enhancement] open
   tests/architecture_eval.sh:137 — moved to tests/architecture_eval.sh:140
   tests/rules_decision_eval.sh:95 — moved to tests/rules_decision_eval.sh:96
@@ -31,19 +57,52 @@
   made-up/one.sh:1 — changed
   :2 (made-up/one.sh) — past the end
 #900 A made-up issue for the rules that the recorded bodies do not show [bug] open
+  :1 — no path
   made-up/move.sh:10 — holds
   :11 (made-up/move.sh) — moved to :13
   made-up/move.sh:5-15 — changed
   made-up/move.sh:20 — changed
   :30 (made-up/move.sh) — holds
   :45 (made-up/move.sh) — moved to :46
+  line 40 after made-up/move.sh — no path
   once.sh:3 — moved to once.sh:4
+  move.sh:12 — several files
   made-up/gone.sh:5 — changed
   made-up/move.sh:400 — moved to made-up/move.sh:401
   :401 (made-up/move.sh) — past the end
   :399-402 (made-up/move.sh) — past the end
   made-up/gone.sh:401 — past the end
+  :31 — no path
   made-up/move.sh:12-13 — moved to made-up/move.sh:14-15
   :15 (made-up/move.sh) — moved to :17
+  :16 — no path
   made-up/move.sh:12 — moved to made-up/move.sh:14
-== end: 40 citations
+#903 The table of #653, with no commit above it [bug] open
+  skills/review-loop/README.md:236 — moved to skills/review-loop/README.md:238
+  :187 — no path
+  :58 — no path
+  :139 — no path
+  move.sh:12 — several files
+  :14 (move.sh) — several files
+  ./move.sh:16 — several files
+#904 The first lines name the commit of each line below, as in #653 and #660 [bug] open
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+#906 Lists of lines after one path, as in #185, and a path of a web framework [bug] open
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+  :20 (made-up/move.sh) — changed
+  :30-31 (made-up/move.sh) — holds
+  :45 (made-up/move.sh) — moved to :46
+  :399-402 (made-up/move.sh) — past the end
+  made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:12 — moved to made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx:13
+  :14 (made-up/app/(shop)/[id]/[[...slug]]/@modal/+page.tsx) — moved to :15
+  lines 13-14 after made-up/move.sh — no path
+  line 46 after made-up/move.sh — no path
+  line 47 after made-up/move.sh — no path
+  line 48 after made-up/move.sh — no path
+  made-up/move.sh:45-49 — moved to made-up/move.sh:46-50
+  :61 (made-up/move.sh) — moved to :62
+  made-up/renamed.sh:5 — changed
+#905 A report of a defect in the plugin names its version, and gives the lines of main [bug] open
+  made-up/move.sh:12 — moved to made-up/move.sh:14
+  made-up/move.sh:30 — holds
+== end: 69 citations

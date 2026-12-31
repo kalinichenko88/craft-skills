@@ -69,8 +69,7 @@ Tree: <the worktree>
 After a merge, the `Job:` line is `Job: citations.`, `Tree:` is the new
 checkout of the merged code of *Finishing* in `merge.md`, and its
 `Decision <n>:` lines come under it. In Claude Code this job goes to a scout
-whatever the size of the file: the reading it saves is in the code, not in
-the file.
+whatever the size of the file: it reads the code too.
 
 For take-in and filing, read a smaller file yourself: it costs less than a
 subagent's start and its report. In Codex, do every job yourself. Follow

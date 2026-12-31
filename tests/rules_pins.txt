@@ -88,6 +88,12 @@ skills/github/merge.md|Correct each one in the body of the issue that holds it, 
 skills/github/merge.md|A problem marked `Done in #<PR>.` needs no other correction, and an issue with a problem left in it stays open.
 skills/github/citations.md|Then read the title and the whole body of each issue against them, the sentences with no citation too.
 
+# #701: after a merge, 8 of 25 reports of two days left citations or whole
+# issues unchecked. The scout checked the citations of every open issue, and
+# most were in files that the merge had not changed.
+# tests/github_scout_eval.sh shows it on 40 issues.
+skills/github/citations.md|Take the citations from that section alone: check no other one, and give no other one, not even as `skipped`.
+
 # #638: `gh pr diff --name-only` printed no file for #673, with 318 files. #634:
 # a busy issue in a private tracker got the same comment after three merges.
 skills/github/merge.md|`gh api --paginate 'repos/{owner}/{repo}/pulls/<PR>/files?per_page=100' --jq '.[] | .filename, .previous_filename // empty'` prints, the old path of a renamed file too.

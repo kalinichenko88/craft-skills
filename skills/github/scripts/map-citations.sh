@@ -11,17 +11,30 @@
 #   map-citations.sh <file> <pr>
 #
 # A citation is path:N or path:N-M in the body of an open issue, or a short
-# :N after a path of its paragraph or list item. A path:N whose path is no file
-# of the repository, as one of another repository, gives the short :N after
-# it no path.
-# A path is a file of the merge's parent, as written or by its last parts, as
-# read.ts for src/parser/read.ts. Each citation of a file that the merge
-# changed gets one line: holds, moved to its new lines, changed, when a hunk
-# changes a cited line or adds a line inside a cited range, or past the end,
-# when the file has no such line at the merge's parent. The section
-# gives no line to the other citations: of a file that the merge did not
-# change, in a code block, or on a line that names a commit, or
-# in a list item under a line that names one, as "At 3f2a1c9:".
+# :N after a path of its paragraph, list item or table row. In a list, as
+# path:12,20-22, each part is one. The words "lines 12 and 20-22" are two when
+# the last path before them is of a file that the merge changed. In prose, they
+# can be of another file, as in "line 12 of b.ts", or a count: they get no path,
+# as "line 12 after a.ts".
+# A path is a file of the merge's parent or one that the merge added, as
+# written or by its last parts, as read.ts for src/parser/read.ts. Each
+# citation of a file that the merge changed gets one line: holds, moved to its
+# new lines, changed, when a hunk changes a cited line or adds a line inside a
+# cited range, or when the merge added the file, or past the end, when the
+# file has no such line at the merge's parent. A citation that can be of such
+# a file gets a line too: no path, a short :N with no path before it or a line
+# in words, or several files, a path that more than one file has. A reader finds the file of
+# these two, so with one of them the section starts with the files that the
+# merge changed.
+# The section gives no line to the other citations:
+# - of a file that the merge did not change, or of another repository, with
+#   each short :N after it;
+# - in a code block;
+# - of an older commit: on a line that names one, in a list item or a table row
+#   under such a line, as "At 3f2a1c9:", or anywhere under a first paragraph
+#   that says "at 3f2a1c9" or "describes 3f2a1c9". Such a paragraph holds for
+#   the body, or for its own "## Also:" section. A commit in other words, as
+#   the version of a plugin, dates no line under it.
 #
 # Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
 
@@ -53,12 +66,15 @@ clean() {
 }
 finished=
 trap clean EXIT
-git -c core.quotePath=false ls-tree -r --name-only "$merge^" >"$tmp/files"
 hunks() {
   git -c core.quotePath=false diff "$1" --no-renames --no-color --no-ext-diff \
     --src-prefix=a/ --dst-prefix=b/ "$merge^" "$merge"
 }
 hunks -U0 >"$tmp/diff"
+{
+  git -c core.quotePath=false ls-tree -r --name-only "$merge^"
+  git -c core.quotePath=false diff --no-renames --diff-filter=A --name-only "$merge^" "$merge"
+} >"$tmp/files"
 # With all of its lines as context, a file has one hunk: its old count is the
 # number of lines at the parent.
 hunks -U99999999 >"$tmp/whole"
@@ -73,12 +89,14 @@ gh issue list --state open --limit 100000 --json number,title,labels,body --jq '
 # b.md changed, :4 gets a line all the same: a holds changes no text, and the
 # agent checks each line that moved before it corrects one.
 section=$(PR=$pr LC_ALL=C awk '
+  function mark(p) { changed[p] = 1; names = names "  " p "\n" }
   # The hunks of each old path: the first old line, the old count, the new count.
   FILENAME == ARGV[1] {
     if (/^diff --git /) { head = 1; path = ""; next }
-    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") changed[path] = 1; next }
+    if (head && /^--- /) { path = $0 == "--- /dev/null" ? "" : substr($0, 7); if (path != "") mark(path); next }
+    if (head && /^\+\+\+ / && path == "") { mark(substr($0, 7)); next }
+    if (/^@@ /) head = 0
     if (/^@@ / && path != "") {
-      head = 0
       split($2, o, ","); split($3, w, ",")
       k = ++hunks[path]
       ha[path, k] = substr(o[1], 2) + 0
@@ -94,14 +112,15 @@ section=$(PR=$pr LC_ALL=C awk '
     else if (head && /^@@ /) { head = 0; split($2, o, ","); last_line[path] = substr(o[1], 2) + ((2 in o) ? o[2] : 1) - 1 }
     next
   }
-  # The files of the parent, and each tail of a path after a slash.
+  # The files of the parent and the ones that the merge added, and each tail
+  # of a path after a slash.
   FILENAME == ARGV[3] {
     is[$0] = 1
     s = $0
-    while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0 }
+    while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0; if ($0 in changed) tailchanged[s] = 1 }
     next
   }
-  # A file of the parent, "?" for a tail that several files share, or "".
+  # One of those files, "?" for a tail that several files share, or "".
   function resolve(p) {
     sub(/^\.\//, "", p)
     if (p in is) return p
@@ -112,6 +131,14 @@ section=$(PR=$pr LC_ALL=C awk '
     n = split(s, w, /[^0-9A-Za-z]+/)
     for (i = 1; i <= n; i++)
       if (length(w[i]) >= 7 && length(w[i]) <= 40 && w[i] !~ /[^0-9a-f]/ && w[i] ~ /[0-9]/ && w[i] ~ /[a-f]/) return 1
+    return 0
+  }
+  # The line says which commit its lines are at.
+  function dates(s) {
+    while (match(s, /(^|[^A-Za-z])([Aa]t|describes?) `?[0-9A-Za-z]+/)) {
+      if (commit(substr(s, RSTART, RLENGTH))) return 1
+      s = substr(s, RSTART + RLENGTH)
+    }
     return 0
   }
   function touched(p, s, e,   k, a, b) {
@@ -132,25 +159,42 @@ section=$(PR=$pr LC_ALL=C awk '
     }
     return off
   }
-  function cite(path, lines, r,   i, s, e, ns, ne, res, line) {
+  # from is the path of the citation, its own or the last one before it: ""
+  # with none, "-" after a path of another repository. words is 1 for a line
+  # given in words.
+  function cite(path, lines, from, words,   r, i, s, e, ns, ne, res, line) {
+    if (from == "-") return
+    sub(/^\.\//, "", from)
+    r = resolve(from)
+    if (r == "?" ? !(from in tailchanged) : r != "" && !(r in changed)) return
+    if (words && r == "") return
     s = e = lines
     if ((i = index(lines, "-")) > 0) { s = substr(lines, 1, i - 1); e = substr(lines, i + 1) }
     s += 0; e += 0
-    if (e > last_line[r]) res = "past the end"
+    if (r == "" || words) { res = "no path"; unsure = 1 }
+    else if (r == "?") { res = "several files"; r = from; unsure = 1 }
+    else if (!(r in last_line)) res = "changed" # the merge added the file
+    else if (e > last_line[r]) res = "past the end"
     else if (touched(r, s, e)) res = "changed"
     else {
       ns = s + shift(r, s); ne = e + shift(r, e)
       res = ns == s ? "holds" : "moved to " path ":" ns (e != s ? "-" ne : "")
     }
-    line = "  " path ":" lines (path == "" ? " (" r ")" : "") " — " res
+    line = "  " (words ? "line" (e != s ? "s " : " ") lines " after " from : path ":" lines (path == "" && r != "" ? " (" r ")" : "")) " — " res
     if ((num, line) in seen) return
     seen[num, line] = 1
     if (!shown) { out = out hdr "\n"; shown = 1 }
     out = out line "\n"
     count++
   }
-  function scan(s,   tok, path, lines, r) {
-    while (match(s, /[A-Za-z0-9_.\/:-]+/)) {
+  function scan(s,   tok, path, lines, r, words, list, part) {
+    gsub(/\342\200\223/, "-", s) # an en dash
+    # "lines 9-11 and 20" is read as lines:9-11 and 20.
+    while (match(s, /(^|[^A-Za-z0-9_.\/:-])[Ll]ines? [0-9]/))
+      s = substr(s, 1, RSTART + RLENGTH - 3) ":" substr(s, RSTART + RLENGTH - 1)
+    # After a slash, a path can hold the marks of a route: app/(shop)/[id]/@tab
+    # and routes/+page.svelte.
+    while (match(s, /([A-Za-z0-9_.\/:-]|\/[@+]|\/\[+[A-Za-z0-9_.-]+\]+|\/\([A-Za-z0-9_.-]+\))+/)) {
       tok = substr(s, RSTART, RLENGTH)
       s = substr(s, RSTART + RLENGTH)
       lines = ""
@@ -161,31 +205,47 @@ section=$(PR=$pr LC_ALL=C awk '
         path = tok
         sub(/[.:-]+$/, "", path)
       }
+      words = lines != "" && path ~ /^[Ll]ines?$/
+      if (words) path = ""
+      list = words ? "^(,|, | and |, and )[0-9]+(-[0-9]+)?" : "^,[0-9]+(-[0-9]+)?"
       if (path != "") {
         r = resolve(path)
-        if (r == "") { if (lines != "") last = "?"; continue }
-        last = r
-      } else if (lines == "") continue
-      else r = last
-      if (lines != "" && !sha && r in changed) cite(path, lines, r)
+        if (r == "") { if (lines != "") last = "-"; continue }
+        last = path
+      }
+      if (lines == "") continue
+      if (!sha) cite(path, lines, last, words)
+      while (match(s, list)) {
+        part = substr(s, 1, RLENGTH)
+        s = substr(s, RLENGTH + 1)
+        sub(/^[^0-9]+/, "", part)
+        if (!sha) cite("", part, last, words)
+      }
     }
   }
   # The bodies of the open issues.
-  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; next }
+  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; dated = 0; opening = 1; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
-  # A paragraph and a list item start with no path. A list item takes the
-  # commit of the line that opens its list.
-  /^[ \t]*$/ { last = ""; next }
+  # A paragraph, a list item and a table row start with no path. An item and a
+  # row take the commit of the line that opens their list or table. opening is
+  # 1 before the first paragraph of a body or of an "## Also:" section, and 2
+  # in it.
+  /^[ \t]*$/ { last = ""; if (opening == 2) opening = 0; next }
   {
-    item = /^ *([-*+]|[0-9]+[.)]) /
+    if (/^## Also:/) { opening = 1; dated = 0 }
+    else if (/^#+ /) { if (opening == 2) opening = 0 }
+    else if (opening) { opening = 2; if (dates($0)) dated = 1 }
+    item = /^ *(([-*+]|[0-9]+[.)]) |\|)/
     if (item) last = ""
-    sha = commit($0) || (item && leadsha)
+    sha = dated || commit($0) || (item && leadsha)
     scan($0)
     if (!item && !/^  /) leadsha = sha
   }
   END {
-    printf "== Lines after the merge of PR #%s\n\n%s", ENVIRON["PR"], (out == "" ? "none\n" : out)
+    printf "== Lines after the merge of PR #%s\n\n", ENVIRON["PR"]
+    if (unsure) printf "The files that the merge changed:\n%s\n", names
+    printf "%s", (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count
   }' "$tmp/diff" "$tmp/whole" "$tmp/files" "$tmp/issues")
 printf '\n%s\n' "$section" >>"$file"
