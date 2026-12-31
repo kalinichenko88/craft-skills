@@ -26,16 +26,15 @@ I-4 review only
 ```
 
 Under each invariant: the hits that break it; then `debt`, the hits under a
-path of its `debt` list; then `no longer debt`, a path of the list with no
-hit, which leaves the list. With `--new-since`, the script also runs each
-invariant at the base, by the base's own architecture file: the invariant
-with the same number. `new` marks each hit that
-the base does not have with the same status, as a hit outside the `debt`
-list or as a debt hit: those are the branch's. So a hit is `new`
-also when the branch adds or widens the invariant, moves the hit out of its
-`except` paths, or moves it into or out from under a path of its `debt` list,
-by a change of the list or of the file's path. With `--new-since`, a FAIL
-whose failing hits have no `new` mark was on the base already: it is a
+path of its `debt` list; then `no longer debt`, a path of the list with no hit,
+which leaves the list. With `--new-since`, the script also runs each invariant
+at the base, by the base's own architecture file: the invariant with the same
+number. `new` marks each hit that the base does not have with the same status,
+as a hit outside the `debt` list or as a debt hit: those are the branch's. So a
+hit is `new` also when the branch adds or widens the invariant, moves the hit
+out of its `except` paths, or moves it into or out from under a path of its
+`debt` list, by a change of the list or of the file's path. With `--new-since`,
+a FAIL whose failing hits have no `new` mark was on the base already: it is a
 finding outside the task.
 
 **A size check.** `I-<n> size check, not run` is an invariant with a
@@ -87,11 +86,10 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   architecture file stops only the checks of the invariants that
   `first-file.md` names for it, also at a code fence that the script
   cannot read. When git cannot list the code files, each invariant with a
-  `grep` check stops. Each other cause stops the run before the
-  first check. The lines of the invariants that ran count as
-  for exit 0 and 1: a hit of the change under a FAIL is a defect. In the
-  base's file, or in a check that cannot run at the base, these causes give
-  no exit 2: see the cases above.
+  `grep` check stops. Each other cause stops the run before the first check.
+  The lines of the invariants that ran count as for exit 0 and 1: a hit of the
+  change under a FAIL is a defect. In the base's file, or in a check that
+  cannot run at the base, these causes give no exit 2: see the cases above.
 - `No architecture file …`, exit 0: see `first-file.md`.
 
 It needs bash, git and awk, and reads `<skills>/debt/scripts/data.ere` to

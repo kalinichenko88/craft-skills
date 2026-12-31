@@ -2,10 +2,10 @@
 # separated by \036 and the items of a list by \037: id, kind (grep, size or
 # review), arg, in, except, debt. The kind size is a lines or files check of an
 # earlier version: the rest of it is not read, so a fault in it stops nothing.
-# It prints only the invariants that it reads whole. At a fault in a line, it prints the cause on stderr, after
-# the text of AT when it is set, leaves out each invariant of the fault, and
-# reads on. At a code fence that it cannot read, it stops there. After
-# either, it exits 2.
+# It prints only the invariants that it reads whole. At a fault in a line, it
+# prints the cause on stderr, after the text of AT when it is set, leaves out
+# each invariant of the fault, and reads on. At a code fence that it cannot
+# read, it stops there. After either, it exits 2.
 #
 #   AT=<where> awk -f checks.awk
 

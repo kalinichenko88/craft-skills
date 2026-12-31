@@ -13,9 +13,9 @@
 # base does not have with the same status, a hit outside the debt list or a
 # debt hit: a line that the base has fewer times in the file, by its path
 # before a rename that git sees. An invariant is compared with the one of the
-# same id at the base; with no check there, each of its hits is new. So it is when the script does not read that one whole in
-# the base's file, or its check cannot run there: stderr says so, after
-# "at <base>:".
+# same id at the base; with no check there, each of its hits is new. So it is
+# when the script does not read that one whole in the base's file, or its check
+# cannot run there: stderr says so, after "at <base>:".
 # The syntax of a Check: line is in the skill's first-file.md. No text of the
 # file runs as a command: a pattern and each path go to git grep as their own
 # arguments, after -e and --, as literal pathspecs. Documents and other data

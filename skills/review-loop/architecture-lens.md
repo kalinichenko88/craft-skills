@@ -82,13 +82,13 @@ Report:
 - **Boundary.** A module that uses another not through its public API,
   against the direction, or in a cycle.
 - **Invariant.** Each `new` hit that fails, and each `new` `debt` hit, as a
-  second `fetch(` call in a path of the `debt` list. Also
-  each breach of an invariant's statement that its `Check:` line does not
-  find, as for an invariant that is review only: each breach that the range
-  adds, outside the `except` paths of the invariant. Put its `I-n` in the
-  claim. No ADR excuses a FAIL: an ADR that amends an invariant changes its
-  `Check:` line in the same change. An invariant that the script prints as
-  `size check, not run` gives no finding.
+  second `fetch(` call in a path of the `debt` list. Also each breach of an
+  invariant's statement that its `Check:` line does not find, as for an
+  invariant that is review only: each breach that the range adds, outside the
+  `except` paths of the invariant. Put its `I-n` in the claim. No ADR excuses a
+  FAIL: an ADR that amends an invariant changes its `Check:` line in the same
+  change. An invariant that the script prints as `size check, not run` gives no
+  finding.
 - **No ADR.** A decision that needs an ADR by the four reasons of `adrs.md`,
   with no ADR in the range.
 - **ADR.** A change against an accepted ADR, as it stands at the head of
@@ -116,14 +116,14 @@ Report:
   finding in code or text that the range does not change. Step 3 gives the
   kind of a cause of exit 2. The agent that sent you files it.
 
-Give the evidence for each finding: the existing code with its `path:line`
-for a Second structure or a Copy, the two jobs with their `path:line` for a
-Second job, the line that `invariants.sh` printed for an Invariant, the statement of the invariant and the code's
-`path:line` for a breach that no `Check:` line finds, the rule of the
-conventions skill and the code's `path:line` for a Convention or for an
-Outside finding on a rule of one, and the sentence of the ADR, the
-architecture file or the instruction file for the other kinds. A finding
-with no evidence is not a finding.
+Give the evidence for each finding: the existing code with its `path:line` for
+a Second structure or a Copy, the two jobs with their `path:line` for a Second
+job, the line that `invariants.sh` printed for an Invariant, the statement of
+the invariant and the code's `path:line` for a breach that no `Check:` line
+finds, the rule of the conventions skill and the code's `path:line` for a
+Convention or for an Outside finding on a rule of one, and the sentence of the
+ADR, the architecture file or the instruction file for the other kinds. A
+finding with no evidence is not a finding.
 
 Return one line per finding, `<kind> | path:line | the claim | the evidence`,
 then one line for each script that did not run, with the reason, then a last

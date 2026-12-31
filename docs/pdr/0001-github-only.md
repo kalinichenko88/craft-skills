@@ -25,6 +25,7 @@
 - 2026-12-28 #185: Rests on. Was: "Atlassian's `acli` covers Jira and
   admin."
 - 2026-12-28 #185: Options considered. Was: "about 1,900 lines copied".
+- 2026-12-31 #643: Links. Was: "`docs/ARCHITECTURE.md` I-6, I-7, I-8".
 
 ## Decision
 
@@ -79,7 +80,7 @@ a tracker other than GitHub.
 
 ## Links
 
-#185, ADR 0002, `docs/ARCHITECTURE.md` I-6, I-7, I-8
+#185, ADR 0002, `docs/ARCHITECTURE.md` I-6, I-7
 
 ## Checked
 

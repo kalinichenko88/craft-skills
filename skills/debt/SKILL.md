@@ -204,14 +204,13 @@ start there.
 
 ## Choose the places
 
-A place is one fix: a file to split, a broken rule, the clones that one
-shared helper removes, or a piece of over-engineering to remove. The hits
-of one `grep` rule, its `debt` hits included, are one place over several
-files. Rank the places by their file's score from `measure.sh`: a
-broken rule takes the importer's score, and a place over several files —
-the hits of one rule, clones, a dependency and its importers, a bundled
-finding — the highest of its files. A file outside the table gets its score
-from `measure.sh <file>`.
+A place is one fix: a file to split, a broken rule, the clones that one shared
+helper removes, or a piece of over-engineering to remove. The hits of one
+`grep` rule, its `debt` hits included, are one place over several files. Rank
+the places by their file's score from `measure.sh`: a broken rule takes the
+importer's score, and a place over several files — the hits of one rule,
+clones, a dependency and its importers, a bundled finding — the highest of its
+files. A file outside the table gets its score from `measure.sh <file>`.
 
 The findings of step 5 are one place of their own, and so are those of step
 6: neither has a score or counts towards the three below. The `## Where` of
@@ -221,12 +220,12 @@ and no other. Its re-measure, below, writes the issue of step 5 again from
 this run's findings and the old findings outside the scope, and ends it with
 the line of a re-measure.
 
-A hotspot is a place only when it holds more than one concern, the split can
-be named, and no rule of the files of step 2 keeps it whole. For
-example, a rule that puts all of a module's rules in its service keeps that
-service whole. A high score alone is not a place: a short file
-that changes often, a large file of one concern, or a file that a rule keeps
-whole goes into *next*, with the rule quoted.
+A hotspot is a place only when it holds more than one concern, the split can be
+named, and no rule of the files of step 2 keeps it whole. For example, a rule
+that puts all of a module's rules in its service keeps that service whole. A
+high score alone is not a place: a short file that changes often, a large file
+of one concern, or a file that a rule keeps whole goes into *next*, with the
+rule quoted.
 
 Then read what already covers each place. `collect.sh filing` from the
 `craft:github` skill (`<skills>/github/tracker.md`), with the place's
@@ -236,12 +235,12 @@ Sort the hits as `filing.md` does — *Already decided*, as a closed issue that
 settles a size cap or a layout; *Already filed*; *Fixed before* — and then:
 
 - **An open debt issue** whose `## Where` names the same file covers it. A
-  directory or a whole app named there does not. Re-measure the issue that covers the place: put this run's
-  table in its `## Where`, in place of the old one or as the first, end the
-  body with "Re-measured on <date> at <sha>.", and comment one line on what
-  moved. It does not count towards the three. A busy issue, by
-  `<skills>/github/tracker.md`, or a parent with open steps, is named in the
-  report and not edited.
+  directory or a whole app named there does not. Re-measure the issue that
+  covers the place: put this run's table in its `## Where`, in place of the old
+  one or as the first, end the body with "Re-measured on <date> at <sha>.", and
+  comment one line on what moved. It does not count towards the three. A busy
+  issue, by `<skills>/github/tracker.md`, or a parent with open steps, is named
+  in the report and not edited.
 - **An open issue with another label** that already proposes the same change:
   name it in the report, and file nothing.
 - **An issue closed as not planned:** name it in the report, and do not file
@@ -265,8 +264,7 @@ The title states the problem as a sentence: "`collect.sh` holds four jobs in
 and no assignee. Its body has these parts, each under its own `##` heading:
 
 1. `## Where`: the rows of `measure.sh` for the place's files, and the
-   "Measured on" line of the scope's run. No line
-   numbers: a hot file's lines
+   "Measured on" line of the scope's run. No line numbers: a hot file's lines
    move with the next pull request, and the SHA dates the evidence.
 2. `## What is broken`: the rule, quoted with its file and heading, or with
    its `I-<n>` for an invariant, or the
