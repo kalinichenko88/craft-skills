@@ -27,6 +27,7 @@
 - 2026-12-30 #684: Rests on. Was: the section had no counts of the plans, and "The known risk with no reviewer for each task: a defect of an early task shows only in the final review."
 - 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
 - 2026-12-30 #685: Decision, Rests on. Was: no sentence on how the test of a feature comes before its code, and no count of it.
+- 2026-12-31 #478: Decision. Was: "Each flow that #478 lists passes on both hosts, on `main`, before the next release."
 
 ## Decision
 
@@ -83,8 +84,10 @@ stands for it. A change that is no feature does not read that file, so it does
 not get this step.
 
 The release does not wait on a measurement of a reviewer for each task: #476
-is in `Later`. Each flow that #478 lists passes on both hosts, on `main`,
-before the next release.
+is in `Later`. One run of each of the seven flows of `tests/flows_eval.sh`
+passes in Claude Code, on `main`, before the next release. The runs in Codex,
+and the flows of #478 that the eval has no case for, come after it: Codex
+takes each push to `main` (#690), so a release changes no copy there.
 
 The session builds the tasks of the plan itself, or gives each one to a
 subagent. It chooses by the size of the work and by how hard each task is, and
