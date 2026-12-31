@@ -7,9 +7,10 @@ A decision needs an ADR when:
 2. it is costly to undo, or it adds an external dependency;
 3. it sets a pattern that later code must follow: without the ADR, a reviewer
    would see two competing ways;
-4. it reverses or narrows an accepted ADR, or amends an invariant that is no
-   size check (`invariants.md`). A reversal or a narrowing rewrites that ADR in
-   its own file (*A changed ADR*): no ADR supersedes another.
+4. it reverses or narrows an accepted ADR, or amends an invariant, other than
+   to take out a size check (`invariants.md`). A reversal or a narrowing
+   rewrites that ADR in its own file (*A changed ADR*): no ADR supersedes
+   another.
 
 No ADR when none of the four holds: the choice is local and cheap to undo, or
 a lint rule or a documented convention already enforces it. The four win: a
