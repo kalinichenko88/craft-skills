@@ -121,8 +121,9 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    done
    ```
 
-   Then `make check`. If the loop or the check fails, restore the four files
-   and stop.
+   Then `make check`, and `grep "^## $version - " CHANGELOG.md` for the heading
+   of step 4. If the loop or one of the two fails, restore the four files and
+   stop.
 6. **Merge through a pull request, then tag the merge commit.** Commit on a
    branch and push it:
 
@@ -188,8 +189,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    grep -q '[^[:space:]]' "$notes" && gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
    ```
 
-   It is one shell line, so an empty or missing file stops the create: write
-   the notes, then run it again. Nothing in this file may read as a dollar sign
+   It is one shell line, so an empty or missing file stops the create: start
+   this step again, with a new yes. Nothing in this file may read as a dollar sign
    followed by a digit: Claude Code replaces those with the skill's arguments
    before the model reads it. Without `--verify-tag`, a tag missing on the
    remote does not stop `gh`: it tags the default branch's HEAD and publishes
