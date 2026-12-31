@@ -1,7 +1,7 @@
 # A change to documents, or to the text of a skill or a prompt
 
-*The readers*, *The rounds* and *The findings* are sections of `SKILL.md`,
-next to this file.
+*The rounds* and *The findings* are sections of `SKILL.md`, next to this file.
+`readers.md`, also next to it, gives each review its prompt.
 
 A change to documents only takes no code review: the review of the text reads
 the text that the range changes, with no limit on its report. The change gets

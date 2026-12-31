@@ -1,7 +1,7 @@
 # A second model
 
 In Claude Code, Codex reads the whole branch once, at each level of a code
-review. *The readers* of `SKILL.md`, next to this file, says when it starts.
+review. `readers.md`, next to this file, says when it starts.
 Run it in the background:
 
 ```bash
