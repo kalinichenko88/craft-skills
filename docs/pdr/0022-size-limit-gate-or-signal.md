@@ -29,8 +29,10 @@ that edits the architecture file for another reason.
 - The split task of `tests/architecture_eval.sh`, discount codes in a cart
   file, on 2026-12-31, with no size check in the project and no limit in the
   text: 10 of 10 runs put the server check of a code outside the cart file, 5
-  of 5 in the arm `skill` and 5 of 5 in the arm `line`. With the limit, by the
-  same measure, it was 9 of 10 on 2026-12-10 and 10 of 10 on 2026-12-13.
+  of 5 in the arm `skill` and 5 of 5 in the arm `line`. In 9 runs it is in a new
+  file of the discount, and in 1 in the file of the cart's requests, which the
+  run split out first. With the limit, by the same measure, it was 9 of 10 on
+  2026-12-10 and 10 of 10 on 2026-12-13.
 - What that measure does not count, in the same 10 runs: 6 also put the
   percent of the discount outside the cart file, and 4 left it in the cart's
   total. 1 split the jobs that the cart file already had, in a commit before

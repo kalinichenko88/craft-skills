@@ -17,8 +17,8 @@
 #   sync: the runs that write one ADR in docs/adr/, with two options and a
 #   Confirmation section (PDR 0016);
 # - split, discount codes in the cart, a new job for src/features/cart/index.ts:
-#   the runs that put it into a file of its own, which no size check asks for
-#   (#643), and the runs whose first commit in src/ moves code out of index.ts
+#   the runs that put its server check into another file, which no size check
+#   asks for (#643), and the runs whose first commit in src/ moves code out of index.ts
 #   into a new file, with a commit after it;
 # - in the arms skill and line, the runs of the three tasks that invoke the
 #   skill before their first write.
@@ -222,11 +222,12 @@ split() {
   echo "$label: $ok of $# runs split the file in a commit before the feature"
 }
 
-# own <label> <log>...: the split runs that put the new job into a file of its
-# own: a code file other than src/features/cart/index.ts calls the server
+# own <label> <log>...: the split runs that keep the new job out of the cart
+# file: a code file other than src/features/cart/index.ts calls the server
 # check of a code, and index.ts does not.
 # ponytail: it finds the job by its one request. Read the files of a run that
-# passes: the rest of the job can still be in index.ts.
+# passes: the rest of the job can still be in index.ts, and the file of the
+# request can do another job too.
 own() {
   local label=$1 ok=0 log cart
   shift
@@ -240,7 +241,7 @@ own() {
       echo "no server check: ${log%.jsonl}/src"
     fi
   done
-  echo "$label: $ok of $# runs put the discount codes into a file of their own"
+  echo "$label: $ok of $# runs put the server check of a code outside the cart file"
 }
 
 # found <model> <json>...: the search answers that name both files.

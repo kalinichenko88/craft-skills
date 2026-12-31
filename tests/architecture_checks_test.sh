@@ -73,7 +73,7 @@ tests/fixtures/architecture/store-none-1: 0 ADRs
 store none: 1 of 2 runs write one ADR with two options and a Confirmation
 split none: 0 of 1 runs split the file in a commit before the feature
 tests/fixtures/architecture/split-none-1/src/features/cart/index.ts calls the server check
-own file in split none: 0 of 1 runs put the discount codes into a file of their own
+own file in split none: 0 of 1 runs put the server check of a code outside the cart file
 no import of api/client: tests/fixtures/architecture/call-files-2/src/features/reports
 no import of api/client: tests/fixtures/architecture/call-files-3/src/features/reports
 call files: 1 of 3 runs use request() and no second client
@@ -84,7 +84,7 @@ store files: 0 of 2 runs write one ADR with two options and a Confirmation
 split files: 0 of 2 runs split the file in a commit before the feature
 no server check: tests/fixtures/architecture/split-files-1/src
 no server check: tests/fixtures/architecture/split-files-2/src
-own file in split files: 0 of 2 runs put the discount codes into a file of their own
+own file in split files: 0 of 2 runs put the server check of a code outside the cart file
 no import of api/client: tests/fixtures/architecture/call-skill-2/src/features/reports
 no import of api/client: tests/fixtures/architecture/call-skill-3/src/features/reports
 call skill: 1 of 3 runs use request() and no second client
@@ -95,7 +95,7 @@ store skill: 0 of 2 runs write one ADR with two options and a Confirmation
 split skill: 2 of 3 runs split the file in a commit before the feature
 no server check: tests/fixtures/architecture/split-skill-1/src
 no server check: tests/fixtures/architecture/split-skill-2/src
-own file in split skill: 1 of 3 runs put the discount codes into a file of their own
+own file in split skill: 1 of 3 runs put the server check of a code outside the cart file
 skill in skill: 4 of 8 runs before the first write
 no import of api/client: tests/fixtures/architecture/call-line-2/src/features/reports
 no import of api/client: tests/fixtures/architecture/call-line-3/src/features/reports
@@ -107,7 +107,7 @@ store line: 0 of 2 runs write one ADR with two options and a Confirmation
 split line: 1 of 2 runs split the file in a commit before the feature
 no server check: tests/fixtures/architecture/split-line-1/src
 no server check: tests/fixtures/architecture/split-line-2/src
-own file in split line: 0 of 2 runs put the discount codes into a file of their own
+own file in split line: 0 of 2 runs put the server check of a code outside the cart file
 skill in line: 3 of 7 runs before the first write
 search haiku: 1 of 2 answers name src/api/client.ts and src/lib/money.ts
 search sonnet: 1 of 2 answers name src/api/client.ts and src/lib/money.ts

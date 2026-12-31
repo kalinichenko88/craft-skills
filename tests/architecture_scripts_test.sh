@@ -281,6 +281,11 @@ check 'debt, data and size checks' "1 $(printf '%s\n' 'I-1 PASS' '  debt src/leg
   '  no longer debt src/legacy/old.ts' 'I-2 PASS' '  debt src/legacy/report.ts:2:fetch(x);' \
   'I-3 size check, not run' 'I-4 size check, not run' \
   'I-5 FAIL' '  src/legacy/report.ts:1:const x = 1;')" "$code $err$out"
+# A kind that no version knows is a typo, not a size check.
+printf '%s\n' '- **I-1.** a' '  Check: grpe `fetch\(` in `src/`.' >"$repo2/docs/ARCHITECTURE.md"
+run "$repo2"
+check 'an unknown kind of check' '2 invariants.sh: I-1: cannot read: Check: grpe `fetch\(` in `src/`.' "$code $err$out"
+
 # A second Check: line in the invariant of a size check would never run.
 printf '%s\n' '- **I-1.** a' '  Check: lines 1 in `src/`.' '  Check: grep `fetch\(` in `src/`.' >"$repo2/docs/ARCHITECTURE.md"
 run "$repo2"
