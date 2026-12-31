@@ -64,6 +64,7 @@ count as the arms with the skill on each task.
   limit in the text, where PDR 0022 takes the limits out of craft. 10 of 10
   runs put the new job outside the cart file, 5 of 5 in each of the arms
   `skill` and `line`. 1 of 10 split the file in a commit before the feature;
-  by the looser counter of the two lines above, it is 8 of 10 (PDR 0022).
+  by the looser counter of the two lines above and of *Rests on*, it is 8 of 10
+  (PDR 0022).
   The arms with no skill did not run. It holds on the reading of 2026-12-10,
   a new job in a file of its own.

@@ -165,16 +165,19 @@ the fence hides could hold a check.
   error, so a typo cannot pass forever. While the tree has no code file at
   all, the invariant gives `no code yet` instead, and no error.
 - An invariant with no `Check:` line is review only. Any other text after
-  `Check:` is a line that the script cannot read, except a `lines` or `files`
-  check of an earlier version (*A size check* in `invariants.md`). At each line
-  that it cannot read, the script says why, does not check the invariant of the
+  `Check:` is a line that the script cannot read. At each line that it
+  cannot read, the script says why, does not check the invariant of the
   line, and checks the others.
+- A `lines` or a `files` check of an earlier version is not run (*A size check*
+  in `invariants.md`). The rest of its line and the `debt` lines under it are
+  not read, and give no error.
 - A `Check:` line and a `debt` line are one line each: do not wrap them. The
   script does not drop such a line. It cannot read:
   - a line right after one of them that starts with an item in backticks, or
     with `in` or `except` and an item in backticks, also with no indent, as
     Markdown wraps a line;
   - a `debt` line with a word that is not a path;
+  - a second `Check:` line in one invariant;
   - a `debt` line before the `Check:` line of its invariant, or in an
     invariant with no `Check:` line;
   - a `Check:` or `debt` line under no `- **I-<n>.**` line, as one with no
