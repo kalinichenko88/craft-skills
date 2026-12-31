@@ -10,10 +10,11 @@ argument-hint: "[major|minor|patch]"
 A release is a `vX.Y.Z` tag on `main`, the same `version` in
 `.codex-plugin/plugin.json`, in `.claude-plugin/plugin.json` and in the
 plugin's entry of `.claude-plugin/marketplace.json`, a section in
-`CHANGELOG.md` and a GitHub release with that section as its notes. An
-install from GitHub in Claude Code or ZCode updates only when that `version`
-changes, and one in Codex takes each push to `main` (PDR 0015). `make check`
-fails when the three fields differ.
+`CHANGELOG.md`, and a GitHub release whose notes give the most visible changes
+of that section and one sentence for each other group. An install from GitHub
+in Claude Code or ZCode updates only when that `version` changes, and one in
+Codex takes each push to `main` (PDR 0015). `make check` fails when the three
+fields differ.
 
 This skill is the only place `version` and `CHANGELOG.md` change; other pull
 requests leave them alone. It releases what is already on `main`: merging
@@ -22,8 +23,8 @@ release commit itself reaches `main` through a pull request of its own, as
 every change does: the ruleset of `main` requires the checks.
 
 Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
-`$merge` and `$report` below stand for values: write the real ones (`v0.1.0`,
-`0.2.0`, a commit hash, a path) into every later command.
+`$merge`, `$report` and `$notes` below stand for values: write the real ones
+(`v0.1.0`, `0.2.0`, a commit hash, a path) into every later command.
 
 1. **Start from `main`.** Run `git fetch origin --tags`. Stop and say why if the
    branch is not `main` or the tree is dirty. Behind `origin/main`: `git merge
@@ -164,23 +165,37 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    git push origin "v$version"
    git switch main && git merge --ff-only origin/main
    ```
-7. **Publish the GitHub release** with the new section, heading left out, as
-   its notes. One shell line, so the empty check guards the create. Nothing in
-   this file may read as a dollar sign followed by a digit: Claude Code
-   replaces those with the skill's arguments before the model reads it.
+7. **Write the notes and publish the GitHub release.** The notes are for a
+   user of the plugin; `CHANGELOG.md` keeps every line. Write them with
+   `craft:writing`, from the new section and the pull requests that it names,
+   to `$notes`, a new file in the scratchpad. `gh release view v3.0.0` shows
+   the form:
+
+   - One sentence in bold: what the release gives.
+   - `> **Breaking.**` for every line of the section with `(breaking)`: what
+     stops working, and what a user has to do.
+   - `## Highlights`: the most visible changes for a user, one item each, with
+     the numbers of the pull requests.
+   - `## Also in this release`: one sentence for each other group of changes,
+     as the ones of one skill. The work on tests, evals and documents of the
+     project is one group.
+   - A link to the section of `CHANGELOG.md` at the tag `v$version`.
+
+   Leave out a part that has nothing in it. Show the person the text and wait
+   for a yes. Then:
 
    ```sh
-   notes=$(sed -n "/^## $version /,/^## /{/^## /d;p;}" CHANGELOG.md | sed '1{/^$/d;}') \
-     && [ -n "$notes" ] && gh release create "v$version" --verify-tag --title "v$version" --notes "$notes"
+   [ -s "$notes" ] && gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
    ```
 
-   Empty notes mean the heading in step 4 does not read `## $version ` — fix
-   it through a pull request of its own, with no review, merged as `merge.md`
-   of `craft:github` says, then run this again on `main`. Without `--verify-tag`, a tag
-   missing on the remote does not stop `gh`: it tags the default branch's HEAD
-   and publishes the release there. With it, `gh` stops: run the tag push from
-   step 6, then run this again. A failed `gh release create` leaves nothing to
-   undo: fix the cause and run it again.
+   It is one shell line, so an empty or missing file stops the create: write
+   the notes, then run it again. Nothing in this file may read as a dollar sign
+   followed by a digit: Claude Code replaces those with the skill's arguments
+   before the model reads it. Without `--verify-tag`, a tag missing on the
+   remote does not stop `gh`: it tags the default branch's HEAD and publishes
+   the release there. With it, `gh` stops: run the tag push from step 6, then
+   run this again. A failed `gh release create` leaves nothing to undo: fix the
+   cause and run it again.
 8. **Report** the new tag, the pull request, the release URL and the update steps from the
    README's *Update* section, the trust in `/hooks` included. Before it, file
    the `cut` answers of step 3 that the tree bears out, at most the three
