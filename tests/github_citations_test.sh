@@ -112,6 +112,7 @@ cmp -s "$tmp/full" "$tmp/collected" || fail 'map-citations.sh changes the file w
 # and #921 are made up, for the rules that those bodies do not show.
 repo=$tmp/repo-715
 git init -q "$repo"
+git -C "$repo" config diff.renames false # as a user can set it
 mkdir -p "$repo/tests" "$repo/a" "$repo/b"
 for f in tests/text_size.txt tests/text_size_test.sh tests/rules_pins.txt a/old.sh a/moved.sh a/run.sh b/run.sh; do
   printf '%s\n' "$f" 'line 2' 'line 3' >"$repo/$f"

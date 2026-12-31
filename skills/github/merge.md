@@ -157,14 +157,14 @@ test sets, or past the limit of a size check, on its `debt` list or not, add a
 decision with its new size and the check's limit, also when the description
 does not give them.
 
-Check each citation that moved or is gone, each sentence that the scout
-gives as false, and each line that the script gives for a deleted or renamed
-file. Correct each one in the body of the issue that holds it, with no new
-issue, and leave one one-line comment on that issue that says what moved and
-why: a body edit notifies nobody. The body says what was decided
-and in which PR, and a false title is rewritten too. A host's title still
-names every problem in it. A problem marked `Done in #<PR>.` needs no other
-correction, and an issue with a problem left in it stays open. A question
+Check each citation that moved or is gone, and each sentence that the scout
+gives as false. Of the lines that the script gives for a deleted or renamed
+file, take those that are now false. Correct each one in the body of the issue
+that holds it, with no new issue, and leave one one-line comment on that issue
+that says what moved and why: a body edit notifies nobody. The body says what
+was decided and in which PR, and a false title is rewritten too. A host's
+title still names every problem in it. A problem marked `Done in #<PR>.` needs no
+other correction, and an issue with a problem left in it stays open. A question
 that the PR answered is marked answered. A
 proposal that it ruled out is rewritten. An issue whose premise is gone closes
 with a comment that names the PR. A busy issue (`tracker.md`) gets only the
