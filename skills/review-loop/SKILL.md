@@ -38,7 +38,7 @@ request goes through."
 | Level | The change |
 | --- | --- |
 | `low` | Wording in code, or a fix in one file that adds no logic, when no test file changes. |
-| `medium` | A change to tests only, or a fix in one file that adds no logic, with its tests; UI over static data with no new state rules; a move that a script or a test proves unchanged. |
+| `medium` | A change to tests only, or a fix in one file that adds no logic, with its tests; UI over static data with no new state rules; a **proven move**, which is a move that a script or a test proves unchanged. |
 | `high` | New state rules or reducer logic, a new page, route or endpoint, and any change the other rows do not name. |
 | `xhigh` | Security, data loss, concurrency, or architecture across modules or apps. |
 
@@ -85,19 +85,17 @@ Before the over-engineering review and round 1, load `craft:product`:
   or changes what the product does for them, when no report exists for it.
   *The trace* of `craft:product` says where a report is found.
 
-Skip it for documents only, for a dependency bump, and for a move that a
-script or a test proves unchanged. The text of a skill or a prompt that the
-product ships or sends to a model, as a `SKILL.md`, is no document here: it
-changes behaviour. On the person's own branch, skip it also for a bug fix that
-changes no business logic.
+Skip it for documents only, for a dependency bump, and for a proven move
+(*The level*). The text of a skill or a prompt that the product ships or sends
+to a model, as a `SKILL.md`, is no document here: it changes behaviour. On the
+person's own branch, skip it also for a bug fix that changes no business
+logic.
 
 A capability that is not worth it gets no review. A verdict other than
 `do it` goes to the person before round 1, with its options, and the review
-waits for the answer. With no person, the review goes on, and the question
-stays open in the summary, and on the person's own branch in the pull
-request's description. The report
-goes where *The trace* of `craft:product` says, so that a later review
-finds it.
+waits for the answer. With no person, the review goes on, as *The person
+decides* of `craft:product` says. The report goes where *The trace* of that
+skill says, so that a later review finds it.
 
 ## Over-engineering first
 
@@ -106,9 +104,8 @@ commit the work and run it once on the whole branch, before the first round.
 It lists what to delete, replace with the standard library or shorten, and
 changes nothing. Its findings go through *The findings*, and its cuts are one
 commit, so the first round reads the shorter code. Its list does not end the
-turn: go on to the first round. Skip it for documents only, and for a move
-that a script or a test proves unchanged. When the skill is not
-installed, skip it and say so in the summary.
+turn: go on to the first round. Skip it for documents only, and for a proven
+move. When the skill is not installed, skip it and say so in the summary.
 
 ## The walk
 
@@ -117,8 +114,7 @@ change that alters what a user sees or does on a screen: a component, a
 page, a style, or logic whose result renders, as a store, a reducer or an
 endpoint that a screen reads. Walk it once in a review, at any level. Skip
 it for a backend that no screen reads, for documents only, for tests only,
-and for a move that a script or a test proves unchanged.
-`walk.md` gives the steps of the walk.
+and for a proven move. `walk.md` gives the steps of the walk.
 
 ## The rounds
 
@@ -194,8 +190,7 @@ This step needs an architecture file or an ADR folder on the branch, where
 round 1 once, beside round 1: at `high` or `xhigh`, at a `whole` review
 (*Someone else's pull request*), and for any change whose range touches the
 architecture file or an ADR, also a change to documents only. Skip it for a
-move that a script or a test proves unchanged, unless the range touches the
-architecture file or an ADR.
+proven move, unless the range touches the architecture file or an ADR.
 
 Its findings go through *The findings* as findings of round 1: round 1 confirms
 no defect when neither review does, and their fixes are one commit. A fix of
@@ -235,16 +230,16 @@ more: see `documents.md`.
 
    A finding that the change lost a check gets no count when that check kept
    the input out of the sample, as a CI step that stopped a wrong import: the
-   count is zero for each such check that worked. Any other finding that fails only on a particular input or state
-   needs a count too: how many of a sample of the real source carry that
-   shape, as *The input comes from the source, not from your head* in
-   `craft:bug-fix` says. A count of zero declines the finding in the same round. Give the
-   count as its reason on the summary's **Declined** line, so that
-   `## Review` carries it to later reviews and sessions. A zero
-   count does not decline a finding of data loss or a security hole: an
-   attacker can make the input, and the test of its fix uses the input of
-   the finding. With no real source to sample, the count declines nothing,
-   and the test of the fix uses the input of the finding.
+   count is zero for each such check that worked. Any other finding that
+   fails only on a particular input or state needs a count too: how many of a
+   sample of the real source carry that shape, as *The input comes from the
+   source, not from your head* in `craft:bug-fix` says. A count of zero
+   declines the finding in the same round. Give the count as its reason on
+   the summary's **Declined** line, so that `## Review` carries it to later
+   reviews and sessions. A zero count does not decline a finding of data loss
+   or a security hole: an attacker can make the input. With no real source to
+   sample, the count declines nothing. In both cases, the test of the fix uses
+   the input of the finding.
 2. **Fix every obvious one now, without asking:** real bugs, dead code,
    accessibility and contrast failures, code that contradicts its own
    documentation, wrong numbers in documents.
@@ -256,10 +251,9 @@ more: see `documents.md`.
    or deletes. Give the options and a recommendation, and keep the rest of the
    round going while the person answers. When nobody can answer, as in a run
    with no person, the question stays open in the summary. A finding that
-   shows that the capability gives its users nothing, as a policy that blocks
-   every result the feature finds, is such a question, not a defect to fix:
-   do not rebuild the feature. Run `craft:product` at the light depth,
-   with the finding as its new proof, and ask with its options.
+   shows that the capability gives its users nothing is such a question, not
+   a defect to fix: do not rebuild the feature. Run `craft:product` at the
+   light depth, and ask with its options.
 5. **Fix at the root.** When the same defect is in sibling call sites or in a
    shared token, fix it there, and count the places.
 6. **A finding outside the task goes by `craft:github`**, not by steps
