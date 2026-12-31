@@ -82,7 +82,8 @@ worktree, add a finding to an issue, keep an issue open when a PR fixes
 only part of it, add you as a reviewer of someone else's PR and assign its
 author, and after a merge, give the new line of each citation that
 the merge moved, but for one whose issue says that its lines are at an older
-commit. In Claude Code a Haiku subagent reads a tracker file of
+commit, and each line of an issue that names a file that the merge deleted or
+renamed. In Claude Code a Haiku subagent reads a tracker file of
 20 KB or more, so the main model gets only the candidates. A Haiku subagent
 also checks the `path:line` citations of an issue against the code when you
 take it, and after a merge, the citations that the script cannot place and the

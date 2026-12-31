@@ -6,6 +6,10 @@
 # section "== Lines after the merge" to <file>, a file of collect.sh, and
 # prints it. Run it in a checkout of the repository that holds the merge
 # commit, as after git fetch origin.
+# When the merge deleted or renamed a file that an open issue names, it then
+# prints the section "== Lines that name a file ...", with each such line and
+# the new path of a renamed file. That one does not go into <file>: the agent
+# that runs the script reads it, with no scout, as a scout misses lines (#724).
 # It only reads: no command here changes GitHub, git or any file but <file>.
 #
 #   map-citations.sh <file> <pr>
@@ -35,6 +39,12 @@
 #   that says "at 3f2a1c9" or "describes 3f2a1c9". Such a paragraph holds for
 #   the body, or for its own "## Also:" section. A commit in other words, as
 #   the version of a plugin, dates no line under it.
+# A line that names a deleted or a renamed file is one of the title or the
+# body, with a line number after the path or with none. It is left out in a
+# code block, and for a short path that another file has too, as README.md.
+# A line at an older commit stays in: "at 3f2a1c9" dates the lines of a file,
+# and not the ask to change it. A line that says itself that the file is gone
+# stays in too: no word tells the two apart.
 #
 # Needs bash, gh, git and awk: the filter of gh's JSON is gh's own --jq.
 
@@ -78,6 +88,7 @@ hunks -U0 >"$tmp/diff"
 # With all of its lines as context, a file has one hunk: its old count is the
 # number of lines at the parent.
 hunks -U99999999 >"$tmp/whole"
+git -c core.quotePath=false diff -M --diff-filter=DR --name-status "$merge^" "$merge" >"$tmp/gone"
 # Without --search, gh pages past 1,000: the limit only has to be high. A body
 # line that starts as an entry gets a space.
 gh issue list --state open --limit 100000 --json number,title,labels,body --jq '.[]
@@ -88,7 +99,7 @@ gh issue list --state open --limit 100000 --json number,title,labels,body --jq '
 # pairs two paths, as "a.sh:1 and :2: b.md:3; :4: :5", :4 goes to b.md. When
 # b.md changed, :4 gets a line all the same: a holds changes no text, and the
 # agent checks each line that moved before it corrects one.
-section=$(PR=$pr LC_ALL=C awk '
+section=$(PR=$pr NAMED=$tmp/named LC_ALL=C awk '
   function mark(p) { changed[p] = 1; names = names "  " p "\n" }
   # The hunks of each old path: the first old line, the old count, the new count.
   FILENAME == ARGV[1] {
@@ -118,6 +129,12 @@ section=$(PR=$pr LC_ALL=C awk '
     is[$0] = 1
     s = $0
     while ((i = index(s, "/")) > 0) { s = substr(s, i + 1); tail[s]++; tailof[s] = $0; if ($0 in changed) tailchanged[s] = 1 }
+    next
+  }
+  # What the merge did to each path that it took away: D <old> or R100 <old> <new>.
+  FILENAME == ARGV[4] {
+    split($0, g, "\t")
+    gone[g[2]] = g[2] (g[3] == "" ? " is deleted" : " is now " g[3])
     next
   }
   # One of those files, "?" for a tail that several files share, or "".
@@ -187,7 +204,15 @@ section=$(PR=$pr LC_ALL=C awk '
     out = out line "\n"
     count++
   }
+  # Adds text, the line that scan() read last, when it names such a path.
+  function name(text) {
+    if (named == "") return
+    if (!headed) { all = all hdr "\n"; headed = 1 }
+    all = all "  " named ": " text "\n"
+    names_count++
+  }
   function scan(s,   tok, path, lines, r, words, list, part) {
+    named = ""
     gsub(/\342\200\223/, "-", s) # an en dash
     # "lines 9-11 and 20" is read as lines:9-11 and 20.
     while (match(s, /(^|[^A-Za-z0-9_.\/:-])[Ll]ines? [0-9]/))
@@ -212,6 +237,7 @@ section=$(PR=$pr LC_ALL=C awk '
         r = resolve(path)
         if (r == "") { if (lines != "") last = "-"; continue }
         last = path
+        if (r in gone && index(", " named ", ", ", " gone[r] ", ") == 0) named = named (named == "" ? "" : ", ") gone[r]
       }
       if (lines == "") continue
       if (!sha) cite(path, lines, last, words)
@@ -224,7 +250,8 @@ section=$(PR=$pr LC_ALL=C awk '
     }
   }
   # The bodies of the open issues.
-  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; dated = 0; opening = 1; next }
+  /^==> / { num = $2; hdr = substr($0, 5); shown = 0; fence = 0; last = ""; leadsha = 0; dated = 0; opening = 1
+    headed = 0; title = hdr; sub(/^#[0-9]+ /, "", title); sha = 1; scan(title); name("the title"); last = ""; next }
   /^ *(```|~~~)/ { fence = !fence; next }
   fence { next }
   # A paragraph, a list item and a table row start with no path. An item and a
@@ -240,6 +267,7 @@ section=$(PR=$pr LC_ALL=C awk '
     if (item) last = ""
     sha = dated || commit($0) || (item && leadsha)
     scan($0)
+    name($0)
     if (!item && !/^  /) leadsha = sha
   }
   END {
@@ -247,7 +275,9 @@ section=$(PR=$pr LC_ALL=C awk '
     if (unsure) printf "The files that the merge changed:\n%s\n", names
     printf "%s", (out == "" ? "none\n" : out)
     printf "== end: %d citations\n", count
-  }' "$tmp/diff" "$tmp/whole" "$tmp/files" "$tmp/issues")
+    if (all != "") printf "\n== Lines that name a file that the merge of PR #%s deleted or renamed\n\n%s== end: %d lines\n", ENVIRON["PR"], all, names_count >ENVIRON["NAMED"]
+  }' "$tmp/diff" "$tmp/whole" "$tmp/files" "$tmp/gone" "$tmp/issues")
 printf '\n%s\n' "$section" >>"$file"
 echo "$section"
+[ ! -e "$tmp/named" ] || cat "$tmp/named"
 finished=1
