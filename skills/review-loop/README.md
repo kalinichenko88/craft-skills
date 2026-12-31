@@ -41,7 +41,7 @@ and the files beside it.
   [ponytail](https://github.com/DietrichGebert/ponytail) installed, one pass
   lists what to delete, before the first round.
 - **A walk by eye.** For a change to a screen, the agent starts the app, looks
-  at each screen and fixes what it finds, before the first round.
+  at each screen and fixes what it finds, before the first round (PDR 0003).
 - **A review that you can read and change.** Each reader works from a text of
   the plugin, as `code-lens.md`, and not from a review command of the host. In
   Codex, the session reviews with `/review` (#498).
@@ -83,7 +83,38 @@ and the files beside it.
 
 ## What was measured
 
-- **Documents only.** On eight branches of this plugin that changed only
+- **Why the rounds stop.** On one project, nine rounds of `/code-review high`,
+  each over the whole branch, gave 68 findings and 25 fixes. No fix went into
+  the product code. One declined alternative came back in eight of the nine
+  rounds. On 42 merged pull requests of this plugin, the rounds after round 1
+  confirmed 24 defects that normal use reaches and 44 in the fixes of their
+  own loop, against 237 edge cases that real use does not produce, tests and
+  wording. In the six of them where the person said to go on after round 3,
+  no later run found a defect that normal use reaches.
+- **Codex.** On three branches of this plugin that a `/code-review` loop had
+  finished, Codex found three defects that no round had reported, in 45 to 74
+  seconds each. It runs at each level: no reader on Opus named the defect of
+  #90 in more than 20 runs, and Codex named it in 2 of 2. It runs at a stop
+  after round 3 too: in five `xhigh` reviews from 2026-10-26 to 2026-10-28,
+  three stopped there, and Codex, which then came with the last pass only,
+  read none of the three.
+- **The review of the tests, at the end.** On nine merged pull requests of
+  three projects, each with a finished `/code-review` loop, it found 11
+  defects in tests that the loop had not reported, in seven of the nine. Six
+  were redundant or heavy tests. Five came from a fix after round 1: it added
+  a test or changed the code, and an older test stayed, redundant or stale.
+  Another review, of the change against its issue, found nothing new on the
+  same nine, so the skill does not run it.
+- **The review of the architecture.** The code lens reads the diff for
+  defects, and neither it nor the security lens reads the architecture file,
+  the ADRs or the conventions skills. In real sessions, 0 of 136 review
+  subagents of a TypeScript change started a conventions skill, 44 of them
+  `/code-review`. In the runs of #227, no sentence in the global prompt moved
+  a review subagent past 1 of 5. It runs on `opus`, as `fable` costs twice as
+  much.
+- **Documents only.** On a skill's own branch, eight runs of
+  `/code-review high` found 9 or 10 findings each, from the second run on
+  mostly in the sentences that the run before had written. On eight branches of this plugin that changed only
   Markdown, the rounds ran 60 reviews, seven a branch at the median. From
   the second round on, most findings were in the sentences that the round
   before had written. `/security-review` found nothing on all eight. A second

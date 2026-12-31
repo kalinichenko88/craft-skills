@@ -324,13 +324,24 @@ skills/review-loop/SKILL.md|or when the case is data loss or a security hole. El
 # moment is the way into its file. Round 1 of its review found the
 # conditions of the walk and of the review of the architecture in the files
 # that are read only after those conditions decide: they stay in SKILL.md,
-# with the rule for a project with no architecture file, which the summary
-# reads.
+# with the rule for a project with no architecture file. Its line for the
+# summary is in summary.md. Since #660 the readers are rows of one table in
+# readers.md, and a pin of a whole row holds its model and effort too: no eval
+# looks at them for the reviews of the tests and of security. The table is in
+# a file that the row of round 1 sends to on purpose: with the table in
+# SKILL.md, 0 of 3 runs of tests/review_loop_eval.sh started a review beside
+# the rounds, and on the text before it 3 of 3 did.
 skills/review-loop/SKILL.md|One review subagent reads that text, in place of the code review or beside it | `documents.md`
 skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
-skills/review-loop/SKILL.md|Its subagent and its prompt, beside round 1 | `architecture-and-tests.md`
-skills/review-loop/SKILL.md|The review of the tests | `architecture-and-tests.md`
-skills/review-loop/SKILL.md|Codex reads the whole branch | `codex.md`
+skills/review-loop/SKILL.md|Beside the rounds, four other reviews read the branch, each once
+skills/review-loop/SKILL.md|A round is one subagent of the code review, with its prompt in `readers.md` and no other job
+skills/review-loop/SKILL.md|The code review, and beside it the review of the architecture, when *A review of the architecture* says that its step runs | `readers.md`
+skills/review-loop/readers.md|The other four are no rounds: each is a review of its own beside them, and runs when this file says so.
+skills/review-loop/SKILL.md|with the range `<sha>^..<sha>`, and with the prompt and the check of its report in `readers.md`
+skills/review-loop/SKILL.md|The review of the tests, the security review and, in Claude Code, Codex, each as `readers.md` says | `readers.md`, `codex.md`
+skills/review-loop/readers.md|| The review of the architecture | `architecture-lens.md` | beside round 1
+skills/review-loop/readers.md|| The review of the tests | `tests-lens.md` | at the end of the rounds, for a change of level `high` or `xhigh`, or to tests only | `sonnet` |
+skills/review-loop/summary.md|unless the project's `CLAUDE.md` or `AGENTS.md` says "This project keeps no `docs/ARCHITECTURE.md`."
 skills/review-loop/SKILL.md|the pull request and the merge question | `summary.md`
 skills/review-loop/SKILL.md|After the cuts of *Over-engineering first*, and before round 1, walk a change that alters what a user sees or does on a screen
 skills/review-loop/SKILL.md|This step needs an architecture file or an ADR folder on the branch, where `craft:architecture` finds them
@@ -424,9 +435,10 @@ skills/review-loop/walk.md|Stop each app that you started for the walk, by its p
 # of the plugin by its path, not a review command of the host, which ZCode
 # does not have. A report that the check refuses gets one more read, and no
 # third one.
-skills/review-loop/SKILL.md|Read <dir>/code-lens.md and do what it says.
-skills/review-loop/SKILL.md|Read <dir>/security-lens.md and do what it says.
-skills/review-loop/SKILL.md|correct a wrong range or tree, and send its reader once more. When the second read fails too, stop the review there
+skills/review-loop/readers.md|Read <dir>/<the lens of the row> and do what it says.
+skills/review-loop/readers.md|| The code review | `code-lens.md` |
+skills/review-loop/readers.md|| The security review | `security-lens.md` | at the end of the rounds, at each level | `opus` | `high` |
+skills/review-loop/readers.md|correct a wrong range or tree, and send its reader once more. When the second read fails too, stop the review there
 
 # #514: the person's own notes in a fixture of a public repository. With
 # "a log or a file that the person gives you" alone, 10 of 10 Opus runs
