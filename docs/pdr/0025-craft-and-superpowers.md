@@ -27,7 +27,7 @@
 - 2026-12-30 #684: Rests on. Was: the section had no counts of the plans, and "The known risk with no reviewer for each task: a defect of an early task shows only in the final review."
 - 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
 - 2026-12-30 #685: Decision, Rests on. Was: no sentence on how the test of a feature comes before its code, and no count of it.
-- 2026-12-31 #478: Decision. Was: "Each flow that #478 lists passes on both hosts, on `main`, before the next release."
+- 2026-12-31 #478: Decision, Options considered. Was: "Each flow that #478 lists passes on both hosts, on `main`, before the next release."
 
 ## Decision
 
@@ -85,9 +85,12 @@ not get this step.
 
 The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. One run of each of the seven flows of `tests/flows_eval.sh`
-passes in Claude Code, on `main`, before the next release. The runs in Codex,
-and the flows of #478 that the eval has no case for, come after it: Codex
-takes each push to `main` (#690), so a release changes no copy there.
+passes in Claude Code, on `main`, before the next release. The release waits
+on no other run of #478, and #478 stays open for them. Not on the runs in
+Codex: while Codex takes each push to `main` (#690), it has the text of each
+skill before the release. And not on the four flows that the eval has no case
+for: the person shows them in real work on the release. No run of the flows
+starts ZCode, as before.
 
 The session builds the tasks of the plan itself, or gives each one to a
 subagent. It chooses by the size of the work and by how hard each task is, and
@@ -204,6 +207,11 @@ part or a decision after a compaction.
   Dropped on 2026-12-19.
 - The release waits on the measurement of a reviewer for each task (#476).
   Dropped on 2026-12-24.
+- Each flow of #478 passes on both hosts before the next release: the
+  decision of 2026-12-29. Dropped on 2026-12-31: Codex takes each push to
+  `main`, so the wait kept no text from it, and the person chose to work on
+  the release itself, and to show there the four flows that the eval has no
+  case for.
 
 The ways of a plan. On 2026-12-30, #684 took the first one, and the others
 stay dropped:
