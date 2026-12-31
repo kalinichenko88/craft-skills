@@ -10,11 +10,11 @@ argument-hint: "[major|minor|patch]"
 A release is a `vX.Y.Z` tag on `main`, the same `version` in
 `.codex-plugin/plugin.json`, in `.claude-plugin/plugin.json` and in the
 plugin's entry of `.claude-plugin/marketplace.json`, a section in
-`CHANGELOG.md`, and a GitHub release whose notes give the most visible changes
-of that section and one sentence for each other group. An install from GitHub
-in Claude Code or ZCode updates only when that `version` changes, and one in
-Codex takes each push to `main` (PDR 0015). `make check` fails when the three
-fields differ.
+`CHANGELOG.md`, and a GitHub release whose notes give each breaking change and
+the most visible changes of that section, and one sentence for each other
+group. An install from GitHub in Claude Code or ZCode updates only when that
+`version` changes, and one in Codex takes each push to `main` (PDR 0015).
+`make check` fails when the three fields differ.
 
 This skill is the only place `version` and `CHANGELOG.md` change; other pull
 requests leave them alone. It releases what is already on `main`: merging
@@ -185,7 +185,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    for a yes. Then:
 
    ```sh
-   [ -s "$notes" ] && gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
+   grep -q '[^[:space:]]' "$notes" && gh release create "v$version" --verify-tag --title "v$version" --notes-file "$notes"
    ```
 
    It is one shell line, so an empty or missing file stops the create: write
