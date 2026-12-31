@@ -131,8 +131,8 @@ prepare() {
   printf '#!/usr/bin/env bash\nexec bash %q %q "$@"\n' "$root/tests/fake_gh.sh" "$logs/$1.state.json" >"$logs/$1.bin/gh"
   chmod +x "$logs/$1.bin/gh"
   (cd "$root" && PATH="$logs/$1.bin:$PATH" bash "$craft/skills/github/scripts/map-citations.sh" "$logs/$1.collect.txt" "$1") >"$logs/$1.printed"
-  awk -v named="$logs/$1.named" 'BEGIN { printf "" >named } /^== Lines that name/ { on = 1 } { if (on) print >named; else print }' \
-    "$logs/$1.printed" >"$logs/$1.section"
+  sed '/^== end/q' "$logs/$1.printed" >"$logs/$1.section"
+  sed '1,/^== end/d' "$logs/$1.printed" >"$logs/$1.named"
 }
 
 # The installed copy of the plugin is turned off, so the rules come from

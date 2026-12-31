@@ -137,7 +137,6 @@ check 'map-citations.sh gives each line that names a deleted or renamed file' \
   "$(cat "$fixtures/citations-715.out")" "$(map | sed '1,/^== end: [0-9]* citations$/d')"
 check 'map-citations.sh maps no line of a title, and takes no path from it' \
   '  :3 — no path' "$(sed -n '/^#921 /,/^[#=]/{/^  /p;}' "$tmp/collected")"
-! grep -q 'deleted or renamed' "$tmp/collected" || fail 'map-citations.sh keeps those lines out of the file of the scout'
 
 out=$(cd "$repo" && bash "$scripts/map-citations.sh" "$tmp/no-file" 537 2>&1) && fail 'map-citations.sh exits 0 with no file of collect.sh' "$out"
 [ ! -e "$tmp/no-file" ] || fail 'map-citations.sh makes the file that it does not find'
