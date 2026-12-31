@@ -1,10 +1,10 @@
 # The readers of a review
 
-A section in italics is in `SKILL.md`, next to this file, and a step with a
-number is a step of *The rounds* there.
+*The rounds* and *A review of the architecture* are sections of `SKILL.md`,
+next to this file, and a step with a number is a step of *The rounds*.
 
 The first two rows make the rounds. The other four are no rounds: each is a
-review of its own beside them, and runs whenever its row says so. Each row is
+review of its own beside them, and runs when this file says so. Each row is
 an `Agent` call of its own with the prompt below, not a job in the prompt of a
 round. Only Codex is a script.
 

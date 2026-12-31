@@ -52,4 +52,4 @@ A change to documents only gets one round:
 
 When the person asks for more, as more rounds, a last pass or a security
 review, that step and the rounds on its fixes run as the sections of
-`SKILL.md` say.
+`SKILL.md` and `readers.md` say.

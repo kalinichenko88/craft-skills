@@ -8,11 +8,11 @@ description: Use when a change is reviewed, before or after its pull request ope
 A review runs in rounds. Its steps, in order: *Someone else's pull request* for
 someone else's work, *The level*, *Worth first*, *Over-engineering first*, *The
 walk*, *The rounds*, then the summary and the pull request.
-Beside the rounds, four other reviews read the branch, each once: the review of
-the architecture with round 1, in a project with an architecture file or ADRs,
-and at the end of the rounds the review of the tests, the read by Codex in
-Claude Code, and the security review. `readers.md` says when each of them
-runs. The agent fixes and decides by itself, except for a change to business
+Beside the rounds, four other reviews read the branch, each once when its
+conditions in `readers.md` hold: the review of the architecture with round 1,
+in a project with an architecture file or ADRs, and at the end of the rounds
+the review of the tests, the read by Codex in Claude Code, and the security
+review. The agent fixes and decides by itself, except for a change to business
 logic and a choice for a finding outside the task. When the task is an issue
 taken into work, the person asked for a pull request, or the branch has an open
 one, the push and the pull request follow in the same turn, on the conditions
@@ -136,7 +136,8 @@ and for a move that a script or a test proves unchanged.
    and no other job; `documents.md` says when the review of the text reads in
    its place or beside it.
 2. **The fixes of a round are one commit.** The next round reads only that
-   commit, with the range `<sha>^..<sha>`. Inside the loop, never send the
+   commit, with the range `<sha>^..<sha>`, and with the prompt and the check of
+   its report in `readers.md`. Inside the loop, never send the
    whole branch again.
 3. **Stop at the first round that confirms no defect**, whatever that round
    declines, for the first time or again. A defect is a confirmed finding of

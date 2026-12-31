@@ -8,11 +8,12 @@ Run it in the background:
 bash <dir>/scripts/codex-review.sh <base>
 ```
 
-`<base>` is the base of step 1 of *The rounds*. Run it from the working tree
-of the branch. The script prints Codex's report in the lines of the code
-lens, after its own check of the report. Each finding goes through *The findings*, also one
-in the text of a skill or a prompt. At a step 4 stop, step 4 of *The rounds*
-says which of its defects are fixed.
+*The rounds* and *The findings* are sections of `SKILL.md`. `<base>` is the
+base of step 1 of *The rounds*. Run it from the working tree of the branch.
+The script prints Codex's report in the lines of the code lens, after its own
+check of the report. Each finding goes through *The findings*, also one in the
+text of a skill or a prompt. At a step 4 stop, step 4 of *The rounds* says
+which of its defects are fixed.
 
 - Exit 2: the script did not run Codex. When the call is wrong, as a wrong
   base, working directory or argument, correct it and run the script again.

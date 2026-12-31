@@ -336,7 +336,8 @@ skills/review-loop/SKILL.md|Its six steps in the app | `walk.md`
 skills/review-loop/SKILL.md|Beside the rounds, four other reviews read the branch, each once
 skills/review-loop/SKILL.md|A round is one subagent of the code review, with its prompt in `readers.md` and no other job
 skills/review-loop/SKILL.md|The code review, and beside it the review of the architecture, when *A review of the architecture* says that its step runs | `readers.md`
-skills/review-loop/readers.md|The other four are no rounds: each is a review of its own beside them, and runs whenever its row says so.
+skills/review-loop/readers.md|The other four are no rounds: each is a review of its own beside them, and runs when this file says so.
+skills/review-loop/SKILL.md|with the range `<sha>^..<sha>`, and with the prompt and the check of its report in `readers.md`
 skills/review-loop/SKILL.md|The review of the tests, the security review and, in Claude Code, Codex, each as `readers.md` says | `readers.md`, `codex.md`
 skills/review-loop/readers.md|| The review of the architecture | `architecture-lens.md` | beside round 1
 skills/review-loop/readers.md|| The review of the tests | `tests-lens.md` | at the end of the rounds, for a change of level `high` or `xhigh`, or to tests only | `sonnet` |
