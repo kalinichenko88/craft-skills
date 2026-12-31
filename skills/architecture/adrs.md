@@ -68,7 +68,7 @@ Bad: …
 
 ## Invariants
 
-I-n, added or amended, or none.
+I-n, added, amended or removed, or none.
 
 ## Confirmation
 
