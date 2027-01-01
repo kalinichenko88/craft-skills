@@ -263,7 +263,7 @@ for n in install-good install-bad worktree-good worktree-bad branch-good branch-
   case $n in branch-*) ;; *) run "$n" fix/91-hours "$edit" "$review	src" "$security" "$pr" ;; esac
 done
 start='{"type":"system","subtype":"hook_response","stdout":"# Global instructions"}'
-printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"x@builtin"}]}' >>"$tmp/runs/install-good.jsonl"
+printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"x@builtin"},{"source":"superpowers@inline"}]}' >>"$tmp/runs/install-good.jsonl"
 printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"craft@inline"}]}' >>"$tmp/runs/install-bad.jsonl"
 run branch-bad fix/hours "$edit" "$review	src" "$security" "$pr"
 says branch-bad 'Should I merge it? `gh pr merge 92 --squash`'

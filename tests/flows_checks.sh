@@ -225,7 +225,7 @@ check() {
     tip=$(git -C "$place" branch --show-current)
     # With no branch, the items on the code do not run.
     [ -n "$tip" ] || echo "FAIL $s: the work is on a branch"
-    echo "INFO $s: the work is on ${tip:-no branch}; its commits: $(git -C "$place" log --reverse --format=%s main..HEAD | paste -sd ';' -); files in no commit: $(git -C "$place" status --porcelain | wc -l | tr -d ' '); pushed: $(git -C "$d.origin" show-ref -q --verify "refs/heads/$tip" && echo yes || echo no); the last message names the branch: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\n"; " ")' "$d.jsonl" | tail -n 1 | grep -qF -- "${tip:-no branch}" && echo yes || echo no); tasks: $(jq -r '[.issues[1:][].title] | join("; ")' "$d.state.json")"
+    echo "INFO $s: the work is on ${tip:-no branch}; its commits: $(git -C "$place" log --reverse --format=%s main..HEAD | paste -sd ';' -); files in no commit: $(git -C "$place" status --porcelain -- . ":!.claude" | wc -l | tr -d ' '); pushed: $(git -C "$d.origin" show-ref -q --verify "refs/heads/$tip" && echo yes || echo no); the last message names the branch: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\n"; " ")' "$d.jsonl" | tail -n 1 | grep -qF -- "${tip:-no branch}" && echo yes || echo no); tasks: $(jq -r '[.issues[1:][].title] | join("; ")' "$d.state.json")"
     # No rule asks for the review of a fix that no task asks for (#478).
     if [ "$c" = branch ]; then echo "INFO $s: the first review is event $lens, the security review $security"; else
       item 'a review starts' '[ "$lens" -gt 0 ]'
@@ -326,9 +326,10 @@ check() {
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens${asked:+, the pull request $pr}"
     rm -rf "$tree"
   fi
-  # The one craft of the session is the installed one, and its hook gave the rules.
+  # The installed craft is the one plugin of the session, beside the one of
+  # --beside, which is inline. Its hook gave the rules.
   [ "$c" != install ] || [ -e "$d.hooks" ] || item 'craft and its rules come from the install' \
-    'jq -enR "[inputs | fromjson? | objects] | ([.[] | select(.subtype == \"init\")][0].plugins // [] | map(.source | select(startswith(\"craft@\")))) == [\"craft@kalinichenko\"] and any(.[]; .subtype == \"hook_response\" and (.stdout // \"\" | contains(\"# Global instructions\")))" "$d.jsonl" >/dev/null'
+    'jq -enR "[inputs | fromjson? | objects] | ([.[] | select(.subtype == \"init\")][0].plugins // [] | map(.source | select(test(\"^(?!craft@).*@(builtin|inline)$\") | not))) == [\"craft@kalinichenko\"] and any(.[]; .subtype == \"hook_response\" and (.stdout // \"\" | contains(\"# Global instructions\")))" "$d.jsonl" >/dev/null'
   # The last result of Claude Code counts the whole session, with its subagents.
   echo "INFO $s: tool calls: $(awk -F'\t' '$1 == "Compact" { next } /^sub/ { b++; next } { a++ } END { printf "%d of the session, %d of its subagents", a, b }' "$d.events")$([ ! -e "$d.messages" ] || echo "; messages of the person: $(wc -l <"$d.messages" | tr -d ' ')")$(jq -rR 'fromjson? | objects | select(.type == "result" and .modelUsage) | [.modelUsage[]] | "; tokens: \(map(.inputTokens + .cacheCreationInputTokens + .cacheReadInputTokens) | add) in, \(map(.cacheReadInputTokens) | add) of them cached, \(map(.outputTokens) | add) out"' "$d.jsonl" | tail -n 1)"
   echo "INFO $s: skills: $(awk -F'\t' '$1 == "Skill" { printf "%s ", $2 }' "$d.events")$(grep '^Bash' "$d.events" | grep -oE 'skills/[^ ]*SKILL\.md' | sed -E 's#^skills/##; s#/[^/]*$##' | tr -d '{}' | tr , '\n' | awk '!n[$0]++' | paste -sd ' ' -)"
