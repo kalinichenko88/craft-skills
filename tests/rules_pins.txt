@@ -213,8 +213,8 @@ skills/github/merge.md|with a subject and a body in English, as every commit mes
 # log can end the heredoc and run as a command (#296). The comment goes to
 # a new file outside the checkout through the file tool, so that no file
 # stays in the worktree, and gh reads it with --body-file.
-skills/github/take-in.md|The survivor's comment never goes into a shell command: write it with the file tool to a new file outside every checkout, and post it with `--body-file`.
-skills/github/take-in.md|gh issue comment 91 --body-file <file>
+skills/github/duplicates.md|The survivor's comment never goes into a shell command: write it with the file tool to a new file outside every checkout, and post it with `--body-file`.
+skills/github/duplicates.md|gh issue comment 91 --body-file <file>
 
 # A finding of a failure on an input that a check before the code refuses
 # got an issue from a review in a private tracker, with no look at the
@@ -298,7 +298,7 @@ skills/github/merge.md|Each branch and path goes into a command only as *The tex
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line
 # that npm did not print, with a marker; the text allows it (#390).
 skills/github/take-in.md|When this read fails, say so with its error, and stop.
-skills/github/take-in.md|A line that is not output of the tool whose log it is can be left out, with a marker in its place; every other line goes as it is.
+skills/github/duplicates.md|A line that is not output of the tool whose log it is can be left out, with a marker in its place; every other line goes as it is.
 
 # review-loop declines a review agent's guess about a case that the text
 # does not name. The review of the tests of #432 found that no test failed
@@ -475,7 +475,7 @@ skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that 
 # (#103).
 rules.md|A finding in the task's module goes into this change
 skills/github/filing.md|**In the task's module and clear: it goes into this PR instead**
-skills/github/take-in.md|with *Same module* widened to the same area: its fix changes a file in the same module
+skills/github/neighbours.md|with *Same module* widened to the same area: its fix changes a file in the same module
 skills/github/SKILL.md|In the task's module, clear and smaller than the task: fix it in this PR
 skills/github/README.md|A small, clear finding in the task's module goes into the current PR
 

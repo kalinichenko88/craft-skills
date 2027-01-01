@@ -93,7 +93,7 @@ did the work. An issue already assigned to someone else stays theirs: say so,
 do not reassign.
 
 Every issue the PR closes beside the task — a ride-along, or a bug or debt the
-change removes (`take-in.md`) — gets its own line under **Also closes** in the
+change removes (`neighbours.md`) — gets its own line under **Also closes** in the
 description, with its own keyword — `Closes #15` — because GitHub closes only
 the numbers a keyword precedes, and the issues linked to the PR. An issue with
 `## Also:` sections closes only when every problem in it is fixed; when the

@@ -1,21 +1,32 @@
 #!/usr/bin/env bash
-# Says whether an issue can be taken into work: prints "take #<n>" and exits 0,
-# or prints each reason why not and exits 1, unless the reasons show that the
-# work continues on this computer (below). It only reads.
+# Says whether an issue can be taken into work: prints each sign of work on it,
+# if any, and a verdict as its last line. It only reads. take-in.md says what
+# to do at each verdict:
 #
 #   take-in-check.sh <n or URL>
 #
-# The reasons: an issue in another repository than this checkout's, a closed
+#   take #<n>                  no sign: exit 0
+#   continue #<n> on <branch>  each sign is your own work on this computer: exit 0
+#   wait #<n>                  it is closed, or someone else has it
+#   stop #<n>                  your pull request has the work, or the issue is in
+#                              another repository than this checkout's
+#   ask whose #<n>             a branch or the label in progress, and nobody is
+#                              assigned
+#   ask where #<n>             the same, and it is assigned to you
+#
+# The last four exit 1, and the first of them that holds is the verdict. An
+# error has no verdict.
+#
+# The signs: an issue in another repository than this checkout's, a closed
 # issue, an assignee, the label in progress, a linked branch, and an open pull
 # request that closes the issue. Your own login prints as "you": another
 # session of yours, on this computer or on another one, can work on the issue.
-# Your own assignee alone is no reason: an assignee says who may take the
+# Your own assignee alone is no sign: an assignee says who may take the
 # issue, not that its work runs.
 #
-# When every reason is your own work on this computer, it prints them, then
-# "continue #<n> on <branch>", and exits 0. That is: the issue is assigned to
-# you, and its one branch, linked or the branch of your open pull request, is a
-# local branch here that has the branch's last commit on GitHub.
+# The work is your own on this computer when the issue is assigned to you, and
+# its one branch, linked or the branch of your open pull request, is a local
+# branch here that has the branch's last commit on GitHub.
 #
 # Needs only bash, gh and git: every filter is gh's own --jq.
 
@@ -35,7 +46,8 @@ case $1 in
     n=${1##*/issues/}
     n=${n%%[!0-9]*}
     if [[ $there != "$repo" ]]; then
-      echo "#$n is in $there, and this checkout is $repo: stop"
+      echo "#$n is in $there, and this checkout is $repo"
+      echo "stop #$n"
       exit 1
     fi
     ;;
@@ -47,13 +59,13 @@ case $n in '' | *[!0-9]*)
   ;;
 esac
 
-# Each line is a reason, a tab, and whose it is: "you", "other", or, for a
-# branch of yours in this repository, "branch", its name and its last commit on
-# GitHub. When a pull request opens, GitHub moves the branch's link to it, so
-# the branch of your open pull request counts as the issue's branch. The label
-# in progress is yours when the issue is assigned to you.
+# Each line is a sign, a tab, and what it says: "wait", as at someone else's
+# name; "you", at your assignee; "label"; or "branch" or "pr", your pull request,
+# each with the name of the branch and its last commit on GitHub when it is in
+# this repository. When a pull request opens, GitHub moves the branch's link to
+# it, so the branch of your open pull request counts as the issue's branch.
 # shellcheck disable=SC2016 # GraphQL and jq, not shell
-reasons=$(gh api graphql -f owner="${repo%/*}" -f name="${repo#*/}" -F n="$n" -f query='
+signs=$(gh api graphql -f owner="${repo%/*}" -f name="${repo#*/}" -F n="$n" -f query='
   query($owner: String!, $name: String!, $n: Int!) {
     viewer { login }
     repository(owner: $owner, name: $name) {
@@ -79,41 +91,48 @@ reasons=$(gh api graphql -f owner="${repo%/*}" -f name="${repo#*/}" -F n="$n" -f
     | .data.repository.defaultBranchRef.name as $main
     | def who: if . == $me then "you" else . // "ghost" end;
     .data.repository.issue
-    | (if any(.assignees.nodes[]; .login == $me) then "you" else "other" end) as $mine
-    | [ (select(.state != "OPEN") | "closed\tother"),
-      (.assignees.nodes[] | "assigned to \(.login | who)\t\(if .login == $me then "you" else "other" end)"),
-      (select(any(.labels.nodes[]; .name | ascii_downcase == "in progress")) | "label in progress\t\($mine)"),
+    | [ (select(.state != "OPEN") | "closed\twait"),
+      (.assignees.nodes[] | "assigned to \(.login | who)\t\(if .login == $me then "you" else "wait" end)"),
+      (select(any(.labels.nodes[]; .name | ascii_downcase == "in progress")) | "label in progress\tlabel"),
       (.linkedBranches.nodes[].ref
         | "branch \(.name), \(.compare.behindBy) commits ahead of \($main), last commit \(.target.committedDate)\t"
-          + (if .repository.nameWithOwner == $repo then "branch\t\(.name)\t\(.target.oid)" else "other" end)),
+          + (if .repository.nameWithOwner == $repo then "branch\t\(.name)\t\(.target.oid)" else "branch" end)),
       (.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN")
         | "PR #\(.number) by \(.author.login | who) is open and closes it\t"
-          + (if .author.login == $me and .headRepository.nameWithOwner == $repo
-            then "branch\t\(.headRefName)\t\(.headRefOid)" else "other" end)) ]
+          + (if .author.login != $me then "wait" elif .headRepository.nameWithOwner == $repo
+            then "pr\t\(.headRefName)\t\(.headRefOid)" else "pr" end)) ]
     | if . == ["assigned to you\tyou"] then empty else .[] end')
 
-if [ -z "$reasons" ]; then
+if [ -z "$signs" ]; then
   echo "take #$n"
   exit 0
 fi
-# The work continues on this computer when every reason is yours, the issue is
-# assigned to you, and they name one branch whose local copy has its last
+# here stays 1 while the signs name one branch whose local copy has its last
 # commit on GitHub: no other session pushed to it since.
-yours='' branch='' here=1
-while IFS=$'\t' read -r reason whose name oid; do
-  echo "#$n: $reason"
-  case $whose in
+wait='' yours='' pr='' branch='' here=1
+while IFS=$'\t' read -r sign kind name oid; do
+  echo "#$n: $sign"
+  case $kind in
+    wait) wait=1 ;;
     you) yours=1 ;;
-    branch)
+    branch | pr)
+      [ "$kind" = branch ] || pr=1
       [ -z "$branch" ] || [ "$branch" = "$name" ] || here=''
       branch=$name
       git merge-base --is-ancestor "$oid" "refs/heads/$name" 2>/dev/null || here=''
       ;;
-    *) here='' ;;
   esac
-done <<<"$reasons"
-if [ -n "$yours" ] && [ -n "$branch" ] && [ -n "$here" ]; then
+done <<<"$signs"
+if [ -n "$wait" ]; then
+  echo "wait #$n"
+elif [ -n "$yours" ] && [ -n "$branch" ] && [ -n "$here" ]; then
   echo "continue #$n on $branch"
   exit 0
+elif [ -n "$pr" ]; then
+  echo "stop #$n"
+elif [ -n "$yours" ]; then
+  echo "ask where #$n"
+else
+  echo "ask whose #$n"
 fi
 exit 1

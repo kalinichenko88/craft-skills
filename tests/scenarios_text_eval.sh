@@ -66,11 +66,13 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+# A row names a script too when its header and its output hold a rule of the
+# flow, as the ways to go on where worktree.sh stops (#658, #659).
 rows=(
-  'scenarios/github/take-in.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/github/tracker.md skills/github/scout.md skills/github/citations.md'
+  'scenarios/github/take-in.md skills/github/SKILL.md skills/github/take-in.md skills/github/duplicates.md skills/github/neighbours.md skills/github/continue.md skills/github/tracker.md skills/github/scout.md skills/github/citations.md skills/github/scripts/take-in-check.sh skills/github/scripts/worktree.sh'
   'scenarios/github/start.md rules.md skills/github/SKILL.md skills/github/start.md'
   'scenarios/github/filing.md rules.md skills/github/SKILL.md skills/github/filing.md skills/github/tracker.md skills/github/scout.md skills/github/plugin-defect.md skills/github/public.md'
-  'scenarios/github/pull-request.md rules.md skills/github/SKILL.md skills/github/merge.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/filing.md skills/github/take-in.md skills/github/tracker.md skills/github/citations.md skills/github/session-scout.md skills/github/plugin-defect.md'
+  'scenarios/github/pull-request.md rules.md skills/github/SKILL.md skills/github/merge.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/filing.md skills/github/take-in.md skills/github/duplicates.md skills/github/neighbours.md skills/github/tracker.md skills/github/citations.md skills/github/scripts/closes.sh skills/github/scripts/merge.sh skills/github/session-scout.md skills/github/plugin-defect.md'
   'scenarios/review-loop/review.md skills/review-loop/SKILL.md skills/review-loop/readers.md skills/review-loop/documents.md skills/review-loop/walk.md skills/review-loop/codex.md skills/review-loop/summary.md skills/product/spec.md skills/github/SKILL.md skills/github/public.md skills/github/merge.md skills/github/filing.md'
   'scenarios/architecture/decision.md rules.md skills/architecture/SKILL.md skills/architecture/first-file.md skills/architecture/invariants.md skills/architecture/adrs.md skills/product/spec.md'
   'scenarios/product/worth.md rules.md skills/product/SKILL.md skills/product/reader.md skills/product/store.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/take-in.md skills/roadmap/SKILL.md'
@@ -80,7 +82,7 @@ rows=(
   'scenarios/roadmap/milestone.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/later.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/plan.md skills/roadmap/SKILL.md skills/roadmap/planning.md skills/github/filing.md'
-  'scenarios/roadmap/triage.md skills/roadmap/SKILL.md skills/roadmap/triage.md skills/github/take-in.md skills/github/filing.md skills/github/tracker.md'
+  'scenarios/roadmap/triage.md skills/roadmap/SKILL.md skills/roadmap/triage.md skills/github/take-in.md skills/github/duplicates.md skills/github/filing.md skills/github/tracker.md'
 )
 usage() { echo "usage: $0 [scenario file | --changed] [runs] [base] | --check <runs folder>" >&2; exit 2; }
 # row_of <scenario file>: the row of that file, or a status of 1.

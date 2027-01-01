@@ -105,15 +105,15 @@ answer . .data.repository.issue take-in-231.json
 check 'take-in-check.sh on an issue whose one mark is your assignee' 'take #231' "$(take 231)"
 answer . .data.repository.issue take-in-285.json
 check 'take-in-check.sh on an issue in progress' \
-  "$(printf '#285: assigned to you\n#285: label in progress\n#285: branch fix/285-busy-by-work-not-assignee, 0 commits ahead of main, last commit 2026-11-11T13:26:37Z\nexit 1')" \
+  "$(printf '#285: assigned to you\n#285: label in progress\n#285: branch fix/285-busy-by-work-not-assignee, 0 commits ahead of main, last commit 2026-11-11T13:26:37Z\nask where #285\nexit 1')" \
   "$(take 285)"
 answer '.labels.nodes = [{name: "In Progress"}]' .data.repository.issue take-in-20.json
-check 'take-in-check.sh on an issue in progress with no assignee' "$(printf '#20: label in progress\nexit 1')" "$(take 20)"
+check 'take-in-check.sh on an issue in progress with no assignee' "$(printf '#20: label in progress\nask whose #20\nexit 1')" "$(take 20)"
 answer '.state = "CLOSED" | .assignees.nodes = [{login: "someone"}, {login: "kalinichenko88"}]
   | .closedByPullRequestsReferences.nodes = [{number: 9, state: "OPEN", author: {login: "someone"}},
       {number: 10, state: "OPEN", author: {login: "kalinichenko88"}}]' .data.repository.issue take-in-20.json
 check 'take-in-check.sh on an issue someone else has' \
-  "$(printf '#20: closed\n#20: assigned to someone\n#20: assigned to you\n#20: PR #9 by someone is open and closes it\n#20: PR #10 by you is open and closes it\nexit 1')" \
+  "$(printf '#20: closed\n#20: assigned to someone\n#20: assigned to you\n#20: PR #9 by someone is open and closes it\n#20: PR #10 by you is open and closes it\nwait #20\nexit 1')" \
   "$(take '#20')"
 # As recorded, #167 is assigned to you and has a linked branch. With no local
 # copy of the branch, the work can run on another computer.
@@ -121,7 +121,7 @@ answer . .data.repository.issue take-in-167.json
 yours167='#167: assigned to you
 #167: branch fix/167-architecture-lens-exit2, 0 commits ahead of main, last commit 2026-10-28T13:08:52Z'
 check 'take-in-check.sh on an issue that is yours, with its branch not on this computer' \
-  "$(printf '%s\nexit 1' "$yours167")" "$(take 167)"
+  "$(printf '%s\nask where #167\nexit 1' "$yours167")" "$(take 167)"
 # A local copy that lacks the remote's last commit: work went on somewhere else.
 git -C "$tmp/repo" -c user.name=t -c user.email=t commit -q --allow-empty -m 'Pushed work'
 pushed=$(git -C "$tmp/repo" rev-parse HEAD)
@@ -129,7 +129,7 @@ git -C "$tmp/repo" -c user.name=t -c user.email=t commit -q --allow-empty -m 'Wo
 git -C "$tmp/repo" branch fix/167-architecture-lens-exit2
 git -C "$tmp/repo" branch fix/153-worktree-branch-owner
 check 'take-in-check.sh on an issue whose local branch lacks the remote commit' \
-  "$(printf '%s\nexit 1' "$yours167")" "$(take 167)"
+  "$(printf '%s\nask where #167\nexit 1' "$yours167")" "$(take 167)"
 # The local copy has the remote's last commit, and more: the work continues here.
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\"" .data.repository.issue take-in-167.json
 check 'take-in-check.sh continues an issue whose branch is on this computer' \
@@ -140,13 +140,13 @@ check 'take-in-check.sh continues an issue in progress whose branch is on this c
   "$(printf '#167: assigned to you\n#167: label in progress\n%s\ncontinue #167 on fix/167-architecture-lens-exit2' \
     "$(sed 1d <<<"$yours167")")" "$(take 167)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\" | .assignees.nodes = []" .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue an issue that nobody is assigned to' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue an issue that nobody is assigned to' "$(printf 'ask whose #167\nexit 1')" "$(take 167 | tail -2)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\" | .assignees.nodes = [] | .labels.nodes = [{name: \"in progress\"}]" \
   .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue an issue in progress that nobody is assigned to' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue an issue in progress that nobody is assigned to' "$(printf 'ask whose #167\nexit 1')" "$(take 167 | tail -2)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\"
   | .linkedBranches.nodes[0].ref.repository.nameWithOwner = \"someone/agent-skills\"" .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue on a branch of another repository' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue on a branch of another repository' "$(printf 'ask where #167\nexit 1')" "$(take 167 | tail -2)"
 # As recorded, #153 has your open pull request #181 and, so, no linked branch:
 # the pull request's branch is the one the work continues on.
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"" .data.repository.issue take-in-153.json
@@ -155,19 +155,28 @@ check 'take-in-check.sh continues an issue with your open pull request' \
   "$(take 153)"
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .assignees.nodes += [{login: \"someone\"}]" .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue that someone else is assigned to' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue that someone else is assigned to' "$(printf 'wait #153\nexit 1')" "$(take 153 | tail -2)"
 # Another account can have the login "you": the check compares logins.
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .assignees.nodes = [{login: \"you\"}]" .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue of the account "you"' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue of the account "you"' "$(printf 'wait #153\nexit 1')" "$(take 153 | tail -2)"
 # Two branches of yours, both here: which one holds the work is not sure.
 answer "$(jq -c .data.repository.issue.linkedBranches "$fixtures/take-in-167.json") as \$linked
   | .closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .linkedBranches = \$linked | .linkedBranches.nodes[0].ref.target.oid = \"$pushed\"" \
   .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue with two branches' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue with two branches' "$(printf 'stop #153\nexit 1')" "$(take 153 | tail -2)"
+# Your pull request with no copy of its branch here, and one from a fork of
+# yours: the work has a pull request, and it does not continue here.
+for edit in . '.closedByPullRequestsReferences.nodes[0].headRepository.nameWithOwner = "kalinichenko88/fork"'; do
+  answer "$edit" .data.repository.issue take-in-153.json
+  check "take-in-check.sh on an issue with your pull request elsewhere: $edit" \
+    "$(printf '#153: assigned to you\n#153: PR #181 by you is open and closes it\nstop #153\nexit 1')" "$(take 153)"
+done
+answer '.state = "CLOSED"' .data.repository.issue take-in-20.json
+check 'take-in-check.sh on a closed issue' "$(printf '#20: closed\nwait #20\nexit 1')" "$(take 20)"
 check 'take-in-check.sh on an issue of another repository' \
-  "$(printf '#179 is in octo-org/octo-repo, and this checkout is kalinichenko88/agent-skills: stop\nexit 1')" \
+  "$(printf '#179 is in octo-org/octo-repo, and this checkout is kalinichenko88/agent-skills\nstop #179\nexit 1')" \
   "$(take https://github.com/octo-org/octo-repo/issues/179)"
 
 # closes.sh says what a pull request closes, and removes each link that no

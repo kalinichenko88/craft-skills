@@ -65,8 +65,11 @@ if [ -n "$list" ]; then
   repo=$(gh api 'repos/{owner}/{repo}' --jq .full_name)
   linked=$(awk -F'\t' -v r="/$repo/tree/" '{ s = r $1 } substr($2, length($2) - length(s) + 1) == s { print $1 }' <<<"$list")
   if [ -z "$linked" ]; then
-    echo "#$n is linked only to branches in another repository:" >&2
-    cut -f2 <<<"$list" >&2
+    {
+      echo "#$n is linked only to branches in another repository:"
+      cut -f2 <<<"$list"
+      echo 'The person decides. Another name stops the same way: this script goes on only when the issue has a linked branch in this repository, or no linked branch at all.'
+    } >&2
     exit 1
   fi
 fi
@@ -98,6 +101,17 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
     [ -z "$path" ] || echo "It is checked out in $path.${gone:+ $gone}"
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
+    if [ -n "$n" ]; then
+      case $path in
+        '') first='' ;;
+        "$(git worktree list --porcelain | sed -n '1s/^worktree //p')") first=', after that checkout is on the default branch' ;;
+        *) first=", after git worktree remove $(printf %q "$path"), never with --force: git refuses a worktree with changes, and the person decides on them" ;;
+      esac
+      echo 'The person decides between three ways:'
+      echo '- Keep the branch, and run this script again with another name.'
+      echo "- Delete the branch$first. Then run this script again with the same name."
+      echo '- When the branch holds this work, run this script again with --local: it takes the branch as it is.'
+    fi
   } >&2
   exit 1
 fi
@@ -142,7 +156,7 @@ if [ -n "$n" ]; then
   [ -n "$have" ] || run gh label create "$label" --description 'The work on it runs' --color fbca04
   if [ -n "$warning" ]; then
     echo "warning: $warning"
-    echo "It is not assigned to you. If the work is yours: gh issue edit $n --add-assignee @me --add-label '$label'"
+    echo "It is not assigned to you. Ask the person whose the work is, unless they said it already. If it is someone else's: say so, wait, and push nothing to it. If it is yours: gh issue edit $n --add-assignee @me --add-label '$label'"
   else
     run gh issue edit "$n" --add-assignee @me --add-label "$label"
   fi

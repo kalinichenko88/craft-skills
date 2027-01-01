@@ -86,22 +86,22 @@ pr='.prs = [{number: 96, title: "t", state: "OPEN", author: {login: "rivera"}, h
 last='last commit 2026-11-03T00:00:00Z'
 reads . 'take #91'
 reads '.down = true' 'HTTP 502: Bad Gateway (https://api.github.com/graphql)'
-reads '.issues[0].state = "CLOSED"' '#91: closed'
-reads '.issues[0].assignees = ["rivera"]' '#91: assigned to rivera'
-reads "$mine | .issues[0].labels = [\"in progress\"]" "$(printf '#91: assigned to you\n#91: label in progress')"
-reads "$pr" '#91: PR #96 by rivera is open and closes it'
+reads '.issues[0].state = "CLOSED"' "$(printf '#91: closed\nwait #91')"
+reads '.issues[0].assignees = ["rivera"]' "$(printf '#91: assigned to rivera\nwait #91')"
+reads "$mine | .issues[0].labels = [\"in progress\"]" "$(printf '#91: assigned to you\n#91: label in progress\nask where #91')"
+reads "$pr" "$(printf '#91: PR #96 by rivera is open and closes it\nwait #91')"
 reads "$mine | $pr | .prs[0].author.login = \"kim\"" \
   "$(printf '#91: assigned to you\n#91: PR #96 by you is open and closes it\ncontinue #91 on fix/91-install')"
-reads '.issues[0].linked = ["fix/91-install"]' "#91: branch fix/91-install, 0 commits ahead of main, $last"
+reads '.issues[0].linked = ["fix/91-install"]' "$(printf '#91: branch fix/91-install, 0 commits ahead of main, %s\nask whose #91' "$last")"
 reads "$mine | .issues[0].linked = [\"fix/91-typo\"]" \
   "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 1 commits ahead of main, %s\ncontinue #91 on fix/91-typo' "$last")"
 reads "$mine | .issues[0].linked = [{name: \"fix/91-typo\", repo: \"lee/shop\"}]" \
-  "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 0 commits ahead of main, %s' "$last")"
+  "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 0 commits ahead of main, %s\nask where #91' "$last")"
 # The linked branch moved on the origin, and the one of the checkout did not:
 # the fake gives the commit of the origin, so no line says to continue.
 git -C "$w" push -q origin "$(git -C "$w" commit-tree -p fix/91-typo -m more 'fix/91-typo^{tree}'):refs/heads/fix/91-typo"
 reads "$mine | .issues[0].linked = [\"fix/91-typo\"]" \
-  "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 2 commits ahead of main, %s' "$last")"
+  "$(printf '#91: assigned to you\n#91: branch fix/91-typo, 2 commits ahead of main, %s\nask where #91' "$last")"
 
 # An issue of another repository reads by its link, and is no issue of this one.
 reads '.issues[0].repo = "acme/lib"' 'GraphQL: Could not resolve to an issue or pull request with the number of 91. (repository.issue)'

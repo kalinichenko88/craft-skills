@@ -69,6 +69,9 @@ out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 feat/5-scout-cit
 case $out in *'warning: #5 is assigned to someone'*) ;;
   *) fail 'worktree.sh warns about an issue that someone else is assigned to' "$out" ;;
 esac
+case $out in *"Ask the person whose the work is, unless they said it already. If it is someone else's: say so, wait, and push nothing to it. If it is yours: gh issue edit 5 "*) ;;
+  *) fail 'worktree.sh gives the two ways of its warning' "$out" ;;
+esac
 case $out in *'dry run: gh issue edit'*) fail 'worktree.sh assigns an issue that someone else is assigned to' "$out" ;; esac
 # The command of the warning puts the label on, so a repository with no label
 # gets it on this path too.
@@ -105,7 +108,8 @@ printf 'feat/5-linked\thttps://github.com/someone/agent-skills/tree/feat/5-linke
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 feat/5-scout-citations 2>&1) &&
   fail 'worktree.sh goes on with a linked branch in another repository' "$out"
 check 'worktree.sh names the linked branch in another repository' \
-  "$(printf '#5 is linked only to branches in another repository:\nhttps://github.com/someone/agent-skills/tree/feat/5-linked')" "$out"
+  "$(printf '#5 is linked only to branches in another repository:\nhttps://github.com/someone/agent-skills/tree/feat/5-linked\n%s' \
+    'The person decides. Another name stops the same way: this script goes on only when the issue has a linked branch in this repository, or no linked branch at all.')" "$out"
 # A linked branch in this repository still wins, after one in a fork, and
 # over the fork branch's own name.
 printf 'feat/5-scout-citations\thttps://github.com/kalinichenko88/agent-skills/tree/feat/5-scout-citations\n' >>"$tmp/linked"
@@ -137,6 +141,14 @@ case $out in *'local branch fix/5-old'*'Old work'*) ;;
   *) fail 'worktree.sh names the old local branch and its commits' "$out" ;;
 esac
 case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old local branch' "$out" ;; esac
+# ways <what comes before the branch goes>: the choices of the person.
+ways() {
+  printf '%s\n' 'The person decides between three ways:' \
+    '- Keep the branch, and run this script again with another name.' \
+    "- Delete the branch$1. Then run this script again with the same name." \
+    '- When the branch holds this work, run this script again with --local: it takes the branch as it is.'
+}
+check 'worktree.sh gives the three ways at an old local branch' "$(ways '')" "$(tail -4 <<<"$out")"
 # A worktree that still holds the branch, as one left after the merge, does
 # not make it the issue's work. The stop names the worktree, to work in or to
 # remove.
@@ -147,6 +159,13 @@ case $out in *'local branch fix/5-old'*'checked out in '*'/old'*'Old work'*) ;;
   *) fail 'worktree.sh names the worktree that holds the old local branch' "$out" ;;
 esac
 case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old local branch that a worktree holds' "$out" ;; esac
+old=$(git -C "$tmp/old" rev-parse --show-toplevel)
+check 'worktree.sh gives the way to a branch that a worktree holds' \
+  "$(ways ", after git worktree remove $old, never with --force: git refuses a worktree with changes, and the person decides on them")" "$(tail -4 <<<"$out")"
+out=$(cd "$tmp/old" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
+  fail 'worktree.sh goes on with an old local branch that the main checkout holds' "$out"
+check 'worktree.sh gives the way to a branch that the main checkout holds' \
+  "$(ways ', after that checkout is on the default branch')" "$(tail -4 <<<"$out")"
 # --local: the person said that the local branch holds this work, or the issue
 # continues on it. worktree.sh takes it as it is, where it is checked out.
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old --local)
@@ -261,6 +280,8 @@ out=$(start fix/csv) && fail 'worktree.sh --no-issue takes a local branch of the
 case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
   *) fail 'worktree.sh --no-issue names the local branch that stops it' "$out" ;;
 esac
+# start.md decides there, and asks no one.
+case $out in *'The person decides'*) fail 'worktree.sh --no-issue gives the ways of an issue' "$out" ;; esac
 check 'worktree.sh --no-issue --local takes the branch where it is' \
   "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
 # A worktree that is not in its folder can be moved, or on a disk that is not

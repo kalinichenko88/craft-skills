@@ -41,6 +41,6 @@ go through `craft:review-loop`. Then go on from the first step that
 and the merge question. Without a pull request, run *The tracker is read
 next* and *Its duplicates close first* of `take-in.md`, then go on there from
 "Then read what points at it", and skip the check of the issue's citations:
-the first take-in did it, and the worktree holds the work. In *Taking neighbours
-along*, an issue whose `status:` is `assigned to you, label in progress` was
-taken along by the first session: give it its verdict, as to a free issue.
+the first take-in did it, and the worktree holds the work. In `neighbours.md`,
+an issue whose `status:` is `assigned to you, label in progress` was taken
+along by the first session: give it its verdict, as to a free issue.

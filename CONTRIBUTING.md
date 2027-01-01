@@ -68,7 +68,7 @@ covers the part.
 | `skills/docker/` | `tests/docker_eval.sh 10 with`, in this checkout and again in a checkout of the base of the change |
 | *On a call* of `skills/readme/SKILL.md` | The case `front` of `tests/flows_eval.sh`, and again with `--codex` |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
-| `skills/github/take-in.md` | `tests/scenarios_text_eval.sh --changed` |
+| `skills/github/take-in.md`, `duplicates.md` or `neighbours.md` beside it, or what `take-in-check.sh` or `worktree.sh` prints | `tests/scenarios_text_eval.sh --changed` |
 | `skills/product/spec.md`, its trigger in `skills/product/SKILL.md`, `skills/product/build.md`, or a step of a feature, as its questions, of a small change or of a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex`; for the trigger, `--runs 10 feature`, and for the questions, the case `long` |
 | A file of `scenarios/` | `scenarios/check.md`, below |
 

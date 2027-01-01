@@ -49,7 +49,7 @@ problem it fixed in an issue that stays open, it adds the line
 `Done in #<PR>.`; an issue the description says `Part of` and the merge closed
 anyway — `gh issue view 15 --json state` shows it — is reopened, with a
 comment that names the PR; a duplicate still held for the reproduction is
-closed or commented on, by *Its duplicates close first* in `take-in.md`; and
+closed or commented on, by `duplicates.md`; and
 the same pass updates every open issue on the changed code whose text the
 change just falsified.
 
