@@ -108,7 +108,7 @@ where `<dir>` is this skill's base directory. It removes each link that no
 line of the description gives, and prints each issue that the merge closes,
 with the line that closes it.
 
-It must print only the issues that the description closes on purpose. A
+The merge must close only the issues that the description closes on purpose. A
 closing word in the description before a number — `closed #11`, `does not
 close #5` — is a keyword too: write that sentence without it, and run the
 script again.

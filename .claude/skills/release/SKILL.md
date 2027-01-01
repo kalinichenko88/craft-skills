@@ -193,7 +193,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    moved, and the section misses its new commits: close the release the same
    way, and start again at step 1; step 5 writes the section again. Otherwise
    merge as `merge.md` of `craft:github` says, with no *Finishing*, as the
-   release closes no issue. The subject is
+   release closes no issue. `<commit>` is the release commit, the subject is
    `chore(release): bump the version to <version> (#<PR>)`, and the body:
 
    ```

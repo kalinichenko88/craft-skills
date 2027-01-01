@@ -242,6 +242,14 @@ for links in ". + $(i 11)" "$(i 11)"; do
   case $out in *'then #14 closes'*) fail 'closes.sh names a line with no keyword before #14' "$out" ;; esac
   check 'closes.sh removes no link that a line gives to a Part of issue' '' "$(removed)"
 done
+pull $'Part of: #14\n\nThen close #14.' .
+out=$(closes)
+case $out in *'PR #21 closes #14 with a closing word, and its description says Part of #14: Then close #14.'*) ;;
+  *) fail 'closes.sh takes "Part of: #14" as a Part of' "$out" ;;
+esac
+# #1 is not #14.
+pull $'Part of #14.\n\nCloses #1.' "$(i 1)"
+check 'closes.sh takes a Part of for its own number alone' 'PR #21 closes #1: Closes #1.' "$(closes)"
 pull "$partof" ". + $(i 11)"
 out=$(DRY_RUN=1 closes)
 case $out in "dry run: gh api graphql --silent -f pr=$pr21 -f issue=$i14 "*) ;;

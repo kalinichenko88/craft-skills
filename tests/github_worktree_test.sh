@@ -152,50 +152,50 @@ check 'worktree.sh gives the three ways at an old local branch' "$(ways '')" "$(
 # A worktree that still holds the branch, as one left after the merge, does
 # not make it the issue's work. The stop names the worktree, to work in or to
 # remove.
-git -C "$tmp/repo" worktree add -q "$tmp/old" fix/5-old
+git -C "$tmp/repo" worktree add -q "$tmp/old tree" fix/5-old
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) &&
   fail 'worktree.sh goes on with an old local branch that a worktree holds' "$out"
-case $out in *'local branch fix/5-old'*'checked out in '*'/old'*'Old work'*) ;;
+case $out in *'local branch fix/5-old'*'checked out in '*'/old tree'*'Old work'*) ;;
   *) fail 'worktree.sh names the worktree that holds the old local branch' "$out" ;;
 esac
 case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old local branch that a worktree holds' "$out" ;; esac
-old=$(git -C "$tmp/old" rev-parse --show-toplevel)
+old=$(printf %q "$(git -C "$tmp/old tree" rev-parse --show-toplevel)")
 check 'worktree.sh gives the way to a branch that a worktree holds' \
   "$(ways ", after git worktree remove $old, never with --force: git refuses a worktree with changes, and the person decides on them")" "$(tail -4 <<<"$out")"
 # git removes a worktree with its ignored files, and says nothing of them.
 printf '.env\nbuild/\n' >"$(git -C "$tmp/repo" rev-parse --path-format=absolute --git-common-dir)/info/exclude"
-mkdir "$tmp/old/build"
-touch "$tmp/old/.env" "$tmp/old/build/a"
+mkdir "$tmp/old tree/build"
+touch "$tmp/old tree/.env" "$tmp/old tree/build/a"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
 case $out in *'with the same name. git deletes the ignored files there with no word: .env build/'*) ;;
   *) fail 'worktree.sh names the ignored files that go with a worktree' "$out" ;;
 esac
-rm -r "$tmp/old/.env" "$tmp/old/build"
-mv "$tmp/old" "$tmp/moved"
+rm -r "$tmp/old tree/.env" "$tmp/old tree/build"
+mv "$tmp/old tree" "$tmp/moved"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
 case $out in
   *'That worktree is not there.'*'Old work'*'three ways'*'Delete the branch, after the step above for that worktree.'*'with --local, after the step above for that worktree: '*) ;;
   *) fail 'worktree.sh gives the three ways when the worktree is not there' "$out" ;;
 esac
-mv "$tmp/moved" "$tmp/old"
-out=$(cd "$tmp/old" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
+mv "$tmp/moved" "$tmp/old tree"
+out=$(cd "$tmp/old tree" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
   fail 'worktree.sh goes on with an old local branch that the main checkout holds' "$out"
 check 'worktree.sh gives the way to a branch that the main checkout holds' \
   "$(ways ', after that checkout is on the default branch')" "$(tail -4 <<<"$out")"
 # --local: the person said that the local branch holds this work, or the issue
 # continues on it. worktree.sh takes it as it is, where it is checked out.
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old --local)
-case $out in *'fix/5-old is checked out already'*'/old') ;;
+case $out in *'fix/5-old is checked out already'*'/old tree') ;;
   *) fail 'worktree.sh --local works on the local branch in the worktree that holds it' "$out" ;;
 esac
 # Linked to the issue, the local branch is the issue's work: worktree.sh goes
 # on, in the worktree that holds it, or with gh when none does.
 printf 'fix/5-old\thttps://github.com/kalinichenko88/agent-skills/tree/fix/5-old\n' >"$tmp/linked"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old)
-case $out in *'fix/5-old is checked out already'*'/old') ;;
+case $out in *'fix/5-old is checked out already'*'/old tree') ;;
   *) fail 'worktree.sh works on a linked branch in the worktree that holds it' "$out" ;;
 esac
-git -C "$tmp/repo" worktree remove "$tmp/old"
+git -C "$tmp/repo" worktree remove "$tmp/old tree"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old) ||
   fail 'worktree.sh stops on the local branch that is linked to the issue' "$out"
 case $out in *'--name fix/5-old --checkout'*) ;;

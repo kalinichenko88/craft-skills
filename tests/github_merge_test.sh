@@ -17,7 +17,7 @@ skip='{"bucket": "skipping", "name": "docs", "link": "l2"}'
 # commit that origin has too, and PR #96 from it, changed by the fields given.
 state() {
   local set='.'
-  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/default" "$tmp/rules" "$tmp/moved"
+  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/default" "$tmp/rules" "$tmp/moved" "$tmp/lost"
   git init -q -b main "$top"
   git init -q --bare -b main "$tmp/origin.git"
   git -C "$top" remote add origin "$tmp/origin.git"
@@ -112,8 +112,17 @@ echo error >"$tmp/checks.1"
 echo '[{"bucket": "fail", "name": "late", "link": "l5"}]' >"$tmp/checks.3"
 says 'merge.sh waits for a late check after an error' $'did not pass:\nfail late l5' "$(merge)"
 
-# The words of the person: no look at the checks, and only the flag they name.
-for word in --anyway --admin --auto; do
+# Only two errors, or two empty lists, one after the other are an answer.
+for read in error ''; do
+  state
+  for n in 1 3; do echo ${read:+"$read"} | grep . >"$tmp/checks.$n" || true; done
+  echo "$waiting" >"$tmp/checks.2"
+  echo '[{"bucket": "fail", "name": "late", "link": "l5"}]' >"$tmp/checks.4"
+  says "merge.sh counts the ${read:-empty} reads again after a good one" $'did not pass:\nfail late l5' "$(merge)"
+done
+
+# The words of the person: only the flag they name.
+for word in --anyway --admin; do
   state
   echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
   out=$(merge "$word")
@@ -121,9 +130,17 @@ for word in --anyway --admin --auto; do
   [ "$word" != --anyway ] || want=''
   check "merge.sh with $word" "pr merge 96 --squash$want" "$(args)"
   check "merge.sh with $word reads no check" '' "$(grep '^pr checks' "$tmp/calls" || true)"
-  [ "$word" = --auto ] || says "merge.sh with $word merges" 'PR #96 is merged' "$out"
+  says "merge.sh with $word merges" 'PR #96 is merged' "$out"
 done
-says 'merge.sh says that --auto leaves the pull request open' 'PR #96 is not merged: GitHub merges it later' "$out"
+# gh merges at once with --auto when no rule holds the pull request back.
+state
+echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
+says 'merge.sh looks at the checks with --auto' $'did not pass:\nfail lint l3' "$(merge --auto)"
+check 'merge.sh merges nothing with --auto on a failed check' '' "$(args)"
+state
+out=$(merge --auto)
+check 'merge.sh gives --auto to gh' 'pr merge 96 --squash --auto' "$(args)"
+says 'merge.sh says that --auto leaves the pull request open' 'PR #96 is not merged: GitHub merges it when the rules of the repository hold.' "$out"
 check 'merge.sh keeps the branch while --auto waits' "$branch" "$(remote)"
 
 state
@@ -147,6 +164,11 @@ git -C "$tmp/linked" push -q origin other:main
 check 'merge.sh deletes the branch of the main checkout' '' "$(here)"
 check 'merge.sh leaves the main checkout on the merge' 'main fix: the squash commit' \
   "$(git -C "$top" branch --show-current) $(git -C "$top" log -1 --format=%s)"
+state
+git -C "$top" switch -q "$branch"
+git -C "$top" remote set-url origin "$tmp/nothing.git"
+says 'merge.sh says that the main checkout is without the merge' \
+  "warning: $top is on main, without the merge: git could not pull"$'\nPR #96 is merged' "$(merge)"
 # Changes that git cannot carry to the base.
 state
 echo base >"$top/rows"
@@ -186,6 +208,13 @@ check 'merge.sh keeps the branch of a pull request on top that keeps its base' "
 state
 says 'merge.sh says that it cannot list what is on top' 'first: (their list could not be read)' "$(FAKE_FAIL='pr list' merge)"
 check 'merge.sh keeps the branch when it cannot list what is on top' "$branch" "$(remote)"
+
+# The answer on the result of the merge can be lost.
+state
+: >"$tmp/lost"
+says 'merge.sh says to run it again when the result of the merge is not known' \
+  $'The merge of PR #96 ran, with no answer on its result: run merge.sh again.\nexit 1' "$(merge)"
+check 'merge.sh keeps the branch when the result of the merge is not known' "$branch" "$(remote)"
 
 # A branch that other work uses, as main in a merge into a release: it stays,
 # and the pull requests into it keep their base.
@@ -283,9 +312,12 @@ for line in '- Close #12' '- Closes GH-12' '- This fixes octo/repo#12' '- Resolv
   says "merge.sh refuses the line $line" "would close an issue:"$'\n'"$line"$'\nWrite each of these lines without the closing word, and run merge.sh again.\nexit 1' "$(merge)"
   check "merge.sh writes nothing on the line $line" '' "$(writes)"
 done
-printf -- '- Keep an empty row, as #12 asks\n- Test it\n' >"$tmp/body"
+printf -- '- Keep an empty row, as #12 asks\n- Fix PKCS#12 files\n- Test it\n' >"$tmp/body"
 state
 says 'merge.sh takes a number with no closing word' 'PR #96 is merged' "$(merge)"
+echo 'fix: closes #12 (#96)' >"$tmp/subject"
+state
+says 'merge.sh refuses a closing word in the subject' $'would close an issue:\nfix: closes #12 (#96)' "$(merge)"
 # The text of another person in a file is no command.
 # shellcheck disable=SC2016 # the text is the case
 echo 'fix: $(touch pwned) `touch pwned` (#96)' >"$tmp/subject"

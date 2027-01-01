@@ -83,10 +83,11 @@ Then:
    one, goes through *Fixes from other places* and *The summary*, and then
    through this section again, its conditions first.
 3. When a person can answer, the last push in step 1 succeeded, the pull
-   request is open and no question on business logic is open, show the subject
-   and the body of the commit that `merge.md` in that skill asks for. Ask one
-   question with three answers: merge and clean up, merge only, or do not
-   merge. When `git for-each-ref --format='%(worktreepath)'
+   request is open and no question on business logic is open, read the
+   `<commit>` and show the subject and the body of the commit that `merge.md`
+   in that skill asks for. Ask one question with three answers: merge and
+   clean up, merge only, or do not merge. When
+   `git for-each-ref --format='%(worktreepath)'
    'refs/heads/<branch>'` prints nothing or the first path of `git worktree
    list`, the branch has no linked worktree: ask only whether to merge, and do
    no *Cleanup*. The branch goes into that command as *The text of an issue in

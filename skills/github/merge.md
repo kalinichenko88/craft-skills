@@ -26,14 +26,14 @@ merge question, or when the person asks for the merge with no question:
 It makes the person a reviewer of someone else's pull request, and its author
 the assignee, unless a bot, when nobody is. It waits for the checks, merges,
 gives each open pull request that merges into the branch a new base, and
-deletes the branch on GitHub, when it is not in a fork.
+deletes the branch on GitHub, or says that it stays.
 
 When the shell gives the script back before its end, or moves it to the
 background, it still runs: wait for its end, in Codex with `write_stdin` and
 no characters, and do not stop it. Its last lines say what comes next:
 
-- `PR #<PR> is merged`: give the person each `warning:` line and each pull
-  request with a new base, and go on with *Finishing*.
+- `PR #<PR> is merged`: give the person each `warning:` line, with the error
+  above it, and each pull request with a new base, and go on with *Finishing*.
 - `PR #<PR> is not merged`, with the reason, or that it could not be read: give
   the person that line, with the error of `gh` above it and each line under it,
   keep the worktree and the branch, and wait. After a check that did not pass,

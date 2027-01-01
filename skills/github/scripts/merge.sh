@@ -14,9 +14,11 @@
 # issue's number in one of them closes that issue, and no list of the pull
 # request shows it, so the script refuses it.
 #
-# The options are words of the person, and each one merges with no look at the
-# checks: --anyway after a check that did not pass; --admin and --auto are
-# those of gh pr merge, past a rule of the repository, and when its rules hold.
+# The options are words of the person. --anyway, after a check that did not
+# pass, and --admin of gh pr merge, past a rule of the repository too, merge
+# with no look at the checks. --auto of gh pr merge waits for them first: when
+# no rule holds the pull request back, gh merges it at once, also with a check
+# that failed.
 #
 # The steps:
 # 1. pr-people.sh <pr> merge, whose failure stops nothing.
@@ -58,7 +60,7 @@ stop() { echo "PR #$pr is not merged: $1"; exit 1; }
 
 case $subject in '' | *$'\n'*) echo 'The subject is one line: correct its file, and run merge.sh again.'; exit 1 ;; esac
 if lines=$(printf '%s\n%s\n' "$subject" "$body" |
-  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+([[:alnum:]_./-]*#[0-9]|GH-[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
+  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]|GH-[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
   printf 'The commit would close an issue:\n%s\nWrite each of these lines without the closing word, and run merge.sh again.\n' "$lines"
   exit 1
 fi
@@ -77,7 +79,7 @@ case $state in
   OPEN)
     [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. Show the person what differs: work with no review, or a commit that is not pushed. After a yes to $oid, that one is the <commit>"
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
-    [ -n "$word" ] || why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why"
+    case $word in '' | --auto) why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why" ;; esac
     flags=()
     case $word in --admin | --auto) flags=("$word") ;; esac
     rc=0
@@ -85,7 +87,7 @@ case $state in
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
       look || { echo "The merge of PR #$pr ran, with no answer on its result: run merge.sh again."; exit 1; }
     fi
-    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it later, when the rules of the repository hold, and a new run after that does the rest'
+    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it when the rules of the repository hold. After that, the person asks for the merge once more, for the rest of its steps'
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
     ;;
   MERGED) ;;

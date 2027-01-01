@@ -79,7 +79,7 @@ case "$1 $2" in
   'issue list') json open-issues.json | jq -r "$filter" ;; # the open issues: collect.sh lists them with no search
   'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
   'pr edit') ;;
-  'pr list') cat "$FAKE/on-top" 2>/dev/null || true ;;
+  'pr list') case "$* " in *'--base fix/91-rows --state open '*) cat "$FAKE/on-top" 2>/dev/null || true ;; *) echo 99 ;; esac ;;
   # Each list of the checks takes the next of checks.1, checks.2 and so on; the
   # last one stays. An empty file is a pull request with no check, and one with
   # the word error a read that failed.
@@ -87,13 +87,14 @@ case "$1 $2" in
     f=$(ls "$FAKE"/checks.[0-9] | head -n 1)
     [ -s "$f" ] || { echo "no checks reported on the 'fix/91-rows' branch" >&2; rc=1; }
     ! grep -qx error "$f" || { echo 'gh: HTTP 502' >&2; rc=1; }
-    [ "${rc:-0}" = 1 ] || jq -r "$filter" "$f"
+    [ "${rc:-0}" = 1 ] || { echo 'A new release of gh is available' >&2; jq -r "$filter" "$f"; }
     [ "$(ls "$FAKE"/checks.[0-9] | wc -l)" -eq 1 ] || rm "$f"
     exit "${rc:-0}" ;;
   # As gh, a refused merge fails and leaves the pull request open.
   'pr merge')
     [ ! -f "$FAKE/refused" ] || { cat "$FAKE/refused" >&2; exit 1; }
     case $* in *--auto*) exit 0 ;; esac
+    [ ! -f "$FAKE/lost" ] || exec rm "$FAKE/pr.json" # merged, and no later read of it has an answer
     jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json" ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
