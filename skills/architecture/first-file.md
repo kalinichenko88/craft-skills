@@ -123,8 +123,8 @@ an invariant that the project can break is not an invariant.
 An invariant starts at a line `- **I-<n>.** <statement>`. The lines under it
 belong to it, up to the next line that starts with a character other than a
 space or a tab; a blank line does not end it. Lines inside a fenced code block
-are skipped. Open and close a fence at the same column, and indent no line
-between them less than that.
+are skipped. Open and close a fence at the same column. Of the lines between
+them, only a blank one is indented less.
 
 ```
   Check: grep `<ERE>` in `<path>`... [except `<path>`...] [debt `<path>`...]
@@ -153,10 +153,10 @@ between them less than that.
 - An invariant with no `Check:` line is review only.
 - A `lines` or a `files` check of an earlier version is not run: *A size
   check* in `invariants.md`.
-- Each invariant has a number of its own and at most one `Check:` line, indented
-  under it. A `Check:` line and a `debt` line are one line each: do not wrap
-  them, and start no line right after one with an item in backticks, or with
-  `in` or `except` and such an item.
+- Each invariant has a number of its own and at most one `Check:` line,
+  indented under it. A `Check:` line and a `debt` line are one line each: do
+  not wrap them. The next line does not start with an item in backticks, nor
+  with `in` or `except` before such an item.
 - Any other line under an invariant is prose, which the script skips with no
   message, as `- Check:`, `debt:` or a `debt` path with no backticks.
 - At a line or a fence that the script cannot read, stderr gives the line or its

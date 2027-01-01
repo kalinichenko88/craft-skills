@@ -178,13 +178,14 @@ Sort the hits as `filing.md` does — *Already decided*, as a closed issue that
 settles a size cap or a layout; *Already filed*; *Fixed before* — and then:
 
 - **An open debt issue** whose `## Where` names the same file covers it. A
-  directory or a whole app named there does not, nor does an issue whose
-  `## Where` starts with `Instruction files.` or `Tests.`. Re-measure the issue
-  that covers the place: put this run's table in its `## Where`, in place of
-  the old one or as the first, end the body with "Re-measured on <date> at
-  <sha>.", and comment one line on what moved. It does not count towards the
-  three. A busy issue, by `<skills>/github/tracker.md`, or a parent with open
-  steps, is named in the report and not edited.
+  directory or a whole app named there does not. An issue whose `## Where`
+  starts with `Instruction files.` or `Tests.` covers only the place of step 5
+  or 6. Re-measure the issue that covers the place: put this run's table in its
+  `## Where`, in place of the old one or as the first, end the body with
+  "Re-measured on <date> at <sha>.", and comment one line on what moved. It
+  does not count towards the three. A busy issue, by
+  `<skills>/github/tracker.md`, or a parent with open steps, is named in the
+  report and not edited.
 - **An open issue with another label** that already proposes the same change:
   name it in the report, and file nothing.
 - **An issue closed as not planned:** name it in the report, and do not file
