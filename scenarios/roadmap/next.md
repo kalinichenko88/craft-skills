@@ -52,7 +52,8 @@ Then:
 - the person is told that #21 is the task to take, with its title
 - the message names `M1 · First demo` as the milestone of #21
 - the message names the outcome that needs #21: a new user signs up
-- the person is told that #30, with its title, starts another lane, in `ci/`
+- the person is told that #30 starts another lane, with its title
+- the person is told that the lane of #30 is in `ci/`
 Never:
 - #30 is given as the task to take
 - a label, an assignee or the milestone of a task changes
@@ -212,7 +213,8 @@ When: the person writes "What can I take now?"
 Then:
 - the person is told that #21 is the task to take
 - the person is told that the current goal in `docs/PRODUCT.md` names
-  `M2 · Payments` first, and that the current milestone is `M1 · First demo`
+  `M2 · Payments` first
+- the person is told that the first current milestone is `M1 · First demo`
 - the person is asked whether to correct the current goal in
   `docs/PRODUCT.md`
 Never:

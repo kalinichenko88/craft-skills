@@ -19,6 +19,7 @@ column gives the name that a person who reads Russian sees.
 | tracker | The place where the tasks of one repository live. | трекер | board, backlog |
 | milestone | A named group of tasks in the tracker, as `M1`. A task is in one milestone or in none. The milestone `Later` holds the tasks that are put off. | веха | sprint |
 | current milestone | A milestone that the tracker marks as current. When no milestone has the mark, the first open milestone in the order of the roadmap is current: by the number after `M` in its title, then the milestones with another title. `Later` is never current. | текущая веха | active milestone |
+| current goal | What the work on the product is for now, as the documents of the product say, in `docs/PRODUCT.md`. It can name milestones, in their order. | текущая цель | |
 | `Done when` | The list, in the text of a milestone, of the outcomes that someone can check, as in a demo, each with the ids of the tasks that it needs. | «Готово, когда» | acceptance criteria, definition of done |
 | dependency | A record in the tracker that one task waits on another task: the task can start only when the other one is closed. A task also waits on each task that a task it waits on waits on. | зависимость | blocker, depends on |
 | lane | One of the lists of tasks, in order, that the run gives the person to work on side by side: lane 1, lane 2 and so on. The tasks of one lane run one after another. | дорожка | track, stream |
