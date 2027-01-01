@@ -6,8 +6,7 @@
 #     run, what changed, and the command that runs them all. The text of a
 #     case is rules.md, hooks/ and the skills that `tests/flows_eval.sh
 #     --cases` names for it, but no README.md of a skill. A case with no run
-#     on record is due too, and so is one whose commit this clone does not
-#     hold;
+#     on record is due too;
 #   - each other eval of a skill with no case, whose text changed since the
 #     last release tag.
 #
@@ -37,11 +36,7 @@ changed() {
 cases=$(tests/flows_eval.sh --cases)
 # One diff for each commit of the table, and a run of all cases has one commit.
 changes=$(awk -F '\t' 'NR > 1 && !seen[$4]++ { print $4 }' "$runs" | while read -r commit; do
-  if git cat-file -e "$commit^{commit}" 2>/dev/null; then
-    changed "$commit" | awk -v c="$commit" '{ print c "\t" $0 }'
-  else
-    printf '%s\t?\n' "$commit"
-  fi
+  changed "$commit" | awk -v c="$commit" '{ print c "\t" $0 }'
 done)
 
 for host in claude codex; do
@@ -54,7 +49,6 @@ for host in claude codex; do
       for (i = 1; i <= total; i++) {
         c = order[i]; why = ""
         if (!(c in commit)) why = " no run on record"
-        else if (parts[commit[c]] == " ?") why = " no commit " commit[c] " in this clone"
         else {
           n = split(parts[commit[c]], p, " ")
           for (j = 1; j <= n; j++) {

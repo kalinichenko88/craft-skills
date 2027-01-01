@@ -345,7 +345,7 @@ check() {
 row() {
   local runs=$1 c=$2 host=$3 commit=$4 table=$5 f n=0 good=0 cost='-' model
   for f in "$runs/$c"-*.checks; do
-    if grep -q '^LOST ' "$f" || ! grep -q '^PASS ' "$f"; then echo "LOST $c: $host keeps its last row"; return; fi
+    grep -q '^PASS ' "$f" || { echo "LOST $c: $host keeps its last row"; return; }
     n=$((n + 1))
     grep -q '^FAIL ' "$f" || good=$((good + 1))
   done

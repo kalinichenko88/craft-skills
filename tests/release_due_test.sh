@@ -2,9 +2,9 @@
 # Runs due.sh of the release skill on a repository that it builds, with three
 # cases, a table of their last runs and a stub of tests/flows_eval.sh --cases:
 # nothing changed; a change of one skill, of its README.md, of a skill that no
-# case names, of rules.md and of hooks/; a case with no run on record, a commit
-# that the clone does not hold, and a run after the change. Then the evals of
-# the skills with no case, and a wrong call.
+# case names, of rules.md and of hooks/; a case with no run on record, and a
+# run after the change. Then the evals of the skills with no case, a commit
+# that the clone does not hold, and a wrong call.
 
 set -eu
 
@@ -87,10 +87,9 @@ echo two >"$repo/rules.md"
 commit 'the rules'
 echo two >"$repo/hooks/rules.sh"
 echo two | tee "$repo/skills/writing/SKILL.md" "$repo/skills/go-conventions/SKILL.md" "$repo/skills/react-conventions/SKILL.md" >"$repo/skills/typescript-conventions/SKILL.md"
-# aa has no row in Claude Code, and its commit in Codex is of another clone.
-table big claude "$two" 2.50 small claude "$one" 0.25 big codex "$one" - small codex "$one" - aa codex abcdef1 -
+table big claude "$two" 2.50 small claude "$one" 0.25 big codex "$one" - small codex "$one" -
 commit 'the hook, and the skills with evals of their own'
-check 'the rules, a hook, no run and an unknown commit' "== Claude Code: 3 of 3 cases due, \$2.75 and 1 with no price
+check 'the rules, a hook and no run' "== Claude Code: 3 of 3 cases due, \$2.75 and 1 with no price
 big       \$2.50    hooks/ rules.md since $two
 small     \$0.25    hooks/ rules.md since $one
 aa        no price no run on record
@@ -98,7 +97,7 @@ run: tests/flows_eval.sh --record big small aa
 == Codex: 3 of 3 cases due
 big       no price hooks/ rules.md skills/a/ since $one
 small     no price hooks/ rules.md since $one
-aa        no price no commit abcdef1 in this clone
+aa        no price no run on record
 run: tests/flows_eval.sh --record --codex big small aa
 == Other evals whose text changed since v1.0.0
 tests/go_conventions_eval.sh: skills/go-conventions/
@@ -106,6 +105,10 @@ tests/skill_load_eval.sh: skills/react-conventions/
 tests/skill_load_eval.sh: skills/typescript-conventions/
 tests/writing_eval.sh: skills/writing/"
 
+table big claude abcdef1 2.50
+code=0
+out=$(cd "$repo" && bash "$due" 2>&1) || code=$?
+[ "$code" != 0 ] && [[ $out == *abcdef1* ]] || fail 'a commit that the clone does not hold' "$code $out"
 code=0
 out=$(cd "$repo" && bash "$due" claude 2>&1) || code=$?
 [ "$code $out" = '2 usage: due.sh' ] || fail 'an argument' "$code $out"
