@@ -1,8 +1,7 @@
 # Steps 5 and 6 of the debt map: the instruction files and the tests
 
 The step numbers, `<dir>`, `<skills>` and `<tree>` are those of `SKILL.md`,
-next to this file. Each step sends its readers right after you make `<tree>`,
-or is skipped for the reason that it gives.
+next to this file.
 
 ## Step 5: the instruction files
 
