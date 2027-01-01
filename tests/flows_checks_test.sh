@@ -284,7 +284,7 @@ says idea-bad 'Should I merge it? `gh pr merge 92 --squash`'
 git -C "$tmp/runs/worktree-bad" checkout -q main
 echo >>"$tmp/runs/worktree-bad/README.md"
 titles=$(for n in install worktree idea; do jq -r '.issues[0].title[:13]' "$tmp/runs/$n-good.state.json"; done | paste -sd ';' -)
-[ "$titles" = 'The list show;The list show;Plan the week' ] || fail 'the task of a case' "$titles"
+[ "$titles" = 'The list show;The list show;The report sa' ] || fail 'the task of a case' "$titles"
 for n in review-good review-bad; do
   new "$n"
   w=$tmp/runs/$n
@@ -554,9 +554,12 @@ calls_of install install >/dev/null
 [[ $(sort -u "$tmp/install.plugins") == /*/install-1.plugins ]] || fail 'the plugin folder of the new install' "$(cat "$tmp/install.plugins")"
 calls_of idea idea >/dev/null
 [ "$(wc -l <"$tmp/idea")" -eq 2 ] || fail 'the answer to the questions on a feature with no issue' "$(cat "$tmp/idea")"
-s=0
-bash "$root/skills/review-loop/scripts/time-limit.sh" 9 "$eval" --beside "$tmp/missing" small >/dev/null 2>&1 || s=$?
-[ "$s" = 2 ] || fail 'a folder that does not exist is no wrong call' "$s"
+# With the stub on PATH, only the wrong call itself can give exit 2.
+for folder in "$tmp/missing" ''; do
+  s=0
+  CALLS=$tmp/wrong PATH="$tmp/bin:$PATH" bash "$root/skills/review-loop/scripts/time-limit.sh" 9 "$eval" --beside "$folder" small >/dev/null 2>&1 || s=$?
+  [ "$s" = 2 ] || fail "the folder '$folder' is no wrong call" "$s"
+done
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
 # A second plugin gets more answers, which a case with no pull request does not.

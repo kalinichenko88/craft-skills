@@ -150,9 +150,11 @@ setup() {
   case $c in install | worktree)
     title='The list shows 1h 0m for a task that I estimated at 1.5h' labels='["bug"]'
     body='The README gives `1.5h` as an example of an estimate. I wrote it on a task, and the list shows `1h 0m`.' ;;
+    idea) # Its feature has no issue, so #91 says nothing of a due date.
+      title='The report says Total: say Total time'
+      body='A reader of the report asks what the total counts. Write `Total time` in place of `Total`.' ;;
   esac
-  # The feature of `idea` has no issue, so #91 is another one.
-  if [ "$c" = long ] || [ "$c" = cut ] || [ "$c" = idea ]; then
+  if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
   fi
@@ -219,8 +221,8 @@ k=1 craft=$root cap=12 max='' cases='' beside=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
-    --craft) craft=$(cd "${2:-}" && pwd) || usage; shift 2 ;;
-    --beside) beside=$(cd "${2:-}" && pwd) || usage; shift 2 ;;
+    --craft) craft=$(cd "${2:?}" && pwd) || usage; shift 2 ;;
+    --beside) beside=$(cd "${2:?}" && pwd) || usage; shift 2 ;;
     --max) cap=${2:-} max=1 && shift 2 ;;
     --codex) host=codex && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
