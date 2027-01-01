@@ -54,6 +54,8 @@ no `@release` still takes `main`, until its user adds the marketplace again.
   Plugins of ZCode was not run.
 - Before the branch, an install took text with no release: 47 commits came
   between 2.15.0 and 3.0.0, and Codex took each push under 2.15.0.
+  ZCode CLI 0.18.4 printed "already up to date" for the same version, and
+  copied the new text of `main` all the same (2027-01-01).
 - A release came every 1 to 4 days: 19 tags from 2026-10-22 to 2026-11-19.
 - One user asked for craft in ZCode, as that user's project allows no other
   agent (the research doc, its first paragraph).

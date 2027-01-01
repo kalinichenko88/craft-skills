@@ -164,8 +164,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
 
    ```sh
    git tag -a "v$version" -m "v$version" "$merge" &&
-     git push --atomic origin "v$version" "${merge}:refs/heads/release"
-   git switch main && git merge --ff-only origin/main
+     git push --atomic origin "v$version" "${merge}:refs/heads/release" &&
+     git switch main && git merge --ff-only origin/main
    ```
 
    When the push is refused, stop and show the person why: never force it.

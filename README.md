@@ -71,7 +71,8 @@ zcode plugins marketplace add kalinichenko88/craft-skills@release
 zcode plugins install craft@kalinichenko
 ```
 
-ZCode has no step to trust the hooks.
+ZCode has no step to trust the hooks. ZCode before 0.18.4 can take `main` in
+place of `release`.
 
 Then start a session in your repository with an issue number alone, as
 `#91`: the agent takes the issue into work.
@@ -194,13 +195,13 @@ does not keep the old version of craft. Claude Code with auto-update on takes
 the next release by itself: uninstall superpowers before it.
 
 A marketplace that you added with no `@release` still takes `main`: Codex at
-its next start after each push, and Claude Code and ZCode when the plugin's
-`version` changes. Move it once. In ZCode, add the marketplace again as in
-*Install*: it replaces the old one. In Claude Code and Codex, remove the
+its next start after each push, ZCode at each update, and Claude Code when the
+plugin's `version` changes. Move it once. In ZCode, add the marketplace again
+as in *Install*: it replaces the old one. In Claude Code and Codex, remove the
 marketplace first, then run the commands of *Install* again:
 
 ```sh
-claude plugin marketplace remove kalinichenko
+claude plugin marketplace remove kalinichenko --scope user
 codex plugin marketplace remove kalinichenko
 ```
 

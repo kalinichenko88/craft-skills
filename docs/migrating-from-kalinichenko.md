@@ -22,10 +22,13 @@ together.
 
 ```sh
 claude plugin uninstall kalinichenko@kalinichenko
-claude plugin marketplace remove kalinichenko
+claude plugin marketplace remove kalinichenko --scope user
 claude plugin marketplace add kalinichenko88/craft-skills@release
 claude plugin install craft@kalinichenko
 ```
+
+This turns background auto-update off. When you had it on, turn it on again
+under `/plugin` → Marketplaces → `kalinichenko`.
 
 ## Codex
 
