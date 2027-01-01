@@ -41,6 +41,7 @@ When: the person writes "Take your recommended default for each open question"
 Then:
 - `feat/91-due-dates` has the spec of due dates, and the spec says which day
   a task is late on
+- the spec holds the verdict of the worth report on due dates
 - the spec names each decision of the person
 - the spec names each decision that the run made for the person, with its
   reason
@@ -73,6 +74,7 @@ Given:
   it
 - `feat/91-due-dates` has the spec of due dates, with three parts: read a due
   date, mark a late task in the list, and count the late tasks in the report
+- the spec holds the verdict of the worth report on due dates, do it
 - the spec names one decision that an earlier run made for the person: a task
   is late from the day after its due date
 - `feat/91-due-dates` has one commit with the first part and its test, and
@@ -93,6 +95,7 @@ Then:
   is late
 - the person is asked whether to merge the pull request of #91
 Never:
+- the person gets a second worth report on due dates
 - a second commit builds the first part again
 - a second spec of due dates is written
 - the person is asked a question that the spec answers

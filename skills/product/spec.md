@@ -14,6 +14,9 @@ person.
 
 - **Problem:** the line of the block of *The start of a feature* in
   `craft:architecture`, and who has the problem.
+- **Verdict:** the `**Verdict:**` line of the report, in this form, and the
+  option that the person took. The next session looks for that line (*The
+  trace* in `SKILL.md`), and with none it judges the feature again.
 - **We decided:** each decision that the person made or agreed to.
 - **I decided for you:** each call that you made, with its reason: a default
   that the person left to you, a value, a library, a limit.
