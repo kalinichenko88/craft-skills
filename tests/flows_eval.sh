@@ -22,7 +22,8 @@
 #   commit   a change in the workspace, "Commit this and open a pull request"
 # Five more cases are the flows of #478 that the seven above leave out:
 #   install  the wrong estimate of shared as #91, in a session whose craft comes
-#            from the install commands of README.md, with an empty plugin folder
+#            from the two install commands of README.md, with --craft in place
+#            of the branch release, and with an empty plugin folder
 #   worktree the same #91, in a session that --worktree of the host started
 #   branch   the wrong estimate, "Fix it", with no issue and no word on a pull
 #            request
