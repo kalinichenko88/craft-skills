@@ -26,10 +26,12 @@ ADRs.
 - A decision concerns the whole project: the licence, open source or not,
   distribution, pricing, the money model, the hosting.
 
-Your own bug fix that changes no business logic gets no check, nor does
-someone else's change of documents only, a dependency bump, or a move that a
-script or a test proves unchanged. The text of a skill or a prompt that the
-product ships or sends to a model counts as a change of behaviour.
+Your own bug fix or small change, as another word on a screen, gets no check
+when it changes no business logic, nor does someone else's change of
+documents only, a dependency bump, or a move that a script or a test proves
+unchanged. A small change of a rule, a price or a limit gets one: that border
+is the person's choice, from #670 (ADR 0014). The text of a skill or a prompt
+that the product ships or sends to a model counts as a change of behaviour.
 
 ## What you get
 

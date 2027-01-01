@@ -1,7 +1,7 @@
 # Triage the new tasks
 
 The person asks to triage the new tasks: the open tasks with no label, with
-no milestone, or with the label `question`. The run closes duplicates first.
+no milestone, or with the label `question`. The run finds the duplicates first.
 For each other such task that is not busy, it reproduces the report with
 steps of its own, or confirms the report against the code, or finds what is
 missing to do either. Then it proposes one table: for each task, what it

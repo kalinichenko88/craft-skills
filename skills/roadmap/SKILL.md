@@ -49,9 +49,10 @@ directory. Read all of it before the first step of that moment.
 - **Busy** means an assignee, the label `in progress`, a linked branch, or an
   open PR that closes the issue. Your own assignee alone is not busy: it says
   who may take the issue, not that its work runs. **Free** means open, not
-  busy, with no open blocker of its own or of its parent, no open sub-issue,
-  and not in `Later` — unless an open issue outside `Later` waits on it,
-  through any chain: then it is needed.
+  busy, with no open blocker of its own or of its parent, and no open
+  sub-issue. A free issue in `Later` is offered only when the person asks
+  what to take from `Later`, or when an open issue outside `Later` waits on
+  it, through any chain: then it is needed.
 - **The goal and the tracks.** The goal is the nearest milestone: the first
   current one. The main path is the free issues of the path to it: the open
   issues, with any label, that its `Done when` names, and every issue they

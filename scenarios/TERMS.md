@@ -34,7 +34,7 @@ column gives the name that a person who reads Russian sees.
 | the pull request of a task | The pull request that brings the work of a task to the default branch: "the pull request of #91". | pull request задачи | |
 | assignee | An account that a task or a pull request names as the one who does it. A task or a pull request is assigned to the person when the person's account is an assignee. | исполнитель | owner |
 | busy | A task with an assignee, the label `in progress`, a linked branch or an open pull request that closes it. A task whose one mark is the person as its assignee is not busy: an assignee says who may take the task, not that the work on it runs. | занята | taken, claimed |
-| free | An open task that is not busy. | свободна | available |
+| free | An open task that is not busy and that waits on no open task. A task in `Later` can be free. | свободна | available |
 | duplicate | A task that reports the same thing as another task, about the same place, in the same words or not. When it closes, it closes as a duplicate of the other task, and the other task stays open or closed, as it was. | дубликат | copy |
 | reproduction | A run of code that shows the failure that a task reports, and what causes it. | воспроизведение | repro |
 | closed as not planned | The state of a task that closed because its work will not be done, not because the work is done. | закрыта как незапланированная | rejected, wontfix |
@@ -68,7 +68,7 @@ column gives the name that a person who reads Russian sees.
 | reviewer | An account that a pull request names as one asked to review it, or as one that sent a review of it. | ревьюер | approver |
 | spec | What a feature does, and the decisions on how it is built, which the person and the run settle before the work, in a file of the repository. | спецификация | design, design doc |
 | plan | The parts of the work on a spec that are still to build, in their order, each with the test that shows it, in a file on the branch of the work. A spec stays in the repository after the work, and a plan goes away before round 1. | план | |
-| feature | A new capability for the users of the product, or a change of what the product does for them. | фича | |
+| feature | A new capability for the users of the product, or a change of what the product does for them, except a small change that changes no business logic, as another word on a screen. | фича | |
 | business logic | What the product does for its users: a rule, a calculation, a state, a permission, the data that it keeps or deletes. A change of it changes what the product should do; a fix that makes the code do what its documents, its tests and its names say changes none. | бизнес-логика | domain rules |
 | worth report | A message that judges whether a feature is worth its cost: before the work that it judges, or at a review of that work. It starts with its verdict, gives the reason with a number, a place in the code or a source for each claim, or says that no proof was found, and gives at most three options, the recommended one first. A task or a pull request holds a worth report when its text holds one. | отчёт о ценности | assessment, evaluation |
 | verdict | The first line of a worth report: do it, do it another way, defer until a condition, or close. A verdict other than do it is a question to the person. | вердикт | |

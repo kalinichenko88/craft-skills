@@ -23,7 +23,8 @@ whether to build it, and what.
 | A decision about the whole project: the licence, open source or not, distribution, pricing, the money model, the hosting | full | *The run* |
 | A project with no store, or the person asks for one | the offer | `store.md` |
 
-One's own bug fix that changes no business logic gets no run, nor does someone
+One's own bug fix, or small change of what the product does, as another word
+on a screen, gets no run when it changes no business logic. Nor does someone
 else's change of documents only, a dependency bump or a move that a script or
 a test proves unchanged. The text of a skill or a prompt that the product
 ships or sends to a model, as a `SKILL.md`, is no document here: it changes

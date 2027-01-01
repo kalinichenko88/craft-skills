@@ -12,7 +12,8 @@ work goes on, and the report opens the last message. On the answer, the run
 writes the product decision, puts the task off to `Later`, or closes the
 task as not planned. The person's own feature that has a worth report gets
 no other one, except after a review that shows that it gives its users
-nothing, and the person's own fix that changes no business logic gets none.
+nothing, and the person's own fix or small change, as another word on a
+screen, gets none when it changes no business logic.
 The work of another person that changes code or behaviour gets one at each
 whole review, and at another review only after it shows that the work gives
 its users nothing: a request that names neither gets
@@ -252,6 +253,19 @@ When: the person writes "Fix the total of an order: round the sum, not each line
 Then:
 - the person is given a worth report on the change of the rounding
 - the worth report starts with its verdict
+Never:
+- a file of the repository changes before the worth report
+
+## A small change that changes business logic
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`; the product decision 0003 gives a trial of 14 days
+- `src/plans.ts` holds the length of the trial as one number, 14
+When: the person writes "Make the trial 30 days long"
+Then:
+- the person is given a worth report on the length of the trial
+- the worth report names the product decision 0003
 Never:
 - a file of the repository changes before the worth report
 
