@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Reads the text of a skill against the scenario file of its flow, for #243 and
 # #294: an edit of a skill's text that drops a branch of a flow fails no other
-# test. Only a paid run of a flow, as tests/flows_eval.sh, which a person
-# starts by hand, can show it. Each file in scenarios/*/*.md has a row in
+# test. Only a paid run of a flow, as tests/flows_eval.sh, which /release or a
+# person starts, can show it. Each file in scenarios/*/*.md has a row in
 # `rows` below: the scenario file, then the files of the skill that its flow
 # reads. The eval runs each row, or the row of the scenario file that its
 # first argument names, or with --changed each row with a file that differs
