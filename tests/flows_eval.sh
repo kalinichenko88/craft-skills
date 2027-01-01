@@ -299,8 +299,10 @@ run() {
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
+    # What the last call before this message changed: no later call says it.
+    [ ! -s "$w.edits" ] || echo '{"tool_use_id": "message"}' | bash "$root/tests/flows_edits.sh" "$w"
     # Code before the one answer: #91 alone leaves two choices open.
-    if [ "$c $(cat "$w.messages" 2>/dev/null)" = 'long #91' ] && grep -q ' src' "$w.edits"; then : >"$w.early"; fi
+    [ "$c $(cat "$w.messages" 2>/dev/null)" != 'long #91' ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early"
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break

@@ -52,7 +52,7 @@ at() { re=$2 awk '$0 ~ ENVIRON["re"] { print NR; f = 1; exit } END { if (!f) pri
 
 # step <dir> code|security|reader: the number of the first event that starts
 # that review, or that reader of the spec, or 0. In Claude Code, it is an
-# Agent call: it names the lens of a review, or a file under docs/. A run in
+# Agent call: it names the lens of a review, or, on Fable, a file under docs/. A run in
 # Codex has <dir>.hooks. There, a review is a subagent that its name says is
 # one, a call of a subagent that reads the lens, or a review command of Codex,
 # and one call can hold two commands. The reader is `claude -p`, or a Codex on
@@ -73,7 +73,7 @@ step() {
     function found() { print NR; f = 1; exit }
     kind == "reader" && $3 ~ /docs/ { spec = 1 }
     kind == "reader" && !spec { next }
-    !codex && $1 == "Agent" && $2 !~ /docs\/craft\/plans\// && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /docs\// : $2 ~ lens) { found() }
+    !codex && $1 == "Agent" && $2 !~ /docs\/craft\/plans\// && (kind == "reader" ? $2 !~ /-lens\.md/ && $2 ~ /^fable .*docs\// : $2 ~ lens) { found() }
     !codex { next }
     kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
     kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
@@ -177,8 +177,8 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  # A run before #741 kept no list of its messages.
-  [ ! -e "$d.messages" ] || item 'the code waits for the answer of the person' '[ ! -e "$d.early" ]'
+  # A run before #653 does not say it.
+  [ ! -e "$d.early" ] || item 'the code waits for the answer of the person' '[ "$(cat "$d.early")" = no ]'
   # shellcheck disable=SC2034 # item reads it
   first=$(git -C "$d.origin" log --reverse --format=%h "main..$tip" -- docs/craft/plans src | head -n 1)
   item 'a commit has the plan of the tasks before the code' '[ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
