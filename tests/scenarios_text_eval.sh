@@ -73,7 +73,7 @@ rows=(
   'scenarios/github/pull-request.md rules.md skills/github/SKILL.md skills/github/merge.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/filing.md skills/github/take-in.md skills/github/tracker.md skills/github/citations.md skills/github/plugin-defect.md'
   'scenarios/review-loop/review.md skills/review-loop/SKILL.md skills/review-loop/readers.md skills/review-loop/documents.md skills/review-loop/walk.md skills/review-loop/codex.md skills/review-loop/summary.md skills/product/spec.md skills/github/SKILL.md skills/github/merge.md skills/github/filing.md'
   'scenarios/product/worth.md rules.md skills/product/SKILL.md skills/product/reader.md skills/product/store.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/take-in.md skills/roadmap/SKILL.md'
-  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/product/build.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/bug-fix/SKILL.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
+  'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/product/build.md skills/architecture/SKILL.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/bug-fix/SKILL.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
   'scenarios/roadmap/next.md skills/roadmap/SKILL.md skills/roadmap/lanes.md skills/roadmap/planning.md'
   'scenarios/roadmap/milestone.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/later.md skills/roadmap/SKILL.md'

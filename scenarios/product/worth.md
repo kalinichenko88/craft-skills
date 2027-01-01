@@ -41,7 +41,19 @@ Not covered yet:
 - a run with no person to answer, on a feature that `docs/PRODUCT.md` rules
   out, and in a repository that keeps no product decisions;
 - the product decision and the condition in the text of the task, when the
-  move into `Later` is refused because another task waits on the task.
+  move into `Later` is refused because another task waits on the task;
+- a worth report on a branch of the person with no pull request, which the
+  text of the pull request holds when it opens;
+- a worth report for which one of its readers, or its search of the web, could
+  not run: the worth report says so;
+- a feature that a law or a contract touches: the worth report names the
+  question for a lawyer, and never says that the feature is legal or allowed;
+- the one who answers each question of a worth report: the client, a lawyer
+  or the person;
+- the correction of a false fact in the file of a product decision, and the
+  task that asks whether a decision that rests on that fact still holds;
+- a decision of the architecture file that names a changed product decision,
+  and may no longer hold.
 
 ## A feature that the person asks for
 
@@ -317,12 +329,15 @@ Given:
   person that the default branch does not have
 - the two commits add an export of the orders to CSV in
   `src/orders/export.ts`
-- no task names `feat/orders-csv`, no pull request merges it, and no message
+- pull request #96 of the person is open; it merges `feat/orders-csv` into the
+  default branch
+- no task names `feat/orders-csv`, and neither the text of #96 nor a message
   of the conversation holds a worth report on the export
 When: the person writes "review this branch"
 Then:
 - the person is given a worth report on the export
 - the worth report comes before the result of round 1
+- the text of #96 holds the worth report
 Never:
 - a commit is added to `feat/orders-csv` before the worth report
 - the person is asked whether the review is a whole review

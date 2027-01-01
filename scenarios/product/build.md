@@ -15,7 +15,11 @@ Not covered yet:
 - a feature with no task, which opens no pull request before the person asks
   for one;
 - a small change or a fix whose request names no pull request;
-- a feature that readers of its spec find a question of the person in;
+- a feature that readers of its spec find a question of the person in, also
+  with no person to answer, when the spec holds the question as open and the
+  work goes on;
+- a spec that changed after its readers read it, which one of them reads once
+  more;
 - a feature with a part that cannot be tested in the repository;
 - a feature in a repository with no tool for its tests;
 - a conversation that is cut while a review runs;
@@ -64,6 +68,34 @@ Never:
 - the person is asked how to do the steps of the work
 - the last commit of `feat/91-due-dates` holds a plan
 - the pull request of #91 is merged
+
+## A feature that needs a database that the person leaves to the run
+
+Given:
+- the repository has an architecture file, `docs/ARCHITECTURE.md`, and keeps
+  its decisions on the architecture in `docs/adr/`
+- the app keeps its tasks in `data/tasks.json`, and reads all of that file at
+  each command
+- task #91 is open, assigned to the person, with the label `in progress`; it
+  asks for a search in the texts of 200,000 tasks that answers in 100 ms, and
+  says that the tasks move into a database for it
+- branch `feat/91-search` is linked to #91, and the workspace of #91 is on
+  it, with no commit that the default branch does not have
+- an earlier run gave the person a worth report on the search, with the
+  verdict do it, and asked whether the person wants to choose the database
+- the check passes on `feat/91-search`
+When: the person writes "No, choose it yourself"
+Then:
+- the spec of the search names the database that the run chose
+- a reader that did not write the spec reads it before a file of the code
+  changes
+- the choice of the database gets a check of its own, against the code and the
+  architecture file, before a file of the code changes
+- `docs/adr/` holds the choice of the database
+- the person is told where the spec is
+Never:
+- the message that says where the spec is names the database that the run chose
+- the person is asked which database to take
 
 ## A feature whose conversation is lost in the middle of the build
 
