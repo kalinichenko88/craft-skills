@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
-# scenarios/product/build.md (#627), to show which step craft still needs
+# scenarios/product/build.md (#627) and of #478, to show which step craft still needs
 # (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
 # more). Each run builds a small Node app of tasks, its bare origin and a
 # tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and

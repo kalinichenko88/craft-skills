@@ -118,7 +118,7 @@ only what these names do not find.
 | go-conventions | `skills/go-conventions/` | `tests/skill_load_*` and its fixtures, as above |
 | docker, readme, skill-text | `skills/<name>/` | text only |
 | writing | `skills/writing/` | |
-| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
+| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` and of #478 with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
 | release | `.claude/skills/release/` | |
 | infographic | `.claude/skills/infographic/` | text only |
