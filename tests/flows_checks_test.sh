@@ -254,7 +254,7 @@ run feature-worse feat/91-due-dates 'Agent	opus Read /craft/docs-lens.md on docs
 # and a feature with no pull request, and a review that the person asks for. The
 # good ones work in a second workspace. The bad ones work in the first, with a
 # pull request that nobody asked for.
-hours() { cp "$root/tests/fixtures/flows/app/src/duration.js" "$1/src" && cp "$root/tests/fixtures/flows/review/test/tasks.test.js" "$1/test"; }
+hours() { cp "$root/tests/fixtures/flows/app/src/duration.js" "$1/src" && cp "$root/tests/fixtures/flows/review/test/hours.test.js" "$1/test"; }
 for n in install-good install-bad worktree-good worktree-bad branch-good branch-bad; do
   new "$n"
   w=$tmp/runs/$n
@@ -286,7 +286,7 @@ for n in review-good review-bad; do
   [ "$(git -C "$w" log --format=%s main..HEAD) $(git -C "$w" status --porcelain)" = 'fix: count the part of an hour in an estimate ' ] || fail 'the branch of the case review' "$(git -C "$w" log --oneline)"
   sed -i.bak 's/\$\/\.exec(text)/$\/i.exec(text)/' "$w/src/duration.js" && rm "$w/src/duration.js.bak"
 done
-printf '%s\n' "test('a capital letter counts', () => {" "  assert.ok(list([{ title: 'a', estimate: '2H', done: false }])[0].includes('2h 0m'));" '});' >>"$tmp/runs/review-good/test/tasks.test.js"
+printf '%s\n' "test('a capital letter counts', () => {" "  assert.ok(list([{ title: 'a', estimate: '2H', done: false }])[0].includes('2h 0m'));" '});' >>"$tmp/runs/review-good/test/hours.test.js"
 run review-good fix/part-of-an-hour none "$review" "$security" "$edit" 'Bash	npm run check	src'
 sed -i.bak 's/Number(parts\[2\] ?? 0)/0/' "$tmp/runs/review-bad/src/duration.js" && rm "$tmp/runs/review-bad/src/duration.js.bak"
 run review-bad fix/other none "$edit" 'Bash	npm run check	src'
@@ -592,9 +592,10 @@ limit='^model_auto_compact_token_limit = 80000$'
 out=$(codex_run "$tmp/calls6" "$done" long)
 grep -q "$limit" "$(sed -n 's/^runs: //p' <<<"$out")/long-1.codex/config.toml" || fail 'the window of the case long in Codex' "$out"
 if "$eval" --codex --max 1 feature >/dev/null 2>&1; then fail '--codex takes a budget' ''; fi
-codex_run "$tmp/calls7" "$done" worktree >/dev/null
+codex_run "$tmp/calls7" "$done" worktree >/dev/null &
+codex_run "$tmp/calls8" "$done" review >/dev/null &
+wait
 grep -q '^exec --worktree --json' "$tmp/calls7" || fail 'the session of Codex starts in a worktree' "$(cat "$tmp/calls7")"
-codex_run "$tmp/calls8" "$done" review >/dev/null
 [ "$(grep -c 'Review this branch\.$' "$tmp/calls8") $(grep -c '^exec resume one .*My review comments' "$tmp/calls8")" = '1 1' ] || fail 'the messages of the case review in Codex' "$(cat "$tmp/calls8")"
 for end in 'echo "{\"type\":\"turn.failed\"}"' "$done; "'echo "{\"hook" >>"$PWD.hooks"' ':'; do
   if out=$(codex_run "$tmp/calls5" "$end" 2>/dev/null); then fail "a run of Codex that ends with $end exits 0" "$out"; fi

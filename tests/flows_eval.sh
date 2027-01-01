@@ -198,10 +198,20 @@ if [ "${1:-}" = --setup ]; then
 fi
 if [ "${1:-}" = --check ]; then
   [ $# -eq 2 ] && [ -d "$2" ] || usage
-  lost=0
+  out=$(mktemp -d) n=0
+  trap 'rm -rf "$out"' EXIT
   # The origin is the first thing that a setup makes.
-  for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
-  exit "$lost"
+  for f in "$2"/*.origin; do
+    [ -e "$f" ] || usage
+    d=${f%.origin}
+    { check "$d" || : >"$out/lost"; } >"$out/$(basename "$d").lines" &
+    n=$((n + 1))
+    [ $((n % 8)) -ne 0 ] || wait
+  done
+  wait
+  cat "$out"/*.lines
+  [ ! -e "$out/lost" ] || exit 1
+  exit 0
 fi
 k=1 craft=$root cap=12 max='' cases='' beside=''
 while [ $# -gt 0 ]; do
