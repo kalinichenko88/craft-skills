@@ -59,9 +59,10 @@ and the files beside it.
   did not see the conversation check it: in Claude Code, Fable and Codex, in
   ZCode, Fable alone, and in Codex, Claude Code (ADR 0017). Then you get its
   path, with what you decided and what the agent decided for you, and the work
-  goes on: nobody asks you to approve it. The name "spec", and not "design", is
-  the person's choice, from #682 (ADR 0014). The check comes in part from
-  `obra/superpowers`
+  goes on: nobody asks you to approve it. The spec keeps the verdict too, so
+  that a new session does not judge the feature again. The name "spec", and
+  not "design", is the person's choice, from #682 (ADR 0014). The check comes
+  in part from `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
 - **A test before its code.** At a feature, the agent writes the test of each
   new behaviour first, sees it fail, and then writes the code. A small change
