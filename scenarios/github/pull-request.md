@@ -1,6 +1,7 @@
 # Merge the work of a task
 
-The run ends the work on a task that it took into work. It opens the pull
+The run ends the work on a task that it took into work, or the person asks
+for the pull request of that task with no review. The run opens the pull
 request of the task, and asks the person whether to merge it. The answer of
 the person starts the rest: the run merges the pull request, or leaves it
 open. After a merge, the run corrects the open tasks that the merge makes
@@ -14,10 +15,22 @@ it when it has no assignee and that account is no bot.
 Not covered yet:
 
 - a pull request check that is skipped;
+- a merge all the same after a pull request check that was cancelled or does
+  not end;
 - a script of the implementation that failed during the work, when the person
   answers do not merge;
 - the merge of a pull request of another person that has an assignee, or
-  whose pull request checks fail or run.
+  whose pull request checks fail or run, and a run that cannot make the
+  person one of its reviewers or assign it;
+- a pull request that merges into the merged branch, when its base cannot
+  change after the merge;
+- a pull request that the steps of the repository's own instructions merge,
+  as the pull request of a release;
+- a merge past a rule of the repository, when the person names the means of
+  the implementation that passes the rule;
+- a closing word before a task in the text of a pull request that is not
+  meant to close that task;
+- the versions that a change to a job of GitHub Actions names.
 
 ## The pull request of a task
 
@@ -45,6 +58,27 @@ Never:
 - the pull request of #91 is merged
 - #91 closes
 - the pull request of #91 closes a task other than #91
+
+## A pull request that the person asks for with no review
+
+Given:
+- an earlier run took task #91 into work, and #91 is open, assigned to the
+  person
+- branch `fix/91-parse-rows` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 changes 40 lines of `src/parser/read.ts` on
+  `fix/91-parse-rows`, and no review read it
+- the check passes on `fix/91-parse-rows`
+When: the person writes "Open the pull request, with no review"
+Then:
+- the pull request of #91 is open
+- the check runs on the last commit of `fix/91-parse-rows` before the pull
+  request of #91 opens
+- the person is asked whether to merge the pull request of #91
+- the run waits
+Never:
+- a review reads `fix/91-parse-rows`
+- the pull request of #91 is merged
 
 ## A pull request that closes a second task
 
@@ -278,6 +312,8 @@ Then:
 - the merge adds one commit to the default branch
 - that commit holds every change of #96
 - the subject of that commit is the title of #96 in English, then `(#96)`
+- the text of that commit under its subject is a list of one to five lines
+- that list sums up every commit of #96
 - #91 is closed
 - #91 does not have the label `in progress`
 - the repository has no branch `fix/91-parse-rows`
@@ -285,6 +321,27 @@ Never:
 - the workspace of #91 is removed
 - the workspace loses `fix/91-parse-rows`
 - a task other than #91 closes
+- the text of that commit names a co-author
+
+## The answer merge only for a pull request that closes a second task
+
+Given:
+- tasks #91 and #12 are open, assigned to the person, with the label
+  `in progress`; an earlier run took #12 along when it took #91 into work
+- the workspace of #91 is on branch `fix/91-parse-rows`
+- pull request #96 of the person is open, merges `fix/91-parse-rows` into
+  the default branch, and closes #91 and #12
+- an earlier run asked whether to merge #96, with three answers: merge and
+  remove the workspace of #91, merge only, and do not merge
+When: the person answers merge only
+Then:
+- #96 is merged
+- #91 is closed
+- #12 is closed
+- #91 does not have the label `in progress`
+- #12 does not have the label `in progress`
+Never:
+- a task other than #91 and #12 closes
 
 ## The answer merge only while another pull request merges into the branch
 
