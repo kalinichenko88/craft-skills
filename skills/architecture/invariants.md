@@ -59,9 +59,10 @@ Four cases mark hits `new` that are not the branch's. Read the diff for them:
   file `new`.
 - With no architecture file at the base, each hit is `new`, as for a branch
   that adds the first one.
-- Each hit of an invariant that did not run at the base is `new`. At a code
-  fence of the base's file that the script cannot read, that is the invariant
-  that holds the fence and each one after it.
+- At a fault in the base's file, or when a check cannot run at the base, each
+  hit of an invariant that the script leaves out there is `new`. At a code
+  fence that it cannot read, those are the invariant that holds the fence and
+  each one after it.
 
 In the last two cases, lines on stderr after `at <base>:` say so.
 
@@ -74,11 +75,11 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   a FAIL: an ADR that amends an invariant changes its `Check:` line in the
   same commit.
 - **Exit 2:** a check did not run: each invariant with no line on stdout. The
-  lines on stderr say why. Correct what they name: the call, a line of the
-  architecture file, or the install. The lines of the invariants that ran count
-  as for exit 0 and 1: a hit of the change under a FAIL is a defect. A fault in
-  the base's file, or a check that cannot run at the base, gives no exit 2: see
-  the cases above.
+  lines on stderr give what to correct: the call, a line of the architecture
+  file (its syntax is in `first-file.md`), or the install. The lines of the
+  invariants that ran count as for exit 0 and 1: a hit of the change under a
+  FAIL is a defect. A fault in the base's file, or a check that cannot run at
+  the base, gives no exit 2: see the cases above.
 - `No architecture file …`, exit 0: see `first-file.md`.
 
 It needs bash, git and awk, and reads `<skills>/debt/scripts/data.ere` to
