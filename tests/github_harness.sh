@@ -93,7 +93,7 @@ case "$1 $2" in
   # As gh, a refused merge fails and leaves the pull request open.
   'pr merge')
     [ ! -f "$FAKE/refused" ] || { cat "$FAKE/refused" >&2; exit 1; }
-    case $* in *--auto*) exit 0 ;; esac
+    case $* in *--auto*) [[ $(jq -r .mergeStateStatus "$FAKE/pr.json") =~ ^(CLEAN|HAS_HOOKS|UNSTABLE)$ ]] || exit 0 ;; esac
     [ ! -f "$FAKE/lost" ] || exec rm "$FAKE/pr.json" # merged, and no later read of it has an answer
     jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json" ;;
   'issue view')

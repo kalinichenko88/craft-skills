@@ -16,9 +16,9 @@
 #
 # The options are words of the person. --anyway, after a check that did not
 # pass, and --admin of gh pr merge, past a rule of the repository too, merge
-# with no look at the checks. --auto of gh pr merge waits for them first: when
-# no rule holds the pull request back, gh merges it at once, also with a check
-# that failed.
+# with no look at the checks. So does --auto of gh pr merge while a rule holds
+# the pull request back: GitHub then waits. With no such rule gh merges at
+# once, so the script waits for the checks first.
 #
 # The steps:
 # 1. pr-people.sh <pr> merge, whose failure stops nothing.
@@ -60,18 +60,18 @@ stop() { echo "PR #$pr is not merged: $1"; exit 1; }
 
 case $subject in '' | *$'\n'*) echo 'The subject is one line: correct its file, and run merge.sh again.'; exit 1 ;; esac
 if lines=$(printf '%s\n%s\n' "$subject" "$body" |
-  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]|GH-[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
+  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+([[:alnum:]_./-]*#[0-9]|GH-[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
   printf 'The commit would close an issue:\n%s\nWrite each of these lines without the closing word, and run merge.sh again.\n' "$lines"
   exit 1
 fi
 
-# look: sets state, fork, oid, base and branch, or fails. git allows no tab and
+# look: sets state, fork, oid, base, branch and ready, or fails. git allows no tab and
 # no backslash in the name of a branch.
 look() {
   local line
-  line=$(gh pr view "$pr" --json state,isCrossRepository,headRefOid,baseRefName,headRefName \
-    --jq '[.state, .isCrossRepository, .headRefOid, .baseRefName, .headRefName] | @tsv') || return 1
-  IFS=$'\t' read -r state fork oid base branch <<<"$line"
+  line=$(gh pr view "$pr" --json state,isCrossRepository,headRefOid,baseRefName,headRefName,mergeStateStatus \
+    --jq '[.state, .isCrossRepository, .headRefOid, .baseRefName, .headRefName, .mergeStateStatus] | @tsv') || return 1
+  IFS=$'\t' read -r state fork oid base branch ready <<<"$line"
 }
 
 look || { echo "PR #$pr could not be read: gh gives the error above"; exit 1; }
@@ -79,7 +79,10 @@ case $state in
   OPEN)
     [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. Show the person what differs: work with no review, or a commit that is not pushed. After a yes to $oid, that one is the <commit>"
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
-    case $word in '' | --auto) why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why" ;; esac
+    # The three states in which gh merges at once with --auto.
+    case "$word $ready" in ' '* | '--auto CLEAN' | '--auto HAS_HOOKS' | '--auto UNSTABLE')
+      why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why" ;;
+    esac
     flags=()
     case $word in --admin | --auto) flags=("$word") ;; esac
     rc=0
@@ -87,7 +90,7 @@ case $state in
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
       look || { echo "The merge of PR #$pr ran, with no answer on its result: run merge.sh again."; exit 1; }
     fi
-    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it when the rules of the repository hold. After that, the person asks for the merge once more, for the rest of its steps'
+    [ "$state$rc" != OPEN0 ] || stop "GitHub merges it when the rules of the repository hold. After that, this command does the rest, with the same commit, $commit"
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
     ;;
   MERGED) ;;

@@ -30,7 +30,7 @@ state() {
   oid=$(git -C "$top" rev-parse "$branch")
   for f; do set+=" | .${f%%=*} = ${f#*=}"; done
   jq -n --arg oid "$oid" "{state: \"OPEN\", isCrossRepository: false, headRefOid: \$oid, baseRefName: \"main\",
-    headRefName: \"$branch\", author: {login: \"kalinichenko88\"}, assignees: [], reviewRequests: [], latestReviews: []} | $set" >"$tmp/pr.json"
+    headRefName: \"$branch\", author: {login: \"kalinichenko88\"}, assignees: [], reviewRequests: [], latestReviews: [], mergeStateStatus: \"CLEAN\"} | $set" >"$tmp/pr.json"
   echo "[$pass, $skip]" >"$tmp/checks.1"
   : >"$tmp/calls"
 }
@@ -133,14 +133,22 @@ for word in --anyway --admin; do
   says "merge.sh with $word merges" 'PR #96 is merged' "$out"
 done
 # gh merges at once with --auto when no rule holds the pull request back.
+for ready in CLEAN HAS_HOOKS UNSTABLE; do
+  state "mergeStateStatus=\"$ready\""
+  echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
+  says "merge.sh looks at the checks with --auto in the state $ready" $'did not pass:\nfail lint l3' "$(merge --auto)"
+  check "merge.sh merges nothing with --auto on a failed check in the state $ready" '' "$(args)"
+done
 state
-echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
-says 'merge.sh looks at the checks with --auto' $'did not pass:\nfail lint l3' "$(merge --auto)"
-check 'merge.sh merges nothing with --auto on a failed check' '' "$(args)"
-state
+says 'merge.sh merges with --auto when the checks passed and no rule is left' 'PR #96 is merged' "$(merge --auto)"
+# Else GitHub waits, for days too, and the script does not.
+state 'mergeStateStatus="BLOCKED"'
+echo "$waiting" >"$tmp/checks.1"
 out=$(merge --auto)
 check 'merge.sh gives --auto to gh' 'pr merge 96 --squash --auto' "$(args)"
-says 'merge.sh says that --auto leaves the pull request open' 'PR #96 is not merged: GitHub merges it when the rules of the repository hold.' "$out"
+check 'merge.sh does not wait with --auto while a rule holds' '' "$(grep '^pr checks' "$tmp/calls" || true)"
+says 'merge.sh says that --auto leaves the pull request open' \
+  "PR #96 is not merged: GitHub merges it when the rules of the repository hold. After that, this command does the rest, with the same commit, $oid" "$out"
 check 'merge.sh keeps the branch while --auto waits' "$branch" "$(remote)"
 
 state
@@ -312,7 +320,7 @@ for line in '- Close #12' '- Closes GH-12' '- This fixes octo/repo#12' '- Resolv
   says "merge.sh refuses the line $line" "would close an issue:"$'\n'"$line"$'\nWrite each of these lines without the closing word, and run merge.sh again.\nexit 1' "$(merge)"
   check "merge.sh writes nothing on the line $line" '' "$(writes)"
 done
-printf -- '- Keep an empty row, as #12 asks\n- Fix PKCS#12 files\n- Test it\n' >"$tmp/body"
+printf -- '- Keep an empty row, as #12 asks\n- Test it\n' >"$tmp/body"
 state
 says 'merge.sh takes a number with no closing word' 'PR #96 is merged' "$(merge)"
 echo 'fix: closes #12 (#96)' >"$tmp/subject"

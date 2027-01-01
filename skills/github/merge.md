@@ -19,8 +19,9 @@ its checks.
 bash <dir>/scripts/merge.sh <PR> <commit> <subject file> <body file>
 ```
 
-`<commit>` is the last commit that the person said yes to. Read it before the
-merge question, or when the person asks for the merge with no question:
+`<commit>` is the last commit that the person said yes to: after a review,
+the one that the review ended on, with its last fixes. With no review, read it
+when the person asks for the merge:
 `gh pr view <PR> --json headRefOid --jq .headRefOid`.
 
 It makes the person a reviewer of someone else's pull request, and its author
@@ -32,8 +33,9 @@ When the shell gives the script back before its end, or moves it to the
 background, it still runs: wait for its end, in Codex with `write_stdin` and
 no characters, and do not stop it. Its last lines say what comes next:
 
-- `PR #<PR> is merged`: give the person each `warning:` line, with the error
-  above it, and each pull request with a new base, and go on with *Finishing*.
+- `PR #<PR> is merged`: give the person each error and each `warning:` line
+  above it, each branch that stays and each pull request with a new base, and
+  go on with *Finishing*.
 - `PR #<PR> is not merged`, with the reason, or that it could not be read: give
   the person that line, with the error of `gh` above it and each line under it,
   keep the worktree and the branch, and wait. After a check that did not pass,
