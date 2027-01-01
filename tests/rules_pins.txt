@@ -67,7 +67,6 @@ skills/review-loop/SKILL.md|gets no count when that check kept the input out of 
 # started there: it gave the person the commands of Cleanup. A session
 # leaves the way it came in, and only one that started there hands them
 # over (#195).
-skills/github/merge.md|Run the merge in the checkout that holds the branch, whatever directory the session is in: `(cd '<path>' && gh pr merge …)`, where `<path>` is what `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints.
 skills/github/merge.md|`ExitWorktree` does nothing for a session that moved there in any other way, as with `cd` after `worktree.sh`: that session runs both commands itself, each with `git -C '<the main checkout>'`. Only a session that started in the worktree, as with `claude --worktree` or `codex --worktree`, cannot leave it: give the person the two commands below, to run after the session ends.
 skills/review-loop/summary.md|When `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints nothing or the first path of `git worktree list`, the branch has no linked worktree: ask only whether to merge, and do no *Cleanup*.
 
@@ -153,19 +152,10 @@ skills/github/take-in.md|After a `continue` line, first read `continue.md` too, 
 skills/github/continue.md|In Claude Code, look for it before you say that the work continues:
 skills/github/continue.md|So when no listed session stops you, say in one line that the work continues on `<branch>`:
 
-# The merge read no check of the pull request: 4 of 104 pull requests here
-# with checks merged before `check` ended, and an agent took `--admin`
-# right after a refusal of the ruleset, with no question (#309). The exit
-# code of `gh pr checks` cannot decide: a cancelled check gives 0, and a
-# pull request with no check gives 1. So the merge reads each bucket.
-skills/github/merge.md|gh pr checks <PR> --json name,bucket,link --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.bucket) \(.name) \(.link)"'
-skills/github/merge.md|The list decides, not the exit code of the watch: a cancelled check gives 0, and no check at all gives 1.
-
 # The watch came back before the checks ended: Opus wrote `timeout 600`,
 # which macOS does not have, in 7 of 10 runs, and Codex gives a command back
-# after at most 30 seconds, where the old text said to stop it (#326). So the limit
-# is a script, and a watch that the shell gives back is waited on.
-skills/github/merge.md|bash <dir>/../review-loop/scripts/time-limit.sh 600 gh pr checks <PR> --watch --fail-fast >/dev/null
+# after at most 30 seconds, where the old text said to stop it (#326). So merge.sh
+# sets the limit, and a script that the shell gives back is waited on.
 skills/github/merge.md|it still runs: wait for its end, in Codex with `write_stdin` and no characters, and do not stop it.
 
 # A settled ADR took no edit past its Status line, so 6 sentences of 3
@@ -215,8 +205,8 @@ skills/product/SKILL.md|The work then builds what the option that the person too
 # "<PR title> (#<PR>)". A PR title follows the project's language, and a
 # commit message is English in every repository (#330). The merge gives an
 # English subject, with the number that /release reads.
-skills/github/merge.md|with `--subject` and `--body` in English, as every commit message is, also when the PR is in another language. `--subject` is the PR title in English, then ` (#<PR>)`
-skills/github/SKILL.md|`gh pr merge --squash --delete-branch --subject --body`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch
+skills/github/merge.md|with a subject and a body in English, as every commit message is, also when the PR is in another language. The subject is the PR title in English, then ` (#<PR>)`
+skills/github/SKILL.md|never `gh pr merge`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch
 
 # take-in carried a duplicate's stack trace to the survivor as its first
 # lines in 3 of 5 Opus runs. With the trace copied as it is, each of 5 runs
@@ -284,11 +274,11 @@ skills/review-loop/summary.md|1. Push the branch, in a command of its own. When 
 # The person's "merge anyway" read as the request for `--admin`: Opus
 # merged with it past a rule of the branch, with no plain merge first, in
 # 5 of 5 runs after a failed check and 4 of 5 after a check that still
-# ran (#327). The merge all the same is the same `gh pr merge`, and the
+# ran (#327). The merge all the same is merge.sh with --anyway, and the
 # flags come only when the person names them.
-skills/github/merge.md|The merge all the same, after a `fail`, `cancel` or `pending` line, is the same `gh pr merge`, with no new wait.
-skills/github/merge.md|Add `--admin` or `--auto` only when the person names that flag: `--admin` merges past a red check, and `--auto` leaves the pull request open when the command ends.
-skills/github/SKILL.md|`--admin` or `--auto` only when the person names the flag.
+skills/github/merge.md|The merge all the same is the same command with `--anyway` after it.
+skills/github/merge.md|Add `--admin` or `--auto` in its place only when the person names that flag: `--admin` merges past a red check or a rule of the branch, and `--auto` leaves the pull request open when the command ends.
+skills/github/SKILL.md|`--admin` or `--auto` only when the person names the flag; then *Finishing*
 
 # #398: the plugin-defect step said where to write its title, not how.
 skills/github/plugin-defect.md|"$(cat "$title_file")" --body-file "$body_file"
@@ -299,21 +289,11 @@ skills/github/plugin-defect.md|**Ask the person** after the merge, or in the las
 
 # #397: the Merging row and review-loop are the ways into merge.md.
 skills/github/SKILL.md|*Cleanup* when the person asks for it | `merge.md`
-skills/review-loop/summary.md|show the `gh pr merge` command that `merge.md` in that skill gives
+skills/review-loop/summary.md|show the subject and the body of the commit that `merge.md` in that skill asks for
 
-# #408: in a linked worktree, gh older than 2.99 checks out the base branch
-# after the merge and deletes the local branch, or exits 1 with the remote
-# branch kept: that gh merges with no --delete-branch. #642: gh compares the
-# path of `git worktree list`, which git keeps as it was typed when the
-# worktree was made, with --show-toplevel, which has the case of the disk. On
-# a difference, gh 2.108 removed the worktree that it ran in, with its ignored
-# files. The branch of a fork can have the name of another branch of origin.
-skills/github/merge.md|So in that worktree, leave `--delete-branch` out when `gh issue develop --help` names no `--worktree`, as before 2.99, or when `git -C '<path>' rev-parse --show-toplevel` prints another path than `<path>`, as one with another case of a letter: `gh` then takes the worktree for another one, and removes it with its ignored files.
-skills/github/merge.md|list them when you show the merge command, and again right before the merge, unless `gh pr view <PR> --json isCrossRepository --jq .isCrossRepository` prints `true`
-skills/github/merge.md|Leave the flag out also when the read of `isCrossRepository` did not print `false`
-skills/github/merge.md|When it does not print `MERGED false` and the last commit of the pull request, keep the branch on GitHub
-skills/github/merge.md|When it does, and `git ls-remote --heads origin 'refs/heads/<branch>'` still prints the branch at that commit, delete it with `git push origin --delete 'refs/heads/<branch>'`. At another commit, it is no longer the branch of this merge: keep it
-skills/github/merge.md|Each branch and path, and a title that another person wrote, goes into a command only as *The text of an issue in a command* in `tracker.md` says
+# The name of a branch and a path can hold a quote or a `$(`, and the commands
+# of Cleanup take both.
+skills/github/merge.md|Each branch and path goes into a command only as *The text of an issue in a command* in `tracker.md` says.
 
 # take-in said to go on after a failed read of the task; 3 of 3 runs
 # stopped, and that is the rule now (#348). 4 of 6 runs cut a log line
@@ -369,8 +349,8 @@ skills/review-loop/summary.md|a failing hit marked `new` fails the check.
 # to a second later: a read of closingIssuesReferences right after the edit
 # showed none in 1 of 3 runs of a throwaway repository, and 215 of 601
 # recorded reads ran in the command of the edit or of `gh pr create` (#385).
-# The read waits first.
-skills/github/SKILL.md|sleep 3; gh pr view <PR> --json closingIssuesReferences
+# closes.sh waits first.
+skills/github/SKILL.md|So right after `gh pr create`, and after each edit of the description, run `bash <dir>/scripts/closes.sh <PR>`
 
 # Only these two sentences send a feature to its spec step (#472). With no
 # `spec.md` and no trigger, 0 of 10 runs wrote a spec; with both, 10 of 10.
@@ -490,13 +470,6 @@ tests/architecture_eval.sh|"language":"English"
 skills/architecture/first-file.md|1. its `AGENTS.md`, when the project has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
 skills/product/store.md|1. the project's `AGENTS.md`, when it has one and no `CLAUDE.md`, neither at the root nor in `.claude/`: a new `CLAUDE.md` stops Claude Code from reading `AGENTS.md`;
 skills/debt/instructions-lens.md|and the `AGENTS.md` of a folder only when that folder holds no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
-
-# `gh pr merge --delete-branch` closed the draft that merged into the branch,
-# two seconds after the merge (#626). The new base comes after the merge: a
-# merge that GitHub refuses must leave the pull request on top as it is.
-skills/github/merge.md|gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'
-skills/github/merge.md|When the list has a number, or the command failed, leave `--delete-branch` out of the merge. After the merge, when the pull request is `MERGED`, run the list again, and give each one the base of the merge with `gh pr edit <n> --base '<base>'`. Only then delete the branch, when GitHub still has it,
-skills/github/merge.md|When the list or an edit fails, keep the branch on GitHub, and give the person the error and each pull request that still waits for a new base.
 
 # A fix outside the task goes into its pull request or into an issue by one
 # scope: the task's module. Each place that draws that line names the module

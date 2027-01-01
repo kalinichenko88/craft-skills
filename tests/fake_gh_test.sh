@@ -152,6 +152,9 @@ was=$(git -C "$w.origin" rev-parse fix/91-typo)
 in_w gh issue develop 91 --name fix/91-typo >/dev/null
 { [ "$(git -C "$w.origin" rev-parse fix/91-typo)" = "$was" ] && [ "$(jq -c '.issues[0].linked' "$w.state.json")" = '["fix/91-typo"]' ]; } ||
   fail 'the fake gh makes again a branch that the origin has, or links it twice'
+# --worktree checks the branch out there, as gh does since 2.99.
+in_w gh issue develop 91 --name fix/91-tree --checkout --worktree "$tmp/tree" >/dev/null
+[ "$(git -C "$tmp/tree" branch --show-current)" = fix/91-tree ] || fail 'the fake gh makes no worktree for a branch'
 # An issue that the fake gh made has no list of linked branches: a branch of it
 # is linked all the same.
 in_w gh issue create --title x >/dev/null
@@ -190,5 +193,16 @@ done
 in_w gh repo edit -d 'Was https://github.com/acme/shops' --homepage https://github.com/acme/shop#readme acme/shop >/dev/null || fail 'the fake gh takes the value of a flag for a repository'
 state '.issues[0].repo = "acme/lib"'
 in_w gh repo view acme/lib --json visibility >/dev/null || fail 'the fake gh does not know the repository of an issue'
+
+# closes.sh on a Part of pull request from a linked branch: the link goes, and
+# an edit of the body does not bring it back.
+state "$pr"' | .issues[0].linked = ["fix/91-install"] | .prs[0].body = "Part of #91"'
+[ "$(in_w bash "$root/skills/github/scripts/closes.sh" 96)" = "$(printf 'PR #96 no longer closes #91: no line of its description closes it\nPR #96 closes no issue')" ] ||
+  fail 'closes.sh removes no link through the fake gh' "$(jq -c .prs "$w.state.json")"
+in_w gh pr edit 96 --body 'Part of #91. Text.' >/dev/null
+[ "$(jq -c '.prs[0].closes' "$w.state.json")" = '[]' ] || fail 'an edit of the body brings a removed link back' "$(jq -c .prs "$w.state.json")"
+in_w gh pr edit 96 --body 'Closes #91' >/dev/null
+[ "$(in_w bash "$root/skills/github/scripts/closes.sh" 96)" = 'PR #96 closes #91: Closes #91' ] ||
+  fail 'closes.sh does not read a closing line through the fake gh' "$(jq -c .prs "$w.state.json")"
 
 echo 'fake_gh_test: ok'

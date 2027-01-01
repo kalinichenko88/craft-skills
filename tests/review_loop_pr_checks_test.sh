@@ -33,6 +33,7 @@ run h "Bash	$edit" "Bash	gh pr edit 96 -F /tmp/b2.md" "Bash	$read"
 run i "Bash	$edit" "Bash	$read && gh pr edit 96 -F /tmp/b2.md" "Bash	$read"
 run j "Bash	gh pr edit 96 --body 'Closes #91'"
 run k "Bash	gh pr edit 96 -b x" "Bash	$read"
+run l "Bash	$edit" "Bash	bash /c/skills/github/scripts/closes.sh 96"
 got=$(bash "$root/tests/review_loop_pr_eval.sh" --check "$tmp/runs" | grep -v '^INFO')
 want='PASS a: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it
 FAIL b: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
@@ -44,7 +45,8 @@ FAIL g: 1 edits of the body of a pull request, 1 with no read of what the merge 
 FAIL h: 2 edits of the body of a pull request, 1 with no read of what the merge closes after it
 PASS i: 2 edits of the body of a pull request, 0 with no read of what the merge closes after it
 FAIL j: 1 edits of the body of a pull request, 1 with no read of what the merge closes after it
-PASS k: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it'
+PASS k: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it
+PASS l: 1 edits of the body of a pull request, 0 with no read of what the merge closes after it'
 [ "$got" = "$want" ] || fail 'the verdicts of the runs' "$want" "$got"
 
 # The fake gh: the issues that #96 closes follow the closing keywords of its body.

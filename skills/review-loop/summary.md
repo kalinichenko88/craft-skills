@@ -84,25 +84,24 @@ Then:
    one, goes through *Fixes from other places* and *The summary*, and then
    through this section again, its conditions first.
 3. When a person can answer, the last push in step 1 succeeded, the pull
-   request is open and no question on business logic is open, show the
-   `gh pr merge` command that `merge.md` in that skill gives. Ask one
-   question with three answers: merge and clean up, merge only, or do not merge. When
-   `git for-each-ref --format='%(worktreepath)' 'refs/heads/<branch>'` prints
-   nothing or the first path of `git worktree list`, the branch has no linked
-   worktree: ask only whether to merge, and do no *Cleanup*. The branch goes
-   into that command as *The text of an issue in a command* in `tracker.md` of
-   that skill says. When step 4 of
-   *The rounds* stopped the rounds, the question has one more answer: up to
-   three more rounds, the first on the fix of the defects that step 4 left
-   open. After those rounds come *The summary* and this section again, its
-   conditions first. When the last of those rounds confirms no defect and
-   step 5 has not run, it comes before them, with the review of the tests
-   that starts with it.
-   On a merge answer, run the merge in the checkout that holds the branch,
-   as that file says. When it succeeds, file the defects that step 4
-   left open, through that skill. Its Boy Scout check does not apply to
-   them: the merged pull request takes no more fixes. Then do *Finishing*
-   from that skill, and on merge and clean up, its *Cleanup* after that.
-   When it fails, give the error, and keep the worktree and the branch.
+   request is open and no question on business logic is open, show the subject
+   and the body of the commit that `merge.md` in that skill asks for. Ask one
+   question with three answers: merge and clean up, merge only, or do not
+   merge. When `git for-each-ref --format='%(worktreepath)'
+   'refs/heads/<branch>'` prints nothing or the first path of `git worktree
+   list`, the branch has no linked worktree: ask only whether to merge, and do
+   no *Cleanup*. The branch goes into that command as *The text of an issue in
+   a command* in `tracker.md` of that skill says. When step 4 of *The rounds*
+   stopped the rounds, the question has one more answer: up to three more
+   rounds, the first on the fix of the defects that step 4 left open. After
+   those rounds come *The summary* and this section again, its conditions
+   first. When the last of those rounds confirms no defect and step 5 has not
+   run, it comes before them, with the review of the tests that starts with
+   it.
+   On a merge answer, merge as that file says. When it succeeds, file the
+   defects that step 4 left open, through that skill. Its Boy Scout check does
+   not apply to them: the merged pull request takes no more fixes. Then do
+   *Finishing* from that skill, and on merge and clean up, its *Cleanup* after
+   that. When it fails, give the error, and keep the worktree and the branch.
 
 Only the merge and the open questions wait for the person.

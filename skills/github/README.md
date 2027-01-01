@@ -77,17 +77,18 @@ and the files beside it.
 ## How it works
 
 Scripts in `scripts/` do the steps with one correct result. They read the
-tracker into one file, check an issue before it is taken, set up its
-worktree, add a finding to an issue, keep an issue open when a PR fixes
-only part of it, add you as a reviewer of someone else's PR and assign its
-author, and after a merge, give the new line of each citation that
-the merge moved, but for one whose issue says that its lines are at an older
-commit, and the lines of the issues that name a file that the merge deleted or
-renamed. In Claude Code a Haiku subagent reads a tracker file of
-20 KB or more, so the main model gets only the candidates. A Haiku subagent
-also checks the `path:line` citations of an issue against the code when you
-take it, and after a merge, the citations that the script cannot place and the
-issues' sentences against the decisions of the PR.
+tracker into one file, check an issue before it is taken, set up its worktree,
+add a finding to an issue, name each issue that a PR closes and keep an issue
+open when the PR fixes only part of it, add you as a reviewer of someone
+else's PR and assign its author, and merge a PR when its checks pass. After a
+merge, they give the new line of each citation that the merge moved, but for
+one whose issue says that its lines are at an older commit, and the lines of
+the issues that name a file that the merge deleted or renamed. In Claude Code
+a Haiku subagent reads a tracker file of 20 KB or more, so the main model gets
+only the candidates. A Haiku subagent also checks the `path:line` citations of
+an issue against the code when you take it, and after a merge, the citations
+that the script cannot place and the issues' sentences against the decisions
+of the PR.
 
 ## What it does not do
 
@@ -125,10 +126,9 @@ ran on the text.
 
 ## Needs
 
-`bash`, `git`, `awk` and `gh`, authenticated against a GitHub remote, and
-`pgrep`, which stops the watch of the checks before a merge at its time
-limit, with each process under it. When `gh` is not logged in, or the remote is
-not on GitHub, the skill skips its GitHub steps and says so. The worktree of a
-change with no issue needs only `git`, `awk` and an `origin`. A defect in this
-plugin needs only `gh` logged in to github.com. Without it, you get the draft
-of the issue and a link to file it by hand.
+`bash`, `git`, `awk` and `gh` 2.99 or later, authenticated against a GitHub
+remote. When `gh` is not logged in, or the remote is not on GitHub, the skill
+skips its GitHub steps and says so. The worktree of a change with no issue
+needs only `git`, `awk` and an `origin`. A defect in this plugin needs only
+`gh` logged in to github.com. Without it, you get the draft of the issue and a
+link to file it by hand.

@@ -15,8 +15,8 @@ matter there. `start.md` needs only `git` and an `origin`, on any host.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | Writing a commit message | `type: one sentence`, at most 5 bullets under it, no `Co-Authored-By:` | *Commits* below |
-| `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`; assign every issue it closes too; `Part of #15`: `keep-open.sh` after it; then read what it closes; the merge question comes last | *Pull requests* below |
-| Merging | `pr-people.sh <PR> merge`, whose failure stops nothing; then wait for the PR's checks: a failed or cancelled one, one still running after two watches, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag. `gh pr merge --squash --delete-branch --subject --body`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch, run in the checkout that holds the branch, with no `--delete-branch` for a PR of a fork, in a linked worktree for an older `gh` or when git gives it two different paths, or while another open PR merges into the branch; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
+| `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`; assign every issue it closes too; `closes.sh` after it and after each edit of the description; the merge question comes last | *Pull requests* below |
+| Merging | `merge.sh <PR> <subject file> <body file>`, never `gh pr merge`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch. A check that did not pass, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
 | Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR, under **Also fixed**; clear but for a choice, the same after the person chooses. Otherwise add it to an open issue on the same code with `add-finding.sh`, or file a new one. A nit, or a failure that `filing.md` rules out: one line in the final report, no issue | `filing.md` |
 | A rule, a skill or a script of this plugin is wrong | Search `kalinichenko88/craft-skills`; show the person the issue, with nothing from their project; file it only after a yes. A step the person had to point out: do it at once, and *Finishing* in `merge.md` drafts it. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
 | Filing next to an existing issue | Name the relation, and correct the other side | `filing.md` |
@@ -102,24 +102,16 @@ change fixes some of them, the description says `Part of #15` instead of
 
 A `Part of #15` PR still closes #15 on merge when its branch is linked to #15,
 and `worktree.sh` links every branch it makes for an issue: when the PR opens, GitHub turns
-the branch's link into a link of the PR. So right after `gh pr create`, remove
-that link: `bash <dir>/scripts/keep-open.sh <PR> 15`, where `<dir>` is this
-skill's base directory.
-
-Then read what the merge will close, and read it again after each edit of
-the description. GitHub can add the link of a new keyword a second later,
-so the command waits first:
-
-```bash
-sleep 3; gh pr view <PR> --json closingIssuesReferences --jq '.closingIssuesReferences[].url'
-```
+the branch's link into a link of the PR. So right after `gh pr create`, and
+after each edit of the description, run `bash <dir>/scripts/closes.sh <PR>`,
+where `<dir>` is this skill's base directory. It removes each link that no
+line of the description gives, and prints each issue that the merge closes,
+with the line that closes it.
 
 It must print only the issues that the description closes on purpose. A
 closing word in the description before a number — `closed #11`, `does not
-close #5` — is a keyword too: write that sentence without it. Any other issue
-in the list is a link: the branch's, or one made by hand in the issue's
-*Development* panel. When the description does not close that issue, run
-`keep-open.sh` for it.
+close #5` — is a keyword too: write that sentence without it, and run the
+script again.
 
 The title and description follow the language the project already uses — read
 the recent merged PRs and issues before writing, and match them. English is the

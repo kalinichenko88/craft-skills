@@ -6,7 +6,8 @@
 # It sets root, scripts, fixtures and tmp, removes tmp at exit, and puts a
 # fake gh first on PATH. The fake answers from payloads recorded on this
 # repository, filtered through jq as gh's own --jq does, and logs every call,
-# so no test reaches GitHub. It defines fail, check, answer, writes and stops.
+# so no test reaches GitHub. A fake sleep makes each wait short. It defines
+# fail, check, answer, writes and stops.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 scripts=$root/skills/github/scripts
@@ -62,21 +63,40 @@ case "$1 $2" in
   'issue list') json open-issues.json | jq -r "$filter" ;; # the open issues: collect.sh lists them with no search
   'pr view') jq -r "$filter" "$FAKE/pr.json" ;;
   'pr edit') ;;
+  'pr list') cat "$FAKE/on-top" 2>/dev/null || true ;;
+  # Each list of the checks takes the next of checks.1, checks.2 and so on; the
+  # last one stays. An empty file is a pull request with no check.
+  'pr checks')
+    f=$(ls "$FAKE"/checks.[0-9] | head -n 1)
+    [ -s "$f" ] || { echo "no checks reported on the 'fix/91-rows' branch" >&2; rc=1; }
+    [ "${rc:-0}" = 1 ] || jq -r "$filter" "$f"
+    [ "$(ls "$FAKE"/checks.[0-9] | wc -l)" -eq 1 ] || rm "$f"
+    exit "${rc:-0}" ;;
+  # As gh, a refused merge fails and leaves the pull request open.
+  'pr merge')
+    pwd -P >"$FAKE/merged-in"
+    [ ! -f "$FAKE/refused" ] || { cat "$FAKE/refused" >&2; exit 1; }
+    case $* in *--auto*) exit 0 ;; esac
+    jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json"
+    case $* in *--delete-branch*) git -C "$FAKE/origin.git" update-ref -d refs/heads/fix/91-rows ;; esac ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;
   'label list') if [ -f "$FAKE/labels.json" ]; then jq -r "$filter" "$FAKE/labels.json"; fi ;;
   'issue comment') ;;
   'issue develop')
-    case $3 in
-      --list) cat "$FAKE/linked" 2>/dev/null || true ;;
-      --help) echo '      --worktree path        Check out the branch into a worktree at the given path' ;;
-    esac ;;
+    [ "$3" != --list ] || cat "$FAKE/linked" 2>/dev/null || true ;;
   'repo view') echo '{"defaultBranchRef":{"name":"trunk"}}' | jq -r "$filter" ;;
   *) echo "fake gh: no answer for: $*" >&2; exit 1 ;;
 esac
 EOF
-chmod +x "$tmp/bin/gh"
+# The scripts wait for GitHub: here a wait is short, and the log counts it.
+cat >"$tmp/bin/sleep" <<'EOF'
+#!/bin/sh
+echo "sleep $1" >>"$FAKE/calls"
+exec /bin/sleep 0.02
+EOF
+chmod +x "$tmp/bin/gh" "$tmp/bin/sleep"
 export PATH="$tmp/bin:$PATH" FAKE="$tmp" FIXTURES="$fixtures" TMPDIR="$tmp"
 
 fail() {
@@ -88,7 +108,7 @@ check() { [ "$2" = "$3" ] || fail "$1" "$(printf 'want: %s\ngot:  %s' "$2" "$3")
 # Sets the GraphQL answer: issues and PRs #4 to #10 as recorded, with #5, or
 # the path $2, changed by the jq filter $1.
 answer() { jq "${2:-.data.repository.n5} |= ($1)" "$fixtures/${3:-tracker.json}" >"$tmp/graphql.json"; }
-writes() { grep -E '^issue (edit|comment)|^issue develop [0-9]+ --name|^pr edit' "$tmp/calls" || true; }
+writes() { grep -E '^issue (edit|comment)|^issue develop [0-9]+ --name|^pr (edit|merge)' "$tmp/calls" || true; }
 
 # bash 3.2 runs an EXIT trap with $? at 0 when set -u stops a script. stops
 # <script> <n> <args> copies the scripts, puts a stop after the n-th line that

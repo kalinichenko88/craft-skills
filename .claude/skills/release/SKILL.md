@@ -185,20 +185,19 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    After the push succeeds, in a separate command, with no review, as it
    changes only the version and the changelog:
    `gh pr create --assignee @me --title "chore(release): bump the version to $version" --body "The version in the Claude and Codex manifests and the $version section of CHANGELOG.md."`.
-   Wait for its checks as `merge.md` of `craft:github` says, and stop
-   where it stops. When the person drops the release there, close it:
+   Wait for its checks with `gh pr checks <PR> --watch --fail-fast`, and stop
+   when one fails. When the person drops the release there, close it:
    `gh pr close <PR> --delete-branch`, then `git switch main`. When the checks
    pass, run `git fetch origin main`. If `origin/main` is not `$base`, `main`
    moved, and the section misses its new commits: close the release the same
    way, and start again at step 1; step 5 writes the section again. Otherwise
-   merge, with no *Finishing* of `craft:github`, as the release closes no
-   issue:
+   merge as `merge.md` of `craft:github` says, with no *Finishing*, as the
+   release closes no issue. The subject is
+   `chore(release): bump the version to <version> (#<PR>)`, and the body:
 
-   ```sh
-   gh pr merge <PR> --squash --delete-branch \
-     --subject "chore(release): bump the version to $version (#<PR>)" \
-     --body "- Set the version to $version in the Claude and Codex manifests
-   - Add the $version section to CHANGELOG.md"
+   ```
+   - Set the version to <version> in the Claude and Codex manifests
+   - Add the <version> section to CHANGELOG.md
    ```
 
    A squash merge makes a new commit, so the tag goes on the commit that the

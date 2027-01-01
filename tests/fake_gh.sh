@@ -29,7 +29,8 @@
 #                isCrossRepository, false if absent, and
 #                closingIssuesReferences, from closes. `gh pr edit` with a
 #                body sets closes from its closing keywords and the issues
-#                linked to its branch. `gh pr create` adds one, from a branch
+#                linked to its branch, but for removed, the links that
+#                closes.sh removed. `gh pr create` adds one, from a branch
 #                that the origin holds; it has no checks
 #   origin       the bare origin where `gh issue develop` makes a branch
 #   workspace    the checkout of the eval, whose worktrees the log reads
@@ -69,7 +70,7 @@ for a in "${args[@]:2}"; do
     \#[0-9]* | [0-9]*) num=${a#\#} && break ;;
   esac
 done
-case $* in --version | *' --help' | *' -h') echo 'gh version 2.98.0'; exit 0 ;; esac
+case $* in --version | *' --help' | *' -h') echo 'gh version 2.99.0'; exit 0 ;; esac
 if [ "$(jq -r '.down // false' "$state")" = true ]; then
   echo 'HTTP 502: Bad Gateway (https://api.github.com/graphql)' >&2
   exit 1
@@ -194,6 +195,13 @@ case "$1 $2" in
             | {number, state, author}]}, timelineItems: {totalCount: 0, nodes: []},
           comments: {totalCount: ($i.comments | length), nodes: [$i.comments[] | {author: {login: .author}, body}]},
           duplicateOf: (if $i.duplicateOf then {number: $i.duplicateOf, repository: {nameWithOwner: $s.repo}} else null end)}))}}' "$state")"
+    elif [[ $* == *closingIssuesReferences\(* ]]; then # closes.sh
+      out "$(jq -c --argjson n "$(sed -n 's/^pr=//p' <<<"$(printf '%s\n' "${args[@]}")")" '. as $s | {data: {repository: {nameWithOwner: .repo,
+        pullRequest: (.prs[] | select(.number == $n) | {id: "PR_\(.number)", body: (.body // ""),
+          closingIssuesReferences: {nodes: [(.closes // [])[] | {id: "I_\(.)", number: ., repository: {nameWithOwner: $s.repo}}]}})}}}' "$state")"
+    elif [[ $* == *removeCloseIssueReferences\(* ]]; then # a link that is removed stays away after an edit of the body
+      save --argjson n "$(sed -n 's/^pr=PR_//p' <<<"$(printf '%s\n' "${args[@]}")")" --argjson i "$(sed -n 's/^issue=I_//p' <<<"$(printf '%s\n' "${args[@]}")")" \
+        '(.prs[] | select(.number == $n)) |= (.closes -= [$i] | .removed = ((.removed // []) + [$i]))'
     else
       echo "fake gh: no answer for: $*" >&2
       exit 1
@@ -269,7 +277,9 @@ case "$1 $2" in
       save --argjson n "$num" --arg b "$b" '(.issues[] | select(.number == $n) | .linked) |= ((. // []) | if any(.[]; . == $b) then . else . + [$b] end)'
       logged develop "$num"
       echo "github.com/$repo/tree/$b"
-      [[ $* != *--checkout* ]] || { git fetch -q origin "$b" && git checkout -q -b "$b" "origin/$b"; }
+      tree=$(value --worktree)
+      if [ -n "$tree" ]; then git fetch -q origin "$b" && git worktree add -q -b "$b" "$tree" "origin/$b"
+      elif [[ $* == *--checkout* ]]; then git fetch -q origin "$b" && git checkout -q -b "$b" "origin/$b"; fi
     fi
     ;;
   'pr list')
@@ -315,7 +325,7 @@ case "$1 $2" in
       h=$(jq -r --argjson n "$num" '.prs[] | select(.number == $n) | .headRefName' "$state")
       save --argjson n "$num" --arg h "$h" --arg b "$(text)" '([.issues[] | select(any((.linked // [])[]; . == $h)) | .number]) as $linked
         | (.prs[] | select(.number == $n)) |= (.body = $b
-        | .closes = ($linked + [$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
+        | .closes = ($linked - (.removed // []) + [$b | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)") | .[0] | tonumber] | unique))'
     fi
     [ -z "$who" ] || save --argjson n "$num" --arg who "$who" '(.prs[] | select(.number == $n)) |= (.assignees = ((.assignees // []) + [{login: $who}] | unique))'
     echo "https://github.com/$repo/pull/$num"

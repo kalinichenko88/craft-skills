@@ -180,12 +180,8 @@ if [ -n "$keep" ]; then
   run git worktree add "$path" "$branch"
 elif [ -z "$n" ]; then
   run git worktree add -q --no-track -b "$branch" "$path" "refs/remotes/origin/$main"
-elif [[ $(gh issue develop --help) == *--worktree* ]]; then
+else
   run gh issue develop "$n" --name "$branch" --checkout --worktree "$path"
-else # gh older than 2.99
-  run gh issue develop "$n" --name "$branch"
-  run git fetch origin "refs/heads/$branch"
-  run git worktree add "$path" "$branch"
 fi
 
 # Keeps git add -A in the main checkout from recording the worktree as an
