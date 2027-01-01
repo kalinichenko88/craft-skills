@@ -7,15 +7,15 @@ description: Use when planning a product's roadmap or milestones, asking which t
 
 The plan lives in GitHub: milestones, "blocked by" links and sub-issues.
 Scripts read it at the moment of the question, so the answer cannot be out of
-date. Nothing is kept in the repository. Everything here needs `gh`
+date. Nothing of it is kept in the repository. Everything here needs `gh`
 authenticated against a GitHub remote; `board.sh` also needs the `project`
 scope on the token, as *The board* says. Where `gh` does not work, say so
 and stop.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
-| "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; the person's started work first, then as many new lanes as the `lanes:` line gives, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
-| The person says how many lanes they run as a rule, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max` in place of the number; for all projects, `git config --global craft.lanes 5`, then `git config --unset craft.lanes`, as the number of this repository wins (exit 5: it had none) | *The lanes* below |
+| "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; the person's own work in progress first, then as many new lanes as the `lanes:` line gives, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
+| The person says how many lanes they run as a rule, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max` in place of the number; for all projects, `git config --global craft.lanes 5`, then `git config --unset-all craft.lanes` (exit 5: none was set), as the own number of a repository wins | *The lanes* below |
 | "What is needed to close M1" | `roadmap.sh M1`; its open tasks in dependency order, what is in progress, what is blocked and by what | *The roadmap* below |
 | "What can I take from Later" | `roadmap.sh Later`; offer its free tasks | *The roadmap* below |
 | The person decides, in the conversation, to put a task off | `plan.sh later <n>`; a refusal names the issues that wait on it | *Putting a task off* below |
@@ -75,8 +75,9 @@ own work in progress first; other people's busy tasks are never offered.
 
 The scripts are in `scripts/`, next to this file. Run each one as
 `bash <dir>/scripts/<name>.sh`, where `<dir>` is this skill's base directory.
-They need only `bash`, `git`, `gh` and `awk`. `GH_REPO=<owner/repo>` points them at
-another repository than the checkout's. `plan.sh` and `board.sh` write; with
+They need only `bash`, `git`, `gh` and `awk`. `GH_REPO=<owner/repo>` points
+them at another repository than the checkout's, but the number of lanes stays
+the checkout's. `plan.sh` and `board.sh` write; with
 `DRY_RUN=1` they print their write commands and run none.
 
 A script can stop with an error, from `gh` or from its own usage check. Then
@@ -97,11 +98,13 @@ bash <dir>/scripts/next.sh bug
 The argument is the repository's name for the bug label in `gh label list`.
 The script prints the current milestones, the goal with its `Done when`,
 then the sections `== main path`, `== held on the main path`, `== bugs` and
-`== secondary` — each track's top 5, ranked, as `#21 <title> (<milestone>),
-unblocks 2`, and each held task with what holds it — then `== in progress`,
-which ends with the `lanes:` line, and last the path of the overlap file. When nothing on the main path of the
-first current milestone is free, the goal is the next milestone that is not
-`Later`, and a `note:` line says so; with no such milestone, the goal stays.
+`== secondary` — each track's top 5, or more when the person runs more than
+five lanes, ranked, as `#21 <title> (<milestone>), unblocks 2`, and each held
+task with what holds it — then `== in progress`, which ends with the `lanes:`
+line, and last the path of the overlap file. When nothing on the main path of
+the first current milestone is free, the goal is the next milestone that is
+not `Later`, and a `note:` line says so; with no such milestone, the goal
+stays.
 A `note:` line also says when a milestone has no `Done when` that names an
 issue, or one that names only closed ones: say so, and offer to re-plan that
 milestone (`planning.md`, *Re-planning*). With no milestone, the main path
@@ -122,9 +125,10 @@ In Codex, follow `lanes.md` yourself and write its return as your notes.
 
 The person runs a number of lanes at one time: `git config craft.lanes`, or 3
 when it is not set. The `lanes:` line of `next.sh` takes the person's started
-lanes from it, and says how many new ones to give. When the value is
-neither a number above 0 nor `max`, a `note:` line says so and the script
-takes 3: tell the person.
+lanes from it, and says how many new ones to give. A started lane is an open
+pull request of the person, or a linked branch of an issue assigned to them.
+When the value is neither a number above 0 nor `max`, a `note:` line says so
+and the script takes 3: tell the person.
 
 Then put the free tasks into that many new lanes. Take the tasks one at a
 time, each track in its rank: the main path until one task starts lane 1,

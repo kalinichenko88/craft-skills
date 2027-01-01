@@ -59,6 +59,7 @@ Never:
 ## Three lanes for parallel work
 
 Given:
+- the person has said no number of lanes
 - `M1 · First demo` is the current milestone, and `M2 · Payments` comes
   after it
 - the `Done when` of `M1 · First demo` has one outcome, a new user signs up,

@@ -37,7 +37,7 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 4. `git config craft.lanes` holds the number. A number that the person says
    with no more words is for this repository, and "for all projects" writes
    it with `--global` and removes the number of this repository, which would
-   win over it. `PRODUCT.md` says so beside its rule that the instruction file
+   win over it. Another repository with a number of its own keeps it. `PRODUCT.md` says so beside its rule that the instruction file
    holds the settings.
 
 ## I decided for you
@@ -51,7 +51,9 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
    an open pull request too. None of these came from the linked branch.
 2. **The label `in progress` with no branch is no lane:** an issue that joins
    the work of another one has the label and no branch. It stays in
-   `== in progress`, and the answer names it.
+   `== in progress`, and the answer names it. Work that the person keeps on
+   the branch at hand, or on a local branch that no issue links, has no branch
+   on GitHub either: it is named and not counted.
 3. **A pull request that waits for a review is a lane:** its work is started
    and not finished. A stale branch is a lane too, until the person removes
    it.
@@ -72,7 +74,8 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 7. **The candidates:** the overlap file holds the first five bugs and the
    first five secondary tasks today. It holds as many of each as the number
    when the number is more than 5, and all of them with `max`, so that the
-   number is not cut by what the reader sees. 15 candidates and 6 pieces of
+   number is not cut by what the reader sees. The printed tracks show as many,
+   so the agent knows their rank. 15 candidates and 6 pieces of
    started work are 81 KB here. 100 free issues, more than any tracker of the
    person has, are about 390 KB, near 100,000 tokens: within the context of
    the Haiku reader.
