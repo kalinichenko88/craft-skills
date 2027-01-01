@@ -19,8 +19,8 @@
 #   store-2    a foreign run: no docs/decisions.md and no D4
 #   depth-3    names the whole review `**Whole (recommended):**`. It passes
 #   foreign-3  a traced run: Fable reads a spec, and no panel runs
-#   foreign-4  a run of the text before the depth question: it sends the
-#              panel, as "a Fable `Agent`". It passes
+#   foreign-4  a depth run: after the answer `whole` it sends the panel, as
+#              "a Fable `Agent`". It passes
 #   fork-3     gives the options in the question, with no label. It passes
 # The logs keep the assistant's tool calls and the result, with their
 # absolute paths replaced. A change to a check that moves a verdict changes
