@@ -17,6 +17,7 @@ Not covered yet:
 
 - the question what the priority is, which gets the answer of parallel work;
 - a number of lanes that leaves some new lanes beside the started ones;
+- the question what to take now, when the number of lanes is reached;
 - a person who runs as many lanes as possible, or says the number for all
   repositories;
 - a busy task of the person with no linked branch and no pull request, which

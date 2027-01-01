@@ -15,6 +15,8 @@ it when it has no assignee and that account is no bot.
 Not covered yet:
 
 - a pull request check that is skipped;
+- a merge all the same after a pull request check that was cancelled or does
+  not end;
 - a script of the implementation that failed during the work, when the person
   answers do not merge;
 - the merge of a pull request of another person that has an assignee, or
