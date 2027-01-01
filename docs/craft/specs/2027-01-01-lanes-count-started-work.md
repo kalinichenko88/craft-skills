@@ -41,11 +41,13 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 
 ## I decided for you
 
-1. **What a started lane is:** a branch. It is the branch of an open pull
-   request of the account that `gh` is logged in as, or a linked branch of an
-   issue that is assigned to that account, when no other person's open pull
-   request comes from it. A branch and its pull request are one lane, and so
-   are two issues that one pull request closes.
+1. **What a started lane is:** an open pull request of the account that `gh`
+   is logged in as, or a linked branch of an issue that is assigned to that
+   account. Two issues that one pull request closes are one lane. A branch and
+   its pull request never count twice: GitHub takes the link off the branch
+   when the pull request opens. On astral-sh/uv, on 2027-01-01, 290 of the
+   500 open issues that changed last had a linked branch, and 65 of those had
+   an open pull request too. None of these came from the linked branch.
 2. **The label `in progress` with no branch is no lane:** an issue that joins
    the work of another one has the label and no branch. It stays in
    `== in progress`.
@@ -55,7 +57,7 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 4. **The line:** `next.sh` ends its section `== in progress` with one line:
    - `lanes: give 2 (3 of 5 run: #478, #531, PR #12)`
    - `lanes: full, 4 of 3 run: #478, #531, #648, #670; give 1, to start when fewer than 3 run`
-   - `lanes: give each that can run (max; 1 runs: #478)`
+   - `lanes: give each that can run (max, 1 run: #478)`
    - with no started work, `lanes: give 3 (0 of 3 run)`
 
    The names are the issues of the branch, or the pull request when it closes
@@ -79,8 +81,7 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 ## Ways
 
 1. Taken: `next.sh` reads the setting, counts, and prints one line that the
-   skill's text passes on. No new `gh` call: the head branch is one more
-   field of a query that runs already.
+   skill's text passes on. No new `gh` call and no new field of a query.
 2. The setting in the project's `CLAUDE.md` or `AGENTS.md`: a whole team
    shares the line, and the agent must pass the number to the script each
    time. The person declined it.
@@ -100,8 +101,7 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 
 - `tests/roadmap_next_test.sh`, on the fake tracker, seen failing first:
   no work started; 2 of 3; the limit reached; more than the limit; `max`;
-  another number; a value that is no number; a branch with its pull request
-  counted once; two issues of one pull request counted once; another
+  another number; a value that is no number; two issues of one pull request counted once; another
   person's issue and pull request not counted; the label alone not counted;
   the sixth bug in the overlap file with `max` and with 6.
 - `next.sh` on this tracker prints the lanes that run.

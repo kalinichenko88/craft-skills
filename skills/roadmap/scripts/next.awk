@@ -21,12 +21,10 @@
 # The pr records come after the issues. A PR that closes an open issue gives
 # that issue its files; one that closes only closed issues is listed alone.
 $1 == "pr" {
-  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5; prhead[$2] = $7
-  if ($3 != "you") theirs[$7] = 1
+  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5
   pk = split($4, pc, ",")
   for (i = 1; i <= pk; i++) if (pc[i] in istitle) {
-    open_pr[$2] = 1
-    if ($3 == "you") heads[pc[i]] = append(heads[pc[i]], ",", $7)
+    open_pr[$2] = append(open_pr[$2], " + ", "#" pc[i])
     if ($5 != "-") wipfiles[pc[i]] = append(wipfiles[pc[i]], ",", $5)
   }
 }
@@ -102,37 +100,26 @@ END {
 }
 
 # Prints how many new lanes to give: lanes less the lanes of the person that
-# run. Such a lane is a branch: the one of an open pull request of the person,
-# or a linked one of an issue that is assigned to the person, unless an open
-# pull request of another person comes from it. Each is named by its issues, or
-# by its pull request. busy holds the busy issues in order.
-function started(busy,   i, k, j, b, c, p, run, who) {
+# run, each named by its issues or by its pull request. Such a lane is a linked
+# branch of an issue that is assigned to the person, or an open pull request of
+# the person: GitHub takes the link off a branch when its pull request opens,
+# so one piece of work is never both. busy holds the busy issues in order.
+function started(busy,   i, k, b, c, run, who) {
+  run = 0
   for (i = 1; i in busy; i++) {
-    j = busy[i]
-    if (j in heads) lane(heads[j], "#" j)
-    if (isbusy[j] !~ /(^|, )assigned to you(,|$)/) continue
-    c = split(isbr[j], b, ",")
-    for (k = 1; k <= c; k++) if (!(b[k] in theirs)) lane(b[k], "#" j)
+    if (isbusy[busy[i]] !~ /(^|, )assigned to you(,|$)/) continue
+    c = split(isbr[busy[i]], b, ",")
+    run += c
+    for (k = 1; k <= c; k++) who = append(who, ", ", "#" busy[i])
   }
-  for (k = 1; k <= prn; k++) {
-    p = prlist[k]
-    if (prauthor[p] == "you" && !(prhead[p] in lname)) lane(prhead[p], "PR #" p)
+  for (k = 1; k <= prn; k++) if (prauthor[prlist[k]] == "you") {
+    run++
+    who = append(who, ", ", (prlist[k] in open_pr) ? open_pr[prlist[k]] : "PR #" prlist[k])
   }
-  for (i = 1; i <= ln; i++) who = append(who, ", ", lname[lbranch[i]])
-  run = ln + 0 " of " lanes " run" (ln ? ": " who : "")
-  if (lanes == "max") print "lanes: give each that can run (max, " ln + 0 " run" (ln ? ": " who : "") ")"
-  else if (ln < lanes) print "lanes: give " lanes - ln " (" run ")"
-  else print "lanes: full, " run "; give 1, to start when fewer than " lanes " run"
-}
-
-# Adds name to the lane of each branch in the list s.
-function lane(s, name,   b, c, k) {
-  c = split(s, b, ",")
-  for (k = 1; k <= c; k++) {
-    if (!(b[k] in lname)) lbranch[++ln] = b[k]
-    if (!((b[k], name) in lseen)) lname[b[k]] = append(lname[b[k]], " + ", name)
-    lseen[b[k], name] = 1
-  }
+  who = (who == "" ? "" : ": ") who
+  if (lanes == "max") print "lanes: give each that can run (max, " run " run" who ")"
+  else if (run < lanes) print "lanes: give " lanes - run " (" run " of " lanes " run" who ")"
+  else print "lanes: full, " run " of " lanes " run" who "; give 1, to start when fewer than " lanes " run"
 }
 
 # Fills main with the main set of milestone m, and returns how many of it are

@@ -16,10 +16,10 @@ label='.labels.nodes = [{name: "in progress"}]'
 # the account of gh, or to who.
 branch() { edit "$1" ".assignees.nodes = [{login: \"${3:-kalinichenko88}\"}] | $label | .linkedBranches.nodes = [{ref: {name: \"$2\"}}]"; }
 # prs <filter>: the open pull requests are the recorded one, changed by each
-# object of the jq array: n, head, who, closes.
+# object of the jq array: n, who, closes.
 prs() {
   jq ".data.repository.pullRequests.nodes |= (.[0] as \$t | [$1[] | . as \$p | \$t
-    | .number = \$p.n | .headRefName = \$p.head | .author.login = (\$p.who // \"kalinichenko88\")
+    | .number = \$p.n | .author.login = (\$p.who // \"kalinichenko88\")
     | .closingIssuesReferences.nodes = [(\$p.closes // [])[] | {number: ., repository: {nameWithOwner: \"kalinichenko88/agent-skills\"}}]])" \
     "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
 }
@@ -53,26 +53,26 @@ done
 
 # What is no lane of the person: the label with no branch, as on an issue that
 # joins the work of another one; the branch of an issue of another person, or
-# of nobody; the pull request of another person, also from a branch that is
-# linked to an issue of the person.
+# of nobody; the pull request of another person, also for an issue of the
+# person.
 start
 edit 19 "$me | $label"
 branch 20 fix/20-b someone
 edit 21 "$label | .linkedBranches.nodes = [{ref: {name: \"fix/21-c\"}}]"
-branch 22 fix/22-d
-prs '[{n: 90, head: "fix/90-x", who: "someone"}, {n: 91, head: "fix/22-d", who: "someone", closes: [22]}]'
+edit 22 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 91, state: \"OPEN\", author: {login: \"someone\"}}]"
+prs '[{n: 90, who: "someone"}, {n: 91, who: "someone", closes: [22]}]'
 check 'work that is no lane of the person' 'lanes: give 3 (0 of 3 run)' "$(lanes)"
 
-# One branch is one lane: with its pull request, which closes its issue or no
-# issue, and with two issues that one pull request closes.
+# A pull request is one lane, with the two issues that it closes, and with none.
+# An issue with two linked branches is two lanes.
 start
 branch 19 fix/19-a
-branch 20 fix/20-b
+edit 20 "$me | $label | .linkedBranches.nodes = [{ref: {name: \"fix/20-a\"}}, {ref: {name: \"fix/20-b\"}}]"
 edit 21 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
 edit 22 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
-prs '[{n: 90, head: "fix/19-a", closes: [19]}, {n: 91, head: "fix/20-b"}, {n: 92, head: "fix/21-c", closes: [21, 22]}, {n: 93, head: "docs/x"}]'
+prs '[{n: 92, closes: [21, 22]}, {n: 93}]'
 git config craft.lanes 9
-check 'a branch is one lane' 'lanes: give 5 (4 of 9 run: #19, #20, #21 + #22, PR #93)' "$(lanes)"
+check 'a branch or a pull request is one lane' 'lanes: give 4 (5 of 9 run: #19, #20, #20, #21 + #22, PR #93)' "$(lanes)"
 
 # The overlap file holds the first five bugs, as many as a larger number, and
 # all of them with max; the printed track stays at five.
