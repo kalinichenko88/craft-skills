@@ -2,6 +2,7 @@
 paths:
   - "tests/*_eval.sh"
   - "tests/fixtures/**"
+  - "tests/docker_checks.sh"
   - "tests/fake_gh.sh"
   - "tests/flows_checks.sh"
   - "tests/flows_edits.sh"

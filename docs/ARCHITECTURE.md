@@ -118,7 +118,8 @@ only what these names do not find.
 | bug-fix | `skills/bug-fix/` | `tests/flows_edits.sh` and `tests/flows_checks.sh`, which its eval uses |
 | typescript-conventions, react-conventions | `skills/<name>/` | `tests/skill_load_*` and `tests/fixtures/skill_load/`: the loads of these two and of go-conventions |
 | go-conventions | `skills/go-conventions/` | `tests/skill_load_*` and its fixtures, as above |
-| docker, readme, skill-text | `skills/<name>/` | text only |
+| docker | `skills/docker/` | |
+| readme, skill-text | `skills/<name>/` | text only |
 | writing | `skills/writing/` | |
 | scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` and of #478 with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
