@@ -52,7 +52,7 @@ no `@release` still takes `main`, until its user adds the marketplace again.
   update: Codex 0.180.0, Claude Code 2.1.358 and ZCode CLI 0.18.4, each in a
   config folder of its own, on 2027-01-01 (#690). The form in Settings →
   Plugins of ZCode was not run.
-- Before the branch, an install took text with no release: 48 commits came
+- Before the branch, an install took text with no release: 47 commits came
   between 2.15.0 and 3.0.0, and Codex took each push under 2.15.0.
 - A release came every 1 to 4 days: 19 tags from 2026-10-22 to 2026-11-19.
 - One user asked for craft in ZCode, as that user's project allows no other
@@ -72,8 +72,8 @@ person asks for the update of each push in Claude Code.
 - A `version` in the marketplace entry only: Claude Code stops at the
   version too, and ZCode compares the entry with `0.0.0` at each check.
 - The branch `release` for the three hosts: chosen on 2027-01-01 (#690). It
-  costs one push in `/release`, a ruleset, and one move for each install made
-  before it.
+  costs one push in `/release`, a ruleset that refuses a force push and the
+  deletion of the branch, and one move for each install made before it.
 - Codex follows `main`, and Claude Code and ZCode take `main` at a new install:
   the choice before #690. Dropped, as a version did not name the text, and each
   push that changes a file of the plugin stops its hooks in Codex until the

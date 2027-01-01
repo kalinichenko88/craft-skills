@@ -187,6 +187,12 @@ starts and what you get.
 An installed plugin updates at a release, not at each push to `main`: only a
 release moves the branch `release`.
 
+The release 2.15.0 is the last one made to work beside superpowers. When you
+have superpowers, uninstall it before the next update or a new install, or
+keep the 2.15.0 that you have. In Codex, uninstall superpowers now: Codex
+does not keep the old version of craft. Claude Code with auto-update on takes
+the next release by itself: uninstall superpowers before it.
+
 A marketplace that you added with no `@release` still takes `main`: Codex at
 its next start after each push, and Claude Code and ZCode when the plugin's
 `version` changes. Move it once. In ZCode, add the marketplace again as in
@@ -198,11 +204,8 @@ claude plugin marketplace remove kalinichenko
 codex plugin marketplace remove kalinichenko
 ```
 
-The release 2.15.0 is the last one made to work beside superpowers. When you
-have superpowers, uninstall it before the next update or a new install, or
-keep the 2.15.0 that you have. In Codex, uninstall superpowers now: Codex
-does not keep the old version of craft. Claude Code with auto-update on takes
-the next release by itself: uninstall superpowers before it.
+The move turns auto-update off in Claude Code, and in Codex the hooks need a
+new trust: the steps for both are below.
 
 Claude Code: background auto-update is off for third-party marketplaces; turn
 it on under `/plugin` → Marketplaces → `kalinichenko`, or update by hand:

@@ -15,10 +15,10 @@ The old URL still works: GitHub sends it to the new one. But the marketplace
 that you added takes `main`. The commands below add it again from the branch
 `release`, which only a release moves.
 
-## Claude Code
+When you have superpowers, uninstall it first: `craft` does not support the two
+together.
 
-The old plugin goes first, so that it does not stay behind when the
-marketplace is removed.
+## Claude Code
 
 ```sh
 claude plugin uninstall kalinichenko@kalinichenko
@@ -28,6 +28,9 @@ claude plugin install craft@kalinichenko
 ```
 
 ## Codex
+
+The old plugin goes first, so that it does not stay behind when the
+marketplace is removed.
 
 ```sh
 codex plugin remove kalinichenko@kalinichenko

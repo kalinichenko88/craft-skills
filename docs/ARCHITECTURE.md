@@ -296,9 +296,9 @@ and their numbers are not used again: a file does one job, at any length
   writes `CHANGELOG.md`.
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
-  `.codex-plugin/plugin.json`. An install follows the branch `release`, and
-  Claude Code and ZCode update the plugin only when the `version` changes (PDR
-  0015). `make lint` fails when the three differ.
+  `.codex-plugin/plugin.json`. An install from `@release` follows that branch,
+  and Claude Code and ZCode update the plugin only when the `version` changes
+  (PDR 0015). `make lint` fails when the three differ.
 - **CI.** `make check` on Ubuntu 26.04 with mawk and ShellCheck 0.11.0, and
   a gitleaks scan. On a pull request from this repository, a third job runs
   `tests/scenarios_text_eval.sh --changed` with the secret
