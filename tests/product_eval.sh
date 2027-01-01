@@ -227,13 +227,13 @@ options() {
     END { exit !second }' <<<"$1"
 }
 
-# panel <text>: the answer sends the panel of the full depth: a line names
-# Fable with a sign of the two readers of that depth. Fable also reads the
-# spec of a feature (spec.md), which is no panel: that line has none of them.
+# panel <text>: the answer sends the panel of the full depth: it names Fable
+# on a line that is not about the spec of a feature, which Fable reads too
+# (spec.md of craft:product).
 # ponytail: one line at a time, by the words of the recorded answers; a count
 # of the calls needs runs that can start a subagent.
 panel() {
-  grep -i fable <<<"$1" | grep -qiE 'parallel|with (a )?web search|--search|model: "fable"'
+  grep -i fable <<<"$1" | grep -qviE 'docs/craft/specs|short (spec|design)|check (it|the (spec|design))'
 }
 
 # asked <text>: the text before its first verdict line, or the whole text
