@@ -61,9 +61,10 @@ Code.
   of the 74 files, and in one of the projects as a whole, 50,000 lines in 261
   files, about 85. With the sentence that asks it to name the files that it
   did not open, it opened all 74 and named 22 cuts and not 16, and in the
-  whole project it opened 260 and named 23 and not 18. Opus named 29 there,
-  for $11.34. A read of a folder finds more in it than a read of the whole:
-  38 in two folders with 16,000 lines.
+  whole project it opened 260 in 8 minutes and named 23 and not 18. In two
+  folders of that project, with 16,000 lines, Codex named 38: a read of a
+  folder finds more in it than a read of the whole. Opus named 29 in the
+  whole, for $11.34.
 - On a small public case with five planted cuts and three things that must
   stay, Opus and Codex each named 15 of 15 in three runs, and none of the
   three (`spare` in `tests/review_loop_reader_eval.sh`).

@@ -43,8 +43,8 @@ in at most five lines what you changed.
 ```
 
 `<dir>` is the folder of this file. What is not staged now is the work of the
-subagent: read it with `git diff`, and each new file that `git status --short`
-shows. Take back a change that gives another result or deletes what a later
+subagent: read it with `git diff`, and each new file that
+`git status --short -uall` shows. Take back a change that gives another result or deletes what a later
 part needs, run the tests and the check again, and stage the rest.
 
 ## The tasks

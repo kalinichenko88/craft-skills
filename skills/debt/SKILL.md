@@ -117,7 +117,8 @@ start there.
       it. Quote the rule in the report.
    2. **Already in another step.** A broken rule of step 2 counts once, there.
       Copies of one block go through the three conditions of step 4. A finding
-      on a test is a small cut and never a place: step 6 files the tests.
+      on a test that step 4 or 6 names counts once, there; any other one is a
+      small cut.
    3. **A place or a small cut.** A place is a fix that is a pull request of
       its own: a dependency the platform covers, an abstraction with one
       implementation, a layer that only delegates and that no rule requires. A
