@@ -160,8 +160,9 @@ importer's score, and a place over several files — the hits of one rule,
 clones, a dependency and its importers, a bundled finding — the highest of its
 files. A file outside the table gets its score from `measure.sh <file>`.
 
-The findings of step 5 are one place of their own, and so are those of step 6:
-see *Their places* in `readers.md`.
+The findings of step 5 are one place of their own, and so are those of step 6.
+*Their places* in `readers.md` says what covers these two, and their issues
+cover no other place.
 
 A hotspot is a place only when it holds more than one concern, the split can be
 named, and no rule of the files of step 2 keeps it whole. For example, a rule
@@ -178,14 +179,12 @@ Sort the hits as `filing.md` does — *Already decided*, as a closed issue that
 settles a size cap or a layout; *Already filed*; *Fixed before* — and then:
 
 - **An open debt issue** whose `## Where` names the same file covers it. A
-  directory or a whole app named there does not. An issue whose `## Where`
-  starts with `Instruction files.` or `Tests.` covers only the place of step 5
-  or 6. Re-measure the issue that covers the place: put this run's table in its
-  `## Where`, in place of the old one or as the first, end the body with
-  "Re-measured on <date> at <sha>.", and comment one line on what moved. It
-  does not count towards the three. A busy issue, by
-  `<skills>/github/tracker.md`, or a parent with open steps, is named in the
-  report and not edited.
+  directory or a whole app named there does not. Re-measure the issue that
+  covers the place: put this run's table in its `## Where`, in place of the old
+  one or as the first, end the body with "Re-measured on <date> at <sha>.", and
+  comment one line on what moved. It does not count towards the three. A busy
+  issue, by `<skills>/github/tracker.md`, or a parent with open steps, is named
+  in the report and not edited.
 - **An open issue with another label** that already proposes the same change:
   name it in the report, and file nothing.
 - **An issue closed as not planned:** name it in the report, and do not file

@@ -69,11 +69,11 @@ code does not bear out. The findings that hold are one place.
 The findings of step 5 are one place of their own, and so are those of step 6:
 neither has a score or counts towards the three of *Choose the places* in
 `SKILL.md`. The `## Where` of its issue starts with the line
-`Instruction files.`, or `Tests.` for step 6. An open debt issue whose
-`## Where` starts with that line covers that place and no other. Its re-measure
-puts no table into the issue of step 5: it writes the parts of the issue again
-from this run's findings and the old findings outside the scope, keeps each
-`## Also:` section, and ends with the line of a re-measure.
+`Instruction files.`, or `Tests.` for step 6. Only an open debt issue whose
+`## Where` starts with that line covers that place, and it covers no other. Its
+re-measure writes the parts of the issue of step 5 again, with no table, from
+this run's findings and the old findings outside the scope. It keeps each other
+section and line, and ends with the line of a re-measure.
 
 ## Their issues
 
