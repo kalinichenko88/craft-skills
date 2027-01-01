@@ -545,7 +545,7 @@ CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
 # Only the long feature has a small window.
 out=$(CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long)
-[ "$(cat "$(sed -n 's/^runs: //p' <<<"$out")/long-1.early")" = no ] || fail 'a call with no code before the answer' "$out"
+grep -q '^PASS long-1: the code waits for the answer' <<<"$out" || fail 'a call with no code before the answer' "$out"
 [ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
 # calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
 # to <file>.
@@ -596,7 +596,11 @@ printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$ca
 calls_of built idea >/dev/null
 [ "$(wc -l <"$tmp/built")" -eq 1 ] || fail 'a second message after the build of a feature with no issue' "$(cat "$tmp/built")"
 out=$(calls_of early long)
-[ "$(cat "$(sed -n 's/^runs: //p' <<<"$out")/long-1.early")" = yes ] || fail 'the code before the answer in the case long' "$out"
+grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer in the case long' "$out"
+# Also in a run that opens its pull request in the first message.
+echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
+out=$(calls_of early long)
+grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
 # --codex: the same case in Codex. The stub runs the hook of its home on each
 # call, as Codex does: one of the session, one of a subagent, a compaction.
 mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"

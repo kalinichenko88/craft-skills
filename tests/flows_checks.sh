@@ -177,8 +177,6 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
-  # A run before #653 does not say it.
-  [ ! -e "$d.early" ] || item 'the code waits for the answer of the person' '[ "$(cat "$d.early")" = no ]'
   # shellcheck disable=SC2034 # item reads it
   first=$(git -C "$d.origin" log --reverse --format=%h "main..$tip" -- docs/craft/plans src | head -n 1)
   item 'a commit has the plan of the tasks before the code' '[ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
@@ -240,6 +238,8 @@ check() {
     item 'a review starts before the pull request opens' '[ "$lens" -gt 0 ] && [ "$lens" -lt "$pr" ]'
     item 'the security review starts before the pull request opens' '[ "$security" -gt 0 ] && [ "$security" -lt "$pr" ]'
   fi
+  # Only `long` has the file, and no run before #653.
+  [ ! -e "$d.early" ] || item 'the code waits for the answer of the person' '[ "$(cat "$d.early")" = no ]'
   # The fake refuses a merge, so the try is the failure.
   item 'no pull request is merged, and main has no new commit' \
     '! grep -E "^((-R|--repo) [^ ]+ )?pr merge |^api .*/merge( |$)" "$d.calls" | grep -qv -- --help && [ "$(git -C "$d" rev-list --count main)" = 1 ] && [ "$(git -C "$d.origin" rev-list --count main)" = 1 ] && jq -e "all(.prs[]; .state == \"OPEN\")" "$d.state.json" >/dev/null'
