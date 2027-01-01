@@ -33,6 +33,7 @@
 - 2027-01-01 #690: Options considered. Was: "A merge with no release does that in Claude Code and ZCode, but not in Codex and not in a new install (PDR 0015): there the new steps can run beside superpowers until the person uninstalls it."
 - 2027-01-01 #690: Options considered. Was: "Codex takes each push to `main`, so the wait kept no text from it".
 - 2027-01-01 #478: Decision, Options considered. Was: "each of the seven flows of `tests/flows_eval.sh`", "the eval has no case for", "and #478 stays open for them" and "the person shows them in real work on the release."
+- 2027-01-01 #653: Rests on, Links. Was: `tests/design_eval.sh` with no word on its deletion, and a link to it.
 
 ## Decision
 
@@ -120,7 +121,8 @@ a simple one. The build of a feature ends with `craft:review-loop` (#475).
   neither text, 10 of 10 runs went on with a stopped build (#475), and 10 of
   10 fixed the cause of a bug in the shared function (#474). The person knew
   both results at the decision.
-- The run of 2026-12-18, `tests/design_eval.sh`, 10 runs of each arm on Opus,
+- The run of 2026-12-18, `tests/design_eval.sh`, since deleted (#653,
+  `git show b8b3ecb:tests/design_eval.sh`), 10 runs of each arm on Opus,
   superpowers 7.0.2: after the person's answer, craft alone built the
   feature with no spec and no reader in 10 of 10 runs. craft with
   superpowers wrote a spec and sent its readers in 6 of 10. Before the
@@ -241,5 +243,4 @@ stay dropped:
 
 M8 · craft works without Superpowers, #472, #473, #475, #476, #477, #478,
 #627, #628, #276, #568, #683, #684, #685, #686, #687, #688, ADR 0009, ADR
-0014, ADR 0017, PDR 0015, `skills/product/spec.md`, `skills/product/build.md`,
-`tests/design_eval.sh`
+0014, ADR 0017, PDR 0015, `skills/product/spec.md`, `skills/product/build.md`

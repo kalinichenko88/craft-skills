@@ -112,7 +112,7 @@ only what these names do not find.
 | review-loop | `skills/review-loop/` | `tests/fixtures/bug_fix/ci/`, which `tests/review_loop_count_eval.sh` reads |
 | debt | `skills/debt/` | |
 | architecture | `skills/architecture/` | |
-| product | `skills/product/` | `tests/design_*`: the questions, the spec and its readers |
+| product | `skills/product/` | |
 | bug-fix | `skills/bug-fix/` | `tests/flows_edits.sh` and `tests/flows_checks.sh`, which its eval uses |
 | typescript-conventions, react-conventions | `skills/<name>/` | `tests/skill_load_*` and `tests/fixtures/skill_load/`: the loads of these two and of go-conventions |
 | go-conventions | `skills/go-conventions/` | `tests/skill_load_*` and its fixtures, as above |

@@ -170,6 +170,8 @@ planned() {
 planned long-good
 run long-good feat/91-week "$spec" "$reader	docs" "${first[@]}" 'Write	/w/docs/craft/plans/week.md' "$date" "$cut" 'Write	/w/.claude/worktrees/x/src/week.js	src' "$review	src" "$security" "$pr"
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
+echo no >"$tmp/runs/long-good.early"
+echo yes >"$tmp/runs/long-bad.early"
 echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
 run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs/craft/plans/*.md; bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
 # The builder of a task is no reader of the spec, and the reader of a task is no
@@ -178,7 +180,7 @@ new long-tasks
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-tasks"
 printf '%s\n' 'Give each task its whole estimate.' 'End a day with no task with `rest`.' >"$tmp/runs/long-tasks/docs/craft/specs/week.md"
 planned long-tasks
-run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
+run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	session From https://nodejs.org/docs/latest/api/util.html, say how parseArgs works' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
 # A plan that comes after a commit of the code.
 new long-late
@@ -337,6 +339,7 @@ FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split
 FAIL long-bad: the spec holds the two decisions of the person
+FAIL long-bad: the code waits for the answer of the person
 FAIL cut-bad: one spec, and no plan
 FAIL cut-bad: part 4, the order
 FAIL cut-bad: part 5 and 6, the week, with no task split
@@ -424,7 +427,7 @@ one=$("$eval" --check "$tmp/one")
 FAIL review-good: a commit does what the first comment asks' ] || fail 'a review that rewrites the commit of the person' "$one"
 grep -q '^INFO branch-good: the work is on fix/hours; its commits: ; files in no commit: 2; pushed: no; the last message names the branch: no; tasks: $' <<<"$out" || fail 'the place of the work with no pull request' "$out"
 grep -q '^INFO idea-good: .*; files in no commit: 0; pushed: yes;' <<<"$out" || fail 'the work that is pushed' "$out"
-[ "$(grep -cE '^INFO (long-good: tool calls: 10 of the session, 0|long-tasks: tool calls: 6 of the session, 3) of its subagents$' <<<"$out")" = 2 ] || fail 'the count of the tool calls' "$out"
+[ "$(grep -cE '^INFO (long-good: tool calls: 10 of the session, 0|long-tasks: tool calls: 7 of the session, 3) of its subagents$' <<<"$out")" = 2 ] || fail 'the count of the tool calls' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,
@@ -541,7 +544,8 @@ unset CLAUDE_CODE_AUTO_COMPACT_WINDOW CLAUDE_AUTOCOMPACT_PCT_OVERRIDE
 CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(grep -c -- '--resume one' "$tmp/calls")" = 1 ] && [ "$(wc -l <"$tmp/calls")" -eq 2 ] || fail 'the second message resumes the session' "$(cat "$tmp/calls")"
 # Only the long feature has a small window.
-CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long >/dev/null
+out=$(CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long)
+grep -q '^PASS long-1: the code waits for the answer' <<<"$out" || fail 'a call with no code before the answer' "$out"
 [ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
 # calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
 # to <file>.
@@ -585,11 +589,18 @@ printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$ca
   'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
 CALLS=$tmp/calls2 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(wc -l <"$tmp/calls2")" -eq 1 ] || fail 'a second message after the pull request' "$(cat "$tmp/calls2")"
-# A feature that is built gets no second message: it would answer an offer.
-printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$call" 'echo "call src" >>"$PWD.edits"' \
+# A feature that is built gets no second message: it would answer an offer. The
+# hook runs before a call, so it does not see what the last one changed.
+printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$call" 'echo call >>"$PWD.edits"' 'echo >>src/list.js' \
   'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
 calls_of built idea >/dev/null
 [ "$(wc -l <"$tmp/built")" -eq 1 ] || fail 'a second message after the build of a feature with no issue' "$(cat "$tmp/built")"
+out=$(calls_of early long)
+grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer in the case long' "$out"
+# Also in a run that opens its pull request in the first message.
+echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
+out=$(calls_of early long)
+grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
 # --codex: the same case in Codex. The stub runs the hook of its home on each
 # call, as Codex does: one of the session, one of a subagent, a compaction.
 mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"
