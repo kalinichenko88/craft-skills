@@ -26,9 +26,9 @@ know it works*. In the tasks below, that run stands for the test.
 ## Simplify each part
 
 When the tests of a part of the feature and the check of the project pass,
-and before the commit of the part, stage all the work with `git add -A`. Then
-send its code once to a subagent, in Claude Code with `model: "sonnet"`. In a
-host that starts no subagent, do it yourself. A part that changed no code
+and before the commit of the part, stage each file of the part by its name.
+Then send its code once to a subagent, in Claude Code with `model: "sonnet"`.
+In a host that starts no subagent, do it yourself. A part that changed no code
 needs none. The prompt:
 
 ```
@@ -42,10 +42,11 @@ Stage and commit nothing, start no subagent, and file nothing. At the end, say
 in at most five lines what you changed.
 ```
 
-`<dir>` is the folder of this file. What is not staged now is the work of the
-subagent: read it with `git diff`, and each new file that
-`git status --short -uall` shows. Take back a change that gives another result or deletes what a later
-part needs, run the tests and the check again, and stage the rest.
+`<dir>` is the folder of this file. `git diff` of the staged files now shows
+what the subagent changed in them, and `git status --short -uall` each other
+file that it changed or added. Read all of it, and take back a change that
+gives another result or deletes what a later part needs. Then run the tests
+and the check again, and stage what is left of its work, by name too.
 
 ## The tasks
 
