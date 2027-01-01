@@ -86,7 +86,7 @@ case $state in
     rc=0
     (cd "$dir" && run gh pr merge "$pr" --squash --match-head-commit "$oid" --subject "$subject" --body "$body" ${flags[@]+"${flags[@]}"}) || rc=$?
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
-      look || { echo "PR #$pr: the merge ran, and then its state could not be read. Run merge.sh again."; exit 1; }
+      look || { echo "The merge of PR #$pr ran, with no answer on its result: run merge.sh again."; exit 1; }
     fi
     [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it later, when the rules of the repository hold, and a new run after that does the rest'
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
