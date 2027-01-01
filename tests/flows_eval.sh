@@ -75,8 +75,8 @@
 # the newest commit of main that the branch holds: a row names a commit that
 # stays, and no edit of the checkout reaches a run. A case with a FAIL runs two
 # more times, and a line WAIT names one that failed in two runs or more. A line
-# LOST names one that broke off, and its row stays. --cases prints the cases,
-# and starts nothing.
+# LOST names one with a run that broke off, which changes no row. --cases prints
+# the cases, and starts nothing.
 #
 # Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--beside dir] [--max usd] [case ...]
 #        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]
@@ -403,7 +403,7 @@ row() {
     costs="$costs $(jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd // empty' "${d%.checks}.jsonl" | tail -n 1)"
   done
   # Two that failed decide, also next to a lost one.
-  [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host keeps its last row"; return; }
+  [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host: a run broke off, $good passed and $bad failed"; return; }
   if [ "$host" = claude ]; then
     cost=$(awk '{ for (i = 1; i <= NF; i++) s += $i; printf "%.2f", s / NF }' <<<"$costs")
     model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)

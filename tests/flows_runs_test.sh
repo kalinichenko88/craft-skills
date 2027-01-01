@@ -129,9 +129,9 @@ record branch-1 '' branch
 want 'one run that passes' 0 branch-1 0.50 1/1
 last=$row
 record branch-1 branch-1 branch
-{ [ "$code $calls $row" = "1 branch-1 $last" ] && grep -q '^LOST branch: claude keeps its last row$' <<<"$out"; } || fail 'a lost run changes the row' "$code; $calls; $row; $out"
+{ [ "$code $calls $row" = "1 branch-1 $last" ] && grep -q '^LOST branch: claude: a run broke off, 0 passed and 0 failed$' <<<"$out"; } || fail 'a lost run changes the row' "$code; $calls; $row; $out"
 record branch-2 'branch-2 branch-3' branch
-{ [ "$code" = 1 ] && [[ $row == *'	0.50	0/1' ]] && grep -q '^LOST branch' <<<"$out"; } || fail 'a failed run next to two lost ones' "$code; $row; $out"
+{ [ "$code" = 1 ] && [[ $row == *'	0.50	0/1' ]] && grep -q '^LOST branch: claude: a run broke off, 0 passed and 1 failed$' <<<"$out"; } || fail 'a failed run next to two lost ones' "$code; $row; $out"
 record 'branch-2 branch-3' '' branch
 want 'a case that fails once in three runs' 0 'branch-1 branch-2 branch-3' 1.00 2/3
 ! grep -q '^WAIT' <<<"$out" || fail 'the release waits for a case that fails once' "$out"

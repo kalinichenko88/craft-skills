@@ -51,12 +51,12 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    ```
 
    For Claude Code and for Codex, it prints the cases of `tests/flows_eval.sh`
-   that are due, each with the cost of its last run, or `no price` when none is
+   that are due, each with the mean cost of a run, or `no price` when none is
    on record, as for each case in Codex. Its last heading names the evals of
    `craft:writing` and of the conventions skills. When the release starts again
    at step 1, leave out what the person declined, a case that was lost, and an
    eval that ran. With nothing left, go on to step 4. Else show the person the
-   list, and ask in one message about each of these two that has an entry:
+   list, and ask one question for each of these two that has an entry:
 
    - **The cases.** Say that one that fails runs two more times, and that one
      in Codex spends the weekly limit there, and its reader of a spec spends
@@ -69,12 +69,13 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
      and show the person the result: the person decides whether the release
      goes on.
 
-   Run what got a yes, one command after the other, with no other eval or
-   review at the same time. Each `run:` command writes the rows of its cases to
+   Run what got a yes, and take each other case out of its `run:` command. Run
+   one command after the other, with no other eval or review at the same time.
+   Each `run:` command writes the rows of its cases to
    `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
 
-   - `LOST`: the case broke off, as at a used-up limit. It stays due for the
-     next release.
+   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due
+     for the next release.
    - `WAIT`: the case failed in two runs or more. Show each `FAIL` line of it.
 
    When the table changed, bring it to `main`, whatever else `main` got in the
