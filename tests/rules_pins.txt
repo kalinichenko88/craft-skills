@@ -410,10 +410,10 @@ skills/product/spec.md|When the spec records a decision that needs an ADR (`adrs
 skills/product/spec.md|a point that step 8 gives to the person is the person's.
 skills/product/spec.md|When the piles changed the spec, one reader that read it reads the changed spec once more, with the same prompt.
 
-# #464: an install in Claude Code or ZCode updates only at a release, and one
-# in Codex takes each push to `main` (PDR 0015, #690), so a version names
-# every commit up to the next release, and in Claude Code and ZCode an update
-# does not bring a fix that is only on `main`. A defect report gives the commit of the copy that
+# #464: an install from `@release` updates only at a release (PDR 0015, #690),
+# so an update does not bring a fix that is only on `main`. In an install from
+# `main` and in a checkout, a version names every commit up to the next
+# release. A defect report gives the commit of the copy that
 # runs: a Claude Code record names the last install, which a running session
 # may not have loaded, so it is matched by its `installPath`. The version
 # comes from the manifest of the root, in each host and in a checkout.

@@ -12,8 +12,9 @@ A release is a `vX.Y.Z` tag on `main`, the same `version` in
 plugin's entry of `.claude-plugin/marketplace.json`, a section in
 `CHANGELOG.md`, and a GitHub release whose notes give each breaking change and
 the most visible changes of that section, and one sentence for each other
-group. An install from GitHub in Claude Code or ZCode updates only when that
-`version` changes, and one in Codex takes each push to `main` (PDR 0015).
+group. An install from `@release` follows the branch `release`, which only this
+skill moves, to the commit of the tag (PDR 0015). Claude Code and ZCode also
+compare that `version`.
 `make check` fails when the three fields differ.
 
 This skill is the only place `version` and `CHANGELOG.md` change; other pull
@@ -162,10 +163,12 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    release. Otherwise:
 
    ```sh
-   git tag -a "v$version" -m "v$version" "$merge"
-   git push origin "v$version"
-   git switch main && git merge --ff-only origin/main
+   git tag -a "v$version" -m "v$version" "$merge" &&
+     git push --atomic origin "v$version" "${merge}:refs/heads/release" &&
+     git switch main && git merge --ff-only origin/main
    ```
+
+   When the push is refused, stop and show the person why: never force it.
 7. **Write the notes and publish the GitHub release.** The notes are for a
    user of the plugin; `CHANGELOG.md` keeps every line. Write them with
    `craft:writing`, from the new section and the pull requests that it names,

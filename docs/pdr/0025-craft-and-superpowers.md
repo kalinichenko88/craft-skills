@@ -28,6 +28,10 @@
 - 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
 - 2026-12-30 #685: Decision, Rests on. Was: no sentence on how the test of a feature comes before its code, and no count of it.
 - 2026-12-31 #478: Decision, Options considered. Was: "Each flow that #478 lists passes on both hosts, on `main`, before the next release."
+- 2027-01-01 #690: Decision. Was: "An installed copy in Claude Code and ZCode changes only at a release (PDR 0015). In Codex it changes at the next start after each push to `main` (#690), so the merge reaches those installs with no release."
+- 2027-01-01 #690: Decision. Was: "while Codex takes each push to `main` (#690), it has the text of each skill before the release."
+- 2027-01-01 #690: Options considered. Was: "A merge with no release does that in Claude Code and ZCode, but not in Codex and not in a new install (PDR 0015): there the new steps can run beside superpowers until the person uninstalls it."
+- 2027-01-01 #690: Options considered. Was: "Codex takes each push to `main`, so the wait kept no text from it".
 
 ## Decision
 
@@ -53,10 +57,9 @@ sentence of such a text that the person did not choose is a practice, and ADR
 
 A step of craft goes into `main` with its trigger, and no draft pull request
 holds the triggers. #477 merges with no release: the person runs `main` from a
-local checkout. An installed copy in Claude Code and ZCode changes only at a
-release (PDR 0015). In Codex it changes at the next start after each push to
-`main` (#690), so the merge reaches those installs with no release. craft does not
-support a person who keeps superpowers: no rule of craft names it.
+local checkout. An install from `@release` changes only at a release (PDR
+0015). craft does not support a person who keeps superpowers: no rule of craft
+names it.
 
 The spec step, `skills/product/spec.md`: before the first edit of a
 feature, the agent writes a spec to `docs/craft/specs/`, and readers check
@@ -87,7 +90,7 @@ The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. One run of each of the seven flows of `tests/flows_eval.sh`
 passes in Claude Code, on `main`, before the next release. The release waits
 on no other run of #478, and #478 stays open for them. Not on the runs in
-Codex: while Codex takes each push to `main` (#690), it has the text of each
+Codex: until #690, Codex took each push to `main`, so it had the text of each
 skill before the release. And not on the four flows that the eval has no case
 for: the person shows them in real work on the release. No run of the flows
 starts ZCode, as before.
@@ -193,10 +196,10 @@ part or a decision after a compaction.
   superpowers, so no step runs twice there.
 - Hold the triggers in the draft of #477 until the release that drops
   superpowers: the decision of 2026-12-18. The wait kept the new steps from
-  each installed copy. A merge with no release does that in Claude Code and
-  ZCode, but not in Codex and not in a new install (PDR 0015): there the new
-  steps can run beside superpowers until the person uninstalls it. Dropped on
-  2026-12-29.
+  each installed copy. Before #690, a merge with no release did that in Claude
+  Code and ZCode, but not in Codex and not in a new install: there the new
+  steps could run beside superpowers until the person uninstalled it. Dropped
+  on 2026-12-29.
 - Take over only the steps that a measured run needs (ADR 0009): the first
   decision of this record. By it, the plan (#475) and a text on the root cause
   (#474) stayed out on 2026-12-27. Dropped on 2026-12-29: the person wants the
@@ -208,8 +211,8 @@ part or a decision after a compaction.
 - The release waits on the measurement of a reviewer for each task (#476).
   Dropped on 2026-12-24.
 - Each flow of #478 passes on both hosts before the next release: the
-  decision of 2026-12-29. Dropped on 2026-12-31: Codex takes each push to
-  `main`, so the wait kept no text from it, and the person chose to work on
+  decision of 2026-12-29. Dropped on 2026-12-31: Codex took each push to
+  `main` then, so the wait kept no text from it, and the person chose to work on
   the release itself, and to show there the four flows that the eval has no
   case for.
 

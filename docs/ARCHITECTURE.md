@@ -292,11 +292,13 @@ and their numbers are not used again: a file does one job, at any length
 - **Safety.** No step of the debt and architecture skills runs the code of
   the project it reads. Nothing from a private source goes into a public
   repository (`craft:github`).
-- **Release.** `/release` alone moves `version` and writes `CHANGELOG.md`.
+- **Release.** `/release` alone moves `version` and the branch `release`, and
+  writes `CHANGELOG.md`.
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
-  `.codex-plugin/plugin.json`. Claude Code and ZCode update the plugin only
-  when it changes, and Codex takes each push to `main` (PDR 0015). `make lint` fails when the three differ.
+  `.codex-plugin/plugin.json`. An install from `@release` follows that branch,
+  and Claude Code and ZCode update the plugin only when the `version` changes
+  (PDR 0015). `make lint` fails when the three differ.
 - **CI.** `make check` on Ubuntu 26.04 with mawk and ShellCheck 0.11.0, and
   a gitleaks scan. On a pull request from this repository, a third job runs
   `tests/scenarios_text_eval.sh --changed` with the secret
