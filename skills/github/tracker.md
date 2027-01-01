@@ -96,7 +96,8 @@ assignee says who may take the issue, not that its work runs.
 **The label `in progress`** says that the work on an issue runs. `worktree.sh`
 puts it on at take-in, with the assignee, and creates it in a repository that
 has none. Each other step that takes an issue into work puts it on too, with
-`--add-label "in progress"` next to `--add-assignee @me` (`take-in.md`).
+`--add-label "in progress"` next to `--add-assignee @me` (`take-in.md`,
+`neighbours.md`).
 When `gh` says that the label is not found, create it first:
 `gh label create "in progress" --description "The work on it runs" --color fbca04`.
 *Finishing* in `merge.md` takes it off. No step takes it off work that stops

@@ -11,7 +11,8 @@
 # keyword before #<n>, as "and close #<n>.", closes the issue on the merge also
 # after its link is removed, and only an edit of the description removes the
 # keyword (#383). So a line that closes an issue which the description calls
-# "Part of #<n>" is an error: the script names the line, and exits 1.
+# "Part of #<n>" is an error: the script names the line, and exits 1. Only with
+# its capital letter: "the last part of #<n>" is prose.
 #
 # DRY_RUN=1 prints the commands that would write, and runs none.
 # Needs only bash, gh and awk: every filter of an answer is gh's own --jq.
@@ -42,15 +43,16 @@ closing() {
       } }
     }' --jq '.data.repository | .nameWithOwner as $repo | .pullRequest | .id as $pr
       | ((.body // "") | split("\n") | map(rtrimstr("\r"))) as $lines
-      | "(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+" as $word
-      | [.closingIssuesReferences.nodes[] | (.repository.nameWithOwner) as $r | ($r | gsub("\\."; "\\.")) as $re
+      | def closes($r): ($r | gsub("\\."; "\\.")) as $re | "(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+(?:"
+          + (if $r == $repo then "(?:\($re))?#|GH-" else "\($re)#" end) + "|https?://[^/\\s]+/\($re)/issues/)";
+      [.closingIssuesReferences.nodes[] | .repository.nameWithOwner as $r
         | {id, here: ($r == $repo), n: "\(.number)", name: "\(if $r == $repo then "" else $r end)#\(.number)",
-          line: "\($word)(?:\(if $r == $repo then "(?:\($re))?" else $re end)#\(.number)|https?://[^/\\s]+/\($re)/issues/\(.number))\\b"}] as $issues
+          line: "\(closes($r))\(.number)\\b"}] as $issues
       | def listed($n): any($issues[]; .here and .n == $n);
       ($issues[] | . as $i | [$lines[] | select(test($i.line))] as $by
         | if $by == [] then "link\t\(.name)\t\($pr)\t\(.id)" else "line\t\($i.name)\t\($by[])" end),
-      ($lines[] | . as $l | scan($word + "#([0-9]+)\\b") | .[0] as $n | select(listed($n) | not) | "late\t#\($n)\t\($l)"),
-      ($lines[] | scan("(?i)\\bpart of:?\\s+#([0-9]+)\\b") | .[0] as $n | if listed($n) then "part\t#\($n)" else "wait\t#\($n)" end)'
+      ($lines[] | . as $l | scan(closes($repo) + "([0-9]+)\\b") | .[0] as $n | select(listed($n) | not) | "late\t#\($n)\t\($l)"),
+      ($lines[] | scan("\\bPart of:?\\s+#([0-9]+)\\b") | .[0] as $n | if listed($n) then "part\t#\($n)" else "wait\t#\($n)" end)'
 }
 # GitHub adds the link of a branch or of a new keyword about a second after the
 # write, so the script waits before each read, and reads again, four times at
@@ -76,7 +78,7 @@ while IFS=$'\t' read -r kind issue text id; do
           if [ "$kind" = line ]; then
             echo "PR #$pr closes $issue: $text"
           else
-            echo "PR #$pr: GitHub does not list $issue as an issue that it closes, though a line has a closing word: $text"
+            echo "PR #$pr does not close $issue on GitHub's list, as while it merges into a branch that is not the default one, though a line has a closing word: $text"
           fi
           ;;
       esac
@@ -85,7 +87,7 @@ while IFS=$'\t' read -r kind issue text id; do
       # shellcheck disable=SC2016 # GraphQL, not shell
       run gh api graphql --silent -f pr="$text" -f issue="$id" </dev/null \
         -f query='mutation($pr: ID!, $issue: ID!) { removeCloseIssueReferences(input: {issueId: $issue, pullRequestIds: [$pr]}) { clientMutationId } }'
-      [ "${DRY_RUN:-}" = 1 ] || echo "PR #$pr no longer closes $issue: no line of its description closes it"
+      [ "${DRY_RUN:-}" = 1 ] || echo "PR #$pr no longer closes $issue: its description has no \"Closes $issue\""
       ;;
   esac
 done <<<"$out"

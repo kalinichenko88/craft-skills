@@ -197,7 +197,7 @@ in_w gh repo view acme/lib --json visibility >/dev/null || fail 'the fake gh doe
 # closes.sh on a Part of pull request from a linked branch: the link goes, and
 # an edit of the body does not bring it back.
 state "$pr"' | .issues[0].linked = ["fix/91-install"] | .prs[0].body = "Part of #91"'
-[ "$(in_w bash "$root/skills/github/scripts/closes.sh" 96)" = "$(printf 'PR #96 no longer closes #91: no line of its description closes it\nPR #96 closes no issue')" ] ||
+[ "$(in_w bash "$root/skills/github/scripts/closes.sh" 96)" = "$(printf 'PR #96 no longer closes #91: its description has no "Closes #91"\nPR #96 closes no issue')" ] ||
   fail 'closes.sh removes no link through the fake gh' "$(jq -c .prs "$w.state.json")"
 in_w gh pr edit 96 --body 'Part of #91. Text.' >/dev/null
 [ "$(jq -c '.prs[0].closes' "$w.state.json")" = '[]' ] || fail 'an edit of the body brings a removed link back' "$(jq -c .prs "$w.state.json")"

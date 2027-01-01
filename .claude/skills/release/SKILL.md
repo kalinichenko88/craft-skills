@@ -185,8 +185,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    After the push succeeds, in a separate command, with no review, as it
    changes only the version and the changelog:
    `gh pr create --assignee @me --title "chore(release): bump the version to $version" --body "The version in the Claude and Codex manifests and the $version section of CHANGELOG.md."`.
-   Wait for its checks with `gh pr checks <PR> --watch --fail-fast`, and stop
-   when one fails. When the person drops the release there, close it:
+   Wait for its checks with `bash skills/github/scripts/checks.sh <PR>`, and
+   stop when it fails. When the person drops the release there, close it:
    `gh pr close <PR> --delete-branch`, then `git switch main`. When the checks
    pass, run `git fetch origin main`. If `origin/main` is not `$base`, `main`
    moved, and the section misses its new commits: close the release the same

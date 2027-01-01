@@ -125,8 +125,8 @@ with `gh issue edit 91 --body-file <file>`.
 
 Before the first edit, sort the open issues on the code the task will change:
 the task takes an issue along, or leaves it. When the scout's groups hold a
-bug or debt in the same area, or a neighbour, read `neighbours.md`, next to
-this file, and do its steps. When the work reaches a file or symbol that
+bug or debt in the same area, a neighbour, or the same wrong behaviour in
+another place, read `neighbours.md`, next to this file, and do its steps. When the work reaches a file or symbol that
 `collect.sh` did not get, run `collect.sh filing 'verify_target'` and read its
 file: an open issue on that code goes by `neighbours.md` too.
 

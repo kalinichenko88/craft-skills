@@ -44,8 +44,9 @@ has() { case $2 in *"$3"*) ;; *) fail "$1" "$2" ;; esac; }
 says() { # says <name> <part> <out>
   case $3 in *"$2"*) ;; *) fail "$1" "$3" ;; esac
 }
-# args: the options of the one call of gh pr merge, without its texts.
-args() { tr '\n' ' ' <"$tmp/calls" | grep -oE 'pr merge 96 .*- Test it( --[a-z-]+)*' | sed 's/ --subject .*- Test it//' || true; }
+# args: the options of the one call of gh pr merge, without its texts and the
+# commit of --match-head-commit.
+args() { tr '\n' ' ' <"$tmp/calls" | grep -oE 'pr merge 96 .*- Test it( --[a-z-]+)*' | sed 's/ --match-head-commit .*- Test it//' || true; }
 
 # No linked worktree, and no pull request on top: gh deletes the branch.
 state
@@ -55,6 +56,8 @@ check 'merge.sh has gh delete the branch' 'pr merge 96 --squash --delete-branch'
 says 'merge.sh gives gh the subject and the body' \
   $'--subject fix: keep the empty rows (#96) --body - Keep an empty row\n- Test it' "$(cat "$tmp/calls")"
 check 'the branch is gone on GitHub after gh deleted it' '' "$(remote)"
+# gh takes the commit that the checks read, and not one pushed after it.
+says 'merge.sh merges the commit that it began with' "--match-head-commit $(git -C "$top" rev-parse "$branch") " "$(merged)"
 
 # The checks (#309). The buckets decide.
 for bucket in fail cancel; do
@@ -103,7 +106,7 @@ for word in --anyway --admin --auto; do
   check "merge.sh with $word reads no check" '' "$(grep '^pr checks' "$tmp/calls" || true)"
   [ "$word" = --auto ] || says "merge.sh with $word merges" 'PR #96 is merged' "$out"
 done
-says 'merge.sh says that --auto leaves the pull request open' 'PR #96 is not merged: GitHub merges it when' "$out"
+says 'merge.sh says that --auto leaves the pull request open' 'PR #96 is not merged: GitHub merges it later' "$out"
 check 'merge.sh keeps the branch while --auto waits' "$branch" "$(remote)"
 
 state
@@ -126,6 +129,20 @@ git -C "$top" switch -q "$branch"
 (cd "$tmp/linked" && bash "$scripts/merge.sh" 96 "$tmp/subject" "$tmp/body" >/dev/null)
 check 'merge.sh merges in the checkout that holds the branch' "$top" "$(cat "$tmp/merged-in")"
 
+# gh deletes the local branch with no look at its commits: one with a commit
+# that the pull request does not have stays.
+state
+git -C "$top" switch -q "$branch"
+git -C "$top" commit -q --allow-empty -m 'fix: work that no push has'
+says 'merge.sh says that a local branch with more work stays' "warning: the local branch $branch stays" "$(merge)"
+check 'merge.sh gives no --delete-branch for a local branch with more work' 'pr merge 96 --squash' "$(args)"
+check 'merge.sh deletes the merged commit of that branch on GitHub' '' "$(remote)"
+# With no local branch, there is none to lose.
+state
+git -C "$top" branch -q -D "$branch"
+merge >/dev/null
+check 'merge.sh has gh delete a branch that is only on GitHub' 'pr merge 96 --squash --delete-branch' "$(args)"
+
 # Pull requests on top: GitHub closes one whose base is deleted (#626).
 state
 printf '97\n98\n' >"$tmp/on-top"
@@ -133,6 +150,7 @@ out=$(merge)
 check 'merge.sh gives no --delete-branch under a pull request on top' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh gives each pull request on top the base, after the merge' \
   "$(printf 'pr merge 96\npr edit 97 --base main\npr edit 98 --base main')" "$(writes | sed 's/^\(pr merge 96\) .*/\1/')"
+says 'merge.sh says that the local branch stays under a pull request on top' "warning: the local branch $branch stays" "$out"
 says 'merge.sh says the new base of a pull request on top' $'PR #97 merges into main now\nPR #98 merges into main now\nPR #96 is merged' "$out"
 check 'merge.sh deletes the branch after the pull requests on top have a new base' '' "$(remote)"
 state
@@ -187,10 +205,10 @@ says 'merge.sh goes on when pr-people.sh fails' $'warning: pr-people.sh failed o
   "$(FAKE_FAIL='pr edit' merge)"
 
 # A closing word in the commit closes the issue, and no list shows it.
-for line in '- Close #12' '- This fixes octo/repo#12' '- Resolved: https://github.com/octo/repo/issues/12'; do
+for line in '- Close #12' '- Closes GH-12' '- This fixes octo/repo#12' '- Resolved: https://github.com/octo/repo/issues/12'; do
   state
   printf -- '- Keep an empty row\n%s\n' "$line" >"$tmp/body"
-  says "merge.sh refuses the line $line" "without the closing word:"$'\n'"$line"$'\nexit 1' "$(merge)"
+  says "merge.sh refuses the line $line" "would close an issue:"$'\n'"$line"$'\nWrite each of these lines without the closing word, and run merge.sh again.\nexit 1' "$(merge)"
   check "merge.sh writes nothing on the line $line" '' "$(writes)"
 done
 printf -- '- Keep an empty row, as #12 asks\n- Test it\n' >"$tmp/body"
@@ -205,11 +223,20 @@ merge >/dev/null
 says 'merge.sh runs no text of the subject' '--subject fix: $(touch pwned) `touch pwned` (#96) --body' "$(cat "$tmp/calls")"
 [ ! -e "$top/pwned" ] || fail 'merge.sh ran the text of the subject'
 
+# The subject of a squash commit is one line, and nothing corrects it later.
+for text in $'fix: keep the empty\nrows (#96)' $'\nfix: keep the empty rows (#96)' ''; do
+  state
+  printf '%s\n' "$text" >"$tmp/subject"
+  says 'merge.sh refuses a subject that is not one line' $'The subject is one line: correct its file, and run merge.sh again.\nexit 1' "$(merge)"
+  check 'merge.sh merges nothing with a subject that is not one line' '' "$(writes)"
+done
+printf 'fix: keep the empty rows (#96)\n' >"$tmp/subject"
+
 state
 git -C "$top" worktree add -q "$tmp/linked" "$branch"
 echo 97 >"$tmp/on-top"
 out=$(DRY_RUN=1 merge)
-for part in 'dry run: gh pr merge 96 --squash --subject' 'dry run: gh pr edit 97 --base main' \
+for part in 'dry run: gh pr merge 96 --squash --match-head-commit' 'dry run: gh pr edit 97 --base main' \
   'dry run: git push -q origin --delete refs/heads/fix/91-rows'; do
   says "merge.sh prints its write in a dry run: $part" "$part" "$out"
 done
@@ -221,5 +248,15 @@ for bad in '96' "abc $tmp/subject $tmp/body" "96 $tmp/subject $tmp/nothing" "96 
   bash "$scripts/merge.sh" $bad >/dev/null 2>&1 || rc=$?
   check "merge.sh refuses the call '$bad'" 2 "$rc"
 done
+
+# checks.sh alone, as a release runs it: exit 0 only when each check passed.
+state
+(cd "$top" && bash "$scripts/checks.sh" '#96') || fail 'checks.sh fails when each check passed'
+echo '[{"bucket": "cancel", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
+out=$(cd "$top" && bash "$scripts/checks.sh" 96) && fail 'checks.sh exits 0 on a cancelled check'
+check 'checks.sh names a check that did not pass' $'these checks did not pass:\ncancel lint l3' "$out"
+rc=0
+bash "$scripts/checks.sh" abc >/dev/null 2>&1 || rc=$?
+check 'checks.sh refuses a call with no number' 2 "$rc"
 
 echo 'github_merge_test: ok'

@@ -18,8 +18,8 @@ before **Change:**. When the summary is not the turn's last message, the
 report starts that message too.
 
 - **Change:** what the branch changed as a whole, for a person who did not
-  follow the session: one to five bullets. In English, they are the merge's
-  `--body` in `merge.md` of the `craft:github` skill.
+  follow the session: one to five bullets. In English, they are the body
+  of the merge's commit in `merge.md` of the `craft:github` skill.
 - **Rounds:** the verdict of *Worth first*, or why it did not run.
   The review for code that is not necessary: its reader, and the lines that
   its cuts saved, or why it did not run. The walk: its

@@ -209,8 +209,8 @@ closes >/dev/null
 check 'closes.sh waits once when GitHub lists each issue of the description' 1 "$(grep -c '^sleep ' "$tmp/calls")"
 pull "$partof" ". + $(i 11) + $(i 5)"
 check 'closes.sh says what it removed, and what the merge still closes' "$(printf '%s\n' \
-  'PR #21 no longer closes #14: no line of its description closes it' "PR #21 closes #11: $closes11" \
-  'PR #21 no longer closes #5: no line of its description closes it')" "$(closes)"
+  'PR #21 no longer closes #14: its description has no "Closes #14"' "PR #21 closes #11: $closes11" \
+  'PR #21 no longer closes #5: its description has no "Closes #5"')" "$(closes)"
 check 'closes.sh removes each link that no line gives' "$(printf 'pr=%s -f issue=%s\npr=%s -f issue=I_5' "$pr21" "$i14" "$pr21")" "$(removed)"
 pull 'The scaffold only.' '[]'
 check 'closes.sh on a pull request that closes nothing' 'PR #21 closes no issue' "$(closes)"
@@ -218,11 +218,11 @@ check 'closes.sh on a pull request that closes nothing' 'PR #21 closes no issue'
 pull 'Closes #14.' "$(i 1) + [{id: \"I_other\", number: 14, repository: {nameWithOwner: \"octo/repo\"}}]"
 out=$(closes)
 check 'closes.sh takes #14 for #14 of this repository alone' "$(printf 'pr=%s -f issue=I_1\npr=%s -f issue=I_other' "$pr21" "$pr21")" "$(removed)"
-case $out in *'GitHub does not list #14 as an issue that it closes, though a line has a closing word: Closes #14.'*) ;;
+case $out in *"PR #21 does not close #14 on GitHub's list, as while it merges into a branch that is not the default one, though a line has a closing word: Closes #14."*) ;;
   *) fail 'closes.sh names a line whose issue GitHub does not list' "$out" ;;
 esac
 # Each form of a keyword that GitHub takes, and an issue of another repository.
-for kw in 'Fixes #14' 'fixed: #14' 'fix #14' 'RESOLVES #14' 'resolved #14' 'resolve #14' 'This does not close #14, but it helps.' \
+for kw in 'Fixes #14' 'fixed: #14' 'fix #14' 'RESOLVES #14' 'resolved #14' 'resolve #14' 'Closes GH-14' 'This does not close #14, but it helps.' \
   "Closes $(jq -r .nameWithOwner <<<"$here")#14" "Closes https://github.com/$(jq -r .nameWithOwner <<<"$here")/issues/14"; do
   pull "$kw" .
   check "closes.sh takes \"$kw\" as a closing line" "PR #21 closes #14: $kw" "$(closes)"
@@ -264,11 +264,21 @@ pull 'Part of #14' .
 cp "$tmp/graphql.json" "$tmp/graphql.next.json"
 pull 'Part of #14' '[]'
 check 'closes.sh waits for the link of a branch' \
-  $'PR #21 no longer closes #14: no line of its description closes it\nPR #21 closes no issue' "$(closes)"
+  $'PR #21 no longer closes #14: its description has no "Closes #14"\nPR #21 closes no issue' "$(closes)"
 pull 'Closes #14.' .
 cp "$tmp/graphql.json" "$tmp/graphql.next.json"
 pull 'Closes #14.' '[]'
 check 'closes.sh waits for the link of a new keyword' 'PR #21 closes #14: Closes #14.' "$(closes)"
+# So it does for each form of the number.
+for kw in "Closes $(jq -r .nameWithOwner <<<"$here")#14" "Closes https://github.com/$(jq -r .nameWithOwner <<<"$here")/issues/14"; do
+  pull "$kw" .
+  cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+  pull "$kw" '[]'
+  check "closes.sh waits for the link of \"$kw\"" "PR #21 closes #14: $kw" "$(closes)"
+done
+# Words of seven descriptions of this repository: they are no Part of line.
+pull $'This is the last part of #14.\n\nCloses #14.' .
+check 'closes.sh takes "the last part of #14" as prose' 'PR #21 closes #14: Closes #14.' "$(closes)"
 pull 'Part of #14' '[]'
 check 'closes.sh on a Part of issue with no link' 'PR #21 closes no issue' "$(closes)"
 check 'closes.sh reads four times at most' 4 "$(grep -c '^sleep ' "$tmp/calls")"

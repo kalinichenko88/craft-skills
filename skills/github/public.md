@@ -8,8 +8,8 @@ and its counts. A source is public only when anybody can open it without a
 login: a public repository, docs, a package page, a CVE record. Every other
 source is private:
 
-- A repository for which the command prints `PRIVATE` or `INTERNAL`, or
-  fails. A local checkout of one.
+- A repository for which `gh repo view <owner/name> --json visibility` prints
+  `PRIVATE` or `INTERNAL`, or fails. A local checkout of one.
 - A work tracker, a wiki or a chat.
 - A log, a file or notes that the person gives you for the work, with their
   consent too: do not offer to publish them.

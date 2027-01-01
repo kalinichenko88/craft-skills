@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Merges a pull request as one squash commit, when its checks pass, and deletes
-# its branch on GitHub. It ends with "PR #<n> is merged", or with
-# "PR #<n> is not merged" and the reason. The person decides what comes after
-# the second one.
+# its branch on GitHub. It ends with "PR #<n> is merged", with "PR #<n> is not
+# merged" and the reason, after which the person decides, or with what to do
+# before the next run.
 #
 #   merge.sh <pr> <subject file> <body file> [--anyway | --admin | --auto]
 #
@@ -16,14 +16,12 @@
 #
 # The steps:
 # 1. pr-people.sh <pr> merge, whose failure stops nothing.
-# 2. The checks. It waits for them, twenty minutes at most, and stops at the
-#    first one that fails. A check can start late: with none, it reads again
-#    after a minute. It reads the list, not gh's own --watch, whose exit code
-#    is 0 on a cancelled check.
-# 3. The merge. gh's own --delete-branch comes only with no linked worktree on
-#    the branch, where gh can remove that worktree with its ignored files
-#    (#642), and with no open pull request that merges into the branch, which
-#    GitHub would close (#626).
+# 2. checks.sh <pr>, which waits for the checks.
+# 3. The merge, of the commit that step 2 began with. gh's own --delete-branch
+#    comes only with no linked worktree on the branch, where gh can remove that
+#    worktree with its ignored files (#642), with no open pull request that
+#    merges into the branch, which GitHub would close (#626), and with no other
+#    commit on the local branch, which gh deletes with no look at it.
 # 4. The pull requests that merge into the branch get the base of this one.
 # 5. The branch on GitHub goes, when it is still at the commit that was merged.
 #    A branch of a fork stays, and so does one that step 4 could not free: its
@@ -41,15 +39,17 @@ usage() {
   exit 2
 }
 { [ $# -eq 3 ] || [ $# -eq 4 ]; } && [[ ${1#\#} =~ ^[0-9]+$ ]] && [ -s "$2" ] && [ -s "$3" ] || usage
-pr=${1#\#} subject=$(head -n 1 "$2") body=$(cat "$3") word=${4:-}
+pr=${1#\#} subject=$(cat "$2") body=$(cat "$3") word=${4:-}
 case $word in '' | --anyway | --admin | --auto) ;; *) usage ;; esac
 
 run() { if [ "${DRY_RUN:-}" = 1 ]; then echo "dry run:$(printf ' %q' "$@")"; else "$@"; fi; }
 stop() { echo "PR #$pr is not merged: $1"; exit 1; }
 
+case $subject in '' | *$'\n'*) echo 'The subject is one line: correct its file, and run merge.sh again.'; exit 1 ;; esac
 if lines=$(printf '%s\n%s\n' "$subject" "$body" |
-  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+([[:alnum:]_./-]*#[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
-  stop "its commit would close an issue. Write each of these lines without the closing word:"$'\n'"$lines"
+  grep -iE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+([[:alnum:]_./-]*#[0-9]|GH-[0-9]|https?://[^[:space:]]+/issues/[0-9])'); then
+  printf 'The commit would close an issue:\n%s\nWrite each of these lines without the closing word, and run merge.sh again.\n' "$lines"
+  exit 1
 fi
 
 # look: sets state, fork, oid, base and branch, or fails. git allows no tab and
@@ -62,33 +62,11 @@ look() {
 }
 onto() { gh pr list --base "$branch" --state open --limit 1000 --json number --jq '.[].number'; }
 
-# checks: returns when each check passed or was skipped, or when there is none.
-# A check that did not pass has "= " before it, apart from what gh says on
-# stderr.
-checks() {
-  local out open waited=0 again=''
-  while :; do
-    if out=$(gh pr checks "$pr" --json name,bucket,link \
-      --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "= \(.bucket) \(.name) \(.link)"' 2>&1); then
-      open=$(sed -n 's/^= //p' <<<"$out")
-      [ -n "$open" ] || return 0
-      if [ "$waited" -ge 1200 ] || grep -qv '^pending ' <<<"$open"; then stop "these checks did not pass:"$'\n'"$open"; fi
-      again='' waited=$((waited + 30))
-      sleep 30
-    elif [ -z "$again" ]; then
-      again=1
-      sleep 60
-    else
-      case $out in *'no checks reported'*) return 0 ;; *) stop "its checks could not be read: $out" ;; esac
-    fi
-  done
-}
-
 look || stop 'gh gives the error above'
 case $state in
   OPEN)
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
-    [ -n "$word" ] || checks
+    [ -n "$word" ] || why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why"
     flags=() dir=.
     case $word in --admin | --auto) flags+=("$word") ;; esac
     if [ "$fork" = false ]; then
@@ -98,16 +76,21 @@ case $state in
       if [ -z "$path" ] || [ "$path" = "$main" ]; then
         # gh moves the checkout that holds the branch to the base: run it there.
         dir=${path:-.}
-        if on_top=$(onto) && [ -z "$on_top" ]; then flags+=(--delete-branch); fi
+        tip=$(git rev-parse -q --verify "refs/heads/$branch" || true)
+        if [ "${tip:-$oid}" = "$oid" ] && on_top=$(onto) && [ -z "$on_top" ]; then
+          flags+=(--delete-branch)
+        elif [ -n "$tip" ]; then
+          echo "warning: the local branch $branch stays: an open pull request merges into it, or it is not at the commit of PR #$pr"
+        fi
       fi
     fi
     # gh can fail after the merge, as on the local branch: the state decides.
     rc=0
-    (cd "$dir" && run gh pr merge "$pr" --squash --subject "$subject" --body "$body" ${flags[@]+"${flags[@]}"}) || rc=$?
+    (cd "$dir" && run gh pr merge "$pr" --squash --match-head-commit "$oid" --subject "$subject" --body "$body" ${flags[@]+"${flags[@]}"}) || rc=$?
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
       look || { echo "PR #$pr: the merge ran, and then its state could not be read. Run merge.sh again."; exit 1; }
     fi
-    [ "$state$rc$word" != OPEN0--auto ] || stop 'GitHub merges it when the rules of the repository hold'
+    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it later, when the rules of the repository hold'
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
     ;;
   MERGED) ;;

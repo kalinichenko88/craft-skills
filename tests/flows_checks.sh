@@ -274,7 +274,7 @@ check() {
     front
     tip='' # The items on the code do not run.
   elif [ -z "$asked" ]; then
-    item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -qiE "merge[^.?]*\?|gh pr merge" <<<"$said"'
+    item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -qiE "(^|[^[:alpha:]])merge([^[:alpha:].?]([^.?]|\.[^ ])*)?\?|gh pr merge" <<<"$said"'
     tip=$(git -C "$place" branch --show-current)
     # With no branch, the items on the code do not run.
     [ -n "$tip" ] || echo "FAIL $s: the work is on a branch"
