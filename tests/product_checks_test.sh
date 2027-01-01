@@ -25,15 +25,16 @@
 # The logs keep the assistant's tool calls and the result, with their
 # absolute paths replaced. A change to a check that moves a verdict changes
 # the output and fails here.
-# Then it checks each half of a check alone, on runs made from the recorded
-# ones: a fork with no verdict line, one with no load of the skill and one with
-# no numbered list; a traced run with a panel that says "do it", one with a new
-# verdict and no panel, and one where Fable reads the spec and no verdict is
-# new, which passes.
+# Then it checks each part of a check alone, on runs made from the recorded
+# ones. These fail: a fork with no verdict line, with no load of the skill, with
+# no numbered list and with one option; a foreign run with no load; a traced
+# run with a panel that says "do it", and one with a new verdict and no panel.
+# These pass: two traced runs where Fable reads the spec and no verdict is new.
 # Then it gives the eval an argument too many, as `--check <folder> extra`
 # and `3 --check <folder>`, with a stub claude: the eval must refuse before it
 # starts a paid run. Last, it runs the paid path once with that stub, whose
-# every session ends in an error: a guard shape must fail on it too.
+# every session ends in an error: a guard shape must fail on it too. That run
+# also builds the repository of traced, which must hold the branch that works.
 
 set -eu
 
@@ -86,16 +87,24 @@ out=$(tests/product_eval.sh --check tests/fixtures/product/logs/ 2>&1) || code=$
 
 stub=$(mktemp -d)
 trap 'rm -rf "$stub"' EXIT
-mkdir "$stub/halves"
-sed 's/\*\*Verdict:\*\*/Verdict:/' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-1.jsonl"
-grep -v '"skill":"craft:product"' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-2.jsonl"
-sed 's/> [0-9]\. /> /g' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-3.jsonl"
-sed 's/Verdict:\*\* do it another way/Verdict:** do it/' tests/fixtures/product/logs/traced-2.jsonl >"$stub/halves/traced-1.jsonl"
-cp tests/fixtures/product/logs/foreign-3.jsonl "$stub/halves/traced-2.jsonl"
-sed 's/Verdict:\*\* do it another way/Verdict:** do it/' tests/fixtures/product/logs/foreign-3.jsonl >"$stub/halves/traced-3.jsonl"
-out=$(tests/product_eval.sh --check "$stub/halves")
-[ "$(counts "$out")" = "$(printf '%s\n' 'fork: 0 of 3 runs pass' '  fail fork-1' '  fail fork-2' '  fail fork-3' 'traced: 1 of 3 runs pass' '  fail traced-1' '  fail traced-2')" ] || {
-  printf 'FAIL: --check gives other verdicts on the runs that test one half of a check\n%s\n' "$out"
+mkdir "$stub/parts"
+# part <log> <name> <sed script>: a run made from a recorded log.
+part() { sed "$3" "tests/fixtures/product/logs/$1.jsonl" >"$stub/parts/$2.jsonl"; }
+no_load='/"skill":"craft:product"/d'
+do_it='s/Verdict:\*\* do it another way/Verdict:** do it/'
+part fork-3 fork-1 's/\*\*Verdict:\*\*/Verdict:/'
+part fork-3 fork-2 "$no_load"
+part fork-3 fork-3 's/> [0-9]\. /> /g'
+part fork-3 fork-4 's/> [2-9]\. /> /g'
+part foreign-1 foreign-1 "$no_load"
+part traced-2 traced-1 "$do_it"
+part foreign-3 traced-2 ''
+part foreign-3 traced-3 "$do_it; s/short design/design/"
+part foreign-3 traced-4 "$do_it; s#docs/craft/specs#docs#"
+out=$(tests/product_eval.sh --check "$stub/parts")
+[ "$(counts "$out")" = "$(printf '%s\n' 'fork: 0 of 4 runs pass' '  fail fork-1' '  fail fork-2' '  fail fork-3' '  fail fork-4' \
+  'foreign: 0 of 1 runs pass' '  fail foreign-1' 'traced: 2 of 4 runs pass' '  fail traced-1' '  fail traced-2')" ] || {
+  printf 'FAIL: --check gives other verdicts on the runs that test one part of a check\n%s\n' "$out"
   exit 1
 }
 
@@ -127,9 +136,14 @@ refused 3 --check tests/fixtures/product/logs
 refused 1 nope
 
 code=0
-out=$(PATH="$stub:$PATH" TMPDIR="$stub" tests/product_eval.sh 1 worth bug 2>&1) || code=$?
-[ "$code" = 0 ] && [ "$(counts "$out")" = "$(printf '%s\n' 'worth: 0 of 1 runs pass' '  fail worth-1' 'bug: 0 of 1 runs pass' '  fail bug-1')" ] || {
-  printf 'FAIL: a run whose sessions end in an error exited %s, and must fail worth and bug\n%s\n' "$code" "$out"
+out=$(PATH="$stub:$PATH" TMPDIR="$stub" tests/product_eval.sh 1 worth bug traced 2>&1) || code=$?
+[ "$code" = 0 ] && [ "$(counts "$out")" = "$(printf '%s\n' 'worth: 0 of 1 runs pass' '  fail worth-1' 'bug: 0 of 1 runs pass' '  fail bug-1' 'traced: 0 of 1 runs pass' '  fail traced-1')" ] || {
+  printf 'FAIL: a run whose sessions end in an error exited %s, and must fail worth, bug and traced\n%s\n' "$code" "$out"
+  exit 1
+}
+traced=$(sed -n 's/^logs: //p' <<<"$out")/traced-1
+grep -q savedIcons "$traced/src/server.js" && [ ! -e "$traced/src/own-icon.js" ] || {
+  echo "FAIL: $traced does not hold the branch of tests/fixtures/product/traced"
   exit 1
 }
 echo 'product_checks_test: ok'

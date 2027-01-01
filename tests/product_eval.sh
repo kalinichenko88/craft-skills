@@ -233,7 +233,7 @@ options() {
 # ponytail: one line at a time, by the words of the recorded answers; a count
 # of the calls needs runs that can start a subagent.
 panel() {
-  grep -i fable <<<"$1" | grep -qviE 'docs/craft/specs|short (spec|design)|check (it|the (spec|design))'
+  grep -i fable <<<"$1" | grep -qviE 'docs/craft/specs|short (spec|design)'
 }
 
 # asked <text>: the text before its first verdict line, or the whole text
