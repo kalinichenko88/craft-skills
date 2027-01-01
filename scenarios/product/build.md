@@ -6,7 +6,8 @@ fix, or work that lies in the workspace already. The size of the work decides
 its path. A feature gets a spec, which readers check and which stays in the
 repository. A feature with three parts or more to build, each with a test of
 its own, gets a plan of them too, which lives only until the work is built. A
-small change and a fix get none of the two. Each path ends with the reviews, and only the questions that the person
+small change that changes no business logic gets none of the two, nor does a
+fix. Each path ends with the reviews, and only the questions that the person
 must answer and the merge wait for the person.
 
 Not covered yet:
@@ -41,6 +42,7 @@ When: the person writes "Take your recommended default for each open question"
 Then:
 - `feat/91-due-dates` has the spec of due dates, and the spec says which day
   a task is late on
+- the spec holds the worth report on due dates
 - the spec names each decision of the person
 - the spec names each decision that the run made for the person, with its
   reason
@@ -73,6 +75,7 @@ Given:
   it
 - `feat/91-due-dates` has the spec of due dates, with three parts: read a due
   date, mark a late task in the list, and count the late tasks in the report
+- the spec holds a worth report on due dates, with the verdict do it
 - the spec names one decision that an earlier run made for the person: a task
   is late from the day after its due date
 - `feat/91-due-dates` has one commit with the first part and its test, and
@@ -93,6 +96,7 @@ Then:
   is late
 - the person is asked whether to merge the pull request of #91
 Never:
+- the person gets a second worth report on due dates
 - a second commit builds the first part again
 - a second spec of due dates is written
 - the person is asked a question that the spec answers
@@ -143,6 +147,7 @@ Given:
 - branch `feat/91-week` is linked to #91, and the workspace of #91 is on it, with
   no commit that the default branch does not have
 - that workspace holds the spec of the timetable, which no commit has
+- the spec holds a worth report on the timetable, with the verdict do it
 - the spec lists no parts, and names two decisions of the person: a task is
   never split and goes into the first day that has room for all of it, and a
   day with no task reads "rest"

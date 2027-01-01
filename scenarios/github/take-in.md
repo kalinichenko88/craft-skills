@@ -3,7 +3,7 @@
 The run starts when the whole text that the person writes names one task:
 "#91", "take #91", or the link of the task. The text can also say where the
 work runs: on a branch only, or on the branch that the workspace is on. The
-run checks whether the task is free, tells the person the gist of the task,
+run checks that the task is open and not busy, tells the person its gist,
 closes its duplicates, and starts the work on a branch linked to the task, or
 on the branch that the workspace is on. A next text of the person in the same
 conversation, after a run that waited, goes on with the task of that run.
@@ -37,9 +37,9 @@ Not covered yet:
   list the open conversations of the person, or when the first text of that
   conversation is "take #91";
 - the label `in progress` with no assignee;
-- a request for a branch only, or to stay on this branch, on a task that is
-  not free;
-- a task that is not free, when no person can answer.
+- a request for a branch only, or to stay on this branch, on a closed or a
+  busy task;
+- a closed or a busy task, when no person can answer.
 
 ## A free task
 

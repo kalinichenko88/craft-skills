@@ -26,10 +26,12 @@ ADRs.
 - A decision concerns the whole project: the licence, open source or not,
   distribution, pricing, the money model, the hosting.
 
-Your own bug fix that changes no business logic gets no check, nor does
-someone else's change of documents only, a dependency bump, or a move that a
-script or a test proves unchanged. The text of a skill or a prompt that the
-product ships or sends to a model counts as a change of behaviour.
+Your own bug fix or small change, as another word on a screen, gets no check
+when it changes no business logic, nor does someone else's change of
+documents only, a dependency bump, or a move that a script or a test proves
+unchanged. A small change of a rule, a price or a limit gets one: that border
+is the person's choice, from #670 (ADR 0014). The text of a skill or a prompt
+that the product ships or sends to a model counts as a change of behaviour.
 
 ## What you get
 
@@ -57,9 +59,10 @@ and the files beside it.
   did not see the conversation check it: in Claude Code, Fable and Codex, in
   ZCode, Fable alone, and in Codex, Claude Code (ADR 0017). Then you get its
   path, with what you decided and what the agent decided for you, and the work
-  goes on: nobody asks you to approve it. The name "spec", and not "design", is
-  the person's choice, from #682 (ADR 0014). The check comes in part from
-  `obra/superpowers`
+  goes on: nobody asks you to approve it. The spec keeps the report too, so
+  that a new session does not judge the feature again. The name "spec", and
+  not "design", is the person's choice, from #682 (ADR 0014). The check comes
+  in part from `obra/superpowers`
   ([`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md)).
 - **A test before its code.** At a feature, the agent writes the test of each
   new behaviour first, sees it fail, and then writes the code. A small change

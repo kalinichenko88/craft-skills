@@ -23,15 +23,16 @@ whether to build it, and what.
 | A decision about the whole project: the licence, open source or not, distribution, pricing, the money model, the hosting | full | *The run* |
 | A project with no store, or the person asks for one | the offer | `store.md` |
 
-One's own bug fix that changes no business logic gets no run, nor does someone
-else's change of documents only, a dependency bump or a move that a script or
-a test proves unchanged. The text of a skill or a prompt that the product
-ships or sends to a model, as a `SKILL.md`, is no document here: it changes
-behaviour. `reader.md`, `store.md`, `spec.md` and `build.md` sit next to this
-file, in this skill's base directory `<dir>`. Read `reader.md` before the first run: it
-holds the criteria, the checks and the shape of the report, for the readers of
-the panel and for the light depth. Read `store.md` before the first read or
-write of the store.
+One's own bug fix, or small change of what the product does, as another word on
+a screen, gets no run when it changes no business logic. A price and a limit
+are business logic. No run either for someone else's change of documents only,
+a dependency bump or a move that a script or a test proves unchanged. The text
+of a skill or a prompt that the product ships or sends to a model, as a
+`SKILL.md`, is no document here: it changes behaviour. `reader.md`, `store.md`,
+`spec.md` and `build.md` sit next to this file, in this skill's base directory
+`<dir>`. Read `reader.md` before the first run: it holds the criteria, the
+checks and the shape of the report, for the readers of the panel and for the
+light depth. Read `store.md` before the first read or write of the store.
 
 **Light.** The main session alone, with no web search. It reads the index of
 `PRODUCT.md`, the PDRs that the task touches and the roadmap. The report has
@@ -46,8 +47,8 @@ The person's own work gets no second report: a report exists when a message of
 this session about this work, the spec of the work, the pull request's
 description or the issue holds a `**Verdict:**` line, or when the branch adds
 or rewrites a PDR for this work. The report of a fork in brainstorming is no report of the
-feature. The test is the trace, not the author: the person's branch with no
-report at its start gets one at the review.
+feature. The test is the trace, not the author: the person's branch that
+needed a report at its start and has none gets one at the review.
 
 Someone else's work that changes code or behaviour gets the full depth at a
 `whole` review, with a report or without one, and none at a `code` review
