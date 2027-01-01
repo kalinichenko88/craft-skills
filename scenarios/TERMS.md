@@ -34,7 +34,7 @@ column gives the name that a person who reads Russian sees.
 | the pull request of a task | The pull request that brings the work of a task to the default branch: "the pull request of #91". | pull request задачи | |
 | assignee | An account that a task or a pull request names as the one who does it. A task or a pull request is assigned to the person when the person's account is an assignee. | исполнитель | owner |
 | busy | A task with an assignee, the label `in progress`, a linked branch or an open pull request that closes it. A task whose one mark is the person as its assignee is not busy: an assignee says who may take the task, not that the work on it runs. | занята | taken, claimed |
-| free | An open task that is not busy and that waits on no open task. A task in `Later` can be free. | свободна | available |
+| free | An open task that is not busy, waits on no open task and has no open task as a part of it. A task in `Later` can be free. | свободна | available |
 | duplicate | A task that reports the same thing as another task, about the same place, in the same words or not. When it closes, it closes as a duplicate of the other task, and the other task stays open or closed, as it was. | дубликат | copy |
 | reproduction | A run of code that shows the failure that a task reports, and what causes it. | воспроизведение | repro |
 | closed as not planned | The state of a task that closed because its work will not be done, not because the work is done. | закрыта как незапланированная | rejected, wontfix |

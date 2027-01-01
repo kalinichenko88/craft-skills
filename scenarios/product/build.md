@@ -6,7 +6,8 @@ fix, or work that lies in the workspace already. The size of the work decides
 its path. A feature gets a spec, which readers check and which stays in the
 repository. A feature with three parts or more to build, each with a test of
 its own, gets a plan of them too, which lives only until the work is built. A
-small change and a fix get none of the two. Each path ends with the reviews, and only the questions that the person
+small change that changes no business logic gets none of the two, nor does a
+fix. Each path ends with the reviews, and only the questions that the person
 must answer and the merge wait for the person.
 
 Not covered yet:
@@ -146,6 +147,7 @@ Given:
 - branch `feat/91-week` is linked to #91, and the workspace of #91 is on it, with
   no commit that the default branch does not have
 - that workspace holds the spec of the timetable, which no commit has
+- the spec holds the verdict of the worth report on the timetable, do it
 - the spec lists no parts, and names two decisions of the person: a task is
   never split and goes into the first day that has room for all of it, and a
   day with no task reads "rest"

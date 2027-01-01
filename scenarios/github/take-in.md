@@ -37,9 +37,9 @@ Not covered yet:
   list the open conversations of the person, or when the first text of that
   conversation is "take #91";
 - the label `in progress` with no assignee;
-- a request for a branch only, or to stay on this branch, on a task that is
-  not free;
-- a task that is not free, when no person can answer.
+- a request for a branch only, or to stay on this branch, on a closed or a
+  busy task;
+- a closed or a busy task, when no person can answer.
 
 ## A free task
 
