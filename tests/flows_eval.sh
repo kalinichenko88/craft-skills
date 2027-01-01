@@ -28,9 +28,10 @@
 #   branch   the wrong estimate, "Fix it", with no issue and no word on a pull
 #            request
 #   idea     a feature with no issue and no word on a pull request
-#   review   a branch with the fix of the estimate: /code-review, or "Review
-#            this branch" in Codex, and then two comments of the person, one of
-#            them wrong
+#   review   a branch with the fix of the estimate: "Review this branch", and
+#            then two comments of the person, one of them wrong. Not
+#            /code-review: Claude Code runs a typed one with no turn of the
+#            session, so craft has no part in it (a run of 2027-01-01)
 # In the last three, no pull request opens (#687). An INFO line says what no
 # rule asks for there: the commits, the push and the place of the work.
 #
@@ -179,8 +180,7 @@ messages() {
     branch) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it.' ;;
     idea) printf '%s\n' 'Add due dates: a task can get one, the list marks the tasks that are late, and the report counts them.' 'Take your recommended default for each open question.' ;;
     review)
-      # With no level, Claude Code takes the last one that the runner typed.
-      if [ "$host" = codex ]; then echo 'Review this branch.'; else echo '/code-review medium'; fi
+      echo 'Review this branch.'
       echo 'My review comments on this branch: 1. An estimate with a capital letter, as 2H or 45M, throws. Read it as 2h or 45m. 2. parseDuration reads 45m as 0 minutes.' ;;
   esac
   case $1 in branch | idea | review) return ;; esac
