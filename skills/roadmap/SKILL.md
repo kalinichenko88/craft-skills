@@ -98,13 +98,13 @@ bash <dir>/scripts/next.sh bug
 The argument is the repository's name for the bug label in `gh label list`.
 The script prints the current milestones, the goal with its `Done when`,
 then the sections `== main path`, `== held on the main path`, `== bugs` and
-`== secondary` — each track's top 5, or more when the person runs more than
-five lanes, ranked, as `#21 <title> (<milestone>), unblocks 2`, and each held
-task with what holds it — then `== in progress`, which ends with the `lanes:`
-line, and last the path of the overlap file. When nothing on the main path of
-the first current milestone is free, the goal is the next milestone that is
-not `Later`, and a `note:` line says so; with no such milestone, the goal
-stays.
+`== secondary` — each track's top 5, or as many as a larger `craft.lanes`, or
+all with `max`, ranked, as `#21 <title> (<milestone>), unblocks 2`, and each
+held task with what holds it — then `== in progress`, which ends with the
+`lanes:` line, and last the path of the overlap file. When nothing on the main
+path of the first current milestone is free, the goal is the next milestone
+that is not `Later`, and a `note:` line says so; with no such milestone, the
+goal stays.
 A `note:` line also says when a milestone has no `Done when` that names an
 issue, or one that names only closed ones: say so, and offer to re-plan that
 milestone (`planning.md`, *Re-planning*). With no milestone, the main path
@@ -177,8 +177,8 @@ one line, with the file and the function, and each task that waits. The
 first task of each lane starts through take-in, in its own worktree. The
 next task of a lane starts after it: when it is closed, the person asks
 again, as the lanes change with the work in progress. The file holds every
-main-path task, but only the top 5 of bugs and of secondary, or more when the
-person runs more than five lanes: when all of them overlap, say so.
+main-path task, but of bugs and of secondary only the ones that the script
+prints: when all of one track overlap, say so.
 
 ## The roadmap
 

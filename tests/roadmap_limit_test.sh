@@ -92,7 +92,7 @@ shown() {
   out=$(bash "$scripts/next.sh")
   file=$(sed -n 's/^overlap: \([^ ]*\) .*/\1/p' <<<"$out")
   awk '/^== / { s = $2 } /^#/ { c[s]++ } END { printf "%d %d %d, ", c["main"], c["bugs"], c["secondary"] }' <<<"$out"
-  awk '/^==> #/ { c[/\[main path, /  ? "m" : /\[bugs, / ? "b" : "s"]++ } END { printf "%d %d %d", c["m"], c["b"], c["s"] }' "$file"
+  awk '/^==> #/ { c[/\[main path, /  ? "m" : /\[bugs, / ? "b" : "s"]++ } END { printf "%d %d %d", c["m"], c["b"], c["s"] }' <"$file"
 }
 check 'five of each by default' '5 5 5, 7 5 5' "$(shown)"
 git config craft.lanes 2
