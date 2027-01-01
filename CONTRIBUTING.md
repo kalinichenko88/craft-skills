@@ -70,7 +70,17 @@ covers the part.
 | A file of `scenarios/` | `scenarios/check.md`, below |
 
 A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured
-as the header of the eval says.
+as the header of the eval says, and a case of `tests/flows_eval.sh`, with its
+line in `table` there.
+
+`/release` runs each case of `tests/flows_eval.sh` whose text changed since
+its last run, and `tests/flows_runs.tsv` holds the last runs. Between two
+releases, `tests/flows_eval.sh --record` runs cases and writes their rows, for
+a new case or to find a failure before the release does.
+`.claude/skills/release/scripts/due.sh` prints what is due. A row names a
+commit of `main`, so `--record` refuses a checkout whose skills are not those
+of `main`: a run on a branch that changes them goes without it, and the case
+stays due.
 
 An eval runs on a GLM model of Z.ai too, through `tests/glm.sh`: its header
 says how (#574). Keep the Z.ai Coding Plan API key in a file outside each

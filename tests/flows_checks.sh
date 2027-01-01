@@ -338,3 +338,28 @@ check() {
   echo "INFO $s: agents: $(awk -F'\t' '$1 == "Agent" || $1 == "collaborationspawn_agent" { split($2, a, " "); printf "%s ", a[1] }' "$d.events")"
   echo "INFO $s: last message: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ") | .[-700:]' "$d.jsonl" 2>/dev/null | tail -n 1)"
 }
+
+# row <runs> <case> <host> <commit> <table>: the runs of the case as its row in
+# the table, in place of the one of its last run. Each run of Claude Code gives
+# the cost of its whole session in its last result; a run of Codex gives none.
+row() {
+  local runs=$1 c=$2 host=$3 commit=$4 table=$5 f n=0 good=0 cost='-' model
+  for f in "$runs/$c"-*.checks; do
+    if grep -q '^LOST ' "$f" || ! grep -q '^PASS ' "$f"; then echo "LOST $c: $host keeps its last row"; return; fi
+    n=$((n + 1))
+    grep -q '^FAIL ' "$f" || good=$((good + 1))
+  done
+  if [ "$host" = claude ]; then
+    cost=$(for f in "$runs/$c"-*.jsonl; do jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd' "$f" | tail -n 1; done | awk '{ s += $1 } END { printf "%.2f", s / NR }')
+    model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)
+  else
+    model=$(sed -n 's/^model = "\(.*\)"$/\1/p' "$runs/$c-1.codex/config.toml")
+  fi
+  {
+    head -n 1 "$table"
+    { awk -F '\t' -v c="$c" -v h="$host" 'NR > 1 && !($1 == c && $2 == h)' "$table"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$c" "$host" "$(date +%F)" "$commit" "$model" "$cost" "$good/$n"; } | LC_ALL=C sort
+  } >"$runs/table" && cat "$runs/table" >"$table"
+  echo "row: $c, $host: $good of $n runs pass"
+  [ $((n - good)) -lt 2 ] || echo "WAIT $c: $host fails in $((n - good)) of $n runs"
+}

@@ -65,6 +65,8 @@ reasons.
   `fake_gh.sh`, the fake `gh` of the evals. Its header says what it does. A
   change to it changes each script that reaches it, also through an eval or a
   harness: `git grep` its name, and then the names that this gives.
+- `tests/flows_runs.tsv` — the last run of each case of the flows eval on each
+  host. `tests/flows_eval.sh --record` writes it, and `/release` reads it.
 - `tests/fixtures/<area>/` — the recorded payloads and trees that
   `tests/<area>_<kind>_test.sh`, `tests/<area>_eval.sh` and
   `tests/<area>_<kind>_eval.sh` read, where `<kind>` is one word, as
@@ -293,7 +295,9 @@ and their numbers are not used again: a file does one job, at any length
   the project it reads. Nothing from a private source goes into a public
   repository (`craft:github`).
 - **Release.** `/release` alone moves `version` and the branch `release`, and
-  writes `CHANGELOG.md`.
+  writes `CHANGELOG.md`. Before that, and after the person's yes for the price,
+  it runs each case of the flows eval whose text changed since its last run
+  (#652).
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
   `.codex-plugin/plugin.json`. An install from `@release` follows that branch,
