@@ -59,7 +59,7 @@ candidate when:
 - the cut joins copies, and one of these fails: they do one job for one
   reason, and would change together; the shared version needs no flag or
   branch for each caller; it ties together no two modules that do not know
-  each other otherwise, since the shared code goes to a lower layer;
+  each other otherwise: the shared code goes to a lower layer;
 - it is a test, and one of its checks is in no other test: open both tests
   and compare them check by check;
 - it is the text of a decision record, a specification or a plan;

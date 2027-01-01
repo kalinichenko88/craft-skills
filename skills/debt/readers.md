@@ -16,11 +16,12 @@ Tree: <tree>
 You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
 ```
 
-Write its report to a file and run `report-check.sh` on it, as *The check of a
-report* in `<skills>/review-loop/readers.md` says. When the read failed, when
-the run fails, as it does in ZCode, or when there is no `codex` command, send
-the prompt once in an `Agent` call with `model: "opus"`, and check that report
-too. When that read fails as well, go on without this step. In Codex, do the
+Write its report to a file, and run `bash
+<skills>/review-loop/scripts/report-check.sh` on it. When this prints `failed
+read:`, correct a wrong scope or tree. Then, and also when the run fails, as
+it does in ZCode, or when there is no `codex` command, send the prompt in an
+`Agent` call with `model: "opus"`, and check its report too. Each of the two
+reads once: with no whole report, go on without this step. In Codex, do the
 job of `simplify-lens.md` yourself. Read the code of each finding, and drop
 one that the code does not bear out.
 

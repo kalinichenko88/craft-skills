@@ -96,10 +96,11 @@ You choose, for each task. The first of these that holds decides:
 Do not ask the person about the choice or about the plan. Say in one line who
 builds the tasks, and why, and go on.
 
-A subagent gets one task, and the next one starts after its commit: the tasks
-share one workspace. When rule 1 gives no model, it gets `model: "sonnet"`
-in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
-session, or on the one that the person set for subagents. The prompt:
+A subagent gets one task, and the next one starts after *After each task* of
+this one: the tasks share one workspace. When rule 1 gives no model, it gets
+`model: "sonnet"` in Claude Code, and at `xhigh` no `model`: it then runs on
+the model of the session, or on the one that the person set for subagents. The
+prompt:
 
 ```
 Build task <n> of <path of the plan>, and nothing else: change no spec and no
@@ -119,8 +120,8 @@ decision that you made and the spec lacks, and what you are not sure of.
    and the check yourself, and compare `git status --short -uall` with the
    files of the task. After that, put into the spec each decision that it made,
    and what a run showed where no test could.
-2. Commit the task with its box checked in the plan, one commit for a task.
-   Then do *Simplify each part*, which changes that commit.
+2. Commit the task with its box checked in the plan, one commit for a task,
+   and do the rest of *Simplify each part* for it.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
    that a round of `craft:review-loop` sends to a commit, at the level of the

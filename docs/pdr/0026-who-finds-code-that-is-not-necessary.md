@@ -69,7 +69,7 @@ Code.
 - On a small public case with five planted cuts and three things that must
   stay, Opus and Codex each named 15 of 15 in three runs, and none of the
   three (`spare` in `tests/review_loop_reader_eval.sh`).
-- The review of this change corrected the text after these counts, the
+- The review of this change corrected the text after the tables, the
   condition on copies last. With the first corrections, Codex named 122 cuts
   with 796 lines on the same 12 pull requests, and 117 with 847 before them. No
   judge read the second set.
