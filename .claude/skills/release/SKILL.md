@@ -19,7 +19,8 @@ compare that `version`.
 
 This skill is the only place `version` and `CHANGELOG.md` change; other pull
 requests leave them alone. It releases what is already on `main`: merging
-another pull request is a separate decision, never a step of the release. The
+another pull request is a separate decision, never a step of the release,
+except the table of the runs in step 3. The
 release commit itself reaches `main` through a pull request of its own, as
 every change does: the ruleset of `main` requires the checks.
 
@@ -28,7 +29,9 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
 (`v0.1.0`, `0.2.0`, a commit hash, a path) into every later command.
 
 1. **Start from `main`.** Run `git fetch origin --tags`. Stop and say why if the
-   branch is not `main` or the tree is dirty. Behind `origin/main`: `git merge
+   branch is not `main` or the tree is dirty. When its one change is
+   `tests/flows_runs.tsv`, it holds the rows of paid runs: offer the person to
+   bring them to `main` as step 3 does. Behind `origin/main`: `git merge
    --ff-only origin/main`. Stop if that fails, or if `HEAD` is still not
    `origin/main` — local commits the remote does not have. `git rev-parse HEAD`
    is `$base`, the commit that the release covers.
@@ -47,35 +50,41 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    bash .claude/skills/release/scripts/due.sh
    ```
 
-   It prints the cases of `tests/flows_eval.sh` that are due in Claude Code,
-   with their price, and in Codex, where no price is on record. Under its last
-   heading are the evals of the skills with no case. Nothing is due: go on to
-   step 4. Else show the person what it prints, and say that a case that fails
-   runs two more times, and that a case in Codex spends the weekly limit there,
-   and its reader of a spec spends Claude. Wait for a yes: it is for the cases,
-   and for the merge of their table below. After a no, go on to step 4: each
-   case stays due for the next release.
+   For Claude Code and for Codex, it prints the cases of `tests/flows_eval.sh`
+   that are due, each with the cost of its last run, or `no price` when none is
+   on record, as for each case in Codex. Its last heading names the evals of
+   `craft:writing` and of the conventions skills. When the release starts again
+   at step 1, leave out what the person declined, a case that was lost, and an
+   eval that ran. With nothing left, go on to step 4. Else show the person the
+   list, and ask in one message about each of these two that has an entry:
 
-   After the yes, run each `run:` command, one after the other, with no other
-   eval or review at the same time. It writes `tests/flows_runs.tsv`.
+   - **The cases.** Say that one that fails runs two more times, and that one
+     in Codex spends the weekly limit there, and its reader of a spec spends
+     Claude. A yes is for their price and for the merge of their table. After
+     a no, they stay due for the next release.
+   - **The evals under the last heading.** Name the pull request that changed
+     the text, and say whether it ran the eval. Give a price only when an
+     earlier pull request names one. After a yes, run it as its row in
+     `CONTRIBUTING.md` says, with `$last` as the base where the row names one,
+     and show the person the result: the person decides whether the release
+     goes on.
 
-   - A line `LOST` names a case that broke off, as at a used-up limit. It stays
-     due: tell the person.
-   - A line `WAIT` names a case that failed in two runs or more. It stays due
-     until it passes: show the person each `FAIL` line of it.
+   Run what got a yes, one command after the other, with no other eval or
+   review at the same time. Each `run:` command writes the rows of its cases to
+   `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
 
-   An eval under the last heading runs only when the pull request that changed
-   the text did not run it. Ask for a yes of its own, with the price that its
-   header or an earlier pull request gives, and run it as `CONTRIBUTING.md`
-   says.
+   - `LOST`: the case broke off, as at a used-up limit. It stays due for the
+     next release.
+   - `WAIT`: the case failed in two runs or more. Show each `FAIL` line of it.
 
-   When the table changed, bring it to `main` at once: commit it alone on a
-   branch, as `test(scenarios): record the last runs of the flows eval`, and
-   open its pull request with no review. Wait for its checks, and merge, as step
-   7 does. Then run `git switch main`, and do steps 1 and 2 again.
-
-   The release stops here when a line `WAIT` came, or when an eval is worse
-   than on the base. Else go on to step 4.
+   When the table changed, bring it to `main`, whatever else `main` got in the
+   meantime: commit it alone on a branch, as
+   `test(scenarios): record the last runs of the flows eval`, open its pull
+   request with no review, wait for its checks, and merge it, each as
+   `craft:github` says, with no *Finishing*. Then run `git switch main`. After
+   a line `WAIT`, the release stops here. Else start again at step 1, as a new
+   commit of `main` can make a case due. When the table did not change, go on
+   to step 4.
 4. **Pick the level.** `$ARGUMENTS` when it is `major`, `minor` or `patch`;
    empty, the highest that applies; anything else, stop and say it is not a
    level. A subject's type is everything before its first `:` —

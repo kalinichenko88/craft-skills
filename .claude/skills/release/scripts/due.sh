@@ -80,7 +80,7 @@ awk -v last="$last" '
   }
   END {
     host("claude", "Claude Code", ""); host("codex", "Codex", " --codex")
-    print "== Evals of the skills with no case, whose text changed since " last
+    print "== Evals of writing and the conventions skills, whose text changed since " last
     n = split(parts[tree[last]], p, " ")
     for (j = 1; j <= n; j++) {
       if (p[j] == "skills/writing/") text = "tests/writing_eval.sh"

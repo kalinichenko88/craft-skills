@@ -395,16 +395,17 @@ batch() {
 }
 # row <case>: its runs as its row in the table of the last runs, in place of the
 # one before. Each run of Claude Code gives the cost of its whole session in its
-# last result; a run of Codex gives none.
+# last result; a run of Codex gives none. A lost run counts in no column.
 row() {
-  local c=$1 file=$root/tests/flows_runs.tsv d good=0 bad=0 cut=0 cost='-' model
+  local c=$1 file=$root/tests/flows_runs.tsv d good=0 bad=0 cut=0 cost='-' costs='' model
   for d in "$runs/$c"-*.checks; do
-    if grep -q '^FAIL ' "$d"; then bad=$((bad + 1)); elif grep -q '^PASS ' "$d"; then good=$((good + 1)); else cut=1; fi
+    if grep -q '^FAIL ' "$d"; then bad=$((bad + 1)); elif grep -q '^PASS ' "$d"; then good=$((good + 1)); else cut=1; continue; fi
+    costs="$costs $(jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd // empty' "${d%.checks}.jsonl" | tail -n 1)"
   done
   # Two that failed decide, also next to a lost one.
   [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host keeps its last row"; return; }
   if [ "$host" = claude ]; then
-    cost=$(for d in "$runs/$c"-*.jsonl; do jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd' "$d" | tail -n 1; done | awk '{ s += $1 } END { printf "%.2f", s / NR }')
+    cost=$(awk '{ for (i = 1; i <= NF; i++) s += $i; printf "%.2f", s / NF }' <<<"$costs")
     model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)
   else
     model=$(sed -n 's/^model = "\(.*\)"$/\1/p' "$runs/$c-1.codex/config.toml")
@@ -421,12 +422,14 @@ if [ -z "$keep" ]; then batch 1 "$k"; else
   git clone -q --no-checkout "$root" "$runs/craft"
   craft=$runs/craft
   git -C "$craft" checkout -q "$commit"
-  # Five cases at a time, as batch starts them, so that a stop loses no more.
+  # Five cases at a time, as batch starts them, and the row of a case that fails
+  # before its two more runs, so that a stop loses no more.
   again=''
   while read -r cases <&4; do
     batch 1 1
     for c in $cases; do
-      if grep -q '^FAIL ' "$runs/$c-1.checks"; then again="$again $c"; else row "$c"; fi
+      row "$c"
+      ! grep -q '^FAIL ' "$runs/$c-1.checks" || again="$again $c"
     done
   done 4< <(xargs -n 5 <<<"$cases")
   cases=$again

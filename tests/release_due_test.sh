@@ -52,7 +52,7 @@ table "${rows[@]}"
 commit 'the table'
 none='== Claude Code: 0 of 3 cases due
 == Codex: 0 of 3 cases due
-== Evals of the skills with no case, whose text changed since v1.0.0
+== Evals of writing and the conventions skills, whose text changed since v1.0.0
 none'
 check 'nothing changed' "$none"
 
@@ -69,7 +69,7 @@ run: tests/flows_eval.sh --record big
 == Codex: 1 of 3 cases due
 big       no price skills/a/ since $one
 run: tests/flows_eval.sh --record --codex big
-== Evals of the skills with no case, whose text changed since v1.0.0
+== Evals of writing and the conventions skills, whose text changed since v1.0.0
 none"
 
 # After a run of big in Claude Code, which a commit of the table follows.
@@ -80,7 +80,7 @@ check 'a run on one host' "== Claude Code: 0 of 3 cases due
 == Codex: 1 of 3 cases due
 big       no price skills/a/ since $one
 run: tests/flows_eval.sh --record --codex big
-== Evals of the skills with no case, whose text changed since v1.0.0
+== Evals of writing and the conventions skills, whose text changed since v1.0.0
 none"
 
 two=${rows[2]}
@@ -100,7 +100,7 @@ big       no price hooks/ rules.md skills/a/ since $one
 small     no price hooks/ rules.md since $one, and it passed in 0/1 of its last runs
 aa        no price no run on record
 run: tests/flows_eval.sh --record --codex big small aa
-== Evals of the skills with no case, whose text changed since v1.0.0
+== Evals of writing and the conventions skills, whose text changed since v1.0.0
 skills/go-conventions/: tests/go_conventions_eval.sh tests/skill_load_eval.sh
 skills/react-conventions/: tests/skill_load_eval.sh
 skills/typescript-conventions/: tests/skill_load_eval.sh

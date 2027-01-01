@@ -131,13 +131,14 @@ last=$row
 record branch-1 branch-1 branch
 { [ "$code $calls $row" = "1 branch-1 $last" ] && grep -q '^LOST branch: claude keeps its last row$' <<<"$out"; } || fail 'a lost run changes the row' "$code; $calls; $row; $out"
 record branch-2 'branch-2 branch-3' branch
-{ [ "$code $row" = "1 $last" ] && grep -q '^LOST branch' <<<"$out"; } || fail 'a failed run with two lost ones changes the row' "$code; $row; $out"
+{ [ "$code" = 1 ] && [[ $row == *'	0.50	0/1' ]] && grep -q '^LOST branch' <<<"$out"; } || fail 'a failed run next to two lost ones' "$code; $row; $out"
 record 'branch-2 branch-3' '' branch
 want 'a case that fails once in three runs' 0 'branch-1 branch-2 branch-3' 1.00 2/3
 ! grep -q '^WAIT' <<<"$out" || fail 'the release waits for a case that fails once' "$out"
+[[ $(grep '^branch	claude' "$tmp/branch-2.tsv") == *'	0/1' ]] || fail 'the first failure is on no record when its two more runs start' "$(cat "$tmp/branch-2.tsv")"
 # Two runs that failed decide, and a lost third one does not hide them.
 record '' branch-3 branch
-{ [ "$code" = 1 ] && [[ $row == *'	0/2' ]] && grep -q '^WAIT branch: claude fails in 2 of 2 runs$' <<<"$out"; } || fail 'a lost run hides two that failed' "$code; $row; $out"
+{ [ "$code" = 1 ] && [[ $row == *'	0.75	0/2' ]] && grep -q '^WAIT branch: claude fails in 2 of 2 runs$' <<<"$out"; } || fail 'a lost run hides two that failed' "$code; $row; $out"
 # The text is that of main, whatever the checkout holds, also on a branch.
 echo three >"$repo/rules.md"
 git -C "$repo" commit -qam three
