@@ -75,7 +75,7 @@ look() {
 look || { echo "PR #$pr could not be read: gh gives the error above"; exit 1; }
 case $state in
   OPEN)
-    [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. What came later has no review: show it to the person. After a yes to $oid, that one is the <commit>"
+    [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. Show the person what differs: work with no review, or a commit that is not pushed. After a yes to $oid, that one is the <commit>"
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
     [ -n "$word" ] || why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why"
     flags=()
@@ -107,8 +107,7 @@ remote() {
 }
 own=''
 if [ "$fork" != false ]; then
-  ! git show-ref -q --verify "refs/heads/$branch" ||
-    echo "warning: the local branch $branch stays: the pull request came from a fork, and the name can be that of other work"
+  echo "The branch $branch is in a fork: it stays, and so does a local branch of the name"
 elif ! line=$(remote); then
   echo "warning: the branch $branch could not be read on GitHub: it can still be there, and here"
 else
@@ -133,15 +132,10 @@ else
         echo "warning: the branch $branch stays on GitHub: open pull requests merge into it, and each one needs the base $base first:$waits"
       else
         # With beforeOid, GitHub deletes no commit that came after the look.
-        # The record of the branch in this clone goes too: with it, git says
-        # that a remote still has the commits.
-        if run gh api graphql --silent -f repo="$repo" -f ref="refs/heads/$branch" -f at="$oid" -f none="$(printf '%040d' 0)" -f query='
+        run gh api graphql --silent -f repo="$repo" -f ref="refs/heads/$branch" -f at="$oid" -f none="$(printf '%040d' 0)" -f query='
           mutation($repo: ID!, $ref: GitRefname!, $at: GitObjectID!, $none: GitObjectID!) {
-            updateRefs(input: {repositoryId: $repo, refUpdates: [{name: $ref, beforeOid: $at, afterOid: $none}]}) { clientMutationId } }'; then
-          run git update-ref -d "refs/remotes/origin/$branch" "$oid" 2>/dev/null || true
-        else
+            updateRefs(input: {repositoryId: $repo, refUpdates: [{name: $ref, beforeOid: $at, afterOid: $none}]}) { clientMutationId } }' ||
           echo "warning: GitHub did not delete the branch $branch: it is gone already, it moved, or a rule keeps it"
-        fi
       fi
     fi
   fi

@@ -19,15 +19,14 @@ its checks.
 bash <dir>/scripts/merge.sh <PR> <commit> <subject file> <body file>
 ```
 
-`<commit>` is the SHA of the commit that the person said yes to: the last one
-that you pushed, or checked out, before the merge question. With no such
-question in this session, it is what
-`gh pr view <PR> --json headRefOid --jq .headRefOid` prints.
+`<commit>` is the last commit that the person said yes to. Read it before the
+merge question, or when the person asks for the merge with no question:
+`gh pr view <PR> --json headRefOid --jq .headRefOid`.
 
 It makes the person a reviewer of someone else's pull request, and its author
 the assignee, unless a bot, when nobody is. It waits for the checks, merges,
 gives each open pull request that merges into the branch a new base, and
-deletes the branch on GitHub, or says why the branch stays.
+deletes the branch on GitHub, when it is not in a fork.
 
 When the shell gives the script back before its end, or moves it to the
 background, it still runs: wait for its end, in Codex with `write_stdin` and

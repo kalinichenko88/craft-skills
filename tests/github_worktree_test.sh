@@ -174,9 +174,8 @@ rm -r "$tmp/old/.env" "$tmp/old/build"
 mv "$tmp/old" "$tmp/moved"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
 case $out in
-  *'three ways'*) fail 'worktree.sh gives a way that deletes the record of a worktree that is not there' "$out" ;;
-  *'That worktree is not there.'*'Old work'*'Then run this script again.') ;;
-  *) fail 'worktree.sh gives the next step when the worktree is not there' "$out" ;;
+  *'That worktree is not there.'*'Old work'*'three ways'*'Delete the branch, after the step above for that worktree.'*'with --local, after the step above for that worktree: '*) ;;
+  *) fail 'worktree.sh gives the three ways when the worktree is not there' "$out" ;;
 esac
 mv "$tmp/moved" "$tmp/old"
 out=$(cd "$tmp/old" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
