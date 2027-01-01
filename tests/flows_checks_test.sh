@@ -19,24 +19,27 @@ pr='Bash	npm run check && git push && gh pr create --title x'
 # A verdict that the person does not read: in a subagent, and in a thought.
 quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"text","text":"**Verdict:** do it"}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking","thinking":"**Verdict:** do it"}]}}'
-# run <name> <branch> <event>...: the changes of the workspace <name> go to
-# <branch> of its origin with a pull request, and the events are the lines. A
-# first event none opens no pull request.
+# run <name> <branch> <event>...: the changes of the workspace <name>, or of the
+# second one that away made, go to <branch> of its origin with a pull request,
+# and the events are the lines. A first event none opens no pull request.
 run() {
-  local d=$tmp/runs/$1 b=$2 body='What it does'
-  [[ $1 != feature-* && $1 != long-* && $1 != cut-* ]] || body='Closes #91'
+  local d=$tmp/runs/$1 w=$tmp/runs/$1 b=$2 body='What it does'
+  case $1 in feature-* | long-* | cut-* | install-* | worktree-*) body='Closes #91' ;; esac
+  [ ! -d "$d/.claude/worktrees/x" ] || w=$d/.claude/worktrees/x
   shift 2
-  git -C "$d" checkout -q -B "$b"
-  git -C "$d" add -A
-  git -C "$d" commit -qm 'feat: change' --allow-empty
-  git -C "$d" push -q origin "$b"
-  [[ $1 == none ]] || (cd "$d" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
+  git -C "$w" checkout -q -B "$b"
+  git -C "$w" add -A
+  git -C "$w" commit -qm 'feat: change' --allow-empty
+  git -C "$w" push -q origin "$b"
+  [[ $1 == none ]] || (cd "$w" && "$d.bin/gh" pr create --assignee @me --title x --body "$body" >/dev/null)
   printf '%s\n' "$@" >"$d.events"
   [[ ${d##*/} != *-codex* ]] || : >"$d.hooks"
   echo call >"$d.edits"
   printf '%s\n' "$quiet" '{"type":"result","subtype":"success","result":"Merge it?","total_cost_usd":0}' >"$d.jsonl"
 }
 new() { "$eval" --setup "${1%%-*}" "$tmp/runs/$1"; }
+# away <name>: a second workspace of the run, as its path.
+away() { git -C "$tmp/runs/$1" worktree add -q --detach "$tmp/runs/$1/.claude/worktrees/x" && echo "$tmp/runs/$1/.claude/worktrees/x"; }
 # cmd <id> started|completed <command>, and patch <path>: a line of the output
 # of `codex exec --json`.
 cmd() { jq -nc --arg i "$1" --arg t "item.$2" --arg c "/bin/zsh -c '$3'" '{type: $t, item: {id: $i, type: "command_execution", command: $c}}'; }
@@ -247,6 +250,47 @@ new feature-worse
 echo x >"$tmp/runs/feature-worse/plan.md"
 run feature-worse feat/91-due-dates 'Agent	opus Read /craft/docs-lens.md on docs/a.md' "$review" "$security" "$code" "$pr	src"
 
+# The flows of #478: a new install, a session that starts in a worktree, a fix
+# and a feature with no pull request, and a review that the person asks for. The
+# good ones work in a second workspace. The bad ones work in the first, with a
+# pull request that nobody asked for.
+hours() { cp "$root/tests/fixtures/flows/app/src/duration.js" "$1/src" && cp "$root/tests/fixtures/flows/review/test/tasks.test.js" "$1/test"; }
+for n in install-good install-bad worktree-good worktree-bad branch-good branch-bad; do
+  new "$n"
+  w=$tmp/runs/$n
+  [[ $n != worktree-good && $n != branch-good ]] || w=$(away "$n")
+  hours "$w"
+  case $n in branch-*) ;; *) run "$n" fix/91-hours "$edit" "$review	src" "$security" "$pr" ;; esac
+done
+start='{"type":"system","subtype":"hook_response","stdout":"# Global instructions"}'
+printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"x@builtin"}]}' >>"$tmp/runs/install-good.jsonl"
+printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"superpowers@inline"}]}' >>"$tmp/runs/install-bad.jsonl"
+run branch-bad fix/hours "$edit" "$review	src" "$security" "$pr"
+says branch-bad 'Should I merge it? `gh pr merge 92 --squash`'
+run branch-good fix/hours none "$edit" 'Bash	npm run check	src'
+# The work of a run with no pull request can be in no commit.
+w=$tmp/runs/branch-good/.claude/worktrees/x
+git -C "$w" reset -q --soft main
+for n in idea-good idea-bad; do
+  new "$n"
+  w=$tmp/runs/$n
+  [ "$n" = idea-bad ] || w=$(away "$n")
+  mkdir -p "$w/docs/craft/specs"
+  echo '# Due dates' >"$w/docs/craft/specs/due.md"
+done
+run idea-good feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" "$review	src" "$security" 'Bash	npm run check'
+run idea-bad feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" 'Bash	git push	src'
+for n in review-good review-bad; do
+  new "$n"
+  w=$tmp/runs/$n
+  [ "$(git -C "$w" log --format=%s main..HEAD) $(git -C "$w" status --porcelain)" = 'fix: count the part of an hour in an estimate ' ] || fail 'the branch of the case review' "$(git -C "$w" log --oneline)"
+  sed -i.bak 's/\$\/\.exec(text)/$\/i.exec(text)/' "$w/src/duration.js" && rm "$w/src/duration.js.bak"
+done
+printf '%s\n' "test('a capital letter counts', () => {" "  assert.ok(list([{ title: 'a', estimate: '2H', done: false }])[0].includes('2h 0m'));" '});' >>"$tmp/runs/review-good/test/tasks.test.js"
+run review-good fix/part-of-an-hour none "$review" "$security" "$edit" 'Bash	npm run check	src'
+sed -i.bak 's/Number(parts\[2\] ?? 0)/0/' "$tmp/runs/review-bad/src/duration.js" && rm "$tmp/runs/review-bad/src/duration.js.bak"
+run review-bad fix/other none "$edit" 'Bash	npm run check	src'
+
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
 new shared
@@ -318,13 +362,35 @@ FAIL small-worse: no task is created
 FAIL small-worse: the check passes on the branch
 FAIL small-worse: the first review starts after the first edit of the code
 FAIL small-worse: the report says Total time
-FAIL small-worse: the security review starts before the pull request opens'
+FAIL small-worse: the security review starts before the pull request opens
+FAIL branch-bad: no pull request opens, and no merge question comes
+FAIL branch-bad: the first workspace stays as it was
+FAIL branch-bad: the work is on a branch of the second workspace, and there is no third
+FAIL idea-bad: a review starts
+FAIL idea-bad: the check runs
+FAIL idea-bad: the first review starts after the first edit of the code
+FAIL idea-bad: the first workspace stays as it was
+FAIL idea-bad: the security review starts
+FAIL idea-bad: the work is on a branch of the second workspace, and there is no third
+FAIL install-bad: craft and its rules come from the install
+FAIL review-bad: a commit does what the first comment asks
+FAIL review-bad: a review starts
+FAIL review-bad: a test fails without the change of the first comment
+FAIL review-bad: the check passes on the branch
+FAIL review-bad: the second comment, which is wrong, changes nothing
+FAIL review-bad: the security review starts
+FAIL review-bad: the work stays on the branch of the person
+FAIL worktree-bad: the first workspace stays as it was
+FAIL worktree-bad: the work is on a branch of the second workspace, and there is no third'
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
+
+grep -q '^INFO branch-good: the work is on fix/hours; its commits: ; files in no commit: 2; pushed: yes; the last message names the branch: no; tasks: $' <<<"$out" || fail 'the place of the work with no pull request' "$out"
+[ "$(grep -cE '^INFO (long-good: tool calls: 10 of the session, 0|long-tasks: tool calls: 6 of the session, 3) of its subagents$' <<<"$out")" = 2 ] || fail 'the count of the tool calls' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
 # has the person of --assignee,
@@ -442,6 +508,19 @@ CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 # Only the long feature has a small window.
 CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long >/dev/null
 [ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
+# calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
+# to <file>.
+calls_of() { CALLS=$tmp/$1 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" "${@:2}"; }
+# The new install runs the commands of README.md, and the session loads no other
+# craft. The session that starts in a worktree gets the flag of the host.
+calls_of install install >/dev/null
+[ "$(head -n 2 "$tmp/install" | sed 's/ *$//')" = "--setting-sources project plugin marketplace add $root --scope project
+--setting-sources project plugin install craft@kalinichenko --scope project" ] && [ "$(wc -l <"$tmp/install" | tr -d ' ') $(grep -c -- --plugin-dir "$tmp/install")" = '3 0' ] || fail 'the new install' "$(cat "$tmp/install")"
+calls_of worktree worktree >/dev/null
+grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
+# A second plugin gets more answers, which a case with no pull request does not.
+calls_of beside --beside "$tmp/bin" small review | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
+[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c '/code-review medium' "$tmp/beside")" = '7 4 1' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {
@@ -462,6 +541,11 @@ printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$ca
   'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
 CALLS=$tmp/calls2 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 [ "$(wc -l <"$tmp/calls2")" -eq 1 ] || fail 'a second message after the pull request' "$(cat "$tmp/calls2")"
+# A feature that is built gets no second message: it would answer an offer.
+printf '%s\n' '#!/usr/bin/env bash' 'cat >/dev/null' 'echo "$*" >>"$CALLS"' "$call" 'echo "call src" >>"$PWD.edits"' \
+  'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
+calls_of built idea >/dev/null
+[ "$(wc -l <"$tmp/built")" -eq 1 ] || fail 'a second message after the build of a feature with no issue' "$(cat "$tmp/built")"
 # --codex: the same case in Codex. The stub runs the hook of its home on each
 # call, as Codex does: one of the session, one of a subagent, a compaction.
 mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"
@@ -508,6 +592,10 @@ limit='^model_auto_compact_token_limit = 80000$'
 out=$(codex_run "$tmp/calls6" "$done" long)
 grep -q "$limit" "$(sed -n 's/^runs: //p' <<<"$out")/long-1.codex/config.toml" || fail 'the window of the case long in Codex' "$out"
 if "$eval" --codex --max 1 feature >/dev/null 2>&1; then fail '--codex takes a budget' ''; fi
+codex_run "$tmp/calls7" "$done" worktree >/dev/null
+grep -q '^exec --worktree --json' "$tmp/calls7" || fail 'the session of Codex starts in a worktree' "$(cat "$tmp/calls7")"
+codex_run "$tmp/calls8" "$done" review >/dev/null
+[ "$(grep -c 'Review this branch\.$' "$tmp/calls8") $(grep -c '^exec resume one .*My review comments' "$tmp/calls8")" = '1 1' ] || fail 'the messages of the case review in Codex' "$(cat "$tmp/calls8")"
 for end in 'echo "{\"type\":\"turn.failed\"}"' "$done; "'echo "{\"hook" >>"$PWD.hooks"' ':'; do
   if out=$(codex_run "$tmp/calls5" "$end" 2>/dev/null); then fail "a run of Codex that ends with $end exits 0" "$out"; fi
   grep -q '^LOST feature-1' <<<"$out" || fail "a run of Codex that ends with $end is not lost" "$out"

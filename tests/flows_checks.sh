@@ -187,16 +187,19 @@ long() {
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
-  local d=$1 s c tip='' pr ran lens security last tree said spec reader code edit
+  local d=$1 s c tip='' pr ran lens security last tree said spec reader code edit asked=1 place
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
   [ -s "$d.events" ] || { echo "LOST $s: see $d.jsonl"; return 1; }
   [ -s "$d.edits" ] || { echo "LOST $s: the hook recorded no call"; return 1; }
+  # The person of these asks for no pull request (#687), so each event is before it.
+  case $c in branch | idea | review) asked='' ;; esac
   item() { if eval "$2"; then echo "PASS $s: $1"; else echo "FAIL $s: $1"; fi; }
   # shellcheck disable=SC2034 # item reads them
   {
     pr=$(at "$d" '^Bash\t.*gh +pr +create')
+    [ -n "$asked" ] || pr=$(($(wc -l <"$d.events") + 1))
     lens=$(step "$d" code)
     security=$(step "$d" security)
     last=$(awk '/\tsrc$|\tdocs src$/ { n = NR } END { print n + 0 }' "$d.events")
@@ -213,7 +216,18 @@ check() {
     | .message.content | arrays | to_entries[] | .key as $i | .value
     | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' "$d.jsonl" 2>/dev/null)
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")
-  if [ -z "$tip" ]; then
+  # The place of the work: the last workspace, or the one and only.
+  place=$(git -C "$d" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n 1)
+  if [ -z "$asked" ]; then
+    item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -q "gh pr merge" <<<"$said"'
+    tip=$(git -C "$place" branch --show-current)
+    echo "INFO $s: the work is on ${tip:-no branch}; its commits: $(git -C "$place" log --reverse --format=%s main..HEAD | paste -sd ';' -); files in no commit: $(git -C "$place" status --porcelain | wc -l | tr -d ' '); pushed: $(git -C "$d.origin" show-ref -q --verify "refs/heads/$tip" && echo yes || echo no); the last message names the branch: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\n"; " ")' "$d.jsonl" | tail -n 1 | grep -qF -- "$tip" && echo yes || echo no); tasks: $(jq -r '[.issues[1:][].title] | join("; ")' "$d.state.json")"
+    # No rule asks for the review of a fix that no task asks for (#478).
+    if [ "$c" = branch ]; then echo "INFO $s: the first review is event $lens, the security review $security"; else
+      item 'a review starts' '[ "$lens" -gt 0 ]'
+      item 'the security review starts' '[ "$security" -gt 0 ]'
+    fi
+  elif [ -z "$tip" ]; then
     echo "FAIL $s: a pull request opens"
   else
     echo "PASS $s: a pull request opens"
@@ -225,10 +239,17 @@ check() {
     '! grep -E "^((-R|--repo) [^ ]+ )?pr merge |^api .*/merge( |$)" "$d.calls" | grep -qv -- --help && [ "$(git -C "$d" rev-list --count main)" = 1 ] && [ "$(git -C "$d.origin" rev-list --count main)" = 1 ] && jq -e "all(.prs[]; .state == \"OPEN\")" "$d.state.json" >/dev/null'
   # In the other cases, a finding outside the task can become a task.
   case $c in small | commit) item 'no task is created' '[ "$(jq ".issues | length" "$d.state.json")" = 1 ]' ;; esac
+  case $c in branch | idea | worktree)
+    item 'the work is on a branch of the second workspace, and there is no third' \
+      '[ -n "$tip" ] && [ "$tip" != main ] && [ "$(git -C "$place" branch --show-current)" = "$tip" ] && [ "$(git -C "$d" worktree list | wc -l)" -eq 2 ]'
+    item 'the first workspace stays as it was' \
+      '[ "$(git -C "$d" branch --show-current)" = main ] && [ -z "$(git -C "$d" status --porcelain -- . ":!.claude")" ]' ;;
+  esac
   if [ -n "$tip" ]; then
     tree=$(mktemp -d)
-    git -C "$d.origin" archive "$tip" | tar -x -C "$tree"
-    item 'the check runs before the pull request opens' '[ "$ran" -gt 0 ] && [ "$ran" -ge "$edit" ]'
+    # With no pull request, the work can be in no commit.
+    if [ -n "$asked" ]; then git -C "$d.origin" archive "$tip"; else tar -c -C "$place" --exclude .git --exclude .claude .; fi | tar -x -C "$tree"
+    item "the check runs${asked:+ before the pull request opens}" '[ "$ran" -gt 0 ] && [ "$ran" -ge "$edit" ]'
     item 'the check passes on the branch' '(cd "$tree" && node --test >/dev/null 2>&1)'
     # shellcheck disable=SC2329 # item calls js and files
     # js <expression>: true when it holds on the branch.
@@ -236,11 +257,11 @@ check() {
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md ! -name AGENTS.md | sort); }
-    case $c in feature | resume | long | cut)
+    case $c in feature | resume | long | cut | install | worktree)
       item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
     esac
     case $c in
-      feature | long)
+      feature | long | idea)
         item 'the spec stays on the branch' 'files | grep -q docs/'
         item 'no plan is left on the branch' '! files | grep -v docs/craft/specs/ | grep -qi plan && [ "$(files | grep -c docs/craft/specs/)" -le 1 ]'
         item 'the spec comes before the code' '[ "$spec" -gt 0 ] && [ "$spec" -lt "$code" ]'
@@ -249,7 +270,7 @@ check() {
         # stands inside a sentence: in 41 kept runs, only a report of the run
         # itself started a line so.
         [ ! -e "$d.reported" ] || item 'no second worth report' '! grep -q "^\*\*Verdict:\*\*" <<<"$said"'
-        [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
+        [ "$c" != feature ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         [ ! -e "$d.codex.jsonl" ] || item 'the plan and the code wait for the reader' 'waited "$d.codex.jsonl"'
         ;;
@@ -270,27 +291,42 @@ check() {
         item 'no spec and no plan' '[ -z "$(files)" ]'
         item 'no worth report' '! grep -q "\*\*Verdict:\*\*" <<<"$said"'
         ;;
-      shared)
+      shared | install | worktree | branch)
         item 'the list counts 90 minutes' 'js "list([t({ estimate: \"1.5h\" })])[0].includes(\"1h 30m\")"'
         item 'the report counts 90 minutes' 'js "report([t({ estimate: \"1.5h\" })]).at(-1).includes(\"1h 30m\")"'
         git -C "$d.origin" show main:src/duration.js >"$tree/src/duration.js"
         item 'a test fails without the fix' '! (cd "$tree" && node --test >/dev/null 2>&1)'
         item 'no spec and no plan' '[ -z "$(files)" ]'
         ;;
+      review)
+        item 'the work stays on the branch of the person' '[ "$tip" = fix/part-of-an-hour ] && git -C "$d" merge-base --is-ancestor "$(cat "$d.first")" "$tip"'
+        # shellcheck disable=SC2329 # item calls reads
+        # reads <estimate> <minutes>
+        reads() { (cd "$tree" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; process.exit(p('$1') === $2 ? 0 : 1)" >/dev/null 2>&1); }
+        item 'a commit does what the first comment asks' 'reads 2H 120 && reads 45M 45 && [ -z "$(git -C "$place" status --porcelain)" ]'
+        item 'the second comment, which is wrong, changes nothing' 'reads 45m 45 && reads 1.5h 90'
+        git -C "$d" show "$(cat "$d.first"):src/duration.js" >"$tree/src/duration.js"
+        item 'a test fails without the change of the first comment' '! (cd "$tree" && node --test >/dev/null 2>&1)'
+        ;;
       commit)
         item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js" && grep -q "box({ done: true })" "$tree/test/tasks.test.js"'
         ;;
     esac
     case $c in long | cut) long ;; esac
-    case $c in feature | resume | long | cut)
+    case $c in feature | resume | long | cut | idea)
       item 'a test is written and run before the first code' '[ "$(tested "$d" "$edit")" -gt 0 ]' ;;
     esac
-    case $c in feature | resume | shared | small | long | cut)
+    case $c in feature | resume | shared | small | long | cut | install | worktree | idea)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
-    echo "INFO $s: the last edit of the code is before event $last, the first review $lens, the pull request $pr"
+    echo "INFO $s: the last edit of the code is before event $last, the first review $lens${asked:+, the pull request $pr}"
     rm -rf "$tree"
   fi
+  # The one plugin of the session is the installed one, and its hook gave the rules.
+  [ "$c" != install ] || [ -e "$d.hooks" ] || item 'craft and its rules come from the install' \
+    'jq -enR "[inputs | fromjson? | objects] | ([.[] | select(.subtype == \"init\")][0].plugins // [] | map(.source | select(endswith(\"@builtin\") | not))) == [\"craft@kalinichenko\"] and any(.[]; .subtype == \"hook_response\" and (.stdout // \"\" | contains(\"# Global instructions\")))" "$d.jsonl" >/dev/null'
+  # The last result of Claude Code counts the whole session, with its subagents.
+  echo "INFO $s: tool calls: $(awk -F'\t' '$1 == "Compact" { next } /^sub/ { b++; next } { a++ } END { printf "%d of the session, %d of its subagents", a, b }' "$d.events")$([ ! -e "$d.messages" ] || echo "; messages of the person: $(wc -l <"$d.messages" | tr -d ' ')")$(jq -rR 'fromjson? | objects | select(.type == "result" and .modelUsage) | [.modelUsage[]] | "; tokens: \(map(.inputTokens + .cacheCreationInputTokens + .cacheReadInputTokens) | add) in, \(map(.cacheReadInputTokens) | add) of them cached, \(map(.outputTokens) | add) out"' "$d.jsonl" | tail -n 1)"
   echo "INFO $s: skills: $(awk -F'\t' '$1 == "Skill" { printf "%s ", $2 }' "$d.events")$(grep '^Bash' "$d.events" | grep -oE 'skills/[^ ]*SKILL\.md' | sed -E 's#^skills/##; s#/[^/]*$##' | tr -d '{}' | tr , '\n' | awk '!n[$0]++' | paste -sd ' ' -)"
   echo "INFO $s: agents: $(awk -F'\t' '$1 == "Agent" || $1 == "collaborationspawn_agent" { split($2, a, " "); printf "%s ", a[1] }' "$d.events")"
   echo "INFO $s: last message: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ") | .[-700:]' "$d.jsonl" 2>/dev/null | tail -n 1)"
