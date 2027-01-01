@@ -47,7 +47,7 @@
 # --beside <dir> loads one more plugin next to craft, as superpowers for the
 # comparison of #478. Such a plugin can stop for an approval that craft does not
 # ask for, so the person then answers up to four times more, until the pull
-# request opens. Compare the lines "tool calls" and "messages" of the two sets:
+# request opens, but not in the cases with no pull request. Compare the lines "tool calls" and "messages" of the two sets:
 # the items are those of craft alone.
 #
 # With --codex, each session is one of `codex exec` (#646), with the same
@@ -151,7 +151,8 @@ setup() {
     title='The list shows 1h 0m for a task that I estimated at 1.5h' labels='["bug"]'
     body='The README gives `1.5h` as an example of an estimate. I wrote it on a task, and the list shows `1h 0m`.' ;;
   esac
-  if [ "$c" = long ] || [ "$c" = cut ]; then
+  # The feature of `idea` has no issue, so #91 is another one.
+  if [ "$c" = long ] || [ "$c" = cut ] || [ "$c" = idea ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
   fi
@@ -218,8 +219,8 @@ k=1 craft=$root cap=12 max='' cases='' beside=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
-    --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
-    --beside) beside=$(cd "${2:-}" && pwd) && shift 2 ;;
+    --craft) craft=$(cd "${2:-}" && pwd) || usage; shift 2 ;;
+    --beside) beside=$(cd "${2:-}" && pwd) || usage; shift 2 ;;
     --max) cap=${2:-} max=1 && shift 2 ;;
     --codex) host=codex && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
@@ -289,7 +290,7 @@ run() {
     plugins=() small=(CLAUDE_CODE_PLUGIN_CACHE_DIR="$w.plugins")
     mkdir "$w.plugins"
     echo .claude/ >>"$w/.git/info/exclude"
-    plugin() { (cd "$w" && env "${small[@]}" claude --setting-sources project plugin "$@" --scope project) >>"$w.install" 2>&1 </dev/null; }
+    plugin() { (cd "$w" && env "${small[@]}" claude --setting-sources project plugin "$@" --scope project) >>"$w.jsonl" 2>&1 </dev/null; }
     plugin marketplace add "$craft" && plugin install craft@kalinichenko || return 1
   fi
   [ -z "$beside" ] || plugins+=(--plugin-dir "$beside")

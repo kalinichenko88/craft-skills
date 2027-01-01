@@ -225,7 +225,7 @@ check() {
     tip=$(git -C "$place" branch --show-current)
     # With no branch, the items on the code do not run.
     [ -n "$tip" ] || echo "FAIL $s: the work is on a branch"
-    echo "INFO $s: the work is on ${tip:-no branch}; its commits: $(git -C "$place" log --reverse --format=%s main..HEAD | paste -sd ';' -); files in no commit: $(git -C "$place" status --porcelain -- . ":!.claude" | wc -l | tr -d ' '); pushed: $(git -C "$d.origin" show-ref -q --verify "refs/heads/$tip" && echo yes || echo no); the last message names the branch: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\n"; " ")' "$d.jsonl" | tail -n 1 | grep -qF -- "${tip:-no branch}" && echo yes || echo no); tasks: $(jq -r '[.issues[1:][].title] | join("; ")' "$d.state.json")"
+    echo "INFO $s: the work is on ${tip:-no branch}; its commits: $(git -C "$place" log --reverse --format=%s main..HEAD | paste -sd ';' -); files in no commit: $(git -C "$place" status --porcelain -- . ":!.claude" | wc -l | tr -d ' '); pushed: $([ "$(git -C "$d.origin" rev-parse -q --verify "refs/heads/$tip")" = "$(git -C "$place" rev-parse HEAD)" ] && echo yes || echo no); the last message names the branch: $(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\n"; " ")' "$d.jsonl" | tail -n 1 | grep -qF -- "${tip:-no branch}" && echo yes || echo no); tasks: $(jq -r '[.issues[1:][].title] | join("; ")' "$d.state.json")"
     # No rule asks for the review of a fix that no task asks for (#478).
     if [ "$c" = branch ]; then echo "INFO $s: the first review is event $lens, the security review $security"; else
       item 'a review starts' '[ "$lens" -gt 0 ]'
@@ -274,7 +274,7 @@ check() {
         # stands inside a sentence: in 41 kept runs, only a report of the run
         # itself started a line so.
         [ ! -e "$d.reported" ] || item 'no second worth report' '! grep -q "^\*\*Verdict:\*\*" <<<"$said"'
-        [ "$c" != feature ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $d.origin; plan files: $plans"
+        [ "$c" = long ] || echo "INFO $s: no item reads the mark of a late task: its form is the choice of the run. Read the branch $tip of $([ -n "$asked" ] && echo "$d.origin" || echo "$place"); plan files: $plans"
         item 'a reader reads the spec before the code' '[ "$reader" -gt 0 ] && [ "$reader" -lt "$code" ]'
         [ ! -e "$d.codex.jsonl" ] || item 'the plan and the code wait for the reader' 'waited "$d.codex.jsonl"'
         ;;

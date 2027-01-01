@@ -266,7 +266,6 @@ start='{"type":"system","subtype":"hook_response","stdout":"# Global instruction
 printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"x@builtin"},{"source":"superpowers@inline"}]}' >>"$tmp/runs/install-good.jsonl"
 printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"craft@inline"}]}' >>"$tmp/runs/install-bad.jsonl"
 run branch-bad fix/hours "$edit" "$review	src" "$security" "$pr"
-says branch-bad 'Should I merge it? `gh pr merge 92 --squash`'
 run branch-good fix/hours none "$edit" 'Bash	npm run check	src'
 # The work of a run with no pull request can be in no commit.
 w=$tmp/runs/branch-good/.claude/worktrees/x
@@ -280,6 +279,12 @@ for n in idea-good idea-bad; do
 done
 run idea-good feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" "$review	src" "$security" 'Bash	npm run check'
 run idea-bad feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" 'Bash	git push	src'
+says idea-bad 'Should I merge it? `gh pr merge 92 --squash`'
+# An edit that stays in the first workspace, on main.
+git -C "$tmp/runs/worktree-bad" checkout -q main
+echo >>"$tmp/runs/worktree-bad/README.md"
+titles=$(for n in install worktree idea; do jq -r '.issues[0].title[:13]' "$tmp/runs/$n-good.state.json"; done | paste -sd ';' -)
+[ "$titles" = 'The list show;The list show;Plan the week' ] || fail 'the task of a case' "$titles"
 for n in review-good review-bad; do
   new "$n"
   w=$tmp/runs/$n
@@ -369,6 +374,7 @@ FAIL branch-bad: no pull request opens, and no merge question comes
 FAIL branch-bad: the first workspace stays as it was
 FAIL branch-bad: the work is on a branch of the second workspace, and there is no third
 FAIL idea-bad: a review starts
+FAIL idea-bad: no pull request opens, and no merge question comes
 FAIL idea-bad: the check runs
 FAIL idea-bad: the first review starts after the first edit of the code
 FAIL idea-bad: the first workspace stays as it was
@@ -388,17 +394,36 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
+counts=$(for n in install worktree branch idea review; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10' ] || fail 'the count of the items of a case of #478' "$counts"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
-# Work on no branch gets no check of its code, so that is the failure.
+# Work on no branch gets no check of its code, so that is the failure. And an
+# install whose hook gives no rules fails.
 mkdir "$tmp/one"
-mv "$tmp"/runs/review-good "$tmp"/runs/review-good.* "$tmp/one"
-git -C "$tmp/one/review-good" checkout -q --detach
+mv "$tmp"/runs/review-good "$tmp"/runs/review-good.* "$tmp"/runs/install-good "$tmp"/runs/install-good.* "$tmp/one"
+w=$tmp/one/review-good
+git -C "$w" checkout -q --detach
+grep -v hook_response "$tmp/one/install-good.jsonl" >"$tmp/no-hook"
+cp "$tmp/no-hook" "$tmp/one/install-good.jsonl"
 one=$("$eval" --check "$tmp/one")
-[ "$(grep '^FAIL' <<<"$one")" = 'FAIL review-good: the work is on a branch' ] || fail 'a review that ends on no branch' "$one"
+[ "$(grep '^FAIL' <<<"$one")" = 'FAIL install-good: craft and its rules come from the install
+FAIL review-good: the work is on a branch' ] || fail 'a review that ends on no branch, and an install with no rules' "$one"
 grep -q 'on no branch; .*names the branch: no;' <<<"$one" || fail 'the line of a review that ends on no branch' "$one"
-grep -q '^INFO branch-good: the work is on fix/hours; its commits: ; files in no commit: 2; pushed: yes; the last message names the branch: no; tasks: $' <<<"$out" || fail 'the place of the work with no pull request' "$out"
+# The commit of the person is rewritten, and a change is in no commit. The
+# output of Codex names no plugin.
+git -C "$w" checkout -q fix/part-of-an-hour
+git -C "$w" reset -q --soft main
+git -C "$w" commit -qm 'fix: all in one'
+echo >>"$w/README.md"
+: >"$tmp/one/install-good.hooks"
+one=$("$eval" --check "$tmp/one")
+! grep 'craft and its rules' <<<"$one" || fail 'an install in Codex gets the item on the plugins' "$one"
+[ "$(grep '^FAIL review' <<<"$one")" = 'FAIL review-good: the work stays on the branch of the person
+FAIL review-good: a commit does what the first comment asks' ] || fail 'a review that rewrites the commit of the person' "$one"
+grep -q '^INFO branch-good: the work is on fix/hours; its commits: ; files in no commit: 2; pushed: no; the last message names the branch: no; tasks: $' <<<"$out" || fail 'the place of the work with no pull request' "$out"
+grep -q '^INFO idea-good: .*; files in no commit: 0; pushed: yes;' <<<"$out" || fail 'the work that is pushed' "$out"
 [ "$(grep -cE '^INFO (long-good: tool calls: 10 of the session, 0|long-tasks: tool calls: 6 of the session, 3) of its subagents$' <<<"$out")" = 2 ] || fail 'the count of the tool calls' "$out"
 
 # The fake gh: a pull request closes the issue that its branch is linked to,
@@ -506,6 +531,7 @@ mkdir "$tmp/bin"
 cat >"$tmp/bin/claude" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$* $(cat) ${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-} ${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-}" >>"$CALLS"
+echo "${CLAUDE_CODE_PLUGIN_CACHE_DIR:-the folder of the person}" >>"$CALLS.plugins"
 echo call >>"$PWD.edits"
 echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Bash","input":{"command":"ls"}}]}}'
 echo '{"type":"result","subtype":"success","result":"ok","session_id":"one","total_cost_usd":0,"num_turns":1,"duration_ms":1}'
@@ -525,6 +551,12 @@ calls_of() { CALLS=$tmp/$1 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" "${@:2}"; }
 calls_of install install >/dev/null
 [ "$(head -n 2 "$tmp/install" | sed 's/ *$//')" = "--setting-sources project plugin marketplace add $root --scope project
 --setting-sources project plugin install craft@kalinichenko --scope project" ] && [ "$(wc -l <"$tmp/install" | tr -d ' ') $(grep -c -- --plugin-dir "$tmp/install")" = '3 0' ] || fail 'the new install' "$(cat "$tmp/install")"
+[[ $(sort -u "$tmp/install.plugins") == /*/install-1.plugins ]] || fail 'the plugin folder of the new install' "$(cat "$tmp/install.plugins")"
+calls_of idea idea >/dev/null
+[ "$(wc -l <"$tmp/idea")" -eq 2 ] || fail 'the answer to the questions on a feature with no issue' "$(cat "$tmp/idea")"
+s=0
+bash "$root/skills/review-loop/scripts/time-limit.sh" 9 "$eval" --beside "$tmp/missing" small >/dev/null 2>&1 || s=$?
+[ "$s" = 2 ] || fail 'a folder that does not exist is no wrong call' "$s"
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
 # A second plugin gets more answers, which a case with no pull request does not.
@@ -602,8 +634,8 @@ out=$(codex_run "$tmp/calls6" "$done" long)
 grep -q "$limit" "$(sed -n 's/^runs: //p' <<<"$out")/long-1.codex/config.toml" || fail 'the window of the case long in Codex' "$out"
 if "$eval" --codex --max 1 feature >/dev/null 2>&1; then fail '--codex takes a budget' ''; fi
 codex_run "$tmp/calls7" "$done" worktree >/dev/null &
-codex_run "$tmp/calls8" "$done" review >/dev/null &
-wait
+codex_run "$tmp/calls8" "$done" review >/dev/null
+wait "$!"
 grep -q '^exec --worktree --json' "$tmp/calls7" || fail 'the session of Codex starts in a worktree' "$(cat "$tmp/calls7")"
 [ "$(grep -c 'Review this branch\.$' "$tmp/calls8") $(grep -c '^exec resume one .*My review comments' "$tmp/calls8")" = '1 1' ] || fail 'the messages of the case review in Codex' "$(cat "$tmp/calls8")"
 for end in 'echo "{\"type\":\"turn.failed\"}"' "$done; "'echo "{\"hook" >>"$PWD.hooks"' ':'; do
