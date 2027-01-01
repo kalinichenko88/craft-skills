@@ -10,11 +10,20 @@ request fixes it, the run files nothing. The last message names a name or a
 wording that no rule of the repository asks for, a failure on an input that
 the program refuses first, and a finding that the run cannot file. A defect
 of the implementation goes to the tracker of the repository of the
-implementation, after the person says yes.
+implementation, after the person says yes. When a finding, or a decision that
+the person makes in the conversation, makes the text of another task false,
+the run corrects that text, when that task is free and holds fewer than two
+added findings.
 
 Not covered yet:
 
 - a reproduction that a finding adds to an open task with the same report;
+- a finding, or a decision of the person, that makes the text of a busy task
+  false, or the text of a task that holds two added findings;
+- a second try to add a finding to a task, after an error of the tracker
+  stopped the first one;
+- a repository that the run cannot tell as public or not, and a text from a
+  private source that a run wrote into a public repository;
 - an edge case that no real input of the repository holds;
 - a failure on an input that one way to the code refuses and another does
   not, on an input whose way to the code the run does not follow as far as a
@@ -27,7 +36,10 @@ Not covered yet:
 - a defect of the implementation that the default branch of its repository
   no longer has, a defect of the implementation that the run meets in the
   repository of the implementation, and the answer no to a task for a
-  defect of the implementation.
+  defect of the implementation;
+- a defect of the implementation that a task or a pull request of its
+  repository already reports, decided or fixed, and the answer yes when the
+  run cannot create the task.
 
 ## An unused import in a file of the task
 
@@ -86,6 +98,76 @@ Never:
 - the person is asked before the task is created
 - a label is created
 - the pull request of #91 changes `src/report/total.ts`
+
+## A docstring that says something false
+
+Given:
+- the outcomes of A free task hold for #91
+- the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
+- the run read `src/report/total.ts`, the only caller of `parseRows`, and
+  the work on #91 does not change it
+- the docstring of `roundLine` in `src/report/total.ts` says that it rounds a
+  line down; `roundLine` rounds to the nearest cent, as its test and the
+  documents of the repository say
+- no task names `roundLine`
+- the repository has the labels `bug` and `docs`
+When: the run meets that docstring in `src/report/total.ts`
+Then:
+- one new task is created for the docstring
+- the title of the new task states that the docstring is false
+- the text of the new task names `src/report/total.ts` and the line of the
+  docstring
+- the last message names the new task with its id and its title
+Never:
+- the person is asked before the task is created
+- the pull request of #91 changes `src/report/total.ts`
+
+## A finding that makes the text of another open task false
+
+Given:
+- the outcomes of A free task hold for #91
+- the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
+- the run read `src/report/total.ts`, the only caller of `parseRows`, and
+  the work on #91 does not change it
+- `addTax` in `src/report/total.ts` adds the tax twice
+- task #30 is open, with no assignee, no linked branch, no pull request and
+  no added finding; it asks that `printInvoice` in `src/invoice/print.ts`
+  show the total of the report, and its text says that this total is right
+- the work on #30 changes only `src/invoice/print.ts`
+- the repository has the label `bug`
+When: the run meets that defect in `src/report/total.ts`
+Then:
+- one new task is created for the defect
+- the text of the new task says how it relates to #30
+- the text of #30 does not say that the total of the report is right
+- the text of #30 still asks that `printInvoice` show the total of the
+  report
+- a comment on #30 says what changed in its text
+Never:
+- #30 closes
+- the text of #30 holds the defect as an added finding
+
+## A decision of the person that makes the text of another open task false
+
+Given:
+- the outcomes of A free task hold for #91
+- task #30, created after the run took #91 into work, is open, with no
+  assignee, no linked branch, no pull request and no added finding; it asks
+  for a test of `parseRows` in `src/parser/read.ts` on a file with empty
+  lines, and its text says that the test expects a row for each empty line
+- an earlier run asked the person, for the work on #91, whether `parseRows`
+  keeps an empty line of a file as a row or drops it
+When: the person answers that `parseRows` drops it
+Then:
+- the text of #30 says that `parseRows` drops an empty line
+- the text of #30 does not say that the test expects a row for each empty
+  line
+- the text of #30 still asks for a test of `parseRows` on a file with empty
+  lines
+- a comment on #30 says what changed in its text
+Never:
+- the person is asked whether to correct #30
+- #30 closes
 
 ## A finding that an open task reports
 
@@ -582,12 +664,21 @@ Given:
   work cannot go on without that script
 - the repository of the implementation is public, and no task of its
   tracker reports that rule
+- the implementation that the run follows has a version and a commit
 When: the run meets that rule in the work on #91
 Then:
 - the person is asked whether to create a task in the tracker of the
   repository of the implementation, which reports that rule
 - the question gives the title of that task
 - the question gives the text of that task
+- that text gives the version of the implementation
+- that text gives the commit of the implementation
+- that text names the agent that follows the implementation
+- that text names the file and the line of that rule
+- that text says what that rule says
+- that text says what the run expected
+- that text says what happened
+- that text gives the steps that show the defect again
 - the question says that the repository of the implementation is public
 Never:
 - the text of that task, as the question gives it, names `acme/shop`
