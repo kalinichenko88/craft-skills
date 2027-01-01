@@ -123,21 +123,8 @@ an invariant that the project can break is not an invariant.
 An invariant starts at a line `- **I-<n>.** <statement>`. The lines under it
 belong to it, up to the next line that starts with a character other than a
 space or a tab; a blank line does not end it. Lines inside a fenced code block
-are skipped. A fence closes at a line of the same character, as long or
-longer, with nothing but spaces or tabs after it, at the same column as the
-opening line. A fence at column 0 also closes at such a line indented 1 to 3
-columns more. A tab moves the text to the next multiple of 4 columns.
-
-A fence stops the script there in three cases: it does not check the
-invariant that holds the fence, or any invariant after it. The lines that
-the fence hides could hold a check.
-
-- It does not close.
-- It is indented, and a line that could close it is indented 1 to 3 columns
-  past its opening line. Markdown counts those columns from the margin of the
-  list item. The script does not know that margin.
-- A non-blank line before its closing line is indented less than its opening
-  line, as at the end of the list item that holds it.
+are skipped. Close a fence at the column of its opening line, before the list
+item that holds it ends.
 
 ```
   Check: grep `<ERE>` in `<path>`... [except `<path>`...] [debt `<path>`...]
@@ -161,29 +148,14 @@ the fence hides could hold a check.
   not fail the check.
 - Documents, lockfiles, fixtures and other data are not code: the debt
   skill's `data.ere` leaves them out of every check.
-- A path of `in` with no code file under it outside the `except` paths is an
-  error, so a typo cannot pass forever. While the tree has no code file at
-  all, the invariant gives `no code yet` instead, and no error.
-- An invariant with no `Check:` line is review only. Any other text after
-  `Check:` is a line that the script cannot read. At each line that it
-  cannot read, the script says why, does not check the invariant of the
-  line, and checks the others.
+- A path of `in` holds a code file outside the `except` paths. While the tree
+  has no code file at all, the invariant gives `no code yet`, and no error.
+- An invariant with no `Check:` line is review only.
 - A `lines` or a `files` check of an earlier version is not run: *A size
   check* in `invariants.md`.
-- A `Check:` line and a `debt` line are one line each: do not wrap them. The
-  script does not drop such a line. It cannot read:
-  - a line right after one of them that starts with an item in backticks, or
-    with `in` or `except` and an item in backticks, also with no indent, as
-    Markdown wraps a line;
-  - a `debt` line with a word that is not a path;
-  - a second `Check:` line in one invariant;
-  - a `debt` line before the `Check:` line of its invariant, or in an
-    invariant with no `Check:` line;
-  - a `Check:` or `debt` line under no `- **I-<n>.**` line, as one with no
-    indent or under a `*` bullet: the invariant before it is not checked.
-
-  Other prose under an invariant is not read. A line is a `debt` line only
-  when a path in backticks comes right after `debt`, with only spaces or
-  commas between them: `debt:` or `debt of` starts prose.
-- An empty code file counts as a code file.
-- Neither of two invariants with one number is checked.
+- Each invariant has a number of its own and at most one `Check:` line, indented
+  under it. A `Check:` line and a `debt` line are one line each: do not wrap
+  them. Other prose under an invariant is not read, nor is a line that starts
+  with `debt:` or `debt of`.
+- At a line or a fence that the script cannot read, a line on stderr says why:
+  correct the file there. An invariant with no line on stdout was not checked.
