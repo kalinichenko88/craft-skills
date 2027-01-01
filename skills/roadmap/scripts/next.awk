@@ -1,6 +1,8 @@
-# Ranks the free tasks per track and lists the work in progress, from the
-# records of read.sh, after graph.awk. Mixed into its output are the want
-# lines, which next.sh turns into the overlap file:
+# Ranks the free tasks per track, lists the work in progress and says how many
+# new lanes to give, from the records of read.sh, after graph.awk. next.sh gives
+# the number of lanes that the person runs at one time, or max, as -v lanes.
+# Mixed into its output are the want lines, which next.sh turns into the overlap
+# file:
 #
 #   want cand <n> <title> <track> <milestone title>
 #   want wip  <n> <title> <busy> <files of its open PRs|-> <its branches|->
@@ -19,10 +21,10 @@
 # The pr records come after the issues. A PR that closes an open issue gives
 # that issue its files; one that closes only closed issues is listed alone.
 $1 == "pr" {
-  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5
+  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5; prtitle[$2] = $7
   pk = split($4, pc, ",")
   for (i = 1; i <= pk; i++) if (pc[i] in istitle) {
-    open_pr[$2] = 1
+    open_pr[$2] = append(open_pr[$2], " + ", "#" pc[i])
     if ($5 != "-") wipfiles[pc[i]] = append(wipfiles[pc[i]], ",", $5)
   }
 }
@@ -65,6 +67,8 @@ END {
     else if (isbug[j]) bugs[++nb] = j
     else sec[++ns] = j
   }
+  # A track shows its first 5, or as many as the lanes that the person runs.
+  most = lanes == "max" ? isn : lanes > 5 ? lanes : 5
   track("main path", mp, nm, nm)
   print "== held on the main path"
   c = 0
@@ -72,8 +76,8 @@ END {
   sortnum(held, c)
   if (!c) print "none"
   for (i = 1; i <= c; i++) print "#" held[i] " " istitle[held[i]] " (" (ems(held[i]) ? mstitle[ems(held[i])] : "no milestone") "): " state(held[i])
-  track("bugs", bugs, nb, 5)
-  track("secondary", sec, ns, 5)
+  track("bugs", bugs, nb, most)
+  track("secondary", sec, ns, most)
 
   print "== in progress"
   c = 0
@@ -87,11 +91,35 @@ END {
   for (k = 1; k <= prn; k++) {
     p = prlist[k]
     if (p in open_pr) continue
-    print "PR #" p " by " prauthor[p] ": closes no open issue"
+    print "PR #" p " " prtitle[p] " by " prauthor[p] ": closes no open issue"
     print "want\tpr\t" p "\t" prauthor[p] "\t" prfiles[p]
     c++
   }
   if (!c) print "none"
+  started(busy)
+}
+
+# Prints how many new lanes to give: lanes less the lanes of the person that
+# run, each named by its issues or by its pull request. Such a lane is a linked
+# branch of an issue that is assigned to the person, or an open pull request of
+# the person: GitHub takes the link off a branch when its pull request opens,
+# so one piece of work is never both. busy holds the busy issues in order.
+function started(busy,   i, k, b, c, run, who) {
+  run = 0
+  for (i = 1; i in busy; i++) {
+    if (isbusy[busy[i]] !~ /(^|, )assigned to you(,|$)/) continue
+    c = split(isbr[busy[i]], b, ",")
+    run += c
+    for (k = 1; k <= c; k++) who = append(who, ", ", "#" busy[i])
+  }
+  for (k = 1; k <= prn; k++) if (prauthor[prlist[k]] == "you") {
+    run++
+    who = append(who, ", ", (prlist[k] in open_pr) ? open_pr[prlist[k]] : "PR #" prlist[k])
+  }
+  who = (who == "" ? "" : ": ") who
+  if (lanes == "max") print "lanes: give each that can run (max, " run " run" who ")"
+  else if (run < lanes) print "lanes: give " lanes - run " (" run " of " lanes " run" who ")"
+  else print "lanes: full, " run " of " lanes " run" who "; give 1, to start when fewer than " lanes " run"
 }
 
 # Fills main with the main set of milestone m, and returns how many of it are
@@ -142,8 +170,8 @@ function notes(m,   i, c) {
   }
 }
 
-# Prints a track's top 5, and the want lines of its top wanted, which the
-# overlap file takes.
+# Prints the first most of a track, and the want lines of its top wanted, which
+# the overlap file takes.
 function track(name, a, n, wanted,   i, j, k, m) {
   for (i = 1; i <= n; i++) { rank(a[i]); key[a[i]] = sprintf("%s %06d %08d", eff[a[i]], 999999 - ups[a[i]], a[i]) }
   for (i = 2; i <= n; i++) for (j = i; j > 1 && key[a[j - 1]] > key[a[j]]; j--) { k = a[j]; a[j] = a[j - 1]; a[j - 1] = k }
@@ -152,10 +180,10 @@ function track(name, a, n, wanted,   i, j, k, m) {
   for (i = 1; i <= n && i <= wanted; i++) {
     j = a[i]
     m = ems(j) ? mstitle[ems(j)] : "no milestone"
-    if (i <= 5) print "#" j " " istitle[j] " (" m "), unblocks " ups[j]
+    if (i <= most) print "#" j " " istitle[j] " (" m "), unblocks " ups[j]
     print "want\tcand\t" j "\t" istitle[j] "\t" name "\t" m
   }
-  if (n > 5) print "and " n - 5 " more"
+  if (n > most) print "and " n - most " more"
 }
 
 # eff and ups of n: walks the issues that wait on it, through any chain.

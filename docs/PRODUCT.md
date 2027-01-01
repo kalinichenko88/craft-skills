@@ -34,7 +34,8 @@ The first user is the author.
   for one: a skill outside craft does the steps of the github skill for a
   project on another host (#185, PDR 0001).
 - Add a config format of its own: the project's instruction file holds the
-  settings.
+  settings. A setting of one person that a script reads, as the number of lanes
+  (PDR 0009), is in `git config`.
 - Drop its command hooks or its scripts to enter a catalog: they set craft
   apart, so the Claude plugin directory waits (PDR 0021).
 
@@ -72,7 +73,7 @@ None.
 - [0006 The agent asks once whether the person chooses the technologies](pdr/0006-ask-who-chooses-technologies.md) — accepted; revisit when: a person who answered no stops the agent over a technology that it chose, or one who answered yes calls a question too small to ask
 - [0007 An assignee says who may take an issue, and the label in progress says that its work runs](pdr/0007-in-progress-by-label.md) — accepted; revisit when: two sessions take one issue because one did not put the label on, or the person asks for a step that takes the label off stopped work
 - [0008 An accepted ADR or PDR says what holds now: a fact or a decision that changed is corrected in its own file, with a dated line that keeps the old words](pdr/0008-adr-fact-corrected-in-place.md) — accepted; revisit when: a review lens or a reader takes a changed decision for a fact, or a fact for a changed decision, twice; or a run shows that an agent takes the old words of an `## Updates` line as the current fact; or a later decision needs a reason that a rewrite took out of a record, twice
-- [0009 The next task and the parallel work come from the goal of the nearest milestone, in at most three lanes](pdr/0009-next-task-from-the-goal.md) — accepted; revisit when: a lane 1 on a real tracker leaves out a task that the goal needs twice, or the person declines the re-plan that a note offers twice
+- [0009 The next task and the parallel work come from the goal of the nearest milestone, in as many lanes as the person runs](pdr/0009-next-task-from-the-goal.md) — accepted; revisit when: a lane 1 on a real tracker leaves out a task that the goal needs twice, or the person declines the re-plan that a note offers twice, or sets `max` or raises the number of lanes right after a warning twice
 - [0010 A failure that a check or a default in the code keeps its input from is not filed](pdr/0010-ruled-out-failure-not-filed.md) — accepted; revisit when: a finding that the trace ruled out turns out to be a defect that real use reaches, or a tracker that uses craft closes two issues in a month because their input never reaches the code
 - [0011 A finding in the task's module that needs only a choice goes to the person as a question](pdr/0011-choice-in-the-module-asked.md) — accepted; revisit when: of the first 5 real questions by this rule, the person calls 2 not worth a question, or answers 2 of them with "file it"
 - [0012 An Explore subagent of Claude Code gets no rules](pdr/0012-explore-subagent-gets-no-rules.md) — accepted; revisit when: a transcript of an `Explore` subagent shows a write of `gh`, a commit or a push that its prompt did not ask for, or 10 of 100 subagents in 14 days are `Plan`

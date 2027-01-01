@@ -18,7 +18,7 @@
 #   ms    <n> <order> <current 1|0> <later 1|0> <title> <due YYYY-MM-DD|->
 #   mc    <n> <open issues> <closed issues>
 #   md    <n> <description line>
-#   pr    <n> <author|you> <closed issues|-> <files|-> <file count>
+#   pr    <n> <author|you> <closed issues|-> <files|-> <file count> <title>
 #   goal  <path> <k of its M<k>>
 #
 # goal reads docs/PRODUCT.md, else PRODUCT.md, on the default branch. Its
@@ -167,7 +167,7 @@ case $1 in
     pullRequests(states: OPEN, first: 50, after: $endCursor) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number
+        number title
         author { login }
         closingIssuesReferences(first: 20) { nodes { number repository { nameWithOwner } } }
         files(first: 100) { totalCount nodes { path } }
@@ -181,7 +181,7 @@ case $1 in
       (.data.repository.pullRequests.nodes[]
         | ["pr", .number, (if .author == null then "ghost" elif .author.login == $me then "you" else .author.login end),
            ([.closingIssuesReferences.nodes[] | select(.repository.nameWithOwner == $repo) | .number | tostring] | join(",") | dash),
-           ([.files.nodes[]?.path] | join(",") | dash), (.files.totalCount // 0)] | tsv)'
+           ([.files.nodes[]?.path] | join(",") | dash), (.files.totalCount // 0), .title] | tsv)'
     ;;
   goal)
     [ $# -eq 1 ] || usage
