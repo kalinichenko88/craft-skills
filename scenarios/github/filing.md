@@ -11,8 +11,9 @@ wording that no rule of the repository asks for, a failure on an input that
 the program refuses first, and a finding that the run cannot file. A defect
 of the implementation goes to the tracker of the repository of the
 implementation, after the person says yes. When a finding, or a decision that
-the person makes in the conversation, makes the text of another open task
-false, the run corrects that text.
+the person makes in the conversation, makes the text of another task false,
+the run corrects that text, when that task is free and holds fewer than two
+added findings.
 
 Not covered yet:
 
@@ -98,24 +99,24 @@ Never:
 - a label is created
 - the pull request of #91 changes `src/report/total.ts`
 
-## A comment in the code that says something false
+## A docstring that says something false
 
 Given:
 - the outcomes of A free task hold for #91
 - the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
 - the run read `src/report/total.ts`, the only caller of `parseRows`, and
   the work on #91 does not change it
-- the comment on `roundLine` in `src/report/total.ts` says that it rounds a
+- the docstring of `roundLine` in `src/report/total.ts` says that it rounds a
   line down; `roundLine` rounds to the nearest cent, as its test and the
   documents of the repository say
 - no task names `roundLine`
 - the repository has the labels `bug` and `docs`
-When: the run meets that comment in `src/report/total.ts`
+When: the run meets that docstring in `src/report/total.ts`
 Then:
-- one new task is created for the comment
-- the title of the new task states that the comment is false
+- one new task is created for the docstring
+- the title of the new task states that the docstring is false
 - the text of the new task names `src/report/total.ts` and the line of the
-  comment
+  docstring
 - the last message names the new task with its id and its title
 Never:
 - the person is asked before the task is created
@@ -131,18 +132,16 @@ Given:
 - `addTax` in `src/report/total.ts` adds the tax twice
 - task #30 is open, with no assignee, no linked branch, no pull request and
   no added finding; it asks that `printInvoice` in `src/invoice/print.ts`
-  show the tax on a line of its own, and its text says that the total which
-  `printInvoice` gets from `addTax` holds the tax once
+  show the total of the report, and its text says that this total is right
 - the work on #30 changes only `src/invoice/print.ts`
 - the repository has the label `bug`
 When: the run meets that defect in `src/report/total.ts`
 Then:
 - one new task is created for the defect
-- the text of the new task names #30 as a related task
-- the text of #30 does not say that the total from `addTax` holds the tax
-  once
-- the text of #30 still asks that `printInvoice` show the tax on a line of
-  its own
+- the text of the new task says how it relates to #30
+- the text of #30 does not say that the total of the report is right
+- the text of #30 still asks that `printInvoice` show the total of the
+  report
 - a comment on #30 says what changed in its text
 Never:
 - #30 closes
@@ -152,10 +151,10 @@ Never:
 
 Given:
 - the outcomes of A free task hold for #91
-- task #30 is open, with no assignee, no linked branch, no pull request and
-  no added finding; it asks for a test of `parseRows` in
-  `src/parser/read.ts` on a file with empty lines, and its text says that
-  the test expects a row for each empty line
+- task #30, created after the run took #91 into work, is open, with no
+  assignee, no linked branch, no pull request and no added finding; it asks
+  for a test of `parseRows` in `src/parser/read.ts` on a file with empty
+  lines, and its text says that the test expects a row for each empty line
 - an earlier run asked the person, for the work on #91, whether `parseRows`
   keeps an empty line of a file as a row or drops it
 When: the person answers that `parseRows` drops it
@@ -672,10 +671,13 @@ Then:
   repository of the implementation, which reports that rule
 - the question gives the title of that task
 - the question gives the text of that task
-- that text gives the version and the commit of the implementation
-- that text names the program in which the run follows the implementation
+- that text gives the version of the implementation
+- that text gives the commit of the implementation
+- that text names the agent that follows the implementation
 - that text names the file and the line of that rule
-- that text says what the run expected, and what happened
+- that text says what that rule says
+- that text says what the run expected
+- that text says what happened
 - that text gives the steps that show the defect again
 - the question says that the repository of the implementation is public
 Never:
