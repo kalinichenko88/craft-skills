@@ -14,8 +14,8 @@ changes code, except a proven move, before the walk and round 1 of
 the model of a host that takes no other. No step of the plugin uses ponytail.
 
 At the build of a feature, a Sonnet subagent simplifies the code of each part
-once, when the tests of the part pass and before its commit, by
-`skills/product/simplify.md`. No step runs the `/simplify` command of Claude
+once, right after its commit, by `skills/product/simplify.md`, and the change
+goes into the same commit. No step runs the `/simplify` command of Claude
 Code.
 
 ## Rests on

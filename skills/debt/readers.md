@@ -16,13 +16,14 @@ Tree: <tree>
 You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
 ```
 
-Write what Codex answered to a new file, `<report>`, and run
-`bash <skills>/review-loop/scripts/report-check.sh <report>`. When it prints
-`failed read:`, when there is no `codex` command, or when the run fails, as it
-does in ZCode, send the prompt in an `Agent` call with `model: "opus"`, and say
-so in the report of the map. In Codex, do the job of `simplify-lens.md`
-yourself. Read the code of each finding, and drop one that the code does not
-bear out.
+Write its report, word for word, with the Write tool to a new file beside the
+prompt, and run `bash <skills>/review-loop/scripts/report-check.sh` on that
+file. When this prints `failed read:`, when there is no `codex` command, or
+when the run fails, as it does in ZCode, send the prompt in an `Agent` call
+with `model: "opus"`, and check its report in the same way. The report of the
+map names the reader, and a read that failed. In Codex, do the job of
+`simplify-lens.md` yourself. Read the code of each finding, and drop one that
+the code does not bear out.
 
 ## Step 5: the instruction files
 

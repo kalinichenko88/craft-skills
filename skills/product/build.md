@@ -25,28 +25,25 @@ know it works*. In the tasks below, that run stands for the test.
 
 ## Simplify each part
 
-When the tests of a part of the feature and the check of the project pass,
-and before the commit of the part, stage each file of the part by its name.
-Then send its code once to a subagent, in Claude Code with `model: "sonnet"`.
-In a host that starts no subagent, do it yourself. A part that changed no code
-needs none. The prompt:
+Right after the commit of a part of the feature, send its code once to a
+subagent, in Claude Code with `model: "sonnet"`. In a host that starts no
+subagent, do it yourself. A commit that changed no code needs none. The
+prompt:
 
 ```
-You get code that was just written, with its tests, and the tests pass:
-<each code file that the part added, and for each older file the names or the
-lines in it that the part added or changed>. Read <dir>/simplify.md and do
-what it says for this code, and for nothing else in those files.
+You get the code that the commit <sha> added or changed, with its tests, and
+the tests pass. Read <dir>/simplify.md and do what it says for this code, and
+for nothing else.
 It belongs to: <path of the spec>, and, with a plan, task <n> of <path of the plan>
 The check: <the command of its tests, of the types, of the lint and of the format>
-Stage and commit nothing, start no subagent, and file nothing. At the end, say
-in at most five lines what you changed.
+Commit nothing, start no subagent, and file nothing. At the end, name each
+file that you changed, and say in at most five lines what you changed.
 ```
 
-`<dir>` is the folder of this file. `git diff` of the staged files now shows
-what the subagent changed in them, and `git status --short -uall` each other
-file that it changed or added. Read all of it, and take back a change that
-gives another result or deletes what a later part needs. Then run the tests
-and the check again, and stage what is left of its work, by name too.
+`<dir>` is the folder of this file. Read the `git diff` of the files that it
+names, and take back a change that gives another result or deletes what a later
+part needs. Then run the tests and the check again, and put the rest into the
+same commit with `git commit --amend`.
 
 ## The tasks
 
@@ -121,9 +118,9 @@ decision that you made and the spec lacks, and what you are not sure of.
    when only the person can answer, and finish what it left. Then run the test
    and the check yourself, and compare `git status --short -uall` with the
    files of the task. After that, put into the spec each decision that it made,
-   and what a run showed where no test could. Then do *Simplify each part*
-   for this task.
+   and what a run showed where no test could.
 2. Commit the task with its box checked in the plan, one commit for a task.
+   Then do *Simplify each part* for that commit.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
    that a round of `craft:review-loop` sends to a commit, at the level of the

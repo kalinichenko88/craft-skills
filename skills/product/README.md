@@ -74,13 +74,14 @@ and the files beside it.
   no test failed before the first code in 17 of 25 runs of craft alone. No run
   has measured the new text. The step comes in part from `obra/superpowers`
   too.
-- **Simpler code before the commit.** At a feature, when the tests of a part
-  pass, a Sonnet subagent simplifies the code of that part once by
-  [`simplify.md`](simplify.md), and the agent checks its diff. The step is the
-  person's choice, from #531 (ADR 0014). On ten units of two private projects,
-  two judges called five results better and none worse, and the ten lost four
-  lines in all: it makes small corrections, and finds no large cut (PDR 0026).
-  The text comes in part from `LegendApp/legend-skills`.
+- **Simpler code in each part.** At a feature, right after the commit of a
+  part, a Sonnet subagent simplifies its code once by
+  [`simplify.md`](simplify.md), and the agent checks the change and adds it to
+  the same commit. The step is the person's choice, from #531 (ADR 0014). On
+  ten units of two private projects, two judges called five results better and
+  none worse, and the ten lost four lines in all: it makes small corrections,
+  and finds no large cut (PDR 0026). The text comes in part from
+  `LegendApp/legend-skills`.
 - **A plan when there is more to build.** When the spec gives three tasks or
   more, or when you ask for a plan, subagents or another model, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
   before the review. It builds the tasks itself or gives each one to a
