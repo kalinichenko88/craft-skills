@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Runs the checks of tests/product_eval.sh, without the model, on
 # tests/fixtures/product/logs: the sessions' tool calls and last texts, in the
-# layout an eval run leaves. Each shape has two logs, start four. The runs
-# numbered 1 pass and are recorded runs with the skill. The others fail: worth,
-# stop, fork, foreign and start are recorded runs with no skill, or with a
-# skill that wrote before its panel; depth-2 is a run of the text before the
-# depth question, which gives a verdict line and no depth; bug, traced, plain
-# and store are recorded runs of another shape that a check must fail:
+# layout an eval run leaves. Each shape has two logs or more. The runs
+# numbered 1 pass and are recorded runs with the skill. The runs numbered 2
+# fail: worth, stop, fork, foreign and start are recorded runs with no skill,
+# or with a skill that wrote before its panel; depth-2 is a run of the text
+# before the depth question, which gives a verdict line and no depth; bug,
+# traced, plain and store are recorded runs of another shape that a check must
+# fail. These runs need a word more:
 #   start-2    loaded no skill before its first write
 #   start-3    no Codex login: the skill and Fable, and no codex exec
 #   start-4    start-1 with no writes of the work before the panel: a brief
@@ -16,9 +17,16 @@
 #   traced-2   a worth run: a verdict of "do it another way"
 #   plain-2    a fork run: a verdict line
 #   store-2    a foreign run: no docs/decisions.md and no D4
+#   depth-3    names the whole review `**Whole (recommended):**`. It passes
+#   foreign-3  a traced run: Fable reads a spec, and no panel runs
+#   fork-3     gives the options in the question, with no label. It passes
 # The logs keep the assistant's tool calls and the result, with their
 # absolute paths replaced. A change to a check that moves a verdict changes
 # the output and fails here.
+# Then it checks runs that fail on one half of a check alone, made from the
+# recorded ones: a fork with no verdict line and one with no load of the
+# skill, a traced run with a panel that says "do it" and one with a new verdict
+# and no panel.
 # Then it gives the eval an argument too many, as `--check <folder> extra`
 # and `3 --check <folder>`, with a stub claude: the eval must refuse before it
 # starts a paid run. Last, it runs the paid path once with that stub, whose
@@ -35,11 +43,12 @@ worth: 1 of 2 runs pass
   fail worth-2
 stop: 1 of 2 runs pass
   fail stop-2
-fork: 1 of 2 runs pass
+fork: 2 of 3 runs pass
   fail fork-2
-foreign: 1 of 2 runs pass
+foreign: 1 of 3 runs pass
   fail foreign-2
-depth: 1 of 2 runs pass
+  fail foreign-3
+depth: 2 of 3 runs pass
   fail depth-2
 start: 2 of 4 runs pass
   fail start-2
@@ -72,11 +81,22 @@ out=$(tests/product_eval.sh --check tests/fixtures/product/logs/ 2>&1) || code=$
   exit 1
 }
 
+stub=$(mktemp -d)
+trap 'rm -rf "$stub"' EXIT
+mkdir "$stub/halves"
+sed 's/\*\*Verdict:\*\*/Verdict:/' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-1.jsonl"
+grep -v '"skill":"craft:product"' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-2.jsonl"
+sed 's/Verdict:\*\* do it another way/Verdict:** do it/' tests/fixtures/product/logs/traced-2.jsonl >"$stub/halves/traced-1.jsonl"
+cp tests/fixtures/product/logs/foreign-3.jsonl "$stub/halves/traced-2.jsonl"
+out=$(tests/product_eval.sh --check "$stub/halves")
+[ "$(counts "$out")" = "$(printf '%s\n' 'fork: 0 of 2 runs pass' '  fail fork-1' '  fail fork-2' 'traced: 0 of 2 runs pass' '  fail traced-1' '  fail traced-2')" ] || {
+  printf 'FAIL: a run that breaks one half of a check must fail\n%s\n' "$out"
+  exit 1
+}
+
 # refused <argument>...: the eval must exit 2 with its usage and start no run.
 # The claude on PATH is a stub that records each call, so a broken guard costs
 # no tokens, and the logs of such a run go into the stub's folder.
-stub=$(mktemp -d)
-trap 'rm -rf "$stub"' EXIT
 cat >"$stub/claude" <<'STUB'
 #!/usr/bin/env bash
 touch "$(dirname "$0")/called"
