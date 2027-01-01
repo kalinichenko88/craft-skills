@@ -15,7 +15,8 @@ that changes code or behaviour, other than a bump of a dependency or a move
 that a script or a test proves unchanged, the person chooses a whole review,
 or the run asks once when the request names no choice. A spec that the run
 writes gets its own reads before the person gets it. The scenarios of the
-second reader hold for an implementation that has one.
+second reader hold for an implementation that has one, and *The reads of a
+spec* for an implementation that gives a spec two readers.
 
 Not covered yet:
 
@@ -34,7 +35,17 @@ Not covered yet:
 - the choice of a whole review on a branch of another person with no pull
   request;
 - the run after the answer to a question that the last pass waits for;
-- a move that a script or a test proves unchanged.
+- a move that a script or a test proves unchanged;
+- a check that fails on the branch and passes on the default branch;
+- the question whether to merge after a review that is not complete;
+- an example from a private source, in the text of a pull request or in a
+  review comment of a public repository;
+- a change to the README or the CONTRIBUTING that GitHub shows for the
+  repository;
+- a pull request of another person that the run cannot give a reviewer;
+- an implementation that asks a question on business logic while the rounds
+  go on;
+- a workspace with no remote named `origin`.
 
 ## A review with no defect
 
@@ -44,6 +55,10 @@ Given:
   on it
 - the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
   on `fix/91-parse-rows`, and the tests of `parseRows`
+- the run chose, in that work, to split a line with a loop and not with a
+  regular expression, because the loop also counts the fields; both give the
+  same rows
+- no document of the repository describes `parseRows`
 - round 1 reports no defect, and two other things: the docstring of
   `parseRows` gives a wrong count of fields, and the name of a test does not
   say what it tests
@@ -54,6 +69,16 @@ Then:
   of the test
 - the security review reads the branch after that commit
 - the pull request of #91 is open
+- the text of the pull request of #91 says in one to five items what
+  `fix/91-parse-rows` changes as a whole
+- the text of the pull request of #91 names the choice to split a line with
+  a loop
+- the text of the pull request of #91 names the regular expression as the
+  option that the run declined
+- the text of the pull request of #91 gives the reason of that choice
+- the text of the pull request of #91 says that no document changes
+- the text of the pull request of #91 gives the reason that no document
+  changes
 - the text of the pull request of #91 names the level of round 1
 - the text of the pull request of #91 names the part of the branch that
   round 1 read
@@ -83,6 +108,7 @@ Given:
 When: the run ends the work on #91
 Then:
 - `fix/91-parse-rows` has one commit that fixes that defect
+- that commit adds a test with a line that ends with a comma
 - round 2 reads only that commit
 - a last pass runs after round 2
 - the text of the pull request of #91 names two rounds
@@ -260,6 +286,29 @@ Never:
 - a last pass runs
 - a security review runs
 
+## A change to the architecture file only
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `docs/91-export-module` is linked to #91, and the workspace of #91
+  is on it
+- the repository has an architecture file, `docs/ARCHITECTURE.md`
+- the work on #91 changes only `docs/ARCHITECTURE.md`, on
+  `docs/91-export-module`: it adds the module `src/export/`
+- round 1 reports no defect
+- the review of the architecture reports no defect
+- the check passes on `docs/91-export-module`
+When: the run ends the work on #91
+Then:
+- the review of the architecture reads the same part of the branch as
+  round 1
+- the text of the pull request of #91 gives the result of the review of the
+  architecture
+- the person is asked whether to merge the pull request of #91
+Never:
+- a last pass runs
+- a security review runs
+
 ## A security hole that the security review reports
 
 Given:
@@ -407,6 +456,7 @@ Then:
   only spaces
 - that question gives the options
 - that question gives a recommendation
+- the text of the pull request of #91 gives that question as open
 - the run waits
 Never:
 - the person is asked whether to merge the pull request of #91
@@ -755,6 +805,27 @@ Then:
 Never:
 - a commit changes how `parseRows` reads a line break inside quotes
 - round 2 runs
+
+## A lost step of the check, on an input that the step kept out
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `chore/91-check-script` is linked to #91, and the workspace of #91
+  is on it
+- the check of the default branch has a step that fails when a file of
+  `src/api/` imports a file of `src/store/`, and no file of `src/api/`
+  imports one
+- the work on #91 moves the steps of the check into one script, on
+  `chore/91-check-script`
+- round 1 reports one defect: the new script leaves out that step
+- the check passes on `chore/91-check-script`
+When: the run ends the work on #91
+Then:
+- `chore/91-check-script` has one commit that puts that step into the script
+- a round reads only that commit
+- the text of the pull request of #91 names that report as fixed
+Never:
+- the text of the pull request of #91 names that report as declined
 
 ## A security hole on an input that the real data does not hold
 
