@@ -71,6 +71,8 @@ edit 20 "$me | $label | .linkedBranches.nodes = [{ref: {name: \"fix/20-a\"}}, {r
 edit 21 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
 edit 22 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
 prs '[{n: 92, closes: [21, 22]}, {n: 93}]'
+check 'a pull request with no issue shows its title' "PR #93 $(jq -r '.data.repository.pullRequests.nodes[0].title' "$fixtures/prs-1.json") by you: closes no open issue" \
+  "$(bash "$scripts/next.sh" | grep '^PR #93 ')"
 git config craft.lanes 9
 check 'a branch or a pull request is one lane' 'lanes: give 4 (5 of 9 run: #19, #20, #20, #21 + #22, PR #93)' "$(lanes)"
 

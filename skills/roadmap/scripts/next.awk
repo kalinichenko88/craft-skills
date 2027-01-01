@@ -21,7 +21,7 @@
 # The pr records come after the issues. A PR that closes an open issue gives
 # that issue its files; one that closes only closed issues is listed alone.
 $1 == "pr" {
-  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5
+  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5; prtitle[$2] = $7
   pk = split($4, pc, ",")
   for (i = 1; i <= pk; i++) if (pc[i] in istitle) {
     open_pr[$2] = append(open_pr[$2], " + ", "#" pc[i])
@@ -91,7 +91,7 @@ END {
   for (k = 1; k <= prn; k++) {
     p = prlist[k]
     if (p in open_pr) continue
-    print "PR #" p " by " prauthor[p] ": closes no open issue"
+    print "PR #" p " " prtitle[p] " by " prauthor[p] ": closes no open issue"
     print "want\tpr\t" p "\t" prauthor[p] "\t" prfiles[p]
     c++
   }

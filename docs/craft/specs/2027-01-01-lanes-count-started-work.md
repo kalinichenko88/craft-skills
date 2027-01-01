@@ -73,8 +73,9 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
    first five secondary tasks today. It holds as many of each as the number
    when the number is more than 5, and all of them with `max`, so that the
    number is not cut by what the reader sees. 15 candidates and 6 pieces of
-   started work are 81 KB here, so 100 free issues, more than any tracker of
-   the person has, still fit into one read.
+   started work are 81 KB here. 100 free issues, more than any tracker of the
+   person has, are about 390 KB, near 100,000 tokens: within the context of
+   the Haiku reader.
 8. **The order of the lanes stays:** lane 1 from the main path, then the top
    bug, then the rest of the main path, the rest of the bugs, and secondary.
    Only the count of the lanes changes. A lane counts when it has a task, so
@@ -84,7 +85,8 @@ changes; `docs/PRODUCT.md:36`, where the settings live;
 ## Ways
 
 1. Taken: `next.sh` reads the setting, counts, and prints one line that the
-   skill's text passes on. No new `gh` call and no new field of a query.
+   skill's text passes on. No new `gh` call: a query that runs
+   already also reads the title of a pull request, for the answer.
 2. The setting in the project's `CLAUDE.md` or `AGENTS.md`: a whole team
    shares the line, and the agent must pass the number to the script each
    time. The person declined it.

@@ -92,8 +92,9 @@ chmod +x "$tmp/bin/gh"
 export PATH="$tmp/bin:$PATH" FAKE="$tmp/fake" FIXTURES="$fixtures" TMPDIR="$tmp"
 # An empty repository with no git config of this machine: next.sh reads the
 # setting craft.lanes of the folder that it runs in. A git hook that runs the
-# tests gives them its own repository in GIT_DIR.
-unset GIT_DIR GIT_WORK_TREE
+# tests gives them its own repository and config in these variables.
+# shellcheck disable=SC2046 # one variable per word
+unset $(git rev-parse --local-env-vars)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 git init -q "$tmp/repo"
 cd "$tmp/repo" || exit

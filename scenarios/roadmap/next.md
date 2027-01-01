@@ -3,7 +3,7 @@
 The person asks what to take now, what the priority is, or what can run in
 parallel. The three questions get one answer from the tracker: the tasks
 that the `Done when` of the first current milestone needs, with the top bug
-beside them. The answer names the started lanes of the person first, then
+beside them. The answer names the busy tasks of the person first, then
 gives as many new lanes as the number of lanes leaves, and one when it leaves
 none. When none of those tasks is free, the run takes the tasks of the next
 milestone in their place. The first of the tasks that changes no function of a

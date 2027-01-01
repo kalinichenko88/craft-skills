@@ -15,7 +15,7 @@ and stop.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; the person's started work first, then as many new lanes as the `lanes:` line gives, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
-| The person says how many lanes they run as a rule, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max` in place of the number; for all projects, `git config --global craft.lanes 5`, then `git config --unset craft.lanes`, as the number of this repository wins | *The lanes* below |
+| The person says how many lanes they run as a rule, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max` in place of the number; for all projects, `git config --global craft.lanes 5`, then `git config --unset craft.lanes`, as the number of this repository wins (exit 5: it had none) | *The lanes* below |
 | "What is needed to close M1" | `roadmap.sh M1`; its open tasks in dependency order, what is in progress, what is blocked and by what | *The roadmap* below |
 | "What can I take from Later" | `roadmap.sh Later`; offer its free tasks | *The roadmap* below |
 | The person decides, in the conversation, to put a task off | `plan.sh later <n>`; a refusal names the issues that wait on it | *Putting a task off* below |
@@ -122,8 +122,9 @@ In Codex, follow `lanes.md` yourself and write its return as your notes.
 
 The person runs a number of lanes at one time: `git config craft.lanes`, or 3
 when it is not set. The `lanes:` line of `next.sh` takes the person's started
-lanes from it, and says how many new ones to give. When the value is no
-number, a `note:` line says so and the script takes 3: tell the person.
+lanes from it, and says how many new ones to give. When the value is
+neither a number above 0 nor `max`, a `note:` line says so and the script
+takes 3: tell the person.
 
 Then put the free tasks into that many new lanes. Take the tasks one at a
 time, each track in its rank: the main path until one task starts lane 1,
@@ -148,7 +149,7 @@ improvements do.
 With no main-path task to start, lane 1 stays empty.
 
 **The answer starts with the person's own work in `== in progress`**, each
-issue with its title. When the `lanes:` line says `full`, say that the number
+with its title. When the `lanes:` line says `full`, say that the number
 is reached and when the next task can start, and give the one lane all the
 same.
 

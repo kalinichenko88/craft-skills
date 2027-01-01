@@ -25,10 +25,10 @@ No lane overlaps with work in progress.
 The person runs 3 lanes at one time, or another number, or as many as the open
 issues allow. The agent keeps what the person says in
 `git config craft.lanes`. The started lanes of the person count: the answer
-names them first, and gives as many new lanes as the number leaves. With none
-left, it warns, and still gives one next lane. A started lane is a branch: the one of
-an open pull request of the person, or a linked one of an issue assigned to the
-person.
+names the person's work in progress first, and gives as many new lanes as the
+number leaves. With none left, it warns, and still gives one next lane. A
+started lane is a branch: the one of an open pull request of the person, or a
+linked one of an issue assigned to the person.
 
 When the `Done when` names only closed issues, the next milestone is the goal,
 when there is one, and the agent offers to re-plan the first one. When it names no issue, lane 1

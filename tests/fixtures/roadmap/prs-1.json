@@ -13,6 +13,7 @@
         "nodes": [
           {
             "number": 28,
+            "title": "feat(docs): draw the scenario pictures from a brief with an infographic skill",
             "author": {
               "login": "kalinichenko88"
             },
@@ -39,6 +40,7 @@
           },
           {
             "number": 29,
+            "title": "docs: add a changelog and publish a GitHub release from the release skill",
             "author": {
               "login": "kalinichenko88"
             },
@@ -62,6 +64,7 @@
           },
           {
             "number": 30,
+            "title": "fix(release): keep positional-argument text out of the release-notes command",
             "author": {
               "login": "kalinichenko88"
             },
