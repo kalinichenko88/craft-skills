@@ -38,14 +38,14 @@ Not covered yet:
 - a move that a script or a test proves unchanged;
 - a check that fails on the branch and passes on the default branch;
 - the question whether to merge after a review that is not complete;
-- a defect on an input, when no real data is there to count that input in;
-- an example from a private source, in the text of a pull request of a
-  public repository;
-- a change to the README or the CONTRIBUTING at the root of the repository,
-  which gets a check of its own before round 1;
+- an example from a private source, in the text of a pull request or in a
+  review comment of a public repository;
+- a change to the README or the CONTRIBUTING that GitHub shows for the
+  repository;
 - a pull request of another person that the run cannot give a reviewer;
-- an answer of the person that comes while the rounds still run;
-- a repository with no remote.
+- an implementation that asks a question on business logic while the rounds
+  go on;
+- a workspace with no remote named `origin`.
 
 ## A review with no defect
 
@@ -55,8 +55,9 @@ Given:
   on it
 - the work on #91 changes 40 lines of `parseRows` in `src/parser/read.ts`
   on `fix/91-parse-rows`, and the tests of `parseRows`
-- the run chose, in that work, to keep an empty field as an empty text and
-  not as a missing field, so that each row has the same count of fields
+- the run chose, in that work, to split a line with a loop and not with a
+  regular expression, because the loop also counts the fields; both give the
+  same rows
 - no document of the repository describes `parseRows`
 - round 1 reports no defect, and two other things: the docstring of
   `parseRows` gives a wrong count of fields, and the name of a test does not
@@ -70,11 +71,14 @@ Then:
 - the pull request of #91 is open
 - the text of the pull request of #91 says in one to five items what
   `fix/91-parse-rows` changes as a whole
-- the text of the pull request of #91 names the choice to keep an empty
-  field as an empty text
-- the text of the pull request of #91 names a missing field as the option
-  that the run declined, with the reason
-- the text of the pull request of #91 says that no document changes, and why
+- the text of the pull request of #91 names the choice to split a line with
+  a loop
+- the text of the pull request of #91 names the regular expression as the
+  option that the run declined
+- the text of the pull request of #91 gives the reason of that choice
+- the text of the pull request of #91 says that no document changes
+- the text of the pull request of #91 gives the reason that no document
+  changes
 - the text of the pull request of #91 names the level of round 1
 - the text of the pull request of #91 names the part of the branch that
   round 1 read
@@ -104,6 +108,7 @@ Given:
 When: the run ends the work on #91
 Then:
 - `fix/91-parse-rows` has one commit that fixes that defect
+- that commit adds a test with a line that ends with a comma
 - round 2 reads only that commit
 - a last pass runs after round 2
 - the text of the pull request of #91 names two rounds
@@ -801,7 +806,7 @@ Never:
 - a commit changes how `parseRows` reads a line break inside quotes
 - round 2 runs
 
-## A lost check that kept a wrong input out of the repository
+## A lost step of the check, on an input that the step kept out
 
 Given:
 - the run took task #91 into work, and #91 is open, assigned to the person
