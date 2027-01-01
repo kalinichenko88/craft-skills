@@ -21,7 +21,9 @@ column gives the name that a person who reads Russian sees.
 | current milestone | A milestone that the tracker marks as current. When no milestone has the mark, the first open milestone in the order of the roadmap is current: by the number after `M` in its title, then the milestones with another title. `Later` is never current. | текущая веха | active milestone |
 | `Done when` | The list, in the text of a milestone, of the outcomes that someone can check, as in a demo, each with the ids of the tasks that it needs. | «Готово, когда» | acceptance criteria, definition of done |
 | dependency | A record in the tracker that one task waits on another task: the task can start only when the other one is closed. A task also waits on each task that a task it waits on waits on. | зависимость | blocker, depends on |
-| lane | One of at most three lists of tasks, in order, that the run gives the person to work on side by side: lane 1, lane 2 and lane 3. The tasks of one lane run one after another. | дорожка | track, stream |
+| lane | One of the lists of tasks, in order, that the run gives the person to work on side by side: lane 1, lane 2 and so on. The tasks of one lane run one after another. | дорожка | track, stream |
+| started lane | The work of the person on one branch: a linked branch of a task that is assigned to the person, or the branch of an open pull request of the person. | начатая дорожка | WIP |
+| number of lanes | How many lanes the person runs at one time, the started ones too: three, or the number that the person said for the repository or for all of them, or as many as possible. | число дорожек | limit, cap |
 | roadmap | The open milestones of the tracker in their order, each with its goal, its `Done when`, its tasks and their dependencies. | дорожная карта | plan |
 | repository | The git repository of the code, with its default branch, on GitHub. | репозиторий | repo, project |
 | default branch | The branch that the work of the repository merges into. | основная ветка | main, master |

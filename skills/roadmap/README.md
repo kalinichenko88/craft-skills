@@ -23,8 +23,13 @@ and the files beside it.
 - **One task, and why.** The next task on the path to the nearest milestone,
   with the reason: "M1 · First demo needs it for 'a new user signs up'". The
   top bug comes beside it.
-- **Lanes that do not collide.** At most three tasks that can run at once, and
-  no two of them change the same function.
+- **Lanes that do not collide.** Tasks that can run at once, and no two of
+  them change the same function.
+- **No more lanes than you can run.** You run three at one time by default.
+  Say "I run five" or "always as many as possible", and the agent keeps it in
+  `git config craft.lanes`. Your started work counts: the answer names it
+  first, and warns when the number is reached (#648, a decision of the person,
+  2027-01-01).
 - **What is left in a milestone**, in the order of its dependencies: what is
   free, in progress or blocked, and by what.
 - **A plan made with you**, from the project's documents and its open issues.
@@ -68,7 +73,7 @@ code to find which tasks would change the same functions.
 
 ## Needs
 
-`bash`, `awk` and `gh`, authenticated against a GitHub remote. The board also
+`bash`, `git`, `awk` and `gh`, authenticated against a GitHub remote. The board also
 needs the `project` scope on the `gh` token. Run once on each machine, in a
 terminal of your own, not through `!` in Claude Code:
 

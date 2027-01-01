@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Runs next.sh of the roadmap skill against the fake gh of
+# tests/roadmap_harness.sh, for the line that says how many lanes to give
+# (#648): the setting craft.lanes less the lanes of the person that run.
+
+# shellcheck disable=SC2016 # the single-quoted $ are jq's
+set -eu
+
+# shellcheck source=tests/roadmap_harness.sh
+. "$(dirname "$0")/roadmap_harness.sh"
+
+lanes() { bash "$scripts/next.sh" | grep '^lanes: '; }
+me='.assignees.nodes = [{login: "kalinichenko88"}]'
+label='.labels.nodes = [{name: "in progress"}]'
+# branch <n> <name> [who]: issue n has the linked branch, and is assigned to
+# the account of gh, or to who.
+branch() { edit "$1" ".assignees.nodes = [{login: \"${3:-kalinichenko88}\"}] | $label | .linkedBranches.nodes = [{ref: {name: \"$2\"}}]"; }
+# prs <filter>: the open pull requests are the recorded one, changed by each
+# object of the jq array: n, head, who, closes.
+prs() {
+  jq ".data.repository.pullRequests.nodes |= (.[0] as \$t | [$1[] | . as \$p | \$t
+    | .number = \$p.n | .headRefName = \$p.head | .author.login = (\$p.who // \"kalinichenko88\")
+    | .closingIssuesReferences.nodes = [(\$p.closes // [])[] | {number: ., repository: {nameWithOwner: \"kalinichenko88/agent-skills\"}}]])" \
+    "$fixtures/prs-1.json" >"$FAKE/prs-1.json"
+}
+start() {
+  git config --unset-all craft.lanes || true
+  reset
+  mark M1
+  put '19 20 21 22 23 24 25'
+  prs '[]'
+}
+
+start
+check 'no work runs: three lanes by default' 'lanes: give 3 (0 of 3 run)' "$(lanes)"
+branch 19 fix/19-a
+branch 20 fix/20-b
+check 'the started lanes take their places' 'lanes: give 1 (2 of 3 run: #19, #20)' "$(lanes)"
+branch 21 fix/21-c
+check 'the number is reached' 'lanes: full, 3 of 3 run: #19, #20, #21; give 1, to start when fewer than 3 run' "$(lanes)"
+branch 22 fix/22-d
+check 'more lanes run than the number' 'lanes: full, 4 of 3 run: #19, #20, #21, #22; give 1, to start when fewer than 3 run' "$(lanes)"
+git config craft.lanes 5
+check 'another number' 'lanes: give 1 (4 of 5 run: #19, #20, #21, #22)' "$(lanes)"
+git config craft.lanes max
+check 'as many as the issues allow' 'lanes: give each that can run (max, 4 run: #19, #20, #21, #22)' "$(lanes)"
+for bad in five 0 -1 2.5 ''; do
+  git config craft.lanes "$bad"
+  out=$(bash "$scripts/next.sh") || fail "next.sh stops at craft.lanes '$bad'"
+  check "craft.lanes '$bad' gives a note" "note: craft.lanes is \"$bad\", not a number above 0 or max; 3 is taken" "$(grep '^note: craft' <<<"$out")"
+  check "craft.lanes '$bad' gives 3" 'lanes: full, 4 of 3 run: #19, #20, #21, #22; give 1, to start when fewer than 3 run' "$(grep '^lanes: ' <<<"$out")"
+done
+
+# What is no lane of the person: the label with no branch, as on an issue that
+# joins the work of another one; the branch of an issue of another person, or
+# of nobody; the pull request of another person, also from a branch that is
+# linked to an issue of the person.
+start
+edit 19 "$me | $label"
+branch 20 fix/20-b someone
+edit 21 "$label | .linkedBranches.nodes = [{ref: {name: \"fix/21-c\"}}]"
+branch 22 fix/22-d
+prs '[{n: 90, head: "fix/90-x", who: "someone"}, {n: 91, head: "fix/22-d", who: "someone", closes: [22]}]'
+check 'work that is no lane of the person' 'lanes: give 3 (0 of 3 run)' "$(lanes)"
+
+# One branch is one lane: with its pull request, which closes its issue or no
+# issue, and with two issues that one pull request closes.
+start
+branch 19 fix/19-a
+branch 20 fix/20-b
+edit 21 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
+edit 22 "$me | $label | .closedByPullRequestsReferences.nodes = [{number: 92, state: \"OPEN\", author: {login: \"kalinichenko88\"}}]"
+prs '[{n: 90, head: "fix/19-a", closes: [19]}, {n: 91, head: "fix/20-b"}, {n: 92, head: "fix/21-c", closes: [21, 22]}, {n: 93, head: "docs/x"}]'
+git config craft.lanes 9
+check 'a branch is one lane' 'lanes: give 5 (4 of 9 run: #19, #20, #21 + #22, PR #93)' "$(lanes)"
+
+# The overlap file holds the first five bugs, as many as a larger number, and
+# all of them with max; the printed track stays at five.
+start
+put '11 12 13 14 15 16 17'
+for n in 11 12 13 14 15 16 17; do edit "$n" '.labels.nodes = [{name: "bug"}]'; done
+bugs() { grep -c '^==> #.*\[bugs, ' "$(bash "$scripts/next.sh" | sed -n 's/^overlap: \([^ ]*\) .*/\1/p')"; }
+check 'five bugs by default' 5 "$(bugs)"
+git config craft.lanes 2
+check 'five bugs with a smaller number' 5 "$(bugs)"
+git config craft.lanes 6
+check 'six bugs with 6' 6 "$(bugs)"
+git config craft.lanes max
+check 'all bugs with max' 7 "$(bugs)"
+check 'the printed track stays at five' 'and 2 more' "$(bash "$scripts/next.sh" | sed -n '/^== bugs/,/^== sec/p' | grep '^and ')"
+echo 'roadmap_next_lanes_test: ok'

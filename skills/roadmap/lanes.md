@@ -18,7 +18,7 @@ Your prompt gives the file and `Tree:`, the directory with the code.
 Its sections start with `==`:
 
 - `== Candidates` — the free tasks: every one of the main path, and the top
-  five of bugs and of secondary.
+  ones of bugs and of secondary.
 - `== Work in progress` — what someone works on now: busy issues and open pull
   requests.
 - `== end` — the end of the file.

@@ -13,6 +13,7 @@
         "nodes": [
           {
             "number": 28,
+            "headRefName": "feat/infographic-skill",
             "author": {
               "login": "kalinichenko88"
             },
@@ -39,6 +40,7 @@
           },
           {
             "number": 29,
+            "headRefName": "docs/changelog-and-github-releases",
             "author": {
               "login": "kalinichenko88"
             },
@@ -62,6 +64,7 @@
           },
           {
             "number": 30,
+            "headRefName": "fix/release-skill-argument-substitution",
             "author": {
               "login": "kalinichenko88"
             },

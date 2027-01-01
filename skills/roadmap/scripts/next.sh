@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Prints the goal milestone with its Done when, the free tasks per track,
 # ranked — main path, bugs, secondary —, what holds the rest of the main path,
-# and the work in progress, then writes the overlap file for the lanes.md
-# reader and prints its path and size as its last line.
+# the work in progress, and how many new lanes to give, then writes the overlap
+# file for the lanes.md reader and prints its path and size as its last line.
 #
 #   next.sh [bug-label]
+#
+# The setting craft.lanes of git config, in the folder that the script runs in,
+# says how many lanes the person runs at one time: a number above 0, or max for
+# each task that can run. It is 3 when it is not set.
 #
 # The label defaults to bug. The file holds each candidate's body and the
 # paths it cites, and the files of each piece of work in progress: an open
@@ -12,7 +16,7 @@
 # branch with the default branch; an issue with neither gets "no diff yet" and
 # its body.
 #
-# Needs only bash, gh and awk.
+# Needs only bash, git, gh and awk.
 
 # shellcheck disable=SC2016 # the single-quoted $ are jq's and GraphQL's
 set -euo pipefail
@@ -22,6 +26,12 @@ set -euo pipefail
   exit 2
 }
 dir=$(dirname "$0")
+lanes=$(git config --default 3 --get craft.lanes) || lanes=''
+note=''
+[[ $lanes =~ ^([1-9][0-9]*|max)$ ]] || {
+  note="note: craft.lanes is \"$lanes\", not a number above 0 or max; 3 is taken"
+  lanes=3
+}
 
 # graphql <fields> <filter>: one GraphQL query for the fields of the
 # repository, each with an alias, filtered by gh's own --jq.
@@ -57,7 +67,7 @@ issues=$(bash "$dir/read.sh" issues "${1:-bug}")
 # The note on the goal is no part of the plan: a failed read of PRODUCT.md,
 # as with a token that cannot read the code, leaves it out.
 goal=$(bash "$dir/read.sh" goal) || goal=''
-out=$(printf '%s\n%s\n%s\n%s\n' "$list" "$issues" "$prs" "$goal" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/next.awk")
+out=$(printf '%s\n%s\n%s\n%s\n' "$list" "$issues" "$prs" "$goal" | awk -F'\t' -v lanes="$lanes" -f "$dir/graph.awk" -f "$dir/next.awk")
 
 # The paths a body cites: tokens with a / that end in .<extension>, URLs left out.
 cites() {
@@ -134,4 +144,5 @@ file=$(mktemp "${TMPDIR:-/tmp}/next.XXXXXX")
 } >"$file"
 
 grep -v '^want	' <<<"$out" || true
+[ -z "$note" ] || echo "$note"
 echo "overlap: $file ($((($(wc -c <"$file") + 1023) / 1024)) KB)"

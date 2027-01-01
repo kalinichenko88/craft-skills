@@ -1,6 +1,8 @@
-# Ranks the free tasks per track and lists the work in progress, from the
-# records of read.sh, after graph.awk. Mixed into its output are the want
-# lines, which next.sh turns into the overlap file:
+# Ranks the free tasks per track, lists the work in progress and says how many
+# new lanes to give, from the records of read.sh, after graph.awk. next.sh gives
+# the number of lanes that the person runs at one time, or max, as -v lanes.
+# Mixed into its output are the want lines, which next.sh turns into the overlap
+# file:
 #
 #   want cand <n> <title> <track> <milestone title>
 #   want wip  <n> <title> <busy> <files of its open PRs|-> <its branches|->
@@ -19,10 +21,12 @@
 # The pr records come after the issues. A PR that closes an open issue gives
 # that issue its files; one that closes only closed issues is listed alone.
 $1 == "pr" {
-  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5
+  prlist[++prn] = $2; prauthor[$2] = $3; prfiles[$2] = $5; prhead[$2] = $7
+  if ($3 != "you") theirs[$7] = 1
   pk = split($4, pc, ",")
   for (i = 1; i <= pk; i++) if (pc[i] in istitle) {
     open_pr[$2] = 1
+    if ($3 == "you") heads[pc[i]] = append(heads[pc[i]], ",", $7)
     if ($5 != "-") wipfiles[pc[i]] = append(wipfiles[pc[i]], ",", $5)
   }
 }
@@ -72,8 +76,10 @@ END {
   sortnum(held, c)
   if (!c) print "none"
   for (i = 1; i <= c; i++) print "#" held[i] " " istitle[held[i]] " (" (ems(held[i]) ? mstitle[ems(held[i])] : "no milestone") "): " state(held[i])
-  track("bugs", bugs, nb, 5)
-  track("secondary", sec, ns, 5)
+  # As many of each in the overlap file as lanes that can open.
+  most = lanes == "max" ? isn : lanes > 5 ? lanes : 5
+  track("bugs", bugs, nb, most)
+  track("secondary", sec, ns, most)
 
   print "== in progress"
   c = 0
@@ -92,6 +98,41 @@ END {
     c++
   }
   if (!c) print "none"
+  started(busy)
+}
+
+# Prints how many new lanes to give: lanes less the lanes of the person that
+# run. Such a lane is a branch: the one of an open pull request of the person,
+# or a linked one of an issue that is assigned to the person, unless an open
+# pull request of another person comes from it. Each is named by its issues, or
+# by its pull request. busy holds the busy issues in order.
+function started(busy,   i, k, j, b, c, p, run, who) {
+  for (i = 1; i in busy; i++) {
+    j = busy[i]
+    if (j in heads) lane(heads[j], "#" j)
+    if (isbusy[j] !~ /(^|, )assigned to you(,|$)/) continue
+    c = split(isbr[j], b, ",")
+    for (k = 1; k <= c; k++) if (!(b[k] in theirs)) lane(b[k], "#" j)
+  }
+  for (k = 1; k <= prn; k++) {
+    p = prlist[k]
+    if (prauthor[p] == "you" && !(prhead[p] in lname)) lane(prhead[p], "PR #" p)
+  }
+  for (i = 1; i <= ln; i++) who = append(who, ", ", lname[lbranch[i]])
+  run = ln + 0 " of " lanes " run" (ln ? ": " who : "")
+  if (lanes == "max") print "lanes: give each that can run (max, " ln + 0 " run" (ln ? ": " who : "") ")"
+  else if (ln < lanes) print "lanes: give " lanes - ln " (" run ")"
+  else print "lanes: full, " run "; give 1, to start when fewer than " lanes " run"
+}
+
+# Adds name to the lane of each branch in the list s.
+function lane(s, name,   b, c, k) {
+  c = split(s, b, ",")
+  for (k = 1; k <= c; k++) {
+    if (!(b[k] in lname)) lbranch[++ln] = b[k]
+    if (!((b[k], name) in lseen)) lname[b[k]] = append(lname[b[k]], " + ", name)
+    lseen[b[k], name] = 1
+  }
 }
 
 # Fills main with the main set of milestone m, and returns how many of it are

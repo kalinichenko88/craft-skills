@@ -14,7 +14,8 @@ and stop.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
-| "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; at most three lanes, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
+| "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; the person's started work first, then as many new lanes as the `lanes:` line gives, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
+| The person says how many lanes to run at one time, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max`; with `--global` when they say it for all projects | *The lanes* below |
 | "What is needed to close M1" | `roadmap.sh M1`; its open tasks in dependency order, what is in progress, what is blocked and by what | *The roadmap* below |
 | "What can I take from Later" | `roadmap.sh Later`; offer its free tasks | *The roadmap* below |
 | The person decides, in the conversation, to put a task off | `plan.sh later <n>`; a refusal names the issues that wait on it | *Putting a task off* below |
@@ -67,8 +68,8 @@ directory. Read all of it before the first step of that moment.
   out of it with `--remove-milestone`, and into `Later` with `plan.sh later`.
 
 The developers are equal: a free task goes to whoever takes it first. The
-answer is for the account that `gh` is logged in as. Its own work in progress
-shows as context; other people's busy tasks are never offered.
+answer is for the account that `gh` is logged in as. It names that account's
+own work in progress first; other people's busy tasks are never offered.
 
 ## Scripts
 
@@ -87,7 +88,7 @@ Tell the person, and change the plan, not the check.
 ## The lanes
 
 The three questions get one answer: the path from now to the goal, with the
-top bug beside it, in at most three lanes.
+top bug beside it, in lanes that run side by side.
 
 ```bash
 bash <dir>/scripts/next.sh bug
@@ -98,7 +99,7 @@ The script prints the current milestones, the goal with its `Done when`,
 then the sections `== main path`, `== held on the main path`, `== bugs` and
 `== secondary` — each track's top 5, ranked, as `#21 <title> (<milestone>),
 unblocks 2`, and each held task with what holds it — then `== in progress`,
-and last the path of the overlap file. When nothing on the main path of the
+which ends with the `lanes:` line, and last the path of the overlap file. When nothing on the main path of the
 first current milestone is free, the goal is the next milestone that is not
 `Later`, and a `note:` line says so; with no such milestone, the goal stays.
 A `note:` line also says when a milestone has no `Done when` that names an
@@ -119,11 +120,14 @@ Tree: <the repository's top directory>
 
 In Codex, follow `lanes.md` yourself and write its return as your notes.
 
-Then put the free tasks into at most three lanes of new work. Work in
-progress, your own included, is no lane. Take the tasks one at a time, each
-track in its rank: the main path until one task starts lane 1, then the bugs
-until one takes a lane, then the rest of the main path, the rest of the bugs,
-and secondary. For each task, the first of these that holds decides:
+The person runs a number of lanes at one time: `git config craft.lanes`, or 3
+when it is not set. The `lanes:` line of `next.sh` takes the person's started
+lanes from it, and says how many new ones to give.
+
+Then put the free tasks into that many new lanes. Take the tasks one at a
+time, each track in its rank: the main path until one task starts lane 1,
+then the bugs until one takes a lane, then the rest of the main path, the
+rest of the bugs, and secondary. For each task, the first of these that holds decides:
 
 1. It overlaps with work in progress, or the overlap check marks it
    `ready: no`: it waits.
@@ -131,15 +135,19 @@ and secondary. For each task, the first of these that holds decides:
 3. It overlaps with the tasks of one lane: it goes into that lane, after
    them. A task off the main path waits instead of going into lane 1.
 4. It is on the main path, and lane 1 has no task yet: it starts lane 1.
-5. Lane 2 or lane 3 is not open yet: it opens the first of them that is not
-   open.
+5. Fewer lanes have a task than the `lanes:` line gives: it opens the next
+   one after lane 1.
 6. It is on the main path: it goes into lane 1, after its tasks. Any other
    task waits.
 
 Say what holds each task that waits. So the goal starts lane 1, the top bug
 that can run takes the next lane, and a main-path task that can run beside
-them takes the last one before the other bugs, tests and improvements do.
+them takes one before the other bugs, tests and improvements do.
 With no main-path task to start, lane 1 stays empty.
+
+**The answer starts with the started work** that the `lanes:` line names, each
+with its title. When the line says `full`, say that the number is reached and
+when the next task can start, and give the one lane all the same.
 
 ## One task
 
@@ -160,8 +168,9 @@ main path, with what holds each; they are not offered. Then each overlap in
 one line, with the file and the function, and each task that waits. The
 first task of each lane starts through take-in, in its own worktree. The
 next task of a lane starts after it: when it is closed, the person asks
-again, as the lanes change with the work in progress. The file holds every main-path task, but only the top 5 of bugs
-and of secondary: when all five overlap, say so.
+again, as the lanes change with the work in progress. The file holds every
+main-path task, but only the top 5 of bugs and of secondary, or more when the
+person runs more than five lanes: when all of them overlap, say so.
 
 ## The roadmap
 
