@@ -163,10 +163,10 @@ above, and ask for the approval of those rows again. Then write each row:
 - the label with `gh issue edit <n> --add-label '<label>'`, and a wrong one,
   or the `question` label of an issue whose new verdict is not Not confirmed,
   with `--remove-label '<label>'`;
-- the milestone with `gh issue edit <n> --milestone '<title>'`, the title as
-  `bash <dir>/scripts/read.sh milestone M1` prints it, or `Later` with
-  `bash <dir>/scripts/plan.sh later <n>`, and the milestone of an issue that
-  closes with `gh issue edit <n> --remove-milestone`;
+- the milestone with `gh issue edit <n> --milestone '<title>'`, where the title
+  is what `bash <dir>/scripts/read.sh milestone M1` prints after the number and
+  the tab, or `Later` with `bash <dir>/scripts/plan.sh later <n>`, and the
+  milestone of an issue that closes with `gh issue edit <n> --remove-milestone`;
 - the `Done when` points, once for each milestone that gets a number, with
   `bash <dir>/scripts/plan.sh describe '<title>' <file>`: the file holds its
   description with the numbers of all its rows added to their points;

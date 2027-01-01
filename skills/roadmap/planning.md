@@ -41,8 +41,9 @@ until the person approves the whole plan. One approval covers the whole list.
    - Each issue through the `craft:github` skill's `filing.md`: a search
      first, existing labels only, except `debt` for a debt issue, as
      `filing.md` says. Put it into its milestone with
-     `gh issue edit <n> --milestone '<title>'`, the title as
-     `bash <dir>/scripts/read.sh milestone M1` prints it.
+     `gh issue edit <n> --milestone '<title>'`, where the title is what
+     `bash <dir>/scripts/read.sh milestone M1` prints after the number and the
+     tab.
    - Each `Done when` point then gets the numbers of the issues that it
      needs, with `plan.sh describe '<title>' description.md`. `next.sh`
      takes the path to the goal from them:
