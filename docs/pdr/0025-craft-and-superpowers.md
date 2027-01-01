@@ -28,6 +28,8 @@
 - 2026-12-30 #684: Options considered. Was: "The ways of a plan below were dropped before 2026-12-29. #684 chooses the way now, and each reason here is a point for it:"
 - 2026-12-30 #685: Decision, Rests on. Was: no sentence on how the test of a feature comes before its code, and no count of it.
 - 2026-12-31 #478: Decision, Options considered. Was: "Each flow that #478 lists passes on both hosts, on `main`, before the next release."
+- 2027-01-01 #690: Decision. Was: "An installed copy in Claude Code and ZCode changes only at a release (PDR 0015). In Codex it changes at the next start after each push to `main` (#690), so the merge reaches those installs with no release."
+- 2027-01-01 #690: Decision. Was: "while Codex takes each push to `main` (#690), it has the text of each skill before the release."
 
 ## Decision
 
@@ -53,10 +55,8 @@ sentence of such a text that the person did not choose is a practice, and ADR
 
 A step of craft goes into `main` with its trigger, and no draft pull request
 holds the triggers. #477 merges with no release: the person runs `main` from a
-local checkout. An installed copy in Claude Code and ZCode changes only at a
-release (PDR 0015). In Codex it changes at the next start after each push to
-`main` (#690), so the merge reaches those installs with no release. craft does not
-support a person who keeps superpowers: no rule of craft names it.
+local checkout. An installed copy changes only at a release (PDR 0015). craft
+does not support a person who keeps superpowers: no rule of craft names it.
 
 The spec step, `skills/product/spec.md`: before the first edit of a
 feature, the agent writes a spec to `docs/craft/specs/`, and readers check
@@ -87,7 +87,7 @@ The release does not wait on a measurement of a reviewer for each task: #476
 is in `Later`. One run of each of the seven flows of `tests/flows_eval.sh`
 passes in Claude Code, on `main`, before the next release. The release waits
 on no other run of #478, and #478 stays open for them. Not on the runs in
-Codex: while Codex takes each push to `main` (#690), it has the text of each
+Codex: until #690, Codex took each push to `main`, so it had the text of each
 skill before the release. And not on the four flows that the eval has no case
 for: the person shows them in real work on the release. No run of the flows
 starts ZCode, as before.

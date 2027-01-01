@@ -40,19 +40,20 @@ It is for a solo developer or a small team that keeps its work on GitHub.
 plugins start a spec and a review at the same moments, and `craft` does not
 support the two together.
 
-The repository is its own marketplace for each of the three tools.
+The repository is its own marketplace for each of the three tools. Its branch
+`release` holds the last release, and `main` holds the work after it.
 
 Claude Code:
 
 ```sh
-claude plugin marketplace add kalinichenko88/craft-skills
+claude plugin marketplace add kalinichenko88/craft-skills@release
 claude plugin install craft@kalinichenko
 ```
 
 Codex:
 
 ```sh
-codex plugin marketplace add kalinichenko88/craft-skills
+codex plugin marketplace add kalinichenko88/craft-skills@release
 codex plugin add craft@kalinichenko
 ```
 
@@ -60,13 +61,13 @@ Then run `codex`, open `/hooks` and trust the plugin's hooks. Codex skips
 plugin hooks until you do, so without that the skills load but the rules do
 not.
 
-ZCode: add the marketplace `kalinichenko88/craft-skills` in Settings →
+ZCode: add the marketplace `kalinichenko88/craft-skills@release` in Settings →
 Plugins and install `craft`, or with its CLI. The app does not put the CLI
 on `PATH`; on macOS, name it first:
 
 ```sh
 alias zcode='node /Applications/ZCode.app/Contents/Resources/glm/zcode.cjs'
-zcode plugins marketplace add kalinichenko88/craft-skills
+zcode plugins marketplace add kalinichenko88/craft-skills@release
 zcode plugins install craft@kalinichenko
 ```
 
@@ -183,10 +184,19 @@ starts and what you get.
 
 ## Update
 
-In Claude Code and ZCode, an installed plugin updates at a release, when the
-plugin's `version` changes, not at each push to `main`. Codex takes `main` in
-the background at its next start after a push, and a new install in each tool
-takes `main` too, both under the last version.
+An installed plugin updates at a release, not at each push to `main`: only a
+release moves the branch `release`.
+
+A marketplace that you added with no `@release` still takes `main`: Codex at
+its next start after each push, and Claude Code and ZCode when the plugin's
+`version` changes. Move it once. In ZCode, add the marketplace again as in
+*Install*: it replaces the old one. In Claude Code and Codex, remove the
+marketplace first, then run the commands of *Install* again:
+
+```sh
+claude plugin marketplace remove kalinichenko
+codex plugin marketplace remove kalinichenko
+```
 
 The release 2.15.0 is the last one made to work beside superpowers. When you
 have superpowers, uninstall it before the next update or a new install, or

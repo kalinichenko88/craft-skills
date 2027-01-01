@@ -11,22 +11,28 @@ What changes for you:
 - The marketplace no longer lists `kalinichenko`, so that plugin gets no more
   updates.
 
-The old URL still works: GitHub sends it to the new one. So the marketplace
-that you added needs no change.
+The old URL still works: GitHub sends it to the new one. But the marketplace
+that you added takes `main`. The commands below add it again from the branch
+`release`, which only a release moves.
 
 ## Claude Code
 
+The old plugin goes first, so that it does not stay behind when the
+marketplace is removed.
+
 ```sh
-claude plugin marketplace update kalinichenko
 claude plugin uninstall kalinichenko@kalinichenko
+claude plugin marketplace remove kalinichenko
+claude plugin marketplace add kalinichenko88/craft-skills@release
 claude plugin install craft@kalinichenko
 ```
 
 ## Codex
 
 ```sh
-codex plugin marketplace upgrade kalinichenko
 codex plugin remove kalinichenko@kalinichenko
+codex plugin marketplace remove kalinichenko
+codex plugin marketplace add kalinichenko88/craft-skills@release
 codex plugin add craft@kalinichenko
 ```
 
@@ -68,33 +74,6 @@ find . -path '*/.claude/settings*.json' -not -path '*/node_modules/*' -print0 2>
 
 In each file that it lists, change the key `"kalinichenko@kalinichenko"` to
 `"craft@kalinichenko"`, and keep its value.
-
-## Optional: the new URL
-
-The old URL works, so this is not needed. To add the marketplace by its new
-URL, run these commands in place of the steps for your tool above. The old
-plugin goes first, so that it does not stay behind when the marketplace is
-removed.
-
-Claude Code:
-
-```sh
-claude plugin uninstall kalinichenko@kalinichenko
-claude plugin marketplace remove kalinichenko
-claude plugin marketplace add kalinichenko88/craft-skills
-claude plugin install craft@kalinichenko
-```
-
-Codex:
-
-```sh
-codex plugin remove kalinichenko@kalinichenko
-codex plugin marketplace remove kalinichenko
-codex plugin marketplace add kalinichenko88/craft-skills
-codex plugin add craft@kalinichenko
-```
-
-In Codex, then trust the hooks of `craft` in `/hooks`, as above.
 
 ## Last
 
