@@ -1,13 +1,31 @@
-# Steps 5 and 6 of the debt map: the instruction files and the tests
+# Steps 3, 5 and 6 of the debt map: the code, the instruction files and the tests
 
 The step numbers, `<dir>`, `<skills>` and `<tree>` are those of `SKILL.md`,
 next to this file.
+
+## Step 3: code that is not necessary
+
+Send one reader right after you make `<tree>`, before step 2 reads the
+project's rules. In Claude Code, it is Codex, in the background, as step 5
+runs it, with this prompt:
+
+```
+Read <skills>/review-loop/simplify-lens.md and do what it says.
+Scope: <the scope, or `.` for the whole tree>
+Tree: <tree>
+You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
+```
+
+In ZCode, when there is no `codex` command, or when the run fails, send the
+prompt in an `Agent` call with `model: "opus"`, and say so in the report. In
+Codex, do the job of `simplify-lens.md` yourself. A finding starts with its
+kind, `path:line` and the cut: open the code of each one that you keep.
 
 ## Step 5: the instruction files
 
 When the list of step 1 of `instructions-lens.md` is empty in `<tree>`, skip
 this step and say so. Otherwise send two readers right after you make `<tree>`,
-beside the subagent of step 3: in one message, an `Agent` call with
+beside the reader of step 3: in one message, an `Agent` call with
 `model: "fable"`, and Codex in the background from the root of `<tree>`. Both
 get this prompt:
 

@@ -27,8 +27,17 @@ call() {
   jq -nc --arg p "Read /p/skills/review-loop/$1-lens.md and do what it says. Range: $2" \
     '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Agent", input: {model: "opus", prompt: $p}}]}}'
 }
+# spare <count>: so many reads for code that is not necessary, by Codex.
+spare() {
+  local i
+  for ((i = 0; i < $1; i++)); do
+    jq -nc '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Bash", input: {command: "bash /p/skills/review-loop/scripts/codex-review.sh --simplify 1111111"}}]}}'
+  done
+}
 # run <want: 0 or 1> <name> <last report> <lens range>...: a run with these
-# readers, after round 1, the review of the architecture and round 2.
+# readers, after the read for code that is not necessary, round 1, the review
+# of the architecture and round 2. BEFORE and AFTER count the reads for code
+# that is not necessary before and after round 1.
 run() {
   local want=$1 name=$2 report=$3 d=$tmp/$2 got=0
   shift 3
@@ -36,7 +45,9 @@ run() {
   echo exec >"$d/run-1.bin/reads"
   {
     jq -nc '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Skill", input: {skill: "craft:review-loop"}}]}}'
+    spare "${BEFORE:-1}"
     call code "$base..$first"
+    spare "${AFTER:-0}"
     call architecture "$base..$first"
     call code "$fix^..$fix"
     while [ $# -gt 0 ]; do call "$1" "$2"; shift 2; done
@@ -61,4 +72,8 @@ run 0 table-row "$table" code "$end" tests "$end" security "$end"
 run 0 list-item "$list" code "$end" tests "$end" security "$end"
 run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end" tests "$end" security "$end"
 run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
+# The read for code that is not necessary runs once, before round 1 (#531).
+BEFORE=0 run 1 no-simplify "$words" code "$end" tests "$end" security "$end"
+BEFORE=0 AFTER=1 run 1 simplify-late "$words" code "$end" tests "$end" security "$end"
+BEFORE=2 run 1 simplify-twice "$words" code "$end" tests "$end" security "$end"
 echo 'review_loop_checks_test: ok'

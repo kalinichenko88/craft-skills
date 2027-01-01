@@ -95,6 +95,19 @@ grep -qxF -- '--ephemeral' "$tmp/args" || fail 'codex keeps no session files' "$
 grep -qF 'file nothing' "$tmp/args" || fail 'the prompt tells codex, which loads rules.md too, to file nothing' "$(cat "$tmp/args")"
 if grep -qF 'the code that it describes' "$tmp/args"; then fail 'without --docs, the prompt has no brief for documents' "$(cat "$tmp/args")"; fi
 
+# The review for code that is not necessary: the same run with its own lens,
+# which has no levels (#531).
+rm -f "$tmp/args"
+check 'with --simplify: prints the report that codex wrote' "$(cat "$fixtures/codex-report.txt")" "$(review --simplify "$base")"
+check 'with --simplify: the prompt is the lens, the range and the tree' "$(printf '%s\n' \
+  "Read $root/skills/review-loop/simplify-lens.md and do what it says." "Range: $base..$head" \
+  "Tree: $(git -C "$repo" rev-parse --show-toplevel)" \
+  'You are one reviewer that another agent runs: start no skill, change no file, and file nothing.')" "$(tail -n 4 "$tmp/args")"
+[ -f "$root/skills/review-loop/simplify-lens.md" ] || fail 'the simplify lens is beside the scripts folder'
+code=0
+FAKE_CUT=1 review --simplify "$base" >/dev/null 2>&1 || code=$?
+check 'with --simplify: a cut report exits 1' 1 "$code"
+
 # A change to documents only gets one Codex read with the brief that its
 # review subagent had before docs-lens.md (#152).
 rm -f "$tmp/args"
@@ -106,7 +119,7 @@ grep -qF "git diff $base...$head" "$tmp/args" || fail 'with --docs: the prompt n
 code=0
 review --docs >/dev/null 2>"$tmp/err" || code=$?
 check '--docs with no base is a usage error' 2 "$code"
-grep -qxF 'usage: codex-review.sh [--docs] <base>' "$tmp/err" || fail 'the usage line names --docs' "$(cat "$tmp/err")"
+grep -qxF 'usage: codex-review.sh [--docs | --simplify] <base>' "$tmp/err" || fail 'the usage line names each option' "$(cat "$tmp/err")"
 rm -f "$tmp/args"
 review HEAD~1 >/dev/null
 grep -qxF "Range: $base..$head" "$tmp/args" || fail 'a base given as a name goes into the prompt as its SHA' "$(cat "$tmp/args")"

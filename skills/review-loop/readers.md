@@ -3,13 +3,15 @@
 *The rounds* and *A review of the architecture* are sections of `SKILL.md`,
 next to this file, and a step with a number is a step of *The rounds*.
 
-The first two rows make the rounds. The other four are no rounds: each is a
-review of its own beside them, and runs when this file says so. Each row is
-an `Agent` call of its own with the prompt below, not a job in the prompt of a
-round. Only Codex is a script.
+The code review and the review of the text make the rounds. The other five are
+no rounds: each is a review of its own beside them, and runs when this file
+says so. Each row is an `Agent` call of its own with the prompt below, not a
+job in the prompt of a round. Only Codex is a script, and it takes the first
+row in Claude Code too.
 
 | Reader | Lens | When it reads | `model` | `effort` |
 | --- | --- | --- | --- | --- |
+| The review for code that is not necessary | `simplify-lens.md` | before the walk and round 1, when *Over-engineering first* says so | `opus` | `high` |
 | The code review | `code-lens.md` | each round and the last pass, except the ranges that `documents.md` gives to the review of the text alone | `opus` | the level |
 | The review of the text | `docs-lens.md` | the ranges that `documents.md` gives it | | |
 | The review of the architecture | `architecture-lens.md` | beside round 1, when *A review of the architecture* says so | `opus` | the level, or `high` when the level is lower or there is none |
@@ -29,6 +31,17 @@ commit is in step 2. Give `model` and `effort` where the
 `Agent` tool of the host takes them, and leave out one whose cell is empty.
 Readers that start at one moment run side by side, in the background. Change
 no file until each of them has reported.
+
+**Before the walk and round 1**, one reader reads the whole branch with
+`simplify-lens.md`. In Claude Code, this reader is Codex. Run it from the
+working tree of the branch, in the background, and wait for it:
+
+```bash
+bash <dir>/scripts/codex-review.sh --simplify <base>
+```
+
+In ZCode, and when the script prints `skipped:` or fails, the reader is the
+`Agent` call of the row. At exit 2 the call is wrong: correct it first.
 
 **At the end of the rounds**, the readers of the last three rows start
 together, each when its row says so, and read the whole branch, each once in a
@@ -57,7 +70,7 @@ and the merge question say that the review is not complete.
 **In Codex**, `/review` is each reader. It has no levels, and `report-check.sh`
 does not run on its report. The code review is *Review against a base branch*
 for the whole branch, and *Review a commit* for a fix commit. The text, the
-architecture and the tests take the three lines of the prompt as custom
-instructions. The security review takes these: "Find security defects on this
-branch against <base>: injection, authentication, authorization, secrets and
-data exposure."
+architecture, the tests and the code that is not necessary take the three
+lines of the prompt as custom instructions. The security review takes these:
+"Find security defects on this branch against <base>: injection,
+authentication, authorization, secrets and data exposure."

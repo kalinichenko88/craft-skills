@@ -155,7 +155,8 @@ Level: high"
 }
 rm -rf "$logs"
 
-# A security case from a repository whose main moved past the branch point.
+# A case of each lens with no levels, from a repository whose main moved past
+# the branch point.
 # The prompt has three lines, its range starts at the merge base, and the
 # reader has the effort of the product, whatever the level of the pass.
 repo=$stub/local/two
@@ -170,23 +171,25 @@ commit change
 git -C "$repo" checkout -q main
 echo later >>"$repo/a.sh"
 commit later
-printf 'case\ttwo\ttwo\tsecurity-lens.md\t0\ndefect\ttwo\tX\ta\\.sh\trelease\t0\n' >>"$stub/local/cases.tsv"
-got=$(PATH="$stub:$PATH" READER_LOCAL="$stub/local" READER_CASES=two READER_LEVEL=low tests/review_loop_reader_eval.sh 1 2>&1) || true
-logs=$(printf '%s\n' "$got" | sed -n 's/^Logs: //p')
-want="Read $root/skills/review-loop/security-lens.md and do what it says.
+for name in security simplify; do
+  printf 'case\t%s\ttwo\t%s\t0\ndefect\t%s\tX\ta\\.sh\trelease\t0\n' "$name" "$name-lens.md" "$name" >>"$stub/local/cases.tsv"
+  got=$(PATH="$stub:$PATH" READER_LOCAL="$stub/local" READER_CASES=$name READER_LEVEL=low tests/review_loop_reader_eval.sh 1 2>&1) || true
+  logs=$(printf '%s\n' "$got" | sed -n 's/^Logs: //p')
+  want="Read $root/skills/review-loop/$name-lens.md and do what it says.
 Range: $(git -C "$repo" merge-base main review)..$(git -C "$repo" rev-parse review)
-Tree: $logs/two-1"
-[ -n "$logs" ] && [ "$(cat "$stub/prompt")" = "$want" ] || {
-  echo 'FAIL: the prompt of a security case is not the prompt of the product:'
-  cat "$stub/prompt"
-  exit 1
-}
-[ "$(grep -A1 -xF -- --effort "$stub/args" | sed -n 2p)" = high ] || {
-  echo 'FAIL: a security case does not run at the effort high:'
-  cat "$stub/args"
-  exit 1
-}
-rm -rf "$logs"
+Tree: $logs/$name-1"
+  [ -n "$logs" ] && [ "$(cat "$stub/prompt")" = "$want" ] || {
+    echo "FAIL: the prompt of a case of $name-lens.md is not the prompt of the product:"
+    cat "$stub/prompt"
+    exit 1
+  }
+  [ "$(grep -A1 -xF -- --effort "$stub/args" | sed -n 2p)" = high ] || {
+    echo "FAIL: a case of $name-lens.md does not run at the effort high:"
+    cat "$stub/args"
+    exit 1
+  }
+  rm -rf "$logs"
+done
 
 # Codex reads a case in its read-only sandbox, and a run of Codex that fails
 # is a failed read, also when it wrote a report.
@@ -221,7 +224,7 @@ before=$(git -C "$repo" rev-parse main review)
 printf 'case\tthree\tthree\tcode-lens.md\t0\n' >>"$stub/local/cases.tsv"
 # A person's config can name the remote of a clone in another way.
 got=$(PATH="$stub:$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=clone.defaultRemoteName GIT_CONFIG_VALUE_0=upstream \
-  READER_LOCAL="$stub/local" READER_CASES='two three' tests/review_loop_reader_eval.sh 1 2>&1) || true
+  READER_LOCAL="$stub/local" READER_CASES='security three' tests/review_loop_reader_eval.sh 1 2>&1) || true
 logs=$(printf '%s\n' "$got" | sed -n 's/^Logs: //p')
 if [ "$(printf '%s\n' "$got" | grep -c ', 0 failed reads, 1 findings a run$')" != 2 ] ||
   [ "$(git -C "$repo" rev-parse main review)" != "$before" ] ||

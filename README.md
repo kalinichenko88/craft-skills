@@ -138,10 +138,9 @@ starts and what you get.
 
 ## Integrations
 
-- **ponytail**: `craft:review-loop` runs its over-engineering review before
-  the first round, and `craft:debt` adds its audit to the debt map.
 - **Codex**: a host of its own for the plugin, and in Claude Code a second
-  reviewer: it reads each code change, specs and the text of skills.
+  reviewer: it reads each code change, specs and the text of skills. It is
+  also the first choice for the search for code that is not necessary.
 - **Playwright and Claude in Chrome**: `craft:review-loop` walks a changed
   screen with them before the first round. The
   [review-loop README](skills/review-loop/README.md#the-browser-step) says how
@@ -165,14 +164,13 @@ starts and what you get.
   `TMPDIR` that other users cannot write, or none: then it uses `~/.cache`.
   Without them, the debt map has no copies, and the report says so.
 - **The Codex CLI**, logged in: the second reader in the review loop, the
-  debt map, the product panel and the spec of a feature. Without it, each of them goes on with its
-  first reader, and says why. A ZCode session runs no Codex, also when it is
+  debt map, the product panel and the spec of a feature, and the one reader
+  that looks for code that is not necessary. Without it, each of them goes on
+  with its first reader, or with an Opus reader, and says why. A ZCode session runs no Codex, also when it is
   installed, so the code of a project goes to no other model provider.
 - **The Claude Code CLI**, logged in, for a session in Codex: the reader of
   the spec of a feature (ADR 0017). Without it, a Codex model that costs
   more than the session's reads the spec, or the session reads it itself.
-- **The ponytail plugin**: the over-engineering review and audit. Without
-  it, those steps are skipped, and the summary says so.
 - **A browser tool**: the Playwright MCP or Claude in Chrome, for the walk of
   the review loop. For a desktop app, or with neither of them, the `run`
   skill that Claude Code ships takes their place. Without a tool, the walk is

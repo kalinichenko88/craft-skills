@@ -2,12 +2,14 @@
 # Runs one Codex review of the range <base>..HEAD in the current repository,
 # in Codex's read-only sandbox and with the person's Codex config.
 #
-#   codex-review.sh [--docs] <base>
+#   codex-review.sh [--docs | --simplify] <base>
 #
-# Without --docs, Codex reads the range as a reader of the review loop does,
+# With no option, Codex reads the range as a reader of the review loop does,
 # with code-lens.md of this skill at the level xhigh, and the script prints
 # its report: one line for each finding, then a line "count: N", which
-# report-check.sh checks here. With --docs, Codex reviews a change to
+# report-check.sh checks here. With --simplify, it reads the range for code
+# that is not necessary, with simplify-lens.md, which has no levels, and the
+# report has the same form. With --docs, Codex reviews a change to
 # documents: their text against the code and the other documents, and the
 # script prints its findings as JSON:
 # {"findings": [{"file", "line", "summary", "failure_scenario"}]}.
@@ -28,10 +30,12 @@
 set -euo pipefail
 
 docs=
-[ "${1:-}" != --docs ] || {
-  docs=1
-  shift
-}
+lens='code-lens.md'
+level=$'\nLevel: xhigh'
+case ${1:-} in
+  --docs) docs=1; shift ;;
+  --simplify) lens='simplify-lens.md' level=; shift ;;
+esac
 [ $# -eq 1 ] || {
   sed -n "s/^#   ${0##*/}/usage: ${0##*/}/p" "$0" >&2
   exit 2
@@ -106,10 +110,9 @@ if [ -z "$docs" ]; then
   # 2 of 2 runs, as with the prompt before it. Codex reads at the widest
   # level, whatever the level of the change.
   out=$tmp/report.txt
-  prompt="Read $(cd "$(dirname "$0")/.." && pwd)/code-lens.md and do what it says.
+  prompt="Read $(cd "$(dirname "$0")/.." && pwd)/$lens and do what it says.
 Range: $from..$head
-Tree: $(git rev-parse --show-toplevel)
-Level: xhigh
+Tree: $(git rev-parse --show-toplevel)$level
 You are one reviewer that another agent runs: start no skill, change no file, and file nothing."
   schema=()
 else

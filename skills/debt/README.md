@@ -3,7 +3,7 @@
 A map of the technical debt: where the code is large and changes often, where
 it breaks the project's own layer rules, where it is copied, where the
 instruction files repeat or contradict each other, which tests of the
-hotspots guard nothing or repeat another, and, with ponytail, where it is
+hotspots guard nothing or repeat another, and where it is
 over-engineered. At most three places a run become issues labelled `debt`,
 each with the numbers that put it there, and one more each for the
 instruction files and for the tests.
@@ -33,8 +33,10 @@ and the files beside it.
   project. It refuses a directory below one that other users can write, as
   `/tmp` on Linux, or that holds a `package.json`, a `node_modules` or a
   `.ignore`: then set `TMPDIR` to another directory.
-- **Less code, when ponytail is installed.** It installs as the
-  [review-loop README](../review-loop/README.md#the-ponytail-step) says.
+- **Less code.** One reader lists the code that the project does not need, with
+  the text that `craft:review-loop` reads a branch with: Codex, or Opus
+  without Codex. A fix that is a pull request of its own can become an issue,
+  and the report names the small cuts.
 - **Instruction files that agree.** The rules that two of them repeat or
   contradict, and the text that no agent needs, are one issue. In Claude Code,
   Fable and Codex read the files, or Fable alone without Codex. In Codex, the
@@ -55,9 +57,8 @@ and the files beside it.
 
 ## What it does not do
 
-- **No cheaper model for the ponytail audit.** In Claude Code, its subagent
-  runs on the model of the session. On 2026-12-16, a public NestJS repository of 5,800
-  lines got eight seeded cases, and each model audited it 5 times. Opus
-  found 32 of 40, Haiku 29 and Sonnet 22. Sonnet missed the two
-  dependencies and the dead export in each run, and Haiku gave a wrong cut
-  in 2 runs. On a fixture of 300 lines, each model found 40 of 40.
+- **No cheaper model for the read of step 3.** With no Codex, the reader is
+  Opus. On four folders of two private projects, 6,000 to 10,000 lines each,
+  Opus named 55 cuts that held against the code, Codex 52 and Sonnet 35.
+  Of the 18 cuts of ten lines or more, they named 10, 14 and 6
+  ([PDR 0026](../../docs/pdr/0026-who-finds-code-that-is-not-necessary.md)).

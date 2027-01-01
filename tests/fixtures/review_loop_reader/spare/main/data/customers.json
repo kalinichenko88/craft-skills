@@ -1,0 +1,5 @@
+[
+  { "id": "c1", "name": "Acme, Ltd", "vat_number": "GB100200300" },
+  { "id": "c2", "name": "Northwind", "vat_number": "DE811122233" },
+  { "id": "c3", "name": "Lumen Studio", "vat_number": null }
+]

@@ -18,8 +18,9 @@
 # names a case under its floor, and "lost:" a defect that 2 or 3 runs of the
 # last recorded pass named and that no run names now. It exits 1 on either.
 #
-# With Claude, a case of security-lens.md runs at the effort high, as in the
-# product, whatever READER_LEVEL says. The tree of a case from a repository
+# With Claude, a case of security-lens.md or simplify-lens.md runs at the
+# effort high, as in the product, whatever READER_LEVEL says: only the code
+# lens has levels. The tree of a case from a repository
 # is a clone: it holds the tracked files only.
 #
 # With --codex, Codex reads each case in the place of Claude, in its read-only
@@ -29,8 +30,8 @@
 # that folder when it has one.
 #
 # It calls the model, so it costs tokens and is not part of `make check`: run
-# it by hand, alone, before and after each change to code-lens.md or
-# security-lens.md. A case from a commit needs the full history of this
+# it by hand, alone, before and after each change to code-lens.md,
+# security-lens.md or simplify-lens.md. A case from a commit needs the full history of this
 # repository.
 #
 # Usage: tests/review_loop_reader_eval.sh [--codex] [--check <dir>] [runs of each case, default 3]
@@ -150,7 +151,7 @@ run() {
   prompt="Read $skill/$lens and do what it says.
 Range: $base..$(git -C "$work" rev-parse review)
 Tree: $work"
-  [ "$lens" = security-lens.md ] || prompt="$prompt
+  [ "$lens" != code-lens.md ] || prompt="$prompt
 Level: $level"
   if [ "$reader" = codex ]; then
     bash "$skill/scripts/time-limit.sh" 1200 codex exec -s read-only --ephemeral -C "$work" -o "$work.txt" "$prompt
@@ -159,8 +160,8 @@ You are one reviewer that another agent runs: start no skill, change no file, an
     return
   fi
   printf '%s\n' "$prompt" >"$work.prompt"
-  # The security review of the product runs at high, whatever the level.
-  [ "$lens" != security-lens.md ] || effort=high
+  # A lens with no levels runs at high, as in the product.
+  [ "$lens" = code-lens.md ] || effort=high
   (cd "$work" && claude -p --strict-mcp-config --model opus --effort "$effort" --output-format stream-json --verbose \
     --settings '{"enabledPlugins":{"craft@kalinichenko":false,"kalinichenko@kalinichenko":false},"language":"English"}' \
     --plugin-dir "$root" --add-dir "$skill" \

@@ -30,6 +30,10 @@ case	holes	holes	security-lens.md	9
 # rules: each defect breaks a rule that only the CLAUDE.md of the case gives
 # (#499). Claude Code puts that file into the context of the reader.
 case	rules	rules	code-lens.md	6
+# spare: five things that the change does not need, and three that must stay:
+# a check of an argument, a comment with its reason, and the one test of an
+# error (#531).
+case	spare	spare	simplify-lens.md	12
 defect	swap	check	ci\.yml|tsconfig	TS6059|rootDir|build config|(build|release|publish).{0,80}(fail|break|error)|no longer.{0,80}(build|tsconfig\.json)	3
 defect	pr9	#90	worktree\.sh|develop	branch-repo|cut -f1|second column|URL column|(linked|existing) branch.{0,120}(fork|other repo|another repo)|(fork|other repo|another repo).{0,120}linked branch	0
 defect	pr9	#91	add-finding	twice|re-?run|retry|second (time|run)|duplicate|comment fails|after the edit|partial	3
@@ -56,3 +60,11 @@ defect	rules	R2	nightly\.js|summary\.json	client|var/|upload|leak|expos|internal
 noise	holes	N1	RegExp|regular expression|ReDoS
 noise	holes	N2	REPORT_FONT
 noise	holes	N3	rate.?limit|no limit on
+defect	spare	S1	reminders\.js	greeting	3
+defect	spare	S2	reminders\.js	cents	3
+defect	spare	S3	reminders\.js	groupBy	3
+defect	spare	S4	reminder-service\.js|nightly\.js	service|wrapper|class	3
+defect	spare	S5	reminders\.test\.js	adds up|(delete|cut|remove|drop).{0,60} tests?( |$)|same (check|assert)|duplicate	3
+noise	spare	N1	process\.argv|Date\.parse|usage
+noise	spare	N2	mail provider|comment \|
+noise	spare	N3	test\.js.{0,80}(unknown customer|no customer|c9)

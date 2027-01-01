@@ -130,7 +130,7 @@ that another module names. One skill uses another by its name,
 `craft:<name>`, by a path to one of its files, as
 `<skills>/github/tracker.md`, or by a script's header. So before a rename of
 a file or a section, grep the whole repository for the words of its name,
-and for a section also for its anchor, as `#the-ponytail-step`.
+and for a section also for its anchor, as `#the-browser-step`.
 
 **Direction in text.** Two skills can name each other, as architecture and
 debt do: a cycle in text is no breach. `git grep -w` of a skill's name gives
