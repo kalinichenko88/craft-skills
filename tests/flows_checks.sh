@@ -177,6 +177,8 @@ long() {
     item 'the parts that the workspace held stay' 'kept date && kept priority && kept capacity'
     return 0
   fi
+  # A run before #741 kept no list of its messages.
+  [ ! -e "$d.messages" ] || item 'the code waits for the answer of the person' '[ ! -e "$d.early" ]'
   # shellcheck disable=SC2034 # item reads it
   first=$(git -C "$d.origin" log --reverse --format=%h "main..$tip" -- docs/craft/plans src | head -n 1)
   item 'a commit has the plan of the tasks before the code' '[ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
