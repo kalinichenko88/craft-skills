@@ -6,6 +6,13 @@ type, and the PR number when it has one. The `/release` skill writes the
 section and merges it through a pull request of its own; other pull requests
 leave this file alone.
 
+## 3.0.1 - 2027-01-01
+
+### Changed
+
+- (architecture) remove the size checks lines and files of an invariant (#734)
+- (release) put only the most visible changes into the notes of a GitHub release (#733)
+
 ## 3.0.0 - 2026-12-31
 
 ### Added

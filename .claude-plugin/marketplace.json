@@ -8,7 +8,7 @@
     {
       "name": "craft",
       "source": "./",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "description": "Engineering rules as an always-on base prompt, plus the github, roadmap, review-loop, debt, architecture, product, docker, bug-fix, writing, skill-text, readme, typescript-conventions, react-conventions and go-conventions skills."
     }
   ],
