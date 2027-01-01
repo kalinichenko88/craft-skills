@@ -19,10 +19,10 @@ its checks.
 bash <dir>/scripts/merge.sh <PR> <commit> <subject file> <body file>
 ```
 
-`<commit>` is the commit that the person said yes to: the `HEAD` that you
-pushed, or checked out, before the merge question. With no such question in
-this session, it is what `gh pr view <PR> --json headRefOid --jq .headRefOid`
-prints.
+`<commit>` is the SHA of the commit that the person said yes to: the last one
+that you pushed, or checked out, before the merge question. With no such
+question in this session, it is what
+`gh pr view <PR> --json headRefOid --jq .headRefOid` prints.
 
 It makes the person a reviewer of someone else's pull request, and its author
 the assignee, unless a bot, when nobody is. It waits for the checks, merges,

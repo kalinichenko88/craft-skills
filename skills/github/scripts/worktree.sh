@@ -101,13 +101,15 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
     [ -z "$path" ] || echo "It is checked out in $path.${gone:+ $gone}"
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
-    if [ -n "$n" ]; then
+    if [ -n "$gone" ]; then
+      echo 'The person decides on that worktree. Then run this script again.'
+    elif [ -n "$n" ]; then
       ignored=''
       case $path in
         '') first='' ;;
         "$(git worktree list --porcelain | sed -n '1s/^worktree //p')") first=', after that checkout is on the default branch' ;;
         *) first=", after git worktree remove $(printf %q "$path"), never with --force: git refuses a worktree with changes, and the person decides on them"
-          ignored=$(git -C "$path" status --short --ignored 2>/dev/null | sed -n 's/^!! //p' | paste -sd ' ' -) || true ;;
+          ignored=$(git -C "$path" status --short --ignored 2>/dev/null | sed -n 's/^!! //p' | paste -sd ' ' -) ;;
       esac
       echo 'The person decides between three ways:'
       echo '- Keep the branch, and run this script again with another name.'

@@ -137,6 +137,7 @@ git -C "$top" worktree add -q "$tmp/linked" "$branch"
 check 'merge.sh says nothing of the branch of a linked worktree' $'PR 96 is yours: nothing to do\nPR #96 is merged' "$(merge)"
 check 'merge.sh deletes the branch of a linked worktree on GitHub' '' "$(remote)"
 check 'merge.sh keeps the linked worktree and its branch' "$branch" "$(git -C "$tmp/linked" branch --show-current)"
+check 'merge.sh leaves no record of the branch that it deleted on GitHub' 'fix: keep the empty rows' "$(git -C "$top" log --format=%s "$branch" --not --remotes)"
 # The main checkout holds the branch: it goes to the base, with the merge.
 state
 git -C "$top" switch -q "$branch"
@@ -233,8 +234,11 @@ check 'merge.sh keeps the branch after a refused merge' "$branch$branch" "$(remo
 # here is other work.
 state isCrossRepository=true
 check 'merge.sh merges a pull request of a fork' \
-  $'PR 96 is yours: nothing to do\nThe branch fix/91-rows is in a fork: it stays, there and here\nPR #96 is merged' "$(merge)"
+  $'PR 96 is yours: nothing to do\nwarning: the local branch fix/91-rows stays: the pull request came from a fork, and the name can be that of other work\nPR #96 is merged' "$(merge)"
 check 'merge.sh keeps the branches with the name of a fork'\''s branch' "$branch$branch" "$(remote)$(here)"
+state isCrossRepository=true
+git -C "$top" branch -q -D "$branch"
+check 'merge.sh says nothing of a fork whose branch is not here' $'PR 96 is yours: nothing to do\nPR #96 is merged' "$(merge)"
 state
 says 'merge.sh stops when it cannot read the pull request' $'PR #96 could not be read: gh gives the error above\nexit 1' "$(FAKE_FAIL=isCrossRepository merge)"
 check 'merge.sh writes nothing when it cannot read the pull request' '' "$(writes)"
