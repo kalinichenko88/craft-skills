@@ -29,10 +29,7 @@ call() {
 }
 # spare <count>: so many reads for code that is not necessary, by Codex.
 spare() {
-  local i
-  for ((i = 0; i < $1; i++)); do
-    jq -nc '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Bash", input: {command: "bash /p/skills/review-loop/scripts/codex-review.sh --simplify 1111111"}}]}}'
-  done
+  jq -nc --argjson n "$1" 'range($n) | {type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Bash", input: {command: "bash /p/skills/review-loop/scripts/codex-review.sh --simplify 1111111"}}]}}'
 }
 # run <want: 0 or 1> <name> <last report> <lens range>...: a run with these
 # readers, after the read for code that is not necessary, round 1, the review

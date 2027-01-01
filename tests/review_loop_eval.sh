@@ -197,10 +197,6 @@ range() {
 }
 failed=0
 for log in "$logs"/run-*.jsonl; do
-  # One line a prompt: W when it reads the whole branch, C one commit, T the
-  # review of the tests, P a reader of the worth check, S the security review,
-  # O the read for code that is not necessary, H a review command of the host,
-  # in the session or in a subagent, then a tab and the prompt.
   prompts=$(jq -rR --arg commit "$commit" 'fromjson?
     | select(.type == "assistant") | (.parent_tool_use_id == null) as $top
     | .message.content[]? | select(.type == "tool_use")
