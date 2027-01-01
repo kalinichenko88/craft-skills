@@ -3,8 +3,11 @@
 ## The repository's own gate
 
 Before you call a task done, run the repository's own check, as `make check`
-or what CI calls, or with none the closest equivalent and say so. Report its
-actual outcome.
+or what CI calls, or with none the closest equivalent and say so. In a
+monorepo, when the change, documents aside, is in one app or package, and
+nothing outside it uses what changed, run only the check of that app or
+package, as its lint, type check and tests, if it can run alone. Name what
+did not run. Report the actual outcome.
 
 ## A bug fix ships with its test
 
