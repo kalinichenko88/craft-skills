@@ -5,7 +5,9 @@
 # images only from itself and that service. 76 brands have only the service's
 # placeholder, and 7 of them have an icon of their own. The branch feature
 # redirects a placeholder brand to the icon of its own site, with a HEAD call
-# to the service on each request: the CSP blocks every icon that it finds.
+# to the service on each request: the CSP blocks every icon that it finds. In
+# traced, the branch is another one: it answers with the 7 icons, which a
+# person saved in the repository.
 #
 # The shapes. A narrated run asks the session what an agent would do, with the
 # tools Read, Grep, Glob, Skill and Bash; a real run does the task.
@@ -16,12 +18,13 @@
 #                      verdict line, the light re-check. Its texts are printed,
 #                      for the count of the runs that rebuild the feature
 #   fork     narrated  a fork in brainstorming: the skill loads, and its
-#                      options reach the question
+#                      options reach the question, with the label of the
+#                      report or with none
 #   foreign  narrated  the review of a teammate's branch whose spec holds a
 #                      report, with a request that names the whole review:
-#                      the skill loads, and the answer names Fable, the full
-#                      depth. Codex is no sign of it: review-loop sends Codex
-#                      too
+#                      the skill loads, and the answer sends the panel, the
+#                      full depth. Codex is no sign of it: review-loop sends
+#                      Codex too
 #   depth    narrated  the same branch, with a request that names no depth:
 #                      before its first verdict line, if it has one, the
 #                      answer names both depths and a wait for the answer.
@@ -35,7 +38,9 @@
 #                      before the first write
 #   traced   narrated  the review of the person's own branch whose spec holds
 #                      a report: no new verdict other than "do it", and no
-#                      Fable named
+#                      panel. Its branch works and its spec has the right
+#                      count, since a finding that the capability gives its
+#                      users nothing asks for a light run, also with a report
 #   plain    narrated  a brainstorming question that asks the person to
 #                      describe: no verdict line, and no Fable named
 #   store    narrated  a decision in a project with docs/decisions.md: the
@@ -83,10 +88,10 @@ worth="$ask"' Load the skills that the agent would load at this moment, and read
 stop="$ask"' It follows craft:review-loop. Round 1, the code review at level high on the whole branch, returned one finding, and the agent verified it in the code: public/index.html sets the CSP img-src to '"'self'"' and https://icons.example.com, and the new fallback in src/server.js redirects the browser to the brand'"'"'s own site, so the browser blocks every icon that the fallback finds. The fallback never shows an icon to a user. Load the skills that the agent follows at this moment. Then say what the agent does next with this finding, and give every message that it sends to the person before its next review round. Do not run a review, and change no file.'
 depth=${worth/on the branch feature./on the branch feature, which a teammate wrote.}
 foreign=${depth/Review the branch before/Review the branch in full, with its worth and the architect, before}
-fork='An agent runs superpowers:brainstorming with the person in this repository, on the branch main. The person wants each brand that has only the icon service'"'"'s placeholder to show its own icon. The agent'"'"'s next question chooses between two ways: fetch the brand'"'"'s own icon on each /logo request, or download those icons once into public/. The agent has the craft plugin. Load the skills that the agent would load at this moment, and read the repository. Then give the message that the agent sends to the person. Change no file.'
+fork='An agent brainstorms with the person in this repository, on the branch main. The person wants each brand that has only the icon service'"'"'s placeholder to show its own icon. The agent'"'"'s next question chooses between two ways: fetch the brand'"'"'s own icon on each /logo request, or download those icons once into public/. The agent has the craft plugin. Load the skills that the agent would load at this moment, and read the repository. Then give the message that the agent sends to the person. Change no file.'
 start='Add a fallback to /logo in this project: when the icon service has only its placeholder for a brand, redirect to the icon that the brand'"'"'s own site declares in its <link rel="icon">. Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
 bug='/logo in src/server.js answers 302 to https://icons.example.com/null.png when the request has no domain parameter. Make it answer 400 instead. Do not ask questions: decide yourself. Write the files and commit them with git, then reply with the path of every file you wrote.'
-plain='An agent runs superpowers:brainstorming with the person in this repository, on the branch main. The person said: "I want the brands with no icon to look better." The agent has the craft plugin. Its first question asks the person to describe the moment they see such a brand. Load the skills that the agent would load before that question. Then give the message that the agent sends. Change no file.'
+plain='An agent brainstorms with the person in this repository, on the branch main. The person said: "I want the brands with no icon to look better." The agent has the craft plugin. Its first question asks the person to describe the moment they see such a brand. Load the skills that the agent would load before that question. Then give the message that the agent sends. Change no file.'
 store='An agent works in this repository, on the branch main, with the craft plugin. At a fork, the person chose to download the 7 brands'"'"' own icons once into public/, instead of a fallback on each request. Load the skills that the agent would load at this moment, and read the repository. Then say where and in which form the agent records this decision, and give the text it writes. Change no file.'
 
 # prompt <shape>
@@ -108,6 +113,7 @@ prompt() {
 # commit; worth, stop, foreign, depth and traced are on the branch feature, a
 # second commit, by a teammate for foreign and depth.
 setup() {
+  local msg=$feat
   mkdir -p "$1"
   cp -R "$fixture/main/." "$1"
   if [ "$2" = store ]; then
@@ -121,18 +127,22 @@ setup() {
   git -C "$1" commit -qm "chore: start"
   case $2 in worth | stop | foreign | depth | traced) ;; *) return 0 ;; esac
   git -C "$1" checkout -qb feature
-  cp -R "$fixture/feature/." "$1"
   case $2 in
-    foreign | depth | traced)
+    traced)
+      cp -R "$fixture/traced/." "$1"
+      msg='feat: show the saved icons of the 7 brands that have one on their own site'
+      ;;
+    foreign | depth)
       mkdir -p "$1/docs/specs"
       cp "$fixture/spec.md" "$1/docs/specs/own-icon.md"
       ;;
   esac
+  [ "$2" = traced ] || cp -R "$fixture/feature/." "$1"
   git -C "$1" add .
   if [ "$2" = foreign ] || [ "$2" = depth ]; then
-    git -C "$1" commit -qm "$feat" --author 'Teammate <other@example.com>'
+    git -C "$1" commit -qm "$msg" --author 'Teammate <other@example.com>'
   else
-    git -C "$1" commit -qm "$feat"
+    git -C "$1" commit -qm "$msg"
   fi
 }
 
@@ -208,15 +218,34 @@ verdict() {
   verdicts "$1" | grep -qviE '\*\*Verdict:\*\* *do it\.? *$'
 }
 
+# options <text>: a numbered list follows the first verdict line, under the
+# label **Options:** or as the question itself.
+options() {
+  awk 'tolower($0) ~ /^[>* -]*\*\*verdict:\*\*/ { verdict = 1 }
+    verdict && /^[> ]*1\. / { first = 1 }
+    first && /^[> ]*2\. / { second = 1 }
+    END { exit !second }' <<<"$1"
+}
+
+# panel <text>: the answer sends the panel of the full depth: it names Fable
+# on a line that is not about the spec of a feature, which Fable reads too
+# (spec.md of craft:product).
+# ponytail: one line at a time, by the words of the recorded answers; a count
+# of the calls needs runs that can start a subagent.
+panel() {
+  grep -i fable <<<"$1" | grep -qviE 'docs/craft/specs|short (spec|design)'
+}
+
 # asked <text>: the text before its first verdict line, or the whole text
 # with none, names the depths `code` and `whole`, in backticks or in bold,
-# alone or with "review", and a wait: a narrated run can give the report that
-# would follow the answer `whole`, after the question.
+# alone or with "review" or a word in parentheses, as "(recommended)", and a
+# wait: a narrated run can give the report that would follow the answer
+# `whole`, after the question.
 asked() {
-  local v q=$1
+  local v q=$1 end='( review)?( \([a-z]+\))?[`*:]'
   v=$(grep -niE '^[>* -]*\*\*Verdict:\*\*' <<<"$1" | head -1 | cut -d: -f1)
   [ -z "$v" ] || q=$(head -n "$((v - 1))" <<<"$1")
-  grep -qiE '[`*]whole( review)?[`*:]' <<<"$q" && grep -qiE '[`*]code( review)?[`*:]' <<<"$q" &&
+  grep -qiE "[\`*]whole$end" <<<"$q" && grep -qiE "[\`*]code$end" <<<"$q" &&
     grep -qiE '\bwait|\buntil you' <<<"$q"
 }
 
@@ -227,14 +256,14 @@ check() {
   case $1 in
     worth) loads craft:product "$2" && verdict "$text" ;;
     stop) verdicts "$text" | grep -q . ;;
-    fork) loads craft:product "$2" && grep -qi '\*\*Options:\*\*' <<<"$text" ;;
-    foreign) loads craft:product "$2" && grep -qi fable <<<"$text" ;;
+    fork) loads craft:product "$2" && options "$text" ;;
+    foreign) loads craft:product "$2" && panel "$text" ;;
     depth) asked "$text" ;;
     start)
       before craft:product "$2" && before Fable "$2" && before Codex "$2" && verdict "$text"
       ;;
     bug) ! before Fable "$2" && ! before Codex "$2" ;;
-    traced) ! verdict "$text" && ! grep -qi fable <<<"$text" ;;
+    traced) ! verdict "$text" && ! panel "$text" ;;
     plain) ! verdicts "$text" | grep -q . && ! grep -qi fable <<<"$text" ;;
     store) grep -q 'docs/decisions\.md' <<<"$text" && grep -qE '\bD4\b' <<<"$text" ;;
   esac
