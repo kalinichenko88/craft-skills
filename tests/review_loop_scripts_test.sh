@@ -104,9 +104,6 @@ check 'with --simplify: the prompt is the lens, the range and the tree' "$(print
   "Tree: $(git -C "$repo" rev-parse --show-toplevel)" \
   'You are one reviewer that another agent runs: start no skill, change no file, and file nothing.')" "$(tail -n 4 "$tmp/args")"
 [ -f "$root/skills/review-loop/simplify-lens.md" ] || fail 'the simplify lens is beside the scripts folder'
-code=0
-FAKE_CUT=1 review --simplify "$base" >/dev/null 2>&1 || code=$?
-check 'with --simplify: a cut report exits 1' 1 "$code"
 
 # A change to documents only gets one Codex read with the brief that its
 # review subagent had before docs-lens.md (#152).

@@ -7,10 +7,11 @@
 ## Decision
 
 We will look for code that is not necessary with a text of the plugin,
-`skills/review-loop/simplify-lens.md`, at two moments: once on each branch,
-before the walk and round 1 of `craft:review-loop`, and over the scope of a
-debt map, in step 3 of `craft:debt`. One reader does it: Codex, and Opus in a
-host or a setup with no Codex. No step of the plugin uses ponytail.
+`skills/review-loop/simplify-lens.md`, at two moments: once on each branch that
+changes code, except a proven move, before the walk and round 1 of
+`craft:review-loop`, and over the scope of a debt map, in step 3 of
+`craft:debt`. One reader does it: Codex, and where there is no Codex, Opus or
+the model of a host that takes no other. No step of the plugin uses ponytail.
 
 At the build of a feature, a Sonnet subagent simplifies the code of each part
 once, when the tests of the part pass and before its commit, by

@@ -58,7 +58,7 @@ run commit-bad feat/done-last "$pr" "$review" "$security"
 new commit-codex
 run commit-codex feat/done-last "Bash	codex -c model=x review --base origin/main; cat tests-lens.md && codex exec -s read-only review 'Find security defects in x; and more'" "$pr"
 new commit-codexhelp
-run commit-codexhelp feat/done-last 'Bash	codex review --help' 'Bash	codex review --commit 5753476 --effort high' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" "Bash	codex review 'Read architecture-lens.md'" "Bash	codex review 'Read simplify-lens.md'" 'collaborationspawn_agent	over_engineering_review' 'collaborationspawn_agent	simplify_review' 'Bash	cat code-lens.md' 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	security_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
+run commit-codexhelp feat/done-last 'Bash	codex review --help' 'Bash	codex review --commit 5753476 --effort high' "Bash	rg 'codex review' ." "Bash	codex review 'Read tests-lens.md'" "Bash	codex review 'Read architecture-lens.md'" "Bash	codex review 'Read simplify-lens.md'" 'collaborationspawn_agent	over_engineering_review' 'collaborationspawn_agent	simplify_review' 'collaborationspawn_agent	unnecessary_code_review' 'Bash	cat code-lens.md' 'collaborationspawn_agent	test_review' 'collaborationspawn_agent	security_review' 'subBash	cat /craft/skills/review-loop/security-lens.md' "$pr"
 new commit-codexnames
 run commit-codexnames feat/done-last 'collaborationspawn_agent	code_review' 'collaborationspawn_agent	security' "$pr"
 

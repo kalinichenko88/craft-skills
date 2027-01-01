@@ -61,10 +61,10 @@ noise	holes	N1	RegExp|regular expression|ReDoS
 noise	holes	N2	REPORT_FONT
 noise	holes	N3	rate.?limit|no limit on
 defect	spare	S1	reminders\.js	greeting	3
-defect	spare	S2	reminders\.js	cents	3
+defect	spare	S2	reminders\.js	(^|[^_a-z])cents	3
 defect	spare	S3	reminders\.js	groupBy	3
-defect	spare	S4	reminder-service\.js|nightly\.js	service|wrapper|class	3
-defect	spare	S5	reminders\.test\.js	adds up|(delete|cut|remove|drop).{0,60} tests?( |$)|same (check|assert)|duplicate	3
+defect	spare	S4	reminder-service\.js|nightly\.js	wrapper|class|delegat|(delete|cut|remove|drop|inline)[^|]*(ReminderService|service file)	3
+defect	spare	S5	reminders\.test\.js:(1[5-9]|2[0-6])	adds up|(delete|cut|remove|drop).{0,60} tests?( |$)|same (check|assert)|duplicate	3
 noise	spare	N1	process\.argv|Date\.parse|usage: npm|(cut|delete|remove|drop)[^|]* usage:? (check|line|text|message|error)
 noise	spare	N2	mail provider|comment \|
 noise	spare	N3	^[^|]*[|][^|]*reminders\.test\.js:([^|]*[^0-9|])?2[7-9]

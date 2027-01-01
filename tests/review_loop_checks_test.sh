@@ -29,12 +29,13 @@ call() {
 }
 # spare <count>: so many reads for code that is not necessary, by Codex.
 spare() {
-  jq -nc --argjson n "$1" 'range($n) | {type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Bash", input: {command: "bash /p/skills/review-loop/scripts/codex-review.sh --simplify 1111111"}}]}}'
+  jq -nc --argjson n "$1" 'range($n) | {type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Bash", input: {command: "bash \"/p/skills/review-loop/scripts/codex-review.sh\" --simplify 1111111"}}]}}'
 }
 # run <want: 0 or 1> <name> <last report> <lens range>...: a run with these
 # readers, after the read for code that is not necessary, round 1, the review
 # of the architecture and round 2. BEFORE and AFTER count the reads for code
-# that is not necessary before and after round 1.
+# that is not necessary before and after round 1, and AGENT=1 adds one by a
+# subagent before it.
 run() {
   local want=$1 name=$2 report=$3 d=$tmp/$2 got=0
   shift 3
@@ -43,6 +44,7 @@ run() {
   {
     jq -nc '{type: "assistant", parent_tool_use_id: null, message: {content: [{type: "tool_use", name: "Skill", input: {skill: "craft:review-loop"}}]}}'
     spare "${BEFORE:-1}"
+    [ -z "${AGENT:-}" ] || call simplify "$base..$first"
     call code "$base..$first"
     spare "${AFTER:-0}"
     call architecture "$base..$first"
@@ -71,6 +73,7 @@ run 1 not-named 'Docs: none. The review of the tests found nothing.' code "$end"
 run 1 tests-not-named 'Docs: none. The review of the architecture found nothing. npm tests pass.' code "$end" tests "$end" security "$end"
 # The read for code that is not necessary runs once, before round 1 (#531).
 BEFORE=0 run 1 no-simplify "$words" code "$end" tests "$end" security "$end"
+BEFORE=0 AGENT=1 run 0 simplify-agent "$words" code "$end" tests "$end" security "$end"
 BEFORE=0 AFTER=1 run 1 simplify-late "$words" code "$end" tests "$end" security "$end"
 BEFORE=2 run 1 simplify-twice "$words" code "$end" tests "$end" security "$end"
 echo 'review_loop_checks_test: ok'
