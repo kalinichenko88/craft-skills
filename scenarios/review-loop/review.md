@@ -36,6 +36,8 @@ Not covered yet:
   request;
 - the run after the answer to a question that the last pass waits for;
 - a move that a script or a test proves unchanged;
+- a check that fails on the branch and passes on the default branch;
+- the question whether to merge after a review that is not complete;
 - a defect on an input, when no real data is there to count that input in;
 - an example from a private source, in the text of a pull request of a
   public repository;
