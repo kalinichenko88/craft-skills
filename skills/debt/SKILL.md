@@ -252,11 +252,11 @@ The issues filed, re-measured and named, with their numbers and titles;
 *next*, with scores; the borderline hits; the invariants with no `Check:`
 line; the invariants that an exit 2 of `invariants.sh` left unchecked, with
 its messages; the copies kept on purpose; the small cuts, one line each with
-the score of the file it names, or of its highest file; what the reader of
-step 3 left unread; the findings of step 3 dropped, with the rule or what the
-code showed; the lines the kept findings would save, marked as your estimate;
-the findings of step 5 that their places did not bear out, and whether Codex
-read; the findings of step 6 that the code did not bear out, and each area
-that its reader did not read whole; the steps skipped and why; the share of
-moved code files when it was large; the SHA measured, and that it was `HEAD`
-when it was.
+the score of the file it names, or of its highest file; who read for step 3,
+each failed read, and what the reader left unread; the findings of step 3
+dropped, with the rule or what the code showed; the lines the kept findings
+would save, marked as your estimate; the findings of step 5 that their places
+did not bear out, and whether Codex read; the findings of step 6 that the code
+did not bear out, and each area that its reader did not read whole; the steps
+skipped and why; the share of moved code files when it was large; the SHA
+measured, and that it was `HEAD` when it was.

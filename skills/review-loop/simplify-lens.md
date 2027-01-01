@@ -56,9 +56,10 @@ candidate when:
 - a rule or a recorded decision of the project asks for it, or a comment
   beside it names the limit of the shortcut;
 - it checks input from outside, protects data or is a security measure;
-- the cut joins copies that would not change together, needs a flag or a
-  branch for each caller, or makes a module import one that it does not know,
-  where no lower layer can hold the code;
+- the cut joins copies, and one of these fails: they do one job for one
+  reason, and would change together; the shared version needs no flag or
+  branch for each caller; it ties together no two modules that do not know
+  each other otherwise, since the shared code goes to a lower layer;
 - it is a test, and one of its checks is in no other test: open both tests
   and compare them check by check;
 - it is the text of a decision record, a specification or a plan;

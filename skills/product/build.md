@@ -25,10 +25,10 @@ know it works*. In the tasks below, that run stands for the test.
 
 ## Simplify each part
 
-Right after the commit of a part of the feature, send its code once to a
-subagent, in Claude Code with `model: "sonnet"`. In a host that starts no
-subagent, do it yourself. A commit that changed no code needs none. The
-prompt:
+When the tests of a part of the feature and the check of the project pass,
+commit the part, and send its code once to a subagent, in Claude Code with
+`model: "sonnet"`. In a host that starts no subagent, do it yourself. A part
+that changed no code needs none. The prompt:
 
 ```
 You get the code that the commit <sha> added or changed, with its tests, and
@@ -36,14 +36,14 @@ the tests pass. Read <dir>/simplify.md and do what it says for this code, and
 for nothing else.
 It belongs to: <path of the spec>, and, with a plan, task <n> of <path of the plan>
 The check: <the command of its tests, of the types, of the lint and of the format>
-Commit nothing, start no subagent, and file nothing. At the end, name each
-file that you changed, and say in at most five lines what you changed.
+Commit nothing, start no subagent, and file nothing. At the end, say in at
+most five lines what you changed.
 ```
 
-`<dir>` is the folder of this file. Read the `git diff` of the files that it
-names, and take back a change that gives another result or deletes what a later
-part needs. Then run the tests and the check again, and put the rest into the
-same commit with `git commit --amend`.
+`<dir>` is the folder of this file. Read all that the subagent changed, its new
+files too, and take back a change that gives another result or deletes what a
+later part needs. Then run the tests and the check again, and make the rest a
+part of the same commit.
 
 ## The tasks
 
@@ -120,7 +120,7 @@ decision that you made and the spec lacks, and what you are not sure of.
    files of the task. After that, put into the spec each decision that it made,
    and what a run showed where no test could.
 2. Commit the task with its box checked in the plan, one commit for a task.
-   Then do *Simplify each part* for that commit.
+   Then do *Simplify each part*, which changes that commit.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
    that a round of `craft:review-loop` sends to a commit, at the level of the
