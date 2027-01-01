@@ -88,4 +88,4 @@ check 'six bugs with 6' 6 "$(bugs)"
 git config craft.lanes max
 check 'all bugs with max' 7 "$(bugs)"
 check 'the printed track stays at five' 'and 2 more' "$(bash "$scripts/next.sh" | sed -n '/^== bugs/,/^== sec/p' | grep '^and ')"
-echo 'roadmap_next_lanes_test: ok'
+echo 'roadmap_limit_test: ok'

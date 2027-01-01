@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Use when planning a product's roadmap or milestones, asking which task to take next, what the priority is or what can run in parallel, asking what is left to close a milestone, putting a task off to Later, re-planning after a milestone closes, triaging new issues that have no label or no milestone, or when an agent needs the project's roadmap as context.
+description: Use when planning a product's roadmap or milestones, asking which task to take next, what the priority is or what can run in parallel, saying how many lanes to run at one time, asking what is left to close a milestone, putting a task off to Later, re-planning after a milestone closes, triaging new issues that have no label or no milestone, or when an agent needs the project's roadmap as context.
 ---
 
 # Planning on GitHub
@@ -15,7 +15,7 @@ and stop.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | "What can I take now", "what is the priority", "what can run in parallel" | `next.sh`, then the overlap check; the person's started work first, then as many new lanes as the `lanes:` line gives, none overlapping: lane 1 the main path to the goal, then the top bug that can run; one task, or a table per lane | *The lanes* below |
-| The person says how many lanes to run at one time, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max`; with `--global` when they say it for all projects | *The lanes* below |
+| The person says how many lanes they run as a rule, as "I run five" or "always as many as possible" | `git config craft.lanes 5`, or `max` in place of the number; for all projects, `git config --global craft.lanes 5`, then `git config --unset craft.lanes`, as the number of this repository wins | *The lanes* below |
 | "What is needed to close M1" | `roadmap.sh M1`; its open tasks in dependency order, what is in progress, what is blocked and by what | *The roadmap* below |
 | "What can I take from Later" | `roadmap.sh Later`; offer its free tasks | *The roadmap* below |
 | The person decides, in the conversation, to put a task off | `plan.sh later <n>`; a refusal names the issues that wait on it | *Putting a task off* below |
@@ -75,7 +75,7 @@ own work in progress first; other people's busy tasks are never offered.
 
 The scripts are in `scripts/`, next to this file. Run each one as
 `bash <dir>/scripts/<name>.sh`, where `<dir>` is this skill's base directory.
-They need only `bash`, `gh` and `awk`. `GH_REPO=<owner/repo>` points them at
+They need only `bash`, `git`, `gh` and `awk`. `GH_REPO=<owner/repo>` points them at
 another repository than the checkout's. `plan.sh` and `board.sh` write; with
 `DRY_RUN=1` they print their write commands and run none.
 
@@ -122,7 +122,8 @@ In Codex, follow `lanes.md` yourself and write its return as your notes.
 
 The person runs a number of lanes at one time: `git config craft.lanes`, or 3
 when it is not set. The `lanes:` line of `next.sh` takes the person's started
-lanes from it, and says how many new ones to give.
+lanes from it, and says how many new ones to give. When the value is no
+number, a `note:` line says so and the script takes 3: tell the person.
 
 Then put the free tasks into that many new lanes. Take the tasks one at a
 time, each track in its rank: the main path until one task starts lane 1,
@@ -140,14 +141,16 @@ rest of the bugs, and secondary. For each task, the first of these that holds de
 6. It is on the main path: it goes into lane 1, after its tasks. Any other
    task waits.
 
-Say what holds each task that waits. So the goal starts lane 1, the top bug
-that can run takes the next lane, and a main-path task that can run beside
-them takes one before the other bugs, tests and improvements do.
+Say what holds each task that waits. So, as far as the number goes, the goal
+starts lane 1, the top bug that can run takes the next lane, and a main-path
+task that can run beside them takes one before the other bugs, tests and
+improvements do.
 With no main-path task to start, lane 1 stays empty.
 
-**The answer starts with the started work** that the `lanes:` line names, each
-with its title. When the line says `full`, say that the number is reached and
-when the next task can start, and give the one lane all the same.
+**The answer starts with the person's own work in `== in progress`**, each
+issue with its title. When the `lanes:` line says `full`, say that the number
+is reached and when the next task can start, and give the one lane all the
+same.
 
 ## One task
 
