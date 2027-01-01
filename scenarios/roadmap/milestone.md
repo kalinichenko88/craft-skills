@@ -14,7 +14,8 @@ Not covered yet:
 - a task that is split into smaller tasks;
 - a task in `Later` that waits on another task;
 - the question with no milestone, whose answer gives each open milestone,
-  and the tasks with no milestone;
+  and the tasks with no milestone, and says when the current goal in
+  `docs/PRODUCT.md` names first another milestone than the current one;
 - a run of another flow that reads the roadmap, but the worth report of a
   feature in `product/worth.md`.
 
