@@ -76,7 +76,7 @@ line in `table` there.
 `/release` runs each case of `tests/flows_eval.sh` whose text changed since
 its last run, and `tests/flows_runs.tsv` holds the last runs. Between two
 releases, `tests/flows_eval.sh --record` runs cases and writes their rows, for
-a new case or to find a failure before the release does.
+a new or changed case, or to find a failure before the release does.
 `.claude/skills/release/scripts/due.sh` prints what is due. `--record` takes
 the skills from the newest commit of `main` that the branch holds: to measure
 the skills of the branch, run the eval without it.
