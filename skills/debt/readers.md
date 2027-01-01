@@ -64,16 +64,6 @@ Sonnet and Haiku missed the hollow tests (PDR 0023). In Codex, do the job of
 `suite-lens.md` yourself. Read the lines of each finding, and drop one that the
 code does not bear out. The findings that hold are one place.
 
-## Their places
-
-The findings of step 5 are one place, and those of step 6 another, in *Choose
-the places* of `SKILL.md`. The `## Where` of its issue starts with the line
-`Instruction files.`, or `Tests.` for step 6. Of the open debt issues, only one
-whose `## Where` starts with that line covers that place, and it covers no
-other. Its re-measure writes the parts of the issue of step 5 again, with no
-table, from this run's findings and the old findings outside the scope. It
-keeps each other section and line, and ends with the line of a re-measure.
-
 ## Their issues
 
 The issue of the instruction files has the parts of *The issue* in `SKILL.md`.

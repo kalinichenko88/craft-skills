@@ -160,11 +160,13 @@ importer's score, and a place over several files — the hits of one rule,
 clones, a dependency and its importers, a bundled finding — the highest of its
 files. A file outside the table gets its score from `measure.sh <file>`.
 
-The findings of step 5 are one place of their own, and so are those of step 6:
-neither has a score or counts towards the three below. The issue of either one
-covers no other place, also one in the same file. *Their places* in
-`readers.md` says how to know these issues, and how to re-measure the one of
-step 5.
+The findings of step 5 are one place of their own, and so are those of step
+6: neither has a score or counts towards the three below. The `## Where` of
+its issue starts with the line `Instruction files.`, or `Tests.` for step 6.
+An open debt issue whose `## Where` starts with that line covers that place
+and no other. Its re-measure, below, writes the issue of step 5 again from
+this run's findings and the old findings outside the scope, and ends it with
+the line of a re-measure.
 
 A hotspot is a place only when it holds more than one concern, the split can be
 named, and no rule of the files of step 2 keeps it whole. For example, a rule
