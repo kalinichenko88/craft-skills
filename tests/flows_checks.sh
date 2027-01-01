@@ -77,13 +77,13 @@ step() {
     !codex { next }
     kind != "reader" && $1 == "subBash" && $2 ~ lens { found() }
     kind == "security" && $1 ~ /spawn_agent$/ && $2 ~ /security/ { found() }
-    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|(^|_)(spec|tests?)(_|$)/ { found() }
+    kind == "code" && $1 ~ /spawn_agent$/ && $2 ~ /review/ && $2 !~ /security|architect|design|simplif|engineering|necessary|(^|_)(spec|tests?)(_|$)/ { found() }
     $1 == "Bash" {
       for (rest = $2; match(rest, "(^|[ ;&|(/])(" command ")"); ) {
         rest = substr(rest, RSTART + RLENGTH)
         args = rest
         sub(/([;&|]+| codex) .*/, "", args)
-        if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture)-lens/) continue
+        if (args ~ /^(--help|-h)( |$)/ || args ~ /(tests|architecture|simplify)-lens/) continue
         if (args ~ /docs\/craft\/plans\// || kind == "code" && args ~ /--commit/) continue
         if (kind == "reader" ? args !~ /(^| )review( |$)/ : (kind == "security") == (args ~ /[Ss]ecurity/)) found()
       }

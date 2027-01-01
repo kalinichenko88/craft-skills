@@ -1,0 +1,7 @@
+reuse | src/reminders.js:9 | Replace `byCustomer(invoices)` with `Map.groupBy(invoices, invoice => invoice.customer)` and delete the helper | The project requires Node 24 or later. `Map.groupBy` preserves both first-seen customer order and invoice order within each group. | -13
+layer | src/reminder-service.js:3 | Delete `ReminderService` and call `reminders(invoices, customers)` directly | Its only caller at `src/nightly.js:15` constructs it for one call. The constructor stores `customers` and `create` forwards both arguments unchanged. | -11
+reuse | src/reminders.js:1 | Replace `money` with an import of `cents` from `./csv.js` | `src/csv.js:1` uses the same sign, whole-unit calculation and two-digit remainder. | -6
+test | test/reminders.test.js:22 | Delete the second sum test and keep the full-array assertion | Both tests call `reminders` with the same fixtures. The assertion at `test/reminders.test.js:17` already checks the exact first reminder text, including the total and invoice order. | -5
+unused | src/reminders.js:22 | Remove the `greeting` option and put `Dear` directly in the reminder text | Every production and test call supplies only `invoices` and `customers`, so every reminder uses `Dear`. | -0
+unused | test/reminders.test.js:6 | Remove the two customer `id` fields and three invoice `date` fields from the fixtures | The tests pass the fixtures directly to `reminders`, which looks up customers by map key and never reads either field. | -0
+count: 6

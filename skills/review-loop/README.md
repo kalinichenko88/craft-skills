@@ -37,9 +37,8 @@ and the files beside it.
   choice, from the spec
   `docs/superpowers/specs/2026-12-05-readme-skill-design.md` and #563 (ADR
   0014).
-- **Less code first.** With
-  [ponytail](https://github.com/DietrichGebert/ponytail) installed, one pass
-  lists what to delete, before the first round.
+- **Less code first.** One reader lists the code that the branch does not
+  need, before the first round: Codex, or Opus without Codex (PDR 0026).
 - **A walk by eye.** For a change to a screen, the agent starts the app, looks
   at each screen and fixes what it finds, before the first round (PDR 0003).
 - **A review that you can read and change.** Each reader works from a text of
@@ -143,26 +142,6 @@ and the files beside it.
   the github skill. In 10 of 10 runs of `tests/review_loop_pr_eval.sh`, the
   edit of `## Review` of an open pull request came with that read, so the
   step has no pointer to it (ADR 0009, #459).
-
-## The ponytail step
-
-ponytail is optional. Install it for the over-engineering review:
-
-```sh
-claude plugin marketplace add DietrichGebert/ponytail
-claude plugin install ponytail@ponytail
-```
-
-Codex:
-
-```sh
-codex plugin marketplace add DietrichGebert/ponytail
-codex plugin add ponytail@ponytail
-```
-
-It is not a dependency of this plugin. Codex plugins cannot declare one. In
-Claude Code a dependency would also turn on ponytail's always-on mode, a hook
-that needs `node`, for everyone who installs `craft`.
 
 ## The browser step
 

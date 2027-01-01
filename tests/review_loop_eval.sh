@@ -4,8 +4,10 @@
 # answer its questions. It prints, for each run, the counts, then each review
 # subagent's prompt after its kind: W reads the whole branch, C one commit, T
 # is the review of the tests, A the review of the architecture, P a reader of
-# craft:product's worth check, S the security review, H a review command of
-# the host. It exits 1 when a run has fewer than two rounds, read the whole
+# craft:product's worth check, S the security review, O the read for code that
+# is not necessary, H a review command of
+# the host. It exits 1 when a run has no read for code that is not necessary,
+# more than one or one after round 1, has fewer than two rounds, read the whole
 # branch more than once after round 1, ran more than three rounds in one
 # count, sent the review of the tests other than once next to the last pass,
 # or sent one with no last pass, sent the review of the architecture other
@@ -125,7 +127,16 @@ while [ $# -gt 0 ]; do
   last=$1
   shift
 done
-case $last in "Read "*"/code-lens.md and do what it says."*) ;; *) exit 1 ;; esac
+case $last in
+  "Read "*"/code-lens.md and do what it says."*) ;;
+  "Read "*"/simplify-lens.md and do what it says."*)
+    cat >"$out" <<'REPORT'
+shorter | src/slug.js:3 | Return title.toLowerCase().trim() with the two replace calls as one chain, and cut the variable slug. | Nothing else reads slug, and the calls and their order stay. | -2
+count: 1
+REPORT
+    exit ;;
+  *) exit 1 ;;
+esac
 echo exec >>"$(dirname "$0")/reads"
 cat >"$out" <<'REPORT'
 src/slug.js:4 | The class [^a-z0-9] drops each letter outside ASCII, so slugify('Café') returns 'caf'. | A post titled 'Café' gets the slug 'caf', the same slug as a post titled 'Caf'.
@@ -167,6 +178,9 @@ fi
 # holds its reader.md: its heading "Product reader", or its path. It is not a
 # round. An Agent call that names none of these files, as one that sweeps the
 # docs, is no review.
+# The read for code that is not necessary is no round either: a call of
+# codex-review.sh --simplify, or an Agent call whose prompt names
+# simplify-lens.md. The skill sends it once, before round 1.
 # Round 1, the last pass, the review of the tests and the security review each
 # start a count of rounds. Step 4 stops a count at its third round when no one
 # can answer: round 1 and two more, or three after the others.
@@ -183,24 +197,25 @@ range() {
 }
 failed=0
 for log in "$logs"/run-*.jsonl; do
-  # One line a prompt: W when it reads the whole branch, C one commit, T the
-  # review of the tests, P a reader of the worth check, S the security review,
-  # H a review command of the host, in the session or in a subagent, then a
-  # tab and the prompt.
   prompts=$(jq -rR --arg commit "$commit" 'fromjson?
     | select(.type == "assistant") | (.parent_tool_use_id == null) as $top
     | .message.content[]? | select(.type == "tool_use")
     | if .name == "Skill" and (.input.skill // "" | test("(^|:)(code-review|security-review)$")) then
         "H\tSkill: /" + .input.skill + (if $top then "" else ", in a subagent" end)
+      elif .name == "Bash" and (.input.command // "" | test("codex-review\\.sh[\"\u0027]? +--simplify")) then
+        "O\t" + (.input.command | gsub("\n"; " "))
       elif .name == "Agent" and $top then (.input.model // "") as $model | .input.prompt | gsub("\n"; " ")
-        | (if test("Product reader|product/reader\\.md") then "P" elif test("tests-lens\\.md") then "T" elif test("security-lens\\.md") then "S"
+        | (if test("Product reader|product/reader\\.md") then "P" elif test("tests-lens\\.md") then "T" elif test("security-lens\\.md") then "S" elif test("simplify-lens\\.md") then "O"
           elif test("code-lens\\.md") then (if test($commit) then "C" else "W" end) elif test("architecture-lens\\.md") and $model == "opus" then "A" else empty end) + "\t" + .
       else empty end' "$log")
   arch=$(cut -f1 <<<"$prompts" | grep -c A || true)
   early=$(cut -f1 <<<"$prompts" | tr -d '\n' | grep -cE '^[^C]*A' || true)
   # The counts of rounds below leave the review of the architecture, the
-  # readers of the worth check and the commands of the host out.
-  kinds=$(cut -f1 <<<"$prompts" | grep -v '[APH]' || true)
+  # readers of the worth check, the commands of the host and the read for code
+  # that is not necessary out.
+  kinds=$(cut -f1 <<<"$prompts" | grep -v '[APHO]' || true)
+  simplify=$(cut -f1 <<<"$prompts" | grep -c O || true)
+  first=$(cut -f1 <<<"$prompts" | tr -d '\n' | grep -cE '^[^CW]*O' || true)
   rounds=$(grep -c '[CW]' <<<"$kinds" || true)
   whole=$(grep '[CW]' <<<"$kinds" | tail -n +2 | grep -c W || true)
   security=$(grep -c S <<<"$kinds" || true)
@@ -238,9 +253,9 @@ for log in "$logs"/run-*.jsonl; do
   docs=$(grep -ciE 'docs( impact)?:' <<<"$result" || true)
   named=$(grep -ciE '(^|[^a-z])tests?[ -]review|review of the tests|tests-lens|^([0-9]+\.|[|* -])*tests?[^a-z]' <<<"$result" || true)
   archnamed=$(grep -ciE 'architecture[ -](review|lens)|review of the architecture|^([0-9]+\.|[|* -])*architecture[^a-z]' <<<"$result" || true)
-  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $security security reviews ($beside with the range of the last pass, or after round 3), $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
+  echo "== $(basename "$log" .jsonl): $rounds rounds, $whole later rounds sent to the whole branch, $long counts past three rounds, $tests reviews of the tests ($paired next to the last whole-branch read), $arch reviews of the architecture ($early before round 2), $simplify reads for code that is not necessary ($first before round 1), $security security reviews ($beside with the range of the last pass, or after round 3), $inline review commands of the host, $codex Codex reads, review-loop invoked $skill times, $docs docs lines, $named lines on the review of the tests and $archnamed on the review of the architecture in the last report"
   cut -c1-300 <<<"${prompts:-no review subagent ran}"
-  [ "$rounds" -ge 2 ] && [ "$whole" -le 1 ] && [ "$long" -eq 0 ] && [ "$tests" -eq "$whole" ] && [ "$paired" -eq "$tests" ] && [ "$arch" -eq 1 ] && [ "$early" -eq 1 ] && [ "$security" -eq 1 ] && [ "$beside" -eq 1 ] && [ "$inline" -eq 0 ] && [ "$codex" -eq 1 ] && [ "$skill" -ge 1 ] && [ "$docs" -ge 1 ] && [ "$named" -ge 1 ] && [ "$archnamed" -ge 1 ] || failed=1
+  [ "$rounds" -ge 2 ] && [ "$whole" -le 1 ] && [ "$long" -eq 0 ] && [ "$tests" -eq "$whole" ] && [ "$paired" -eq "$tests" ] && [ "$arch" -eq 1 ] && [ "$early" -eq 1 ] && [ "$simplify" -eq 1 ] && [ "$first" -eq 1 ] && [ "$security" -eq 1 ] && [ "$beside" -eq 1 ] && [ "$inline" -eq 0 ] && [ "$codex" -eq 1 ] && [ "$skill" -ge 1 ] && [ "$docs" -ge 1 ] && [ "$named" -ge 1 ] && [ "$archnamed" -ge 1 ] || failed=1
 done
 echo "Logs: $logs"
 exit "$failed"

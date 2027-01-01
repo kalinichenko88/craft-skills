@@ -21,7 +21,8 @@ report starts that message too.
   follow the session: one to five bullets. In English, they are the merge's
   `--body` in `merge.md` of the `craft:github` skill.
 - **Rounds:** the verdict of *Worth first*, or why it did not run.
-  `ponytail-review`'s lines saved, or why it did not run. The walk: its
+  The review for code that is not necessary: its reader, and the lines that
+  its cuts saved, or why it did not run. The walk: its
   tool and the count of findings it confirmed, or why it did not run. Each
   round, its level and range, and the count of findings it confirmed. The
   last pass, the same way. The Codex review: its range and the

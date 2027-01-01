@@ -1,7 +1,8 @@
 # A second model
 
-In Claude Code, Codex reads the whole branch once, at each level of a code
-review. `readers.md`, next to this file, says when it starts.
+In Claude Code, Codex reads the whole branch once for defects, at each level
+of a code review, beside its read for code that is not necessary.
+`readers.md`, next to this file, says when each one starts.
 Run it in the background:
 
 ```bash

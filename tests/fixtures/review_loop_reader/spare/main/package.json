@@ -1,0 +1,12 @@
+{
+  "name": "ledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "nightly": "node src/nightly.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

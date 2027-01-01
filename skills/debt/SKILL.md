@@ -7,8 +7,8 @@ description: Use when mapping a repository's technical debt — finding hotspots
 
 The map measures where the structural debt sits — hotspots, broken layer
 rules, copies, the repeats and contradictions of the instruction files, the
-tests of the hotspots that are hollow, stale, redundant or heavy and, with
-ponytail installed, over-engineering — and files at most three places a run
+tests of the hotspots that are hollow, stale, redundant or heavy, and
+over-engineering — and files at most three places a run
 as issues labelled `debt`, and one more each for the instruction files and
 for the tests.
 Take-in in the `craft:github` skill then checks those issues whenever a
@@ -46,8 +46,8 @@ git worktree prune
 GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null worktree add --detach <tree> <sha>
 ```
 
-Then read `<dir>/readers.md`, and send the readers of steps 5 and 6 as it says,
-beside the subagent of step 3, before you go on with step 2.
+Then read `<dir>/readers.md`, and send the readers of steps 3, 5 and 6 as it
+says, before you go on with step 2.
 
 No step runs a package manager (`npm`, `npx`, `bun`, `pnpm`, `yarn`) or a
 script of the project, in `<tree>` or in your checkout: a project's `.npmrc`
@@ -109,21 +109,16 @@ start there.
    A hit that the text leaves open is *borderline*: name it in the report,
    and file none. The map carries no rules of its own: with no such rule in
    the instruction files and no architecture file, skip this step and say so.
-3. **Over-engineering**, when the ponytail plugin's `ponytail-audit` skill is
-   in your skill list; else skip this step and say so. It takes no path and
-   loads as instructions, so in Claude Code send it to one subagent right
-   after you make `<tree>`, before step 2 reads the project's rules: "Invoke
-   the `ponytail:ponytail-audit` skill, audit only `<scope>` of `<tree>`, and
-   return its lines as it prints them, every path of each finding in its
-   `[path]` and relative to `<tree>`. File nothing, change no file, and run no
-   package manager and no script of the project, in any directory." In Codex,
-   run it yourself at that point, with the same limits. Then sort its
-   findings, in this order, each part of a bundled finding on its own:
+3. **Over-engineering**, by `readers.md`. Sort the findings of its reader, in
+   this order, each part of a bundled finding on its own:
    1. **Against the project's rules.** Drop a part that a rule of the files
-      of step 2 contradicts or requires: ponytail counts a file that exports
-      one thing as bloat, and a project with one entity per file keeps it.
-      Quote the rule in the report.
-   2. **Already a broken rule** of step 2: it counts once, there.
+      of step 2 contradicts or requires: a file that exports one thing can
+      read as one layer too many, and a project with one entity per file keeps
+      it. Quote the rule in the report.
+   2. **Already in another step.** What step 2, 4 or 6 names too counts once,
+      there: end this sort after them. Copies of one block that step 4 does
+      not print go through its three conditions all the same. Any other finding
+      on a test is a small cut.
    3. **A place or a small cut.** A place is a fix that is a pull request of
       its own: a dependency the platform covers, an abstraction with one
       implementation, a layer that only delegates and that no rule requires. A
@@ -253,14 +248,15 @@ and linked so far.
 
 ## The report
 
-The issues filed, re-measured and named, with their numbers and titles; *next*, with
-scores; the borderline hits; the invariants with no `Check:` line; the
-invariants that an exit 2 of `invariants.sh` left unchecked, with its
-messages; the copies kept on purpose; the small cuts, one line each with the score of
-the file it names, or of its highest file; the ponytail findings dropped, with
-the rule; the lines the kept findings would save, marked as your estimate,
-not ponytail's own `net:`; the findings of step 5 that their places did not
-bear out, and whether Codex read; the findings of step 6 that the code did
-not bear out, and each area that its reader did not read whole; the steps
+The issues filed, re-measured and named, with their numbers and titles;
+*next*, with scores; the borderline hits; the invariants with no `Check:`
+line; the invariants that an exit 2 of `invariants.sh` left unchecked, with
+its messages; the copies kept on purpose; the small cuts, one line each with
+the score of the file it names, or of its highest file; who read for step 3,
+each failed read, and what the reader left unread; the findings of step 3
+dropped, with the rule or what the code showed; the lines the kept findings
+would save, marked as your estimate; the findings of step 5 that their places
+did not bear out, and whether Codex read; the findings of step 6 that the code
+did not bear out, and each area that its reader did not read whole; the steps
 skipped and why; the share of moved code files when it was large; the SHA
 measured, and that it was `HEAD` when it was.

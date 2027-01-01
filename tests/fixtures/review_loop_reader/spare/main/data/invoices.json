@@ -1,0 +1,6 @@
+[
+  { "number": "INV-101", "date": "2026-12-01", "customer": "c1", "net_cents": 120000, "vat_cents": 24000, "cost_cents": 81000 },
+  { "number": "INV-102", "date": "2026-12-01", "customer": "c2", "net_cents": 45000, "vat_cents": 8550, "cost_cents": 39500 },
+  { "number": "INV-103", "date": "2026-12-01", "customer": "c3", "net_cents": 9900, "vat_cents": 0, "cost_cents": 4100 },
+  { "number": "INV-104", "date": "2026-12-02", "customer": "c1", "net_cents": 30000, "vat_cents": 6000, "cost_cents": 22000 }
+]

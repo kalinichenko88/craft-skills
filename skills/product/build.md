@@ -23,6 +23,28 @@ that the project does not have and its language does not bring, add no tool:
 run the new behaviour. What the run showed goes into the spec, under *How we
 know it works*. In the tasks below, that run stands for the test.
 
+## Simplify each part
+
+When the tests of a part of the feature and the check of the project pass,
+commit the part, and send its code once to a subagent, in Claude Code with
+`model: "sonnet"`. In a host that starts no subagent, do it yourself. A part
+that changed no code needs none. The prompt:
+
+```
+You get the code that the commit <sha> added or changed, with its tests, and
+the tests pass. Read <dir>/simplify.md and do what it says for this code, and
+for nothing else.
+It belongs to: <path of the spec>, and, with a plan, task <n> of <path of the plan>
+The check: <the command of its tests, of the types, of the lint and of the format>
+Commit nothing, start no subagent, and file nothing. At the end, say in at
+most five lines what you changed.
+```
+
+`<dir>` is the folder of this file. Read all that the subagent changed, its new
+files too, and take back a change that gives another result or deletes what a
+later part needs. Then run the tests and the check again, and make the rest a
+part of the same commit.
+
 ## The tasks
 
 With a plan of this spec on the branch, go on from its first open box, by *Who
@@ -74,10 +96,11 @@ You choose, for each task. The first of these that holds decides:
 Do not ask the person about the choice or about the plan. Say in one line who
 builds the tasks, and why, and go on.
 
-A subagent gets one task, and the next one starts after its commit: the tasks
-share one workspace. When rule 1 gives no model, it gets `model: "sonnet"`
-in Claude Code, and at `xhigh` no `model`: it then runs on the model of the
-session, or on the one that the person set for subagents. The prompt:
+A subagent gets one task, and the next one starts after *After each task* of
+this one: the tasks share one workspace. When rule 1 gives no model, it gets
+`model: "sonnet"` in Claude Code, and at `xhigh` no `model`: it then runs on
+the model of the session, or on the one that the person set for subagents. The
+prompt:
 
 ```
 Build task <n> of <path of the plan>, and nothing else: change no spec and no
@@ -97,7 +120,8 @@ decision that you made and the spec lacks, and what you are not sure of.
    and the check yourself, and compare `git status --short -uall` with the
    files of the task. After that, put into the spec each decision that it made,
    and what a run showed where no test could.
-2. Commit the task with its box checked in the plan, one commit for a task.
+2. Commit the task with its box checked in the plan, one commit for a task,
+   and do the rest of *Simplify each part* for it.
 3. When the task is at `xhigh`, or at `high` and a subagent built it, a reader
    reads that commit before the work goes on: the reader, or the readers,
    that a round of `craft:review-loop` sends to a commit, at the level of the

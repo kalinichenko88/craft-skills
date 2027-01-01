@@ -22,6 +22,7 @@ this skill's base directory.
 | --- | --- | --- |
 | The change is documents only, or it changes the text of a skill or a prompt | One review subagent reads that text, in place of the code review or beside it | `documents.md` |
 | Before round 1, when *The walk* says that the change is walked | Its six steps in the app | `walk.md` |
+| Before the walk and round 1, for every change but documents only and a proven move | One reader looks for code that is not necessary, and its cuts are one commit | `readers.md` |
 | Round 1 starts | The code review, and beside it the review of the architecture, when *A review of the architecture* says that its step runs | `readers.md` |
 | The last pass starts, the only round of the loop confirms no defect, or step 4 of *The rounds* stops the rounds | The review of the tests, the security review and, in Claude Code, Codex, each as `readers.md` says | `readers.md`, `codex.md` |
 | The review ends, or the person answers the merge question | The check, the summary, and on its conditions the pull request and the merge question | `summary.md` |
@@ -99,13 +100,12 @@ skill says, so that a later review finds it.
 
 ## Over-engineering first
 
-When the ponytail plugin's `ponytail-review` skill is in your skill list,
-commit the work and run it once on the whole branch, before the first round.
-It lists what to delete, replace with the standard library or shorten, and
-changes nothing. Its findings go through *The findings*, and its cuts are one
-commit, so the first round reads the shorter code. Its list does not end the
-turn: go on to the first round. Skip it for documents only, and for a proven
-move. When the skill is not installed, skip it and say so in the summary.
+Commit the work, and send one reader to the whole branch, once, before the
+walk and the first round; `readers.md` names it. It lists the code to delete,
+to take from what exists already or to write shorter, and changes nothing.
+Its findings go through *The findings*, and its cuts are one commit, so the
+first round reads the shorter code. Its list does not end the turn: go on to
+the first round. Skip it for documents only, and for a proven move.
 
 ## The walk
 

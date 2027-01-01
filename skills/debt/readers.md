@@ -1,13 +1,35 @@
-# Steps 5 and 6 of the debt map: the instruction files and the tests
+# Steps 3, 5 and 6 of the debt map: the code, the instruction files and the tests
 
 The step numbers, `<dir>`, `<skills>` and `<tree>` are those of `SKILL.md`,
 next to this file.
+
+## Step 3: code that is not necessary
+
+Send one reader right after you make `<tree>`, before step 2 reads the
+project's rules. In Claude Code, it is Codex, in the background, as step 5
+runs it, with this prompt:
+
+```
+Read <skills>/review-loop/simplify-lens.md and do what it says.
+Scope: <the scope, a path from the root of <tree>, or `.` for the whole tree>
+Tree: <tree>
+You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
+```
+
+Write its report to a file, and run `bash
+<skills>/review-loop/scripts/report-check.sh` on it. When this prints `failed
+read:`, correct a wrong scope or tree. Then, and also when the run fails, as
+it does in ZCode, or when there is no `codex` command, send the prompt in an
+`Agent` call with `model: "opus"`, and check its report too. Each of the two
+reads once: with no whole report, go on without this step. In Codex, do the
+job of `simplify-lens.md` yourself. Read the code of each finding, and drop
+one that the code does not bear out.
 
 ## Step 5: the instruction files
 
 When the list of step 1 of `instructions-lens.md` is empty in `<tree>`, skip
 this step and say so. Otherwise send two readers right after you make `<tree>`,
-beside the subagent of step 3: in one message, an `Agent` call with
+beside the reader of step 3: in one message, an `Agent` call with
 `model: "fable"`, and Codex in the background from the root of `<tree>`. Both
 get this prompt:
 

@@ -22,8 +22,8 @@ A result counts only against a control that ran in the same way.
    stops early counts zero too.
 3. Run a control on the base text with the same number of runs as the
    variant. ADR 0009 asks for 10 runs before a case gets a sentence, and
-   for a lens file of the review, `code-lens.md` or `security-lens.md`,
-   three runs of each case of `tests/review_loop_reader_eval.sh`, compared
+   for a lens file of the review, `code-lens.md`, `security-lens.md` or
+   `simplify-lens.md`, three runs of each case of `tests/review_loop_reader_eval.sh`, compared
    by the sums of all passes.
 4. Do not edit a skill while a batch runs: an eval that loads craft from
    the checkout reads its text in each run.

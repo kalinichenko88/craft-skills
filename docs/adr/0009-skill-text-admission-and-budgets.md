@@ -23,6 +23,7 @@
 - 2026-12-29 #680: Title. Was: "A case gets a sentence in skill text only after a failing run, and each text has a size budget".
 - 2026-12-29 #680: Decision. Added the rule for a cut, with its reason in *Context*, its declined options in *Options considered*, its cost in *Consequences* and its line in *Confirmation*.
 - 2026-12-30 #664: Decision. Was: "The host's cap of 10,000 characters on each of the two parts of `rules.md` holds beside them". `rules.md` goes in one output (ADR 0004).
+- 2027-01-01 #531: Decision. Was: "A lens file of the review, `code-lens.md` or `security-lens.md`, has another measure".
 - 2026-12-30 #645: Title. Was: "A case gets a sentence in skill text only after a failing run, a cut needs runs on the base and on the branch, and each text has a size budget".
 - 2026-12-30 #645: Decision. Was: "We will keep these budgets, in characters as `jq -Rs length` counts them", with their table, and "We will record the size of each `SKILL.md`, each side file and `rules.md` in the repository, and the files of each flow that has a named list of them." ADR 0010 holds this point, and why the budgets and the record went.
 - 2026-12-30 #645: Options considered. Was: "An admission rule in an ADR, a budget for each kind of text, and a record of each text's size that a check holds" and "A ceiling for each text, and a size of its own for a flow: dropped by ADR 0010."
@@ -110,11 +111,12 @@ decides:
 A false fact in a text, as a wrong path or a wrong number, is not a case: it
 is corrected at once.
 
-A lens file of the review, `code-lens.md` or `security-lens.md`, has another
-measure for the runs of steps 1 and 8: `tests/review_loop_reader_eval.sh`,
-three runs of each case with known defects. A part of such a lens joins
-only with a gain that the sums of all passes of a text show, since three
-runs of one case tell apart only a large effect (ADR 0013).
+A lens file of the review, `code-lens.md`, `security-lens.md` or
+`simplify-lens.md`, has another measure for the runs of steps 1 and 8:
+`tests/review_loop_reader_eval.sh`, three runs of each case with known
+defects. A part of such a lens joins only with a gain that the sums of all
+passes of a text show, since three runs of one case tell apart only a large
+effect (ADR 0013).
 
 A cut, each removal of a sentence or of a part of one from `rules.md`, a
 `SKILL.md` or a side file, except a false fact, needs the eval of its part on
