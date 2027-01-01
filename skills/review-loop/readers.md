@@ -41,7 +41,8 @@ bash <dir>/scripts/codex-review.sh --simplify <base>
 ```
 
 In ZCode, and when the script prints `skipped:` or fails, the reader is the
-`Agent` call of the row. At exit 2 the call is wrong: correct it first.
+`Agent` call of the row. At exit 2, correct a wrong call first, and skip this
+review for a range that changes nothing.
 
 **At the end of the rounds**, the readers of the last three rows start
 together, each when its row says so, and read the whole branch, each once in a
@@ -57,8 +58,8 @@ A later count of rounds starts none of them again. A change to documents only
 gets no review of the tests and no security review, unless the person asks for
 one, and `documents.md` says when Codex reads it.
 
-**The check of a report.** Write the report of the code review and of the
-security review, word for word, to a file in the session's scratchpad
+**The check of a report.** Write the report of the code review, of the
+security review and of an `Agent` call with `simplify-lens.md`, word for word, to a file in the session's scratchpad
 directory, or, with none, in a new folder from `mktemp -d`, with the Write
 tool, and run `bash <dir>/scripts/report-check.sh <file>`. When it prints
 `failed read:`, or the report of a round, of the last pass or of the security

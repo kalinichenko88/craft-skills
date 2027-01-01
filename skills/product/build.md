@@ -25,24 +25,26 @@ know it works*. In the tasks below, that run stands for the test.
 
 ## Simplify each part
 
-When the tests of a part of the feature pass, and before its commit, send the
-code of that part once to a subagent, in Claude Code with `model: "sonnet"`.
-In a host that starts no subagent, do it yourself. A part that changed no
-code needs none. The prompt:
+When the tests of a part of the feature and the check of the project pass,
+and before the commit of the part, stage its files with `git add`. Then send
+its code once to a subagent, in Claude Code with `model: "sonnet"`. In a host
+that starts no subagent, do it yourself. A part that changed no code needs
+none. The prompt:
 
 ```
 You get code that was just written, with its tests, and the tests pass:
-<each code file that the part added or changed>. Read <dir>/simplify.md and
-do what it says for this code.
+<each code file that the part added, and for each older file the names in it
+that the part added or changed>. Read <dir>/simplify.md and do what it says
+for this code, and for nothing else in those files.
 It belongs to: <path of the spec>, and, with a plan, task <n> of <path of the plan>
 The check: <the command of its tests, of the types, of the lint and of the format>
-Commit nothing, start no subagent, and file nothing. At the end, say in at
-most five lines what you changed.
+Stage and commit nothing, start no subagent, and file nothing. At the end, say
+in at most five lines what you changed.
 ```
 
-`<dir>` is the folder of this file. Read its diff, take back a change that
-gives another result or deletes what a later part needs, and run the tests
-and the check again.
+`<dir>` is the folder of this file. `git diff` now shows only what the
+subagent changed: read it, take back a change that gives another result or
+deletes what a later part needs, and run the tests and the check again.
 
 ## The tasks
 

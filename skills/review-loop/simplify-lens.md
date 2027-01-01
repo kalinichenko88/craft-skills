@@ -3,7 +3,8 @@
 You find the code that the project does not need. You do not look for defects,
 security holes or slow code: other reviews do. You are one reviewer inside a
 review that another agent runs: start no review skill and no subagent, and
-file nothing. Change no file, and run no code of the project.
+file nothing. Change no file, and run no code of the project and no package
+manager.
 
 Your prompt gives the tree, and one of these:
 
@@ -49,15 +50,19 @@ candidate, read once more before you go on.
 Then open the code of each candidate again and try to keep it. Drop the
 candidate when:
 
-- something uses it, or a user or a caller outside the repository reaches it;
+- the search finds a user that the candidate denies, or a user or a caller
+  outside the repository reaches it;
 - the cut changes a result, an error or an order for an input that can occur;
 - a rule or a recorded decision of the project asks for it, or a comment
   beside it names the limit of the shortcut;
 - it checks input from outside, protects data or is a security measure;
+- it joins copies that change for different reasons, that need a flag for each
+  caller, or that sit in modules that do not know each other;
 - it is a test, and one of its checks is in no other test: open both tests
   and compare them check by check;
 - it is the text of a decision record, a specification or a plan;
-- it is a name, a wording or a matter of taste, or saves one line only.
+- it is a name, a wording or a matter of taste, or a shorter form that saves
+  one line only.
 
 Report each candidate that is left, the largest cut first. Do not stop at the
 first ones, and do not fill the list: nothing to cut is a normal result.
@@ -68,3 +73,8 @@ then a last line `count: N`, with `count: 0` for no finding. The kind is
 `unused`, `reuse`, `layer`, `shorter`, `test` or `comment`. The line is the
 line of the file in the tree, not of the diff. The proof is the search and its
 result, the `path:line` that does the same, or why the result is the same.
+
+When you did not open each file of a scope, name the rest in a line
+`unread: <folders or files>` before the count. When you could read no file of
+the range or the scope, return one line `read: none | <the reason>` and then
+`count: 0`.

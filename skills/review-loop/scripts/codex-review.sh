@@ -150,7 +150,8 @@ fi
 
 # A codex exec that hangs writes nothing and never exits: one ran for 7.5
 # hours (#313). The runs measured took 45 to 204 seconds, and with the code
-# lens, on the 12 files of pull request 9, 143 and 164. time-limit.sh writes
+# lens, on the 12 files of pull request 9, 143 and 164. With the lens for code
+# that is not necessary, 12 branches took 138 to 224. time-limit.sh writes
 # its line on the stop into the log, so the end of the log names it.
 limit=${CODEX_REVIEW_LIMIT:-600}
 # ${schema[@]+...}: bash 3.2 takes an empty array for an unset variable.

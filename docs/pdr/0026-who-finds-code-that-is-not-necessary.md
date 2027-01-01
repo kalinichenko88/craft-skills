@@ -8,9 +8,10 @@
 
 We will look for code that is not necessary with a text of the plugin,
 `skills/review-loop/simplify-lens.md`, at two moments: once on each branch,
-before the walk and round 1 of `craft:review-loop`, and over the scope of a
-debt map, in step 3 of `craft:debt`. One reader does it: Codex, and Opus in a
-host or a setup with no Codex. No step of the plugin uses ponytail.
+before the walk and round 1 of `craft:review-loop`, and in step 3 of
+`craft:debt`, over the path that the person names, or over the three folders
+with the highest score. One reader for a branch or a folder does it: Codex, and
+Opus in a host or a setup with no Codex. No step of the plugin uses ponytail.
 
 At the build of a feature, a Sonnet subagent simplifies the code of each part
 once, when the tests of the part pass and before its commit, by
@@ -57,9 +58,18 @@ Code.
 
   Of the 18 cuts of ten lines or more, Codex named 14, Opus 10, Sonnet 6 and
   ponytail 6.
+- One of these projects as a whole, 50,000 lines in 261 files: Codex named 18
+  cuts, and 38 in two of its folders with 16,000 lines. Opus named 29 in the
+  whole, for $11.34. So a map of a whole tree reads three folders.
+- In one of these folders, Codex had opened 14 of the 74 files. With the
+  sentence that asks it to name the files that it did not open, it opened all
+  74, and named 22 cuts and not 16.
 - On a small public case with five planted cuts and three things that must
   stay, Opus and Codex each named 15 of 15 in three runs, and none of the
   three (`spare` in `tests/review_loop_reader_eval.sh`).
+- The review of this change corrected some sentences of the text after these
+  counts. On the same 12 pull requests, Codex then named 122 cuts with 796
+  lines, and 117 with 847 before. No judge read the second set.
 - Haiku named almost no cut that holds: 0 to 3 on the four pull requests where
   Opus named 5 to 14, with the same texts.
 - The simplification of a part: ten units that two private projects really
@@ -78,8 +88,9 @@ Code.
 
   The results that were worse deleted code that the next step of the work
   needed, or broke a lint rule of the project. The text of the plugin names
-  both, and none of its 30 results broke the lint. So the step makes small
-  corrections, and the large cuts are the work of the review of the branch.
+  both, and none of its 30 results, ten of them on Haiku, broke the lint. So
+  the step makes small corrections, and the large cuts are the work of the
+  review of the branch.
 
 ## Revisit when
 

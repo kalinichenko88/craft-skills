@@ -5,21 +5,25 @@ next to this file.
 
 ## Step 3: code that is not necessary
 
-Send one reader right after you make `<tree>`, before step 2 reads the
-project's rules. In Claude Code, it is Codex, in the background, as step 5
-runs it, with this prompt:
+A path as the scope is the area. With the whole tree, the areas are the three
+folders with the highest score, and a folder scores as the highest of its
+files in the table of step 1: one reader names about 20 cuts, however large
+its area is. Send one reader for each area right after you make `<tree>`,
+before step 2 reads the project's rules. In Claude Code, it is Codex, in the
+background, as step 5 runs it, with this prompt:
 
 ```
 Read <skills>/review-loop/simplify-lens.md and do what it says.
-Scope: <the scope, or `.` for the whole tree>
+Scope: <the area, a path from the root of <tree>>
 Tree: <tree>
 You are one reviewer that another agent runs: start no skill, change no file, and file nothing.
 ```
 
-In ZCode, when there is no `codex` command, or when the run fails, send the
-prompt in an `Agent` call with `model: "opus"`, and say so in the report. In
-Codex, do the job of `simplify-lens.md` yourself. A finding starts with its
-kind, `path:line` and the cut: open the code of each one that you keep.
+When there is no `codex` command, when the run fails, as it does in ZCode, or
+when its report has no last line `count: N`, send the prompt in an `Agent`
+call with `model: "opus"`, and say so in the report. In Codex, do the job of
+`simplify-lens.md` yourself. Read the code of each finding, and drop one that
+the code does not bear out.
 
 ## Step 5: the instruction files
 

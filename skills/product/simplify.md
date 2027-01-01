@@ -21,7 +21,7 @@ that it must do. The behaviour stays the same. Fewer lines alone are no gain.
    - a second loop or query over the same data;
    - hand-written code for what the repository, the standard library or an
      installed dependency already does;
-   - a `catch` that hides an error, and a comment that repeats the code.
+   - a comment that repeats the code.
 4. Make one change at a time and run the checks again, the lint and the
    format too. Take the change back when a check fails, when the code reads
    harder, or when you are not sure that each input gives the same result,
@@ -34,7 +34,7 @@ Leave as it is:
 - a check of input from outside, a guard against data loss, a security
   measure, and a comment that gives a reason;
 - the tests: a simplification that needs another test changed the behaviour;
-- code outside the unit, its public names and its format.
+- code outside the unit, and the public names of the unit.
 
 Do not press clear code into clever code, and add no new abstraction, unless
 it takes the place of more than it adds. Stop when each part that is left has

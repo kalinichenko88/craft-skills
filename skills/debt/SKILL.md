@@ -109,13 +109,15 @@ start there.
    A hit that the text leaves open is *borderline*: name it in the report,
    and file none. The map carries no rules of its own: with no such rule in
    the instruction files and no architecture file, skip this step and say so.
-3. **Over-engineering**, by `readers.md`. Sort the findings of its reader, in
+3. **Over-engineering**, by `readers.md`. Sort the findings of its readers, in
    this order, each part of a bundled finding on its own:
    1. **Against the project's rules.** Drop a part that a rule of the files
       of step 2 contradicts or requires: a file that exports one thing can
       read as one layer too many, and a project with one entity per file keeps
       it. Quote the rule in the report.
-   2. **Already a broken rule** of step 2: it counts once, there.
+   2. **Already in another step.** A broken rule of step 2 counts once, there.
+      A finding on a test goes to step 6, and is dropped while step 6 is
+      skipped. Copies of one block go through the three conditions of step 4.
    3. **A place or a small cut.** A place is a fix that is a pull request of
       its own: a dependency the platform covers, an abstraction with one
       implementation, a layer that only delegates and that no rule requires. A
@@ -245,14 +247,15 @@ and linked so far.
 
 ## The report
 
-The issues filed, re-measured and named, with their numbers and titles; *next*, with
-scores; the borderline hits; the invariants with no `Check:` line; the
-invariants that an exit 2 of `invariants.sh` left unchecked, with its
-messages; the copies kept on purpose; the small cuts, one line each with the score of
-the file it names, or of its highest file; the findings of step 3 dropped, with
-the rule; the lines the kept findings would save, marked as your estimate; the
-findings of step 5 that their places did not
-bear out, and whether Codex read; the findings of step 6 that the code did
-not bear out, and each area that its reader did not read whole; the steps
-skipped and why; the share of moved code files when it was large; the SHA
-measured, and that it was `HEAD` when it was.
+The issues filed, re-measured and named, with their numbers and titles;
+*next*, with scores; the borderline hits; the invariants with no `Check:`
+line; the invariants that an exit 2 of `invariants.sh` left unchecked, with
+its messages; the copies kept on purpose; the small cuts, one line each with
+the score of the file it names, or of its highest file; the areas of step 3
+and what its readers left unread; the findings of step 3 dropped, with the
+rule or what the code showed; the lines the kept findings would save, marked
+as your estimate; the findings of step 5 that their places did not bear out,
+and whether Codex read; the findings of step 6 that the code did not bear out,
+and each area that its reader did not read whole; the steps skipped and why;
+the share of moved code files when it was large; the SHA measured, and that it
+was `HEAD` when it was.
