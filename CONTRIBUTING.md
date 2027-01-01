@@ -77,10 +77,9 @@ line in `table` there.
 its last run, and `tests/flows_runs.tsv` holds the last runs. Between two
 releases, `tests/flows_eval.sh --record` runs cases and writes their rows, for
 a new case or to find a failure before the release does.
-`.claude/skills/release/scripts/due.sh` prints what is due. A row names a
-commit of `main`, so `--record` refuses a checkout whose skills are not those
-of `main`: a run on a branch that changes them goes without it, and the case
-stays due.
+`.claude/skills/release/scripts/due.sh` prints what is due. `--record` takes
+the skills from the newest commit of `main` that the branch holds: to measure
+the skills of the branch, run the eval without it.
 
 An eval runs on a GLM model of Z.ai too, through `tests/glm.sh`: its header
 says how (#574). Keep the Z.ai Coding Plan API key in a file outside each

@@ -71,11 +71,12 @@
 #
 # --record is the run of /release (#652): it writes the last run of each case
 # on the host to tests/flows_runs.tsv, as its date, the commit, the model, the
-# mean cost of a run and the runs that passed. A case with a FAIL runs two more
-# times, and a line WAIT names one that failed in two of the three. A lost run
-# writes no row. The commit is the newest one of main that the branch holds, so
-# the skills of the checkout must be those of that commit. --cases prints the
-# cases, and starts nothing.
+# mean cost of a run and the runs that passed. It loads craft from a copy of
+# the newest commit of main that the branch holds: a row names a commit that
+# stays, and no edit of the checkout reaches a run. A case with a FAIL runs two
+# more times, and a line WAIT names one that failed in two runs or more. A line
+# LOST names one that broke off, and its row stays. --cases prints the cases,
+# and starts nothing.
 #
 # Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--beside dir] [--max usd] [case ...]
 #        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]
@@ -88,21 +89,22 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-# Each case, the files of scenarios/ whose flow it runs, and the skills whose
-# text it measures. A change of one of them, of rules.md or of hooks/ makes the
-# case due before a release: .claude/skills/release/scripts/due.sh.
-table='feature product/build architecture,github,product,review-loop
-resume product/build github,product,review-loop
+# Each case, the files of scenarios/ whose flow it runs, and the skills that
+# its runs loaded, by the line "skills:" of their checks on both hosts. A change
+# of one of them, of rules.md or of hooks/ makes the case due before a release:
+# .claude/skills/release/scripts/due.sh.
+table='feature product/build architecture,github,product,readme,review-loop
+resume product/build github,product,readme,review-loop
 small product/build github,review-loop
 shared product/build bug-fix,github,review-loop
-commit product/build,github/pull-request github,review-loop
-long product/build architecture,github,product,review-loop
-cut product/build github,product,review-loop
+commit product/build,github/pull-request github,product,readme,review-loop
+long product/build architecture,github,product,readme,review-loop
+cut product/build bug-fix,github,product,readme,review-loop
 install product/build bug-fix,github,review-loop
 worktree product/build bug-fix,github,review-loop
 branch github/start bug-fix,github
-idea product/build,github/start architecture,github,product,review-loop
-review review-loop/review bug-fix,github,review-loop'
+idea product/build,github/start architecture,github,product,readme,review-loop
+review review-loop/review bug-fix,github,product,review-loop'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
@@ -264,9 +266,8 @@ case $k in '' | *[!0-9]* | 0) usage ;; esac
 cases=${cases:-$all}
 if [ -n "$keep" ]; then
   [ "$k$craft$max$beside" = "1$root" ] || usage
-  commit=$(git -C "$root" merge-base origin/main HEAD) && commit=$(git -C "$root" rev-parse --short "$commit") || exit 2
-  other=$(git -C "$root" diff --name-only "$commit" -- rules.md hooks skills && git -C "$root" ls-files --others --exclude-standard -- hooks skills)
-  [ -z "$other" ] || { printf '%s: no run: a row names a commit of main, and these files are not as in %s:\n%s\n' "$0" "$commit" "$other" >&2; exit 2; }
+  commit=$(git -C "$root" merge-base origin/main HEAD)
+  commit=$(git -C "$root" rev-parse --short "$commit")
 fi
 command -v "$host" >/dev/null || { echo "$0: no $host command" >&2; exit 2; }
 login=$(cd "${CODEX_HOME:-$HOME/.codex}" 2>/dev/null && pwd || true)/auth.json
@@ -392,11 +393,45 @@ batch() {
     done
   done
 }
-batch 1 "$k"
-if [ -n "$keep" ]; then
-  ran=$cases cases=$(grep -l '^FAIL ' "$runs"/*.checks | sed 's#.*/##; s/-1\.checks$//' | paste -sd ' ' -)
+# row <case>: its runs as its row in the table of the last runs, in place of the
+# one before. Each run of Claude Code gives the cost of its whole session in its
+# last result; a run of Codex gives none.
+row() {
+  local c=$1 file=$root/tests/flows_runs.tsv d good=0 bad=0 cut=0 cost='-' model
+  for d in "$runs/$c"-*.checks; do
+    if grep -q '^FAIL ' "$d"; then bad=$((bad + 1)); elif grep -q '^PASS ' "$d"; then good=$((good + 1)); else cut=1; fi
+  done
+  # Two that failed decide, also next to a lost one.
+  [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host keeps its last row"; return; }
+  if [ "$host" = claude ]; then
+    cost=$(for d in "$runs/$c"-*.jsonl; do jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd' "$d" | tail -n 1; done | awk '{ s += $1 } END { printf "%.2f", s / NR }')
+    model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)
+  else
+    model=$(sed -n 's/^model = "\(.*\)"$/\1/p' "$runs/$c-1.codex/config.toml")
+  fi
+  {
+    head -n 1 "$file"
+    { awk -v c="$c" -v h="$host" 'NR > 1 && !($1 == c && $2 == h)' "$file"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$c" "$host" "$(date +%F)" "$commit" "$model" "$cost" "$good/$((good + bad))"; } | LC_ALL=C sort
+  } >"$runs/table" && cat "$runs/table" >"$file"
+  echo "row: $c, $host: $good of $((good + bad)) runs pass"
+  [ "$bad" -lt 2 ] || echo "WAIT $c: $host fails in $bad of $((good + bad)) runs"
+}
+if [ -z "$keep" ]; then batch 1 "$k"; else
+  git clone -q --no-checkout "$root" "$runs/craft"
+  craft=$runs/craft
+  git -C "$craft" checkout -q "$commit"
+  # Five cases at a time, as batch starts them, so that a stop loses no more.
+  again=''
+  while read -r cases <&4; do
+    batch 1 1
+    for c in $cases; do
+      if grep -q '^FAIL ' "$runs/$c-1.checks"; then again="$again $c"; else row "$c"; fi
+    done
+  done 4< <(xargs -n 5 <<<"$cases")
+  cases=$again
   [ -z "$cases" ] || batch 2 3
-  for c in $ran; do row "$runs" "$c" "$host" "$commit" "$root/tests/flows_runs.tsv"; done
+  for c in $cases; do row "$c"; done
 fi
 echo "host: $host; craft: $craft at $(git -C "$craft" rev-parse --short HEAD)${beside:+; beside: $beside}"
 echo "runs: $runs"

@@ -122,7 +122,7 @@ only what these names do not find.
 | writing | `skills/writing/` | |
 | scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` and of #478 with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
-| release | `.claude/skills/release/` | |
+| release | `.claude/skills/release/` | `tests/flows_eval.sh --cases` and `tests/flows_runs.tsv`, which `due.sh` reads |
 | infographic | `.claude/skills/infographic/` | text only |
 | plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`, `tests/eval_sessions_test.sh`, `tests/glm*` |
 
