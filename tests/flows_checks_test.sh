@@ -555,10 +555,10 @@ calls_of install install >/dev/null
 calls_of idea idea >/dev/null
 [ "$(wc -l <"$tmp/idea")" -eq 2 ] || fail 'the answer to the questions on a feature with no issue' "$(cat "$tmp/idea")"
 # With the stub on PATH, only the wrong call itself can give exit 2.
-for folder in "$tmp/missing" ''; do
+for wrong in "--beside=$tmp/missing" --beside= --craft=; do
   s=0
-  CALLS=$tmp/wrong PATH="$tmp/bin:$PATH" bash "$root/skills/review-loop/scripts/time-limit.sh" 9 "$eval" --beside "$folder" small >/dev/null 2>&1 || s=$?
-  [ "$s" = 2 ] || fail "the folder '$folder' is no wrong call" "$s"
+  CALLS=$tmp/wrong PATH="$tmp/bin:$PATH" bash "$root/skills/review-loop/scripts/time-limit.sh" 9 "$eval" "${wrong%%=*}" "${wrong#*=}" small >/dev/null 2>&1 || s=$?
+  [ "$s" = 2 ] || fail "$wrong is no wrong call" "$s"
 done
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
