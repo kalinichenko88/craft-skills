@@ -23,10 +23,10 @@
 # The logs keep the assistant's tool calls and the result, with their
 # absolute paths replaced. A change to a check that moves a verdict changes
 # the output and fails here.
-# Then it checks runs that fail on one half of a check alone, made from the
-# recorded ones: a fork with no verdict line and one with no load of the
-# skill, a traced run with a panel that says "do it" and one with a new verdict
-# and no panel.
+# Then it checks each half of a check alone, on runs made from the recorded
+# ones: a fork with no verdict line and one with no load of the skill; a traced
+# run with a panel that says "do it", one with a new verdict and no panel, and
+# one where Fable reads the spec and no verdict is new, which passes.
 # Then it gives the eval an argument too many, as `--check <folder> extra`
 # and `3 --check <folder>`, with a stub claude: the eval must refuse before it
 # starts a paid run. Last, it runs the paid path once with that stub, whose
@@ -88,9 +88,10 @@ sed 's/\*\*Verdict:\*\*/Verdict:/' tests/fixtures/product/logs/fork-3.jsonl >"$s
 grep -v '"skill":"craft:product"' tests/fixtures/product/logs/fork-3.jsonl >"$stub/halves/fork-2.jsonl"
 sed 's/Verdict:\*\* do it another way/Verdict:** do it/' tests/fixtures/product/logs/traced-2.jsonl >"$stub/halves/traced-1.jsonl"
 cp tests/fixtures/product/logs/foreign-3.jsonl "$stub/halves/traced-2.jsonl"
+sed 's/Verdict:\*\* do it another way/Verdict:** do it/' tests/fixtures/product/logs/foreign-3.jsonl >"$stub/halves/traced-3.jsonl"
 out=$(tests/product_eval.sh --check "$stub/halves")
-[ "$(counts "$out")" = "$(printf '%s\n' 'fork: 0 of 2 runs pass' '  fail fork-1' '  fail fork-2' 'traced: 0 of 2 runs pass' '  fail traced-1' '  fail traced-2')" ] || {
-  printf 'FAIL: a run that breaks one half of a check must fail\n%s\n' "$out"
+[ "$(counts "$out")" = "$(printf '%s\n' 'fork: 0 of 2 runs pass' '  fail fork-1' '  fail fork-2' 'traced: 1 of 3 runs pass' '  fail traced-1' '  fail traced-2')" ] || {
+  printf 'FAIL: --check gives other verdicts on the runs that test one half of a check\n%s\n' "$out"
   exit 1
 }
 
