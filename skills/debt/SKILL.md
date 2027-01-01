@@ -115,10 +115,10 @@ start there.
       of step 2 contradicts or requires: a file that exports one thing can
       read as one layer too many, and a project with one entity per file keeps
       it. Quote the rule in the report.
-   2. **Already in another step.** A broken rule of step 2 counts once, there.
-      Copies of one block go through the three conditions of step 4. A finding
-      on a test that step 4 or 6 names counts once, there; any other one is a
-      small cut.
+   2. **Already in another step.** What step 2, 4 or 6 names too counts once,
+      there: end this sort after them. Copies of one block that step 4 does
+      not print go through its three conditions all the same. Any other finding
+      on a test is a small cut.
    3. **A place or a small cut.** A place is a fix that is a pull request of
       its own: a dependency the platform covers, an abstraction with one
       implementation, a layer that only delegates and that no rule requires. A

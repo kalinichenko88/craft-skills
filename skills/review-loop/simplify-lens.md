@@ -62,7 +62,8 @@ candidate when:
   each other otherwise: the shared code goes to a lower layer;
 - it is a test, and one of its checks is in no other test: open both tests
   and compare them check by check;
-- it is the text of a decision record, a specification or a plan;
+- it is the text of a skill, a prompt, a decision record, a specification or a
+  plan;
 - it is a name, a wording or a matter of taste, or a shorter form that saves
   one line only.
 
@@ -72,9 +73,10 @@ first ones, and do not fill the list: nothing to cut is a normal result.
 Return one line per finding, with no heading and no code block,
 `<kind> | path:line | what to cut, and what stays in its place | the proof | -<lines>`,
 then a last line `count: N`, with `count: 0` for no finding. The kind is
-`unused`, `reuse`, `layer`, `shorter`, `test` or `comment`. The line is the
-line of the file in the tree, not of the diff. The proof is the search and its
-result, the `path:line` that does the same, or why the result is the same.
+`unused`, `reuse`, `layer`, `shorter`, `test` or `comment`. The path starts at
+the root of the tree, and the line is the line of the file there, not of the
+diff. The proof is the search and its result, the `path:line` that does the
+same, or why the result is the same.
 
 When you did not open each file of a scope, name the rest in a line
 `unread: <folders or files>` before the count. When you could read no file of
