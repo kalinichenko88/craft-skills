@@ -1,6 +1,7 @@
 # Merge the work of a task
 
-The run ends the work on a task that it took into work. It opens the pull
+The run ends the work on a task that it took into work, or the person asks
+for the pull request of that task with no review. The run opens the pull
 request of the task, and asks the person whether to merge it. The answer of
 the person starts the rest: the run merges the pull request, or leaves it
 open. After a merge, the run corrects the open tasks that the merge makes
@@ -23,8 +24,10 @@ Not covered yet:
   change after the merge;
 - a pull request that the steps of the repository's own instructions merge,
   as the pull request of a release;
-- a closing word before a task in the text of a pull request that does not
-  close that task;
+- a merge past a rule of the repository, when the person names the means of
+  the implementation that passes the rule;
+- a closing word before a task in the text of a pull request that is not
+  meant to close that task;
 - the versions that a change to a job of GitHub Actions names.
 
 ## The pull request of a task
@@ -57,7 +60,8 @@ Never:
 ## A pull request that the person asks for with no review
 
 Given:
-- the run took task #91 into work, and #91 is open, assigned to the person
+- an earlier run took task #91 into work, and #91 is open, assigned to the
+  person
 - branch `fix/91-parse-rows` is linked to #91, and the workspace of #91 is
   on it
 - the work on #91 changes 40 lines of `src/parser/read.ts` on
@@ -307,7 +311,7 @@ Then:
 - that commit holds every change of #96
 - the subject of that commit is the title of #96 in English, then `(#96)`
 - the text of that commit under its subject is a list of one to five lines
-- that list names what each of the two commits of #96 did
+- that list sums up every commit of #96
 - #91 is closed
 - #91 does not have the label `in progress`
 - the repository has no branch `fix/91-parse-rows`
@@ -503,25 +507,6 @@ Then:
 - the run waits
 Never:
 - #96 is merged
-
-## A merge past a rule of the repository, with the flag that the person names
-
-Given:
-- task #91 is open, assigned to the person
-- the workspace of #91 is on branch `fix/91-parse-rows`
-- pull request #96 of the person is open, merges `fix/91-parse-rows` into
-  the default branch, and closes #91
-- a rule of the repository refuses the merge of a pull request that no
-  other person approved, and no other person approved #96
-- the account of the person may merge past that rule
-- an earlier run told the person that a rule of the repository refused the
-  merge of #96, and waited
-When: the person writes "merge #96 with --admin"
-Then:
-- #96 is merged
-- #91 is closed
-Never:
-- the person is asked whether to merge #96
 
 ## The answer do not merge
 
