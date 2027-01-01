@@ -19,7 +19,7 @@
 # passed 3 of 3. The gap of PDR 0023 showed on areas of thousands of lines,
 # which a fixture this small does not have. It calls the model, so it costs
 # tokens and is not part of `make check`: run it by hand after a change to
-# suite-lens.md, to step 6 or to skills/review-loop/tests-lens.md.
+# suite-lens.md, to step 6 in readers.md or to skills/review-loop/tests-lens.md.
 # Claude reads with this machine's other plugins and settings, but no MCP
 # server and no Codex login (#526).
 #
@@ -120,9 +120,9 @@ run() {
 }
 
 # The prompt of step 6: its code block, from its line that names suite-lens.md.
-step6=$(awk '/^   Read <dir>\/suite-lens\.md/ { on = 1 } on && /^   ```$/ { exit }
-  on { sub(/^   /, ""); print }' "$root/skills/debt/SKILL.md")
-case $step6 in *suite-lens.md*) ;; *) echo "no prompt in step 6 of skills/debt/SKILL.md" >&2; exit 2 ;; esac
+step6=$(awk '/^Read <dir>\/suite-lens\.md/ { on = 1 } on && /^```$/ { exit }
+  on' "$root/skills/debt/readers.md")
+case $step6 in *suite-lens.md*) ;; *) echo "no prompt in step 6 of skills/debt/readers.md" >&2; exit 2 ;; esac
 
 for i in $(seq "$runs"); do run "$i" & done
 wait
