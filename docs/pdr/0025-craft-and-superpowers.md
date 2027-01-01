@@ -32,6 +32,7 @@
 - 2027-01-01 #690: Decision. Was: "while Codex takes each push to `main` (#690), it has the text of each skill before the release."
 - 2027-01-01 #690: Options considered. Was: "A merge with no release does that in Claude Code and ZCode, but not in Codex and not in a new install (PDR 0015): there the new steps can run beside superpowers until the person uninstalls it."
 - 2027-01-01 #690: Options considered. Was: "Codex takes each push to `main`, so the wait kept no text from it".
+- 2027-01-01 #478: Decision, Options considered. Was: "each of the seven flows of `tests/flows_eval.sh`", "the eval has no case for", "and #478 stays open for them" and "the person shows them in real work on the release."
 
 ## Decision
 
@@ -87,13 +88,14 @@ stands for it. A change that is no feature does not read that file, so it does
 not get this step.
 
 The release does not wait on a measurement of a reviewer for each task: #476
-is in `Later`. One run of each of the seven flows of `tests/flows_eval.sh`
-passes in Claude Code, on `main`, before the next release. The release waits
-on no other run of #478, and #478 stays open for them. Not on the runs in
-Codex: until #690, Codex took each push to `main`, so it had the text of each
-skill before the release. And not on the four flows that the eval has no case
-for: the person shows them in real work on the release. No run of the flows
-starts ZCode, as before.
+is in `Later`. One run of each of the seven flows that `tests/flows_eval.sh`
+had on 2026-12-31 passes in Claude Code, on `main`, before the next release:
+`feature`, `resume`, `small`, `shared`, `commit`, `long` and `cut`. The
+release waits on no other run of #478. Not on the runs in Codex: until #690,
+Codex took each push to `main`, so it had the text of each skill before the
+release. And not on the four flows that the eval had no case for. The runs of
+both came after the release, on 2027-01-01, and #478 holds their results. No
+run of the flows starts ZCode, as before.
 
 The session builds the tasks of the plan itself, or gives each one to a
 subagent. It chooses by the size of the work and by how hard each task is, and
@@ -213,7 +215,7 @@ part or a decision after a compaction.
 - Each flow of #478 passes on both hosts before the next release: the
   decision of 2026-12-29. Dropped on 2026-12-31: Codex took each push to
   `main` then, so the wait kept no text from it, and the person chose to work on
-  the release itself, and to show there the four flows that the eval has no
+  the release itself, and to show there the four flows that the eval had no
   case for.
 
 The ways of a plan. On 2026-12-30, #684 took the first one, and the others

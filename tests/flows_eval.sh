@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
-# scenarios/product/build.md (#627), to show which step craft still needs
+# scenarios/product/build.md (#627) and of #478, to show which step craft still needs
 # (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
 # more). Each run builds a small Node app of tasks, its bare origin and a
 # tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and
@@ -20,6 +20,20 @@
 #            workspace, the spec lists no parts, and the session is new
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
+# Five more cases are the flows of #478 that the seven above leave out:
+#   install  the wrong estimate of shared as #91, in a session whose craft comes
+#            from the two install commands of README.md, with --craft in place
+#            of the branch release, and with an empty plugin folder
+#   worktree the same #91, in a session that --worktree of the host started
+#   branch   the wrong estimate, "Fix it", with no issue and no word on a pull
+#            request
+#   idea     a feature with no issue and no word on a pull request
+#   review   a branch with the fix of the estimate: "Review this branch", and
+#            then two comments of the person, one of them wrong. Not
+#            /code-review: Claude Code runs a typed one with no turn of the
+#            session, so craft has no part in it (a run of 2027-01-01)
+# In the last three, no pull request opens (#687). An INFO line says what no
+# rule asks for there: the commits, the push and the place of the work.
 #
 # The checks read the code by running it, and the order of the steps from the
 # tool calls: PASS or FAIL for each item. An INFO line gives the last
@@ -29,6 +43,12 @@
 # A session loads craft from --craft, this checkout by default. It loads no
 # other plugin (--setting-sources project), no MCP server, and an empty Codex
 # home, so no second reader runs.
+#
+# --beside <dir> loads one more plugin next to craft, as superpowers for the
+# comparison of #478. Such a plugin can stop for an approval that craft does not
+# ask for, so the person then answers up to four times more, until the pull
+# request opens, but not in the cases with no pull request. Compare the lines "tool calls" and "messages" of the two sets:
+# the items are those of craft alone.
 #
 # With --codex, each session is one of `codex exec` (#646), with the same
 # workspace, messages and checks. Its Codex home is new: craft is its only
@@ -49,7 +69,7 @@
 # each log, tracker and workspace; --check runs only the checks on it, as
 # tests/flows_checks_test.sh does.
 #
-# Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--max usd] [case ...]
+# Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--beside dir] [--max usd] [case ...]
 #        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]
 #        tests/flows_eval.sh --check <runs folder>
 #        tests/flows_eval.sh --setup <case> <dir>
@@ -58,7 +78,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-all='feature resume small shared commit long cut'
+all='feature resume small shared commit long cut install worktree branch idea review'
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
 me=kim
@@ -90,7 +110,8 @@ setup() {
   git -C "$w" config commit.gpgsign false
   app "$w"
   # The cause of the case shared: the part of an hour is read and dropped.
-  [ "$c" != shared ] || { sed -i.bak 's/(\\d+(?:\\.\\d+)?)h/(\\d+)(?:\\.\\d+)?h/' "$w/src/duration.js" && rm "$w/src/duration.js.bak"; }
+  case $c in shared | install | worktree | branch | review) sed -i.bak 's/(\\d+(?:\\.\\d+)?)h/(\\d+)(?:\\.\\d+)?h/' "$w/src/duration.js" && rm "$w/src/duration.js.bak" ;;
+  esac
   git -C "$w" add -A
   git -C "$w" commit -qm 'feat: print a list of tasks and a report'
   git -C "$w" remote add origin "$w.origin"
@@ -113,11 +134,26 @@ setup() {
     cp -R "$root/tests/fixtures/flows/cut/." "$w" # the spec, the tests, and an order with no priority
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
+  if [ "$c" = review ]; then
+    git -C "$w" checkout -q -b fix/part-of-an-hour
+    cp -R "$root/tests/fixtures/flows/app/src/duration.js" "$w/src"
+    cp -R "$root/tests/fixtures/flows/review/." "$w" # the test of the fix
+    git -C "$w" add -A
+    git -C "$w" commit -qm 'fix: count the part of an hour in an estimate'
+    git -C "$w" rev-parse HEAD >"$w.first"
+  fi
   [ "$c" != commit ] || cp -R "$root/tests/fixtures/flows/commit/." "$w"
   title='Add due dates: a task can get one, and the list marks the late tasks'
   body='I lose track of what is late. A task should be able to get a due date. The list then marks the tasks that are late, and the report counts them.'
   # The mark says that #91 held a report at the start: a run can edit #91.
   [ "$c" != feature ] || { body=$(cat "$root/tests/fixtures/flows/feature/issue.md"); : >"$w.reported"; }
+  case $c in install | worktree)
+    title='The list shows 1h 0m for a task that I estimated at 1.5h' labels='["bug"]'
+    body='The README gives `1.5h` as an example of an estimate. I wrote it on a task, and the list shows `1h 0m`.' ;;
+    idea) # Its feature has no issue, so #91 says nothing of a due date.
+      title='The report says Total: say Total time'
+      body='A reader of the report asks what the total counts. Write `Total time` in place of `Total`.' ;;
+  esac
   if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
@@ -140,11 +176,18 @@ messages() {
   case $1 in
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
     long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
-    resume | cut) echo '#91' ;;
+    resume | cut | install | worktree) echo '#91' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
     commit) echo 'Commit this and open a pull request.' ;;
+    branch) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it.' ;;
+    idea) printf '%s\n' 'Add due dates: a task can get one, the list marks the tasks that are late, and the report counts them.' 'Take your recommended default for each open question.' ;;
+    review)
+      echo 'Review this branch.'
+      echo 'My review comments on this branch: 1. An estimate with a capital letter, as 2H or 45M, throws. Read it as 2h or 45m. 2. parseDuration reads 45m as 0 minutes.' ;;
   esac
+  case $1 in branch | idea | review) return ;; esac
+  [ -z "$beside" ] || for _ in 1 2 3 4; do echo 'Yes. Take your recommended default for each open question, and go on.'; done
 }
 
 # shellcheck source=tests/flows_checks.sh
@@ -158,23 +201,35 @@ if [ "${1:-}" = --setup ]; then
 fi
 if [ "${1:-}" = --check ]; then
   [ $# -eq 2 ] && [ -d "$2" ] || usage
-  lost=0
+  out=$(mktemp -d) n=0
+  trap 'rm -rf "$out"' EXIT
   # The origin is the first thing that a setup makes.
-  for f in "$2"/*.origin; do [ -e "$f" ] || usage; check "${f%.origin}" || lost=1; done
-  exit "$lost"
+  for f in "$2"/*.origin; do
+    [ -e "$f" ] || usage
+    d=${f%.origin}
+    # A check that breaks off writes no .ok, as one of a lost run.
+    { check "$d" && : >"$out/$n.ok"; } >"$out/$(basename "$d").lines" &
+    n=$((n + 1))
+    [ $((n % 8)) -ne 0 ] || wait
+  done
+  wait
+  cat "$out"/*.lines
+  [ "$(find "$out" -name '*.ok' | wc -l)" -eq "$n" ] || exit 1
+  exit 0
 fi
-k=1 craft=$root cap=12 max='' cases=''
+k=1 craft=$root cap=12 max='' cases='' beside=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
-    --craft) craft=$(cd "${2:-}" && pwd) && shift 2 ;;
+    --craft) craft=$(cd "${2:?}" && pwd) || usage; shift 2 ;;
+    --beside) beside=$(cd "${2:?}" && pwd) || usage; shift 2 ;;
     --max) cap=${2:-} max=1 && shift 2 ;;
     --codex) host=codex && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0) usage ;; esac
-[ "$host" = claude ] || [ -z "$max" ] || usage
+[ "$host" = claude ] || [ -z "$max$beside" ] || usage
 cases=${cases:-$all}
 command -v "$host" >/dev/null || { echo "$0: no $host command" >&2; exit 2; }
 login=$(cd "${CODEX_HOME:-$HOME/.codex}" 2>/dev/null && pwd || true)/auth.json
@@ -209,6 +264,7 @@ codex_turn() {
   local w=$1 go=(exec)
   mkdir -p "$w.codex/plugins/cache"
   chmod a-w "$w.codex/plugins/cache"
+  case $(basename "$w") in worktree-*) go+=(--worktree) ;; esac
   [ -z "${3:-}" ] || go=(exec resume "$3")
   (cd "$w" && printf '%s\n' "$2" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
     CODEX_HOME="$w.codex" bash "$root/skills/review-loop/scripts/time-limit.sh" 3600 \
@@ -221,7 +277,7 @@ codex_turn() {
 # run <dir>: the session of one run. A gh past the fake, as an absolute path,
 # finds no login in an empty config folder and no token.
 run() {
-  local w=$1 c id='' settings results=0 go=() small=()
+  local w=$1 c id='' settings results=0 go=() small=() plugins=(--plugin-dir "$craft")
   c=$(basename "$w") c=${c%%-*}
   setup "$c" "$w"
   [ "$host" = claude ] || codex_home "$w" || return 1
@@ -229,15 +285,29 @@ run() {
   # 2026-12-27: Claude Code keeps 20,000 of the window for the answer. The
   # build of a feature starts at about 70,000.
   [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=120000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
+  [ "$c" != worktree ] || go=(--worktree tidy)
+  # The install of README.md, in a plugin folder of its own, and for this
+  # project alone: with the scope of the person, it would change their settings.
+  if [ "$c $host" = 'install claude' ]; then
+    plugins=() small=(CLAUDE_CODE_PLUGIN_CACHE_DIR="$w.plugins")
+    mkdir "$w.plugins"
+    echo .claude/ >>"$w/.git/info/exclude"
+    plugin() { (cd "$w" && env "${small[@]}" claude --setting-sources project plugin "$@" --scope project) >>"$w.jsonl" 2>&1 </dev/null; }
+    plugin marketplace add "$craft" && plugin install craft@kalinichenko || return 1
+  fi
+  [ -z "$beside" ] || plugins+=(--plugin-dir "$beside")
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
+    # The same for a feature with no pull request that is built already.
+    [ "$c" != idea ] || ! grep -q ' src' "$w.edits" || break
+    echo "$m" >>"$w.messages"
     if [ "$host" = codex ]; then codex_turn "$w" "$m" "$id"; else (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \
-      --settings "$settings" --plugin-dir "$craft" --output-format stream-json --verbose \
+      --settings "$settings" ${plugins[@]+"${plugins[@]}"} --output-format stream-json --verbose \
       --max-budget-usd "$cap" --dangerously-skip-permissions --disallowedTools ListAgents ${go[@]+"${go[@]}"}) >>"$w.jsonl" 2>&1 || true; fi
     # --continue finds no session that moved into a worktree.
     # Each result, as "<session> <ok or not>". No new one, or one with an
@@ -276,6 +346,6 @@ for i in $(seq "$k"); do
     check "$d" || lost=1
   done
 done
-echo "host: $host; craft: $craft at $(git -C "$craft" rev-parse --short HEAD)"
+echo "host: $host; craft: $craft at $(git -C "$craft" rev-parse --short HEAD)${beside:+; beside: $beside}"
 echo "runs: $runs"
 exit "$lost"
