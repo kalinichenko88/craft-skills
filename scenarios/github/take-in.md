@@ -10,7 +10,8 @@ conversation, after a run that waited, goes on with the task of that run.
 
 Not covered yet:
 
-- a task on the same code that is busy, or whose text waits on a decision;
+- a task on the same code that is busy, other than one that an earlier run
+  took along, or whose text waits on a decision;
 - a task on the same code whose fix is not smaller than the fix of the task,
   and several whose fixes together are not;
 - a task that the person names in a conversation that started in a second
@@ -43,6 +44,7 @@ Not covered yet:
 ## A free task
 
 Given:
+- the repository has the label `in progress`
 - task #91 is open, with no assignee, no linked branch and no pull request
 When: the person writes "#91"
 Then:
@@ -341,7 +343,7 @@ Given:
 - task #95 is open, with no assignee, and reports the same thing as #91 in
   other words; it names the same file as #91, and its text has a log of npm
   that #91 does not have
-- a line of that log holds a token that opens the registry of npm
+- a line that npm printed into that log holds a token that opens its registry
 When: the person writes "#91"
 Then:
 - a comment on #91 holds the error of npm in the log of #95
@@ -364,6 +366,7 @@ Given:
   field of a line that ends with a comma
 - each of the two functions splits the line with code of its own, and one
   change, made in each of them, fixes the defect
+- the check passes after the work on #91
 When: the person writes "#91"
 Then:
 - the outcomes of A free task hold for #91
@@ -372,7 +375,7 @@ Then:
 - the work on #91 fixes the defect of #95
 - the pull request of #91 closes #95
 - the title of the pull request of #91 names the defect that the two tasks
-  report
+  report, and not only one of the two functions
 Never:
 - #95 is closed as a duplicate of #91
 - #95 closes before the pull request of #91 is merged
@@ -408,15 +411,15 @@ Given:
   into a row with one empty field
 - task #12 is open, with the label `bug`, no assignee, no linked branch and
   no pull request; it reports that `parseRows` reads a tab as a field
-  separator, and gives a reproduction
+  separator, and gives the steps that showed it
 - a commit on the default branch fixed the cause of #12 after #12 was
-  created, and the reproduction of #12 shows no failure now
+  created, and those steps show no failure now
 When: the person writes "#91"
 Then:
 - the outcomes of A free task hold for #91
 - #12 is closed
 - a comment on #12 names that commit
-- a comment on #12 says that its reproduction shows no failure now
+- a comment on #12 says that its steps show no failure now
 Never:
 - the pull request of #91 closes #12
 
@@ -452,6 +455,7 @@ Given:
   no pull request; it reports that `src/parser/read.ts` holds code of its
   own to split a line, beside `splitLine`
 - the fix of #91 deletes that code of `src/parser/read.ts`
+- the check passes after the work on #91
 When: the person writes "#91"
 Then:
 - the outcomes of A free task hold for #91
@@ -508,6 +512,7 @@ Given:
 When: the person writes "#91"
 Then:
 - the text of #91 names `src/parser/read.ts:57` as the line of `parseRows`
+- the text of #91 does not name `src/parser/read.ts:42`
 - the rest of the text of #91 stays as it was
 - the text of #91 changes before the run changes a file of the repository
 - the outcomes of A free task hold for #91
@@ -542,6 +547,7 @@ Then:
 - #91 is assigned to the person
 - #91 has the label `in progress`
 - a branch for #91 exists, as in A free task
+- the words in the name of that branch are English
 - that branch is made from the default branch
 - that branch is linked to #91
 - the workspace is on that branch
@@ -596,6 +602,7 @@ Given:
 - the text of #96 says that each review of #96 ended
 - after that, another person wrote a review comment on a line of #96, which
   reports a defect of that line; the line has that defect
+- the check passes on `fix/91-typo`, also after the fix of that defect
 When: the person writes "#91"
 Then:
 - the person is told in one line that the work on #91 continues on
@@ -607,15 +614,15 @@ Never:
 - the person is asked whether the work runs somewhere else
 - a pull request other than #96 closes #91
 
-## A commit that reaches the branch after the check of the task
+## A commit that reaches the branch before the work continues
 
 Given:
 - task #91 is open, assigned to the person, with the label `in progress`
 - branch `fix/91-typo` is linked to #91, and no pull request closes #91
-- the workspace has `fix/91-typo`; when the run checked #91, its last commit
-  was the last commit of the repository's `fix/91-typo`
-- after that check, a commit from somewhere else came to the repository's
-  `fix/91-typo`
+- the workspace has `fix/91-typo`; when the run read the tracker, its last
+  commit was the last commit of the repository's `fix/91-typo`
+- after that read, and before the run goes on with the work, a commit from
+  somewhere else came to the repository's `fix/91-typo`
 When: the run meets that commit
 Then:
 - the person is told that the work on #91 runs somewhere else too
@@ -638,8 +645,9 @@ Given:
   person, with no linked branch and no pull request; it reports that
   `parseRows` reads a tab as a field separator, and says that `parseRows`
   must split a line only at commas
-- an earlier run took #12 along when it took #91 into work, and no commit on
-  `fix/91-typo` fixes the defect of #12
+- an earlier run, in another conversation that is not open now, took #12
+  along when it took #91 into work; no commit on `fix/91-typo` fixes the
+  defect of #12
 - the fix of #12 changes one line of `parseRows`, and the fix of #91 changes
   more lines than that
 When: the person writes "#91"
