@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the Check: lines of a project's architecture file, docs/ARCHITECTURE.md
 # or ARCHITECTURE.md at the root, and prints one line per invariant: PASS,
-# FAIL, signal, review only or no code yet, with what each check found under
-# it. A lines or files check gives signal, not FAIL: it fails nothing.
+# FAIL, review only or no code yet, with what each check found under it. A
+# lines or files check of an earlier version gives "size check, not run".
 #
 #   invariants.sh [--new-since <base>] [ref]
 #
@@ -11,13 +11,11 @@
 # checkout. With --new-since, it also runs the checks of the base's own
 # architecture file on the base, and puts the word new before each hit that the
 # base does not have with the same status, a hit outside the debt list or a
-# debt hit: a grep line that the base has fewer times in the file, by its path
-# before a rename that git sees; a file with no such hit at the base, or a
-# smaller one; a folder the same, by its path. An invariant is compared with
-# the one of the same id and kind of check at the base; with none there, each
-# of its hits is new. So it is when the script does not read that one whole in
-# the base's file, or its check cannot run there: stderr says so, after
-# "at <base>:".
+# debt hit: a line that the base has fewer times in the file, by its path
+# before a rename that git sees. An invariant is compared with the one of the
+# same id at the base; with no check there, each of its hits is new. So it is
+# when the script does not read that one whole in the base's file, or its check
+# cannot run there: stderr says so, after "at <base>:".
 # The syntax of a Check: line is in the skill's first-file.md. No text of the
 # file runs as a command: a pattern and each path go to git grep as their own
 # arguments, after -e and --, as literal pathspecs. Documents and other data
@@ -29,8 +27,8 @@
 # invariants of the cause: they get no line, the causes go to stderr, and the
 # other checks run. A code fence that the script cannot read stops the
 # invariant that holds it and each one after it. When git cannot list the code
-# files of the ref or the working tree, each invariant stops but the review only
-# ones. Any other cause, as a wrong call, stops the run before the first check,
+# files of the ref or the working tree, each invariant with a grep check stops.
+# Any other cause, as a wrong call, stops the run before the first check,
 # with exit 2.
 #
 # Needs only bash, git and awk, and the debt skill's data.ere beside this skill.
@@ -121,13 +119,13 @@ if [ -n "$base" ]; then
 fi
 
 # For the awk programs below: under(p, e) is true when the path p is the entry
-# e or inside it, and with exact only when p is e. under_any(p, list) gives the
-# index of the first entry of a \037 list that holds p, or 0.
+# e or inside it. under_any(p, list) gives the index of the first entry of a
+# \037 list that holds p, or 0.
 lib='
-  function under(p, e, exact) { sub(/\/+$/, "", e); return exact ? p == e : e == "." || p == e || index(p, e "/") == 1 }
-  function under_any(p, list, exact,   n, i, a) {
+  function under(p, e) { sub(/\/+$/, "", e); return e == "." || p == e || index(p, e "/") == 1 }
+  function under_any(p, list,   n, i, a) {
     n = split(list, a, "\037")
-    for (i = 1; i <= n; i++) if (under(p, a[i], exact)) return i
+    for (i = 1; i <= n; i++) if (under(p, a[i])) return i
     return 0
   }
 '
@@ -143,26 +141,15 @@ ggrep() {
   printf '%s\n' "$out"
 }
 
-# code_files: every code file of the tree or the commit, one a line as
-# path<TAB>lines. git grep -c leaves out an empty file, and -L gives them: all
-# on one line, each path followed by \036. A run reads it once for the tree
-# and once for the base, not once for each check: on a large tree each read
-# takes seconds.
+# code_files: the path of every code file of the tree or the commit, one a
+# line. git grep -l leaves out an empty file, and -L gives them: all on one
+# line, each path followed by \036. A run reads it once, not once for each
+# check: on a large tree each read takes seconds.
 code_files() {
   local ins=(.) id=
-  { ggrep -c -e '' && ggrep -L -e ''; } | DATA=$data PREFIX=$prefix awk -F'\036' '
-    function add(f, n) { f = substr(f, length(ENVIRON["PREFIX"]) + 1); if (f !~ ENVIRON["DATA"]) printf "%s\t%s\n", f, n }
-    NF && $NF != "" { add($1, $2); next }
-    { for (i = 1; i < NF; i++) add($i, 0) }'
+  { ggrep -l -e '' && ggrep -L -e ''; } | DATA=$data PREFIX=$prefix awk -F'\036' '
+    { for (i = 1; i < NF; i++) { f = substr($i, length(ENVIRON["PREFIX"]) + 1); if (f !~ ENVIRON["DATA"]) print f } }'
 }
-base_files() {
-  local where=("$base") prefix=$base: at="at $since: "
-  code_files
-}
-
-# listing <paths>: of the code files on stdin, those under the paths, a \037
-# list, as git reads the paths of the check.
-listing() { IN=$1 awk -F'\t' "$lib"'NF && under_any($1, ENVIRON["IN"])'; }
 
 # grep_hits: the lines that the pattern finds, as path<TAB>line<TAB>text,
 # with no data file and no except path.
@@ -176,82 +163,61 @@ grep_hits() {
     }'
 }
 
-# size_hits: from the listing on stdin, the files past the limit of a lines
-# check, as path<TAB>lines, or the folders past that of a files check, as
-# folder<TAB>files, with no except path. A folder counts its own code files,
-# not those of its subfolders.
-size_hits() {
-  KIND=$kind N=$arg EXCEPT=$except_ awk -F'\t' "$lib"'
-    !NF || under_any($1, ENVIRON["EXCEPT"]) { next }
-    ENVIRON["KIND"] == "lines" { if ($2 + 0 > ENVIRON["N"] + 0) printf "%s\t%s\n", $1, $2; next }
-    { d = $1; if (!sub(/\/[^\/]*$/, "", d)) d = "."; count[d]++ }
-    END { for (d in count) if (count[d] > ENVIRON["N"] + 0) printf "%s\t%s\n", d, count[d] }'
-}
-
 # base_hits: the hits of the base's check, $barg in $bin except $bexcept, at
 # the base. The base may not have the paths of the check, and is not checked
 # for them.
 base_hits() {
   local where=("$base") prefix=$base: arg=$barg except_=$bexcept ins at="at $since: "
   IFS=$'\037' read -r -a ins <<<"$bin"
-  if [ "$kind" = grep ]; then
-    grep_hits
-  else
-    [ "$bread" = 1 ] || return 1
-    listing "$bin" <<<"$bfiles" | size_hits
-  fi
+  grep_hits
 }
 
 # report: prints the block of one invariant: the hits, the known debt, and the
 # debt entries with no hit. Its input is $was, a line \035, the hits at the
-# base, a line \035, then the sorted hits. It exits 1 when a grep check fails,
+# base, a line \035, then the sorted hits. It exits 1 when the check fails,
 # that is when a hit is not under a debt entry.
 report() {
-  ID=$id KIND=$kind DEBT=$debt_ BDEBT=$bdebt SINCE=$base awk -F'\t' "$lib"'
-    # In a files check, a debt entry is one folder, not its subfolders.
-    BEGIN { nd = split(ENVIRON["DEBT"], entry, "\037"); grep = ENVIRON["KIND"] == "grep"; exact = ENVIRON["KIND"] == "files" }
+  ID=$id DEBT=$debt_ BDEBT=$bdebt SINCE=$base awk -F'\t' "$lib"'
+    BEGIN { nd = split(ENVIRON["DEBT"], entry, "\037") }
     $0 == "\035" { part++; next }
     !NF { next }
     { t = $0; sub(/^[^\t]*\t[^\t]*\t/, "", t) }
     part == 0 { was[$1] = $2; next }
     # A hit at the base is keyed by its status there, debt or fail, and its path.
     part == 1 {
-      p = (under_any($1, ENVIRON["BDEBT"], exact) ? "debt" : "fail") "\t" $1
-      if (grep) seen[p "\t" t]++; else size[p] = $2 + 0
+      seen[(under_any($1, ENVIRON["BDEBT"]) ? "debt" : "fail") "\t" $1 "\t" t]++
       next
     }
     {
-      h = grep ? $1 ":" $2 ":" t : $1 " " $2
+      h = $1 ":" $2 ":" t
       known = 0
-      for (i = 1; i <= nd; i++) if (under($1, entry[i], exact)) known = held[i] = 1
-      # p: the key of the hit at the base. A folder keeps its path.
-      p = $1
-      if (ENVIRON["KIND"] != "files" && ($1 in was)) p = was[$1]
-      p = (known ? "debt" : "fail") "\t" p
-      if (ENVIRON["SINCE"] == "") fresh = 0
-      else if (grep) fresh = seen[p "\t" t]-- <= 0
-      else fresh = !(p in size) || size[p] < $2 + 0
-      mark = fresh ? "new " : ""
+      for (i = 1; i <= nd; i++) if (under($1, entry[i])) known = held[i] = 1
+      # p: the key of the hit at the base.
+      p = (known ? "debt" : "fail") "\t" (($1 in was) ? was[$1] : $1) "\t" t
+      mark = ENVIRON["SINCE"] != "" && seen[p]-- <= 0 ? "new " : ""
       if (known) debt[++k] = mark "debt " h; else hit[++n] = mark h
     }
     END {
-      print ENVIRON["ID"] " " (!n ? "PASS" : grep ? "FAIL" : "signal")
+      print ENVIRON["ID"] " " (n ? "FAIL" : "PASS")
       for (i = 1; i <= n; i++) print "  " hit[i]
       for (i = 1; i <= k; i++) print "  " debt[i]
       for (i = 1; i <= nd; i++) if (!held[i]) { e = entry[i]; sub(/\/+$/, "", e); print "  no longer debt " e }
-      exit n && grep
+      exit n > 0
     }'
 }
 
 status=0
-# The code files of the tree or the commit, and of the base: aread and bread
-# say whether each one has been read, 1 when it has, failed when it failed.
+# The code files of the tree or the commit: aread says whether they have been
+# read, 1 when they have, failed when it failed.
 aread='' all=''
-bread='' bfiles=''
 while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   [ -n "$id" ] || continue
   if [ "$kind" = review ]; then
     echo "$id review only"
+    continue
+  fi
+  if [ "$kind" = size ]; then
+    echo "$id size check, not run"
     continue
   fi
   IFS=$'\037' read -r -a ins <<<"$in_"
@@ -268,9 +234,8 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   # folder or an except path too wide: a check that reads nothing would pass
   # forever. In a tree with no code file at all, it waits for the first code:
   # its invariant is "no code yet", and no error.
-  files=$(listing "$in_" <<<"$all")
-  missing=$(printf '%s\n' "$files" | ID=$id IN=$in_ EXCEPT=$except_ awk -F'\t' "$lib"'
-    NF && !under_any($1, ENVIRON["EXCEPT"]) { code[$1] = 1 }
+  missing=$(printf '%s\n' "$all" | ID=$id IN=$in_ EXCEPT=$except_ awk "$lib"'
+    $0 != "" && under_any($0, ENVIRON["IN"]) && !under_any($0, ENVIRON["EXCEPT"]) { code[$0] = 1 }
     END {
       n = split(ENVIRON["IN"], a, "\037")
       for (i = 1; i <= n; i++) {
@@ -282,7 +247,7 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
   if [ -n "$missing" ]; then
     # git names a path that it rejects, as one outside the repository: its
     # error, not "no code file", is the cause.
-    (ggrep -c -e '') >/dev/null || {
+    (ggrep -l -e '') >/dev/null || {
       broken=1
       continue
     }
@@ -294,29 +259,21 @@ while IFS=$'\036' read -r id kind arg in_ except_ debt_; do
 
   # The script also does the grep after a missing path, so that it names a
   # pattern that git rejects. Its hits do not count then.
-  if [ "$kind" = grep ]; then
-    hits=$(grep_hits) || {
-      broken=1
-      continue
-    }
-  elif [ -z "$missing" ]; then
-    hits=$(printf '%s\n' "$files" | size_hits)
-  fi
+  hits=$(grep_hits) || {
+    broken=1
+    continue
+  }
   if [ -n "$missing" ]; then
     [ -n "$all" ] || echo "$id no code yet"
     continue
   fi
-  # The same invariant at the base: its id, with a check of the same kind.
+  # The same invariant at the base: its id, with a grep check.
   old=
   bdebt=
   rec=
-  [ -z "$olds" ] || rec=$(ID=$id KIND=$kind awk -F'\036' '$1 == ENVIRON["ID"] && $2 == ENVIRON["KIND"]' <<<"$olds")
+  [ -z "$olds" ] || rec=$(ID=$id awk -F'\036' '$1 == ENVIRON["ID"] && $2 == "grep"' <<<"$olds")
   if [ -n "$rec" ]; then
     IFS=$'\036' read -r _ _ barg bin bexcept bdebt <<<"$rec"
-    if [ "$kind" != grep ] && [ -z "$bread" ]; then
-      bread=1
-      bfiles=$(base_files) || bread=failed
-    fi
     old=$(base_hits) || {
       old=
       echo "invariants.sh: at $since: each hit of $id is new" >&2

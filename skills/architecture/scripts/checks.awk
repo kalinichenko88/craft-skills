@@ -1,10 +1,11 @@
 # Reads an architecture file and prints one record per invariant, its fields
-# separated by \036 and the items of a list by \037: id, kind (grep, lines,
-# files or review), arg, in, except, debt. It prints only the invariants that
-# it reads whole. At a fault in a line, it prints the cause on stderr, after
-# the text of AT when it is set, leaves out each invariant of the fault, and
-# reads on. At a code fence that it cannot read, it stops there. After
-# either, it exits 2.
+# separated by \036 and the items of a list by \037: id, kind (grep, size or
+# review), arg, in, except, debt. The kind size is a lines or files check of an
+# earlier version: the rest of its line, and an indented debt line under it, are
+# not read. It prints only the invariants that it reads whole. At a fault in a
+# line, it prints the cause on stderr, after the text of AT when it is set,
+# leaves out each invariant of the fault, and reads on. At a code fence that it
+# cannot read, it stops there. After either, it exits 2.
 #
 #   AT=<where> awk -f checks.awk
 
@@ -57,11 +58,8 @@ function items(t, name,   n) {
 }
 function check(   t) {
   tokenize(substr(line, 7))
-  if (ntok < 4 || quoted[1]) bad()
   kind = tok[1]; arg = tok[2]
-  if (kind == "grep") { if (!quoted[2] || arg == "") bad() }
-  else if (kind == "lines" || kind == "files") { if (quoted[2] || arg !~ /^[0-9]+$/) bad() }
-  else bad()
+  if (ntok < 4 || quoted[1] || kind != "grep" || !quoted[2] || arg == "") bad()
   if (quoted[3] || tok[3] != "in") bad()
   t = items(4, "in")
   if (t <= ntok && !quoted[t] && tok[t] == "except") t = items(t + 1, "except")
@@ -137,8 +135,12 @@ id == "" {
 {
   if (line ~ /^Check:/) {
     if (seen) bad()
-    seen = more = 1
+    seen = 1
+    if (line ~ /^Check:[ \t]*(lines|files)([ \t]|$)/) { kind = "size"; next }
+    more = 1
     check()
+  } else if (kind == "size") {
+    next
   } else if (listed && line ~ /^debt/) {
     # A debt line adds to the debt list of the Check: line of its block.
     if (!seen) bad()

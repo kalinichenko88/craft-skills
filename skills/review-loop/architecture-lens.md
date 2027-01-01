@@ -31,7 +31,7 @@ and run no code of the project.
    changes.
 3. From the root of the tree, run
    `bash <skills>/architecture/scripts/invariants.sh --new-since <base> <head>`.
-   Each hit marked `new` is the branch's, except in the five cases that
+   Each hit marked `new` is the branch's, except in the four cases that
    `invariants.md` names: read the diff for them. A FAIL whose failing hits
    have no `new` mark was on the base already.
 
@@ -81,13 +81,14 @@ Report:
   both.
 - **Boundary.** A module that uses another not through its public API,
   against the direction, or in a cycle.
-- **Invariant.** Each `new` hit that fails, and each `new` `debt` hit of a
-  `grep` check, as a second `fetch(` call in a path of the `debt` list. Also
-  each breach of an invariant's statement that its `Check:` line does not
-  find, as for an invariant that is review only: each breach that the range
-  adds, outside the `except` paths of the invariant. Put its `I-n` in the
-  claim. No ADR excuses a FAIL: an ADR that amends an invariant changes its
-  `Check:` line in the same change.
+- **Invariant.** Each `new` hit that fails, and each `new` `debt` hit, as a
+  second `fetch(` call in a path of the `debt` list. Also each breach of an
+  invariant's statement that its `Check:` line does not find, as for an
+  invariant that is review only: each breach that the range adds, outside the
+  `except` paths of the invariant. Put its `I-n` in the claim. No ADR excuses a
+  FAIL: an ADR that amends an invariant changes its `Check:` line in the same
+  change. The number of a `lines` or a `files` check, a size check of an
+  earlier version, gives no finding.
 - **No ADR.** A decision that needs an ADR by the four reasons of `adrs.md`,
   with no ADR in the range.
 - **ADR.** A change against an accepted ADR, as it stands at the head of
@@ -100,10 +101,10 @@ Report:
   says. Code that
   breaks a rule does not make the rule false: only a change of the fact,
   or an ADR that amends the rule, does.
-- **Size.** A new job that the range adds to a path that a `lines` or
-  `files` check prints, as a `new` hit or a `new` `debt` hit, when its split
-  only moves code: *When to split* puts that split into this pull request.
-  More of the job that the file already does is no finding.
+- **Second job.** A new job that the range adds to a file that does another
+  job, when its split only moves code: *When to split* puts that split into
+  this pull request. More of the job that the file already does is no finding,
+  at any length.
 - **Copy.** A copy of existing code that the three conditions of *Shared code
   or a copy* say to extract.
 - **Wrong abstraction.** A shared helper with a flag or a branch for each
@@ -115,14 +116,14 @@ Report:
   finding in code or text that the range does not change. Step 3 gives the
   kind of a cause of exit 2. The agent that sent you files it.
 
-Give the evidence for each finding: the existing code with its `path:line`
-for a Second structure or a Copy, the line that `invariants.sh` printed for an
-Invariant or a Size, the statement of the invariant and the code's
-`path:line` for a breach that no `Check:` line finds, the rule of the
-conventions skill and the code's `path:line` for a Convention or for an
-Outside finding on a rule of one, and the sentence of the ADR, the
-architecture file or the instruction file for the other kinds. A finding
-with no evidence is not a finding.
+Give the evidence for each finding: the existing code with its `path:line` for
+a Second structure or a Copy, the two jobs with their `path:line` for a Second
+job, the line that `invariants.sh` printed for an Invariant, the statement of
+the invariant and the code's `path:line` for a breach that no `Check:` line
+finds, the rule of the conventions skill and the code's `path:line` for a
+Convention or for an Outside finding on a rule of one, and the sentence of the
+ADR, the architecture file or the instruction file for the other kinds. A
+finding with no evidence is not a finding.
 
 Return one line per finding, `<kind> | path:line | the claim | the evidence`,
 then one line for each script that did not run, with the reason, then a last

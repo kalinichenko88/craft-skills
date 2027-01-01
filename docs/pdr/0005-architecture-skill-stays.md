@@ -60,3 +60,11 @@ count as the arms with the skill on each task.
   `craft:product` no longer asks for a split. 10 of 10 runs put the new job
   into a file of its own, 6 of 10 in a split commit before the feature: 4
   of 5 in the arm `skill`, 2 of 5 in the arm `line`. It holds.
+- 2026-12-31 #643: the split task with no size check in the project and no
+  limit in the text, where PDR 0022 takes the limits out of craft. 10 of 10
+  runs put the server check of a code outside the cart file, 5 of 5 in each of
+  the arms `skill` and `line`; in 4 of them, the percent stayed in it. 1 of 10
+  split the file in a commit before the feature; by the looser counter of the
+  two lines above and of *Rests on*, it is 8 of 10 (PDR 0022). The arms with no
+  skill did not run. It holds on the reading of 2026-12-10, a new job in a file
+  of its own.

@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Use when starting a new feature (a screen or page, an endpoint, a module or an integration), or at an architecture decision — where new code goes; a new module, layer, dependency, pattern or data store; a technology or a choice between options in brainstorming, a spec or a plan; or a change to a file or module past its size limit. Also when writing or checking docs/ARCHITECTURE.md, its invariants, or an ADR.
+description: Use when starting a new feature (a screen or page, an endpoint, a module or an integration), or at an architecture decision — where new code goes; a new module, layer, dependency, pattern or data store; a technology or a choice between options in brainstorming, a spec or a plan; or a new job in an existing file. Also when writing or checking docs/ARCHITECTURE.md, its invariants, or an ADR.
 ---
 
 # Architecture
@@ -14,9 +14,9 @@ principles and the steps.
 | Moment | What must happen | Read first |
 | --- | --- | --- |
 | A new capability starts: a screen, an endpoint, a module, an integration | The block of two answers and the report of `craft:product`, in a message before the spec or the first edit; then the decision of where its code goes | *The start of a feature* |
-| Where new code goes; a new module, layer, dependency, pattern or data store; a choice between options; a change to a file or a folder past its limit | The eight steps and the gate; for a new technology, first the question of who chooses | *The moment of a decision* |
+| Where new code goes; a new module, layer, dependency, pattern or data store; a choice between options; a new job in an existing file | The eight steps and the gate; for a new technology, first the question of who chooses | *The moment of a decision* |
 | A decision in a project with no architecture file | Offer to write one, once a session; write nothing without a yes | `first-file.md` |
-| An edit exists, before its commit | `invariants.sh`; a signal is no result, and no word of it goes to the person: step 4 decides on its path | `invariants.md` |
+| An edit exists, before its commit | `invariants.sh` | `invariants.md` |
 | A decision may need an ADR; an ADR is written, checked or corrected | The four reasons, the template and *A changed ADR* | `adrs.md` |
 
 `first-file.md`, `invariants.md` and `adrs.md` sit next to this file, in this
@@ -79,7 +79,7 @@ no spec:
 - where new code goes;
 - a new module, layer, dependency, pattern or data store;
 - a choice between options that a spec or a plan records;
-- a change to a file or a module that is past its limit.
+- a new job in an existing file.
 
 The steps hold in every project. With no architecture file, step 1 is the
 offer and the gate has no invariant to check; the other steps are the same.
@@ -93,11 +93,10 @@ offer and the gate has no invariant to check; the other steps are the same.
    price or a date, the store, the check of the input.
 3. A new structure needs a reason why the existing one cannot take the
    change, in Spec Kit's words: "simpler alternative rejected because".
-4. When the change adds a new job to a file or a module at or past its
-   limit, or goes into a file that does more than one job, name the split
-   before the edit. More of the one job that the file already does goes in
-   as it is, also past the limit, and no message to the person names the
-   limit: it decides nothing there (see *Decomposition*).
+4. A file does one job. When the change adds a new job to a file, or goes
+   into a file that does more than one job, name the split before the edit.
+   More of the one job that the file already does goes in as it is (see
+   *Decomposition*).
 5. Give at most three options, the recommendation first, each with its cost
    in files and concepts, and the cost of the next likely change in the same
    area. No option adds an abstraction with one implementation or a layer for
@@ -105,11 +104,10 @@ offer and the gate has no invariant to check; the other steps are the same.
    below.
 6. **The gate.** Check the recommended option against the text of each
    invariant of the area and its `Check:` line: it keeps it, or it breaks it.
-   An invariant with a `lines` or `files` check is no gate, whatever its text
-   says, as "at most 400 lines": it is a signal, and step 4 decides. The
-   option is not in the tree yet, so `invariants.sh` cannot judge it; the
-   script runs once the edit exists, before its commit, and again in the
-   review. A broken invariant ends in one of two ways:
+   One that `invariants.sh` prints as `size check, not run` is no gate. The
+   option is not in the tree yet, so the script cannot judge it; it runs once
+   the edit exists, before its commit, and again in the review. A broken
+   invariant ends in one of two ways:
    - change the design;
    - write an ADR that amends the invariant, its statement and its `Check:`
      line, with its "simpler alternative rejected because".
@@ -221,34 +219,23 @@ wins in that project, and it names the convention that it replaces.
 
 ## Decomposition
 
-- **Signals**, from the debt skill's scripts: the size of a file and of a
-  module (`wc -l`, the count of files), how hot a file is
+- **Signals**, from the debt skill's scripts: how hot a file is
   (`bash <skills>/debt/scripts/measure.sh`: its lines times the commits that
   touched it in 60 days), and the copies (`clones.sh`).
-- **The limits are the project's**: invariants with a `lines` check for a
-  file and a `files` check for a folder. The skill keeps no number of its
-  own. A limit is a signal, not a gate: the check prints each file and
-  folder past it, under `I-<n> signal` or as a `debt` hit, and fails
-  nothing. The number says
-  where to count the jobs of a file, not where to cut it. A new number
-  needs an ADR.
-- **The `debt` list** of a size check holds the paths past the limit whose
-  split waits on a debt issue, by *When to split*. In a `files` check, a
-  folder is under an entry only when it is that entry. A path that is no
-  longer past the limit leaves the list.
-- **At the decision**, when the change adds a new job to a file or a module
-  at or past its limit, or goes into a file that does more than one job, name the
-  split before the edit: the new files, what goes into each, and by which
-  role. A new job is code for a thing that the file does not do yet, as the
-  export of a report in the file of its screen. More of the same job in a
-  file of one job, as one more field of the same form or one more case in a
-  test file, goes in as it is: no split, no debt issue and no word of the limit.
+- **One job for a file.** A new job goes into a file of its own. A new job is
+  code for a thing that the file does not do yet, as the export of a report
+  in the file of its screen. More of the same job in a file of one job, as one
+  more field of the same form or one more case in a test file, goes in as it
+  is, at any length: no split and no debt issue.
+- **At the decision**, when the change adds a new job to a file, or goes into
+  a file that does more than one job, name the split before the edit: the new
+  files, what goes into each, and by which role.
 - **When to split.** A split that only moves code, with no change of
   behaviour, goes into the same pull request, as its own commit before the
   feature: make the change easy, then make the easy change (Kent Beck). A
-  split that needs decisions of its own: the change goes in as it is, the
-  file joins the `debt` list or stays on it, and the split becomes a debt
-  issue through `craft:github`, in the same pull request.
+  split that needs decisions of its own: the change goes in as it is, and the
+  split becomes a debt issue through `craft:github`, in the same pull
+  request.
 - **Shared code or a copy**, as in Go: "A little copying is better than a
   little dependency." Extract the shared code only when all three hold:
   1. the copies do one job for one reason, and would change together;
@@ -267,7 +254,7 @@ wins in that project, and it names the convention that it replaces.
 | "There is no architecture file, so the decision steps do not apply" | Only step 1 and the gate need the file. The other steps hold in every project. |
 | "Offering an architecture file is out of the task's scope" | The offer is one question at the first decision of the session, and a no ends it. Ask it. |
 | "I found the API client; the search is done" | Search once for each kind of work the change does: the format, the store, the check of the input. |
-| "The file is at its limit, so I split it or cut it first" | The number is a signal to count the jobs. A new job goes into a file of its own; more of the one job of the file goes in as it is. A shorter line, or a helper or a move only to meet the number, is no split by role. |
+| "The file is long, so I split it or cut it first" | Count the jobs, not the lines. A new job goes into a file of its own; more of the one job of the file goes in as it is. A shorter line, or a helper or a move only to make the file shorter, is no split by role. |
 | "Moving that part out is a separate task" | A split that only moves code is its own commit before the feature, in this pull request. Only a split that needs decisions of its own waits, as a debt issue filed in this pull request. |
 | "I will extract the shared helper later" | Check the three conditions now. When all three hold, extract it in this change; when one fails, the copy stays. |
 

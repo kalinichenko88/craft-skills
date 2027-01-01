@@ -153,9 +153,8 @@ a size that an issue can quote. Take them from the PR description with its
 number that the merged code holds: a description can be older than the last
 fix. When a check sets its limit, count it as that check counts it. For each
 changed file with a size limit of its own, as a cap on its characters that a
-test sets, or past the limit of a size check, on its `debt` list or not, add a
-decision with its new size and the check's limit, also when the description
-does not give them.
+test sets, add a decision with its new size and the check's limit, also when
+the description does not give them.
 
 Check each citation that moved or is gone, and each sentence that the scout
 gives as false. Of the lines that the script gives for a deleted or renamed

@@ -5,8 +5,8 @@
 # dash; a pattern that looks like a shell command; an invariant with no Check:
 # line, and one in a fenced example. Then the same file with CRLF line ends, at
 # the root, from a subdirectory, with an untracked file and at a ref, and the
-# calls that must exit 2. A second repository holds the lines and files checks
-# and the debt lists.
+# calls that must exit 2. A second repository holds the debt lists, the data
+# files, and the lines and files checks of an earlier version, which do not run.
 
 # shellcheck disable=SC2016 # the backticks are Markdown's
 set -eu
@@ -128,13 +128,13 @@ $out"
 md=$tmp/md
 new_repo "$md"
 mkdir "$md/docs"
-printf '%s\n' '- **I-1.** No code file in apps/ has more than 400 lines.' '  Check: lines 400 in `apps/`.' \
+printf '%s\n' '- **I-1.** Nothing in apps/ calls eval.' '  Check: grep `eval\(` in `apps/`.' \
   '- **I-2.** Only apps/api calls fetch.' '  Check: grep `fetch\(` in `apps/` except `apps/api/`.' \
   '- **I-3.** A folder of apps/ holds at most 10 code files.' '  Check: files 10 in `apps/`.' \
   '- **I-4.** Modules talk through their index files.' >"$md/docs/ARCHITECTURE.md"
 echo '# A plan' >"$md/README.md"
 commit "$md" 'add the docs'
-want=$(printf '%s\n' 'I-1 no code yet' 'I-2 no code yet' 'I-3 no code yet' 'I-4 review only')
+want=$(printf '%s\n' 'I-1 no code yet' 'I-2 no code yet' 'I-3 size check, not run' 'I-4 review only')
 run "$md"
 check 'no code yet' "0 $want" "$code $err$out"
 run "$md" HEAD
@@ -150,17 +150,17 @@ echo 'echo hi' >"$md/scripts/a.sh"
 git -C "$md" checkout -q -- docs
 run "$md"
 check 'the first code file' "2 $(printf '%s\n' 'invariants.sh: I-1: no code file under apps/' 'invariants.sh: I-2: no code file under apps/' \
-  'invariants.sh: I-3: no code file under apps/' 'I-4 review only')" "$code $err
+  'I-3 size check, not run' 'I-4 review only')" "$code $err
 $out"
 
 # A debt line belongs to the Check: line of its invariant wherever it stands
 # in the block after it. A line that the script would drop changes what a
 # check means, so the run leaves its invariant out: a debt line with no
 # Check: line, and a Check: line that a person or a formatter wrapped.
-printf '%s\n' '- **I-1.** No code file in `src/` has a line.' '  Check: lines 0 in `src/`.' \
+printf '%s\n' '- **I-1.** No fetch.' '  Check: grep `fetch\(` in `src/`.' \
   '  ADR: 0001.' '' '  debt `src/a.ts`.' >"$empty/docs/ARCHITECTURE.md"
 run "$empty"
-check 'a debt line after the ADR line' "0 $(printf '%s\n' 'I-1 PASS' '  debt src/a.ts 1')" "$code $out"
+check 'a debt line after the ADR line' "0 $(printf '%s\n' 'I-1 PASS' '  debt src/a.ts:1:fetch(u);')" "$code $out"
 printf '%s\n' '- **I-1.** No fetch.' '  debt `src/a.ts`.' >"$empty/docs/ARCHITECTURE.md"
 run "$empty"
 check 'a debt line with no Check: line' '2 invariants.sh: I-1: cannot read: debt `src/a.ts`.' "$code $err"
@@ -189,6 +189,7 @@ check 'prose that starts with debt or in' "0 $(printf '%s\n' 'I-1 PASS' '  debt 
 # cuts that invariant short: the run leaves it out, and checks the next one.
 # After a blank line or another line, a list line is prose.
 for c in 'Check: grep `fetch\(` in `src/`.|a Check: line outside an invariant, after I-1: Check: grep `fetch\(` in `src/`.' \
+  'Check: lines 1 in `src/`.|a Check: line outside an invariant, after I-1: Check: lines 1 in `src/`.' \
   '  Check: grep `fetch\(` in `src/`.;debt `src/a.ts`.|a debt line outside an invariant, after I-1: debt `src/a.ts`.' \
   '  Check: grep `fetch\(` in `src/`;`lib/`.|I-1: cannot read: `lib/`.' \
   '  Check: grep `fetch\(` in `src/`;except `src/a.ts`.|I-1: cannot read: except `src/a.ts`.'; do
@@ -227,12 +228,13 @@ check 'two invariants with one number' "2 invariants.sh: I-1: a second invariant
 $(printf '%s\n' 'I-2 FAIL' '  src/a.ts:1:fetch(u);')" "$code $err
 $out"
 
-# An empty code file is a code file: a files check counts it.
-: >"$empty/src/b.ts"
-printf '%s\n' '- **I-1.** One code file in `src/`.' '  Check: files 1 in `src/`.' >"$empty/docs/ARCHITECTURE.md"
+# An empty code file is a code file: a path that holds only one is no typo.
+mkdir "$empty/src/new"
+: >"$empty/src/new/b.ts"
+printf '%s\n' '- **I-1.** No fetch.' '  Check: grep `fetch\(` in `src/new/`.' >"$empty/docs/ARCHITECTURE.md"
 run "$empty"
-check 'an empty code file' "0 $(printf '%s\n' 'I-1 signal' '  src 2')" "$code $out"
-rm "$empty/src/b.ts"
+check 'an empty code file' '0 I-1 PASS' "$code $err$out"
+rm -r "$empty/src/new"
 
 # Without the debt skill beside it, the script cannot tell code from data.
 mkdir -p "$tmp/alone/scripts"
@@ -249,51 +251,45 @@ code=0
 out=$(cd "$empty" && bash "$tmp/half/architecture/scripts/invariants.sh" 2>"$tmp/err") || code=$?
 check 'no checks.awk beside it' '2 invariants.sh: checks.awk is not beside this script' "$code $(cat "$tmp/err")"
 
-# The lines and files checks, and debt lists: a file and a folder past their
-# limits, which are a signal and fail nothing (#520), a file and a folder that are known debt, a debt path that no longer
-# breaks its check, a document, recorded data, a log, a JSONC config and
-# license files past the limits that are not code, a subfolder whose files do
-# not count for the folder above it, and then a subfolder of a debt folder past
-# the limit.
+# Debt lists: a file and a folder that are known debt, a debt path that no
+# longer breaks its check, and a document, recorded data, a log, a JSONC config
+# and license files, which are not code. A lines or a files check of an earlier
+# version does not run and fails nothing (#643): with its debt list, on lines of
+# its own too, and with a line that no version could read.
 repo2=$tmp/repo2
 new_repo "$repo2"
-mkdir -p "$repo2/src/feature" "$repo2/src/legacy" "$repo2/src/many/sub" "$repo2/src/recordings" "$repo2/docs"
-for f in recordings/session.jsonl server.log wrangler.jsonc LICENSE NOTICE COPYING; do seq 50 >"$repo2/src/$f"; done
-seq 11 >"$repo2/src/feature/big.ts"
-seq 3 >"$repo2/src/feature/small.ts"
-seq 11 >"$repo2/src/legacy/report.ts"
-echo 'fetch(x);' >>"$repo2/src/legacy/report.ts"
-seq 50 >"$repo2/src/notes.md"
-for f in m1 m2 m3 m4 sub/s1 sub/s2; do echo 1 >"$repo2/src/many/$f.ts"; done
+mkdir -p "$repo2/src/legacy" "$repo2/src/recordings" "$repo2/docs"
+for f in recordings/session.jsonl server.log wrangler.jsonc LICENSE NOTICE COPYING notes.md; do echo 'fetch(x);' >"$repo2/src/$f"; done
+printf '%s\n' 'const x = 1;' 'fetch(x);' >"$repo2/src/legacy/report.ts"
 cat >"$repo2/docs/ARCHITECTURE.md" <<'EOF'
-- **I-1.** No code file in `src/` has more than 10 lines.
-  Check: lines 10 in `src/` debt `src/legacy/report.ts`
+- **I-1.** No `fetch` outside the API client.
+  Check: grep `fetch\(` in `src/` debt `src/legacy/report.ts`
   debt `src/legacy/old.ts`.
-- **I-2.** No folder in `src/` holds more than 3 code files of its own.
-  Check: files 3 in `src/`.
-- **I-3.** The same, with the folder as debt.
-  Check: files 3 in `src/many/` debt `src/many/`.
-- **I-4.** No `fetch` outside the API client.
+- **I-2.** The same, with the folder as debt.
   Check: grep `fetch\(` in `src/` debt `src/legacy/`.
+- **I-3.** No code file in `src/` has more than 1 line.
+  Check: lines 1 in `src/` debt `src/legacy/old.ts`
+  debt `src/legacy/gone.ts` until the split.
+- **I-4.** No folder in `gone/` holds more than 0 code files of its own.
+  Check: files none in gone
+- **I-5.** No `const`.
+  Check: grep `const` in `src/`.
 EOF
 commit "$repo2" 'add the tree'
 run "$repo2"
-check 'lines, files and debt' "0 $(printf '%s\n' 'I-1 signal' '  src/feature/big.ts 11' \
-  '  debt src/legacy/report.ts 12' '  no longer debt src/legacy/old.ts' \
-  'I-2 signal' '  src/many 4' \
-  'I-3 PASS' '  debt src/many 4' \
-  'I-4 PASS' '  debt src/legacy/report.ts:12:fetch(x);')" "$code $out"
-
-# In a files check, a debt folder is that folder only: a subfolder of it past
-# the limit is a hit of its own, and does not keep the folder on the list.
-rm "$repo2/src/many/m4.ts"
-for f in s3 s4; do echo 1 >"$repo2/src/many/sub/$f.ts"; done
+check 'debt, data and size checks' "1 $(printf '%s\n' 'I-1 PASS' '  debt src/legacy/report.ts:2:fetch(x);' \
+  '  no longer debt src/legacy/old.ts' 'I-2 PASS' '  debt src/legacy/report.ts:2:fetch(x);' \
+  'I-3 size check, not run' 'I-4 size check, not run' \
+  'I-5 FAIL' '  src/legacy/report.ts:1:const x = 1;')" "$code $err$out"
+# A kind that no version knows is a typo, not a size check.
+printf '%s\n' '- **I-1.** a' '  Check: grpe `fetch\(` in `src/`.' >"$repo2/docs/ARCHITECTURE.md"
 run "$repo2"
-check 'a subfolder of a debt folder' "0 $(printf '%s\n' 'I-1 signal' '  src/feature/big.ts 11' \
-  '  debt src/legacy/report.ts 12' '  no longer debt src/legacy/old.ts' \
-  'I-2 signal' '  src/many/sub 4' \
-  'I-3 signal' '  src/many/sub 4' '  no longer debt src/many' \
-  'I-4 PASS' '  debt src/legacy/report.ts:12:fetch(x);')" "$code $out"
+check 'an unknown kind of check' '2 invariants.sh: I-1: cannot read: Check: grpe `fetch\(` in `src/`.' "$code $err$out"
+
+# A second Check: line in the invariant of a size check would never run.
+printf '%s\n' '- **I-1.** a' '  Check: lines 1 in `src/`.' '  Check: grep `fetch\(` in `src/`.' >"$repo2/docs/ARCHITECTURE.md"
+run "$repo2"
+check 'a grep check after a size check' '2 invariants.sh: I-1: cannot read: Check: grep `fetch\(` in `src/`.' "$code $err$out"
 
 run "$repo" nosuchref
 check 'not a commit' '2 invariants.sh: not a commit: nosuchref' "$code $err"
