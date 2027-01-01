@@ -279,6 +279,12 @@ done
 # Words of seven descriptions of this repository: they are no Part of line.
 pull $'This is the last part of #14.\n\nCloses #14.' .
 check 'closes.sh takes "the last part of #14" as prose' 'PR #21 closes #14: Closes #14.' "$(closes)"
+# Its link still closes the issue, so the script waits for it.
+pull 'This is part of #14.' .
+cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+pull 'This is part of #14.' '[]'
+check 'closes.sh waits for the link of an issue after "part of"' \
+  $'PR #21 no longer closes #14: its description has no "Closes #14"\nPR #21 closes no issue' "$(closes)"
 pull 'Part of #14' '[]'
 check 'closes.sh on a Part of issue with no link' 'PR #21 closes no issue' "$(closes)"
 check 'closes.sh reads four times at most' 4 "$(grep -c '^sleep ' "$tmp/calls")"

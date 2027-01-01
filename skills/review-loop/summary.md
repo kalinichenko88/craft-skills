@@ -101,6 +101,7 @@ Then:
    defects that step 4 left open, through that skill. Its Boy Scout check does
    not apply to them: the merged pull request takes no more fixes. Then do
    *Finishing* from that skill, and on merge and clean up, its *Cleanup* after
-   that. When it fails, give the error, and keep the worktree and the branch.
+   that. When the pull request is not merged, give the reason, and keep the
+   worktree and the branch.
 
 Only the merge and the open questions wait for the person.

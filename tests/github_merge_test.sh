@@ -57,7 +57,7 @@ says 'merge.sh gives gh the subject and the body' \
   $'--subject fix: keep the empty rows (#96) --body - Keep an empty row\n- Test it' "$(cat "$tmp/calls")"
 check 'the branch is gone on GitHub after gh deleted it' '' "$(remote)"
 # gh takes the commit that the checks read, and not one pushed after it.
-says 'merge.sh merges the commit that it began with' "--match-head-commit $(git -C "$top" rev-parse "$branch") " "$(merged)"
+says 'merge.sh merges the commit that it began with' "--match-head-commit $(jq -r .headRefOid "$tmp/pr.json") " "$(merged)"
 
 # The checks (#309). The buckets decide.
 for bucket in fail cancel; do
@@ -121,6 +121,7 @@ git -C "$top" worktree add -q "$tmp/linked" "$branch"
 says 'merge.sh merges a branch in a linked worktree' 'PR #96 is merged' "$(merge)"
 check 'merge.sh gives no --delete-branch for a linked worktree' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh deletes the branch of a linked worktree on GitHub' '' "$(remote)"
+case $(merge) in *'the local branch'*) fail 'merge.sh speaks of the local branch of a linked worktree' ;; esac
 check 'merge.sh keeps the linked worktree and its branch' "$branch" "$(git -C "$tmp/linked" branch --show-current)"
 # The main checkout holds the branch: gh switches it, so gh runs there.
 state
@@ -130,13 +131,17 @@ git -C "$top" switch -q "$branch"
 check 'merge.sh merges in the checkout that holds the branch' "$top" "$(cat "$tmp/merged-in")"
 
 # gh deletes the local branch with no look at its commits: one with a commit
-# that the pull request does not have stays.
+# that no remote has stays.
 state
 git -C "$top" switch -q "$branch"
 git -C "$top" commit -q --allow-empty -m 'fix: work that no push has'
 says 'merge.sh says that a local branch with more work stays' "warning: the local branch $branch stays" "$(merge)"
 check 'merge.sh gives no --delete-branch for a local branch with more work' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh deletes the merged commit of that branch on GitHub' '' "$(remote)"
+# One that is only behind the pull request goes, as after Update branch.
+state headRefOid='"1111111111111111111111111111111111111111"'
+merge >/dev/null
+check 'merge.sh has gh delete a local branch that is behind' 'pr merge 96 --squash --delete-branch' "$(args)"
 # With no local branch, there is none to lose.
 state
 git -C "$top" branch -q -D "$branch"
@@ -150,8 +155,7 @@ out=$(merge)
 check 'merge.sh gives no --delete-branch under a pull request on top' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh gives each pull request on top the base, after the merge' \
   "$(printf 'pr merge 96\npr edit 97 --base main\npr edit 98 --base main')" "$(writes | sed 's/^\(pr merge 96\) .*/\1/')"
-says 'merge.sh says that the local branch stays under a pull request on top' "warning: the local branch $branch stays" "$out"
-says 'merge.sh says the new base of a pull request on top' $'PR #97 merges into main now\nPR #98 merges into main now\nPR #96 is merged' "$out"
+says 'merge.sh says the new base of a pull request on top' $'PR #97 merges into main now\nPR #98 merges into main now\nwarning: the local branch fix/91-rows stays\nPR #96 is merged' "$out"
 check 'merge.sh deletes the branch after the pull requests on top have a new base' '' "$(remote)"
 state
 printf '97\n98\n' >"$tmp/on-top"
@@ -177,11 +181,11 @@ check 'merge.sh keeps the branch after a refused merge' "$branch" "$(remote)"
 # A fork: its author chose the name of the branch, and the same name here can
 # hold other work.
 state isCrossRepository=true
-says 'merge.sh merges a pull request of a fork' $'The branch fix/91-rows is in a fork: it stays\nPR #96 is merged' "$(merge)"
+says 'merge.sh merges a pull request of a fork' $'is in a fork: it stays\nwarning: the local branch fix/91-rows stays\nPR #96 is merged' "$(merge)"
 check 'merge.sh gives no --delete-branch for a fork' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh keeps the branch on origin with the name of a fork'\''s branch' "$branch" "$(remote)"
 state
-says 'merge.sh stops when it cannot read the pull request' $'PR #96 is not merged: gh gives the error above\nexit 1' "$(FAKE_FAIL=isCrossRepository merge)"
+says 'merge.sh stops when it cannot read the pull request' $'PR #96 could not be read: gh gives the error above\nexit 1' "$(FAKE_FAIL=isCrossRepository merge)"
 check 'merge.sh writes nothing when it cannot read the pull request' '' "$(writes)"
 
 # The branch on GitHub at another commit than the merged one stays.
@@ -194,7 +198,7 @@ says 'merge.sh says that the branch on GitHub has another commit' \
 check 'merge.sh keeps a branch with another commit' "$branch" "$(remote)"
 # A rerun after a merge does what is left.
 state state='"MERGED"'
-check 'merge.sh on a merged pull request deletes its branch' 'PR #96 is merged' "$(merge)"
+check 'merge.sh on a merged pull request deletes its branch' $'warning: the local branch fix/91-rows stays\nPR #96 is merged' "$(merge)"
 check 'merge.sh merges no merged pull request' '' "$(args)$(remote)"
 state state='"CLOSED"'
 check 'merge.sh on a closed pull request' "$(printf 'PR #96 is not merged: it is CLOSED\nexit 1')" "$(merge)"

@@ -11,8 +11,8 @@
 # keyword before #<n>, as "and close #<n>.", closes the issue on the merge also
 # after its link is removed, and only an edit of the description removes the
 # keyword (#383). So a line that closes an issue which the description calls
-# "Part of #<n>" is an error: the script names the line, and exits 1. Only with
-# its capital letter: "the last part of #<n>" is prose.
+# "Part of #<n>" is an error: the script names the line, and exits 1. With a
+# small letter it is none, as in "the last part of #<n>".
 #
 # DRY_RUN=1 prints the commands that would write, and runs none.
 # Needs only bash, gh and awk: every filter of an answer is gh's own --jq.
@@ -32,8 +32,8 @@ run() { if [ "${DRY_RUN:-}" = 1 ]; then echo "dry run:$(printf ' %q' "$@")"; els
 #   link <issue> <pr id> <id>  a link that no line of the description gives
 #   late <issue> <text>        a line with a keyword for an issue of this
 #                              repository that GitHub does not list
-#   part <issue>               Part of an issue that the pull request closes
-#   wait <issue>               Part of an issue that it does not close
+#   part <issue>               a Part of line
+#   wait <issue>               "part of" an issue that GitHub does not list
 closing() {
   # shellcheck disable=SC2016 # GraphQL and jq, not shell
   gh api graphql -F owner='{owner}' -F name='{repo}' -F pr="$pr" -f query='
@@ -52,7 +52,8 @@ closing() {
       ($issues[] | . as $i | [$lines[] | select(test($i.line))] as $by
         | if $by == [] then "link\t\(.name)\t\($pr)\t\(.id)" else "line\t\($i.name)\t\($by[])" end),
       ($lines[] | . as $l | scan(closes($repo) + "([0-9]+)\\b") | .[0] as $n | select(listed($n) | not) | "late\t#\($n)\t\($l)"),
-      ($lines[] | scan("\\bPart of:?\\s+#([0-9]+)\\b") | .[0] as $n | if listed($n) then "part\t#\($n)" else "wait\t#\($n)" end)'
+      ($lines[] | scan("\\b([Pp])art of:?\\s+#([0-9]+)\\b") | .[1] as $n
+        | (select(.[0] == "P") | "part\t#\($n)"), (select(listed($n) | not) | "wait\t#\($n)"))'
 }
 # GitHub adds the link of a branch or of a new keyword about a second after the
 # write, so the script waits before each read, and reads again, four times at
@@ -63,7 +64,7 @@ for _ in 1 2 3 4; do
   case $'\n'$out in *$'\nlate\t'* | *$'\nwait\t'*) ;; *) break ;; esac
 done
 
-part=$(awk -F'\t' '$1 == "part" || $1 == "wait" { printf " %s ", $2 }' <<<"$out")
+part=$(awk -F'\t' '$1 == "part" { printf " %s ", $2 }' <<<"$out")
 none=1 rc=0
 while IFS=$'\t' read -r kind issue text id; do
   case $kind in

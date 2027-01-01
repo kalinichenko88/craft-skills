@@ -29,17 +29,17 @@ comes next:
 
 - `PR #<PR> is merged`: give the person each `warning:` line, and go on with
   *Finishing*.
-- `PR #<PR> is not merged`, with the reason: give the person the reason, with
-  the error of `gh` above it and each line under it, keep the worktree and the
-  branch, and wait. After a check that did not pass, the person decides: a fix,
+- `PR #<PR> is not merged`, with the reason, or that it could not be read: give
+  the person that line, with the error of `gh` above it and each line under it,
+  keep the worktree and the branch, and wait. After a check that did not pass, the person decides: a fix,
   a new run of the check, or the merge all the same.
 - To run `merge.sh` again: do what the line says, and run it, with no
   question.
 
 The merge all the same is the same command with `--anyway` after it. Add
 `--admin` or `--auto` in its place only when the person names that flag:
-`--admin` merges past a red check or a rule of the branch, and `--auto` leaves
-the pull request open when the command ends.
+`--admin` merges past a red check or a rule of the branch, and `--auto` can
+leave the pull request open when the command ends.
 
 **Finishing.** An issue goes stale the moment the code moves under it, and
 GitHub does not notice: nothing corrects its text. So the PR closes the task,
@@ -135,7 +135,7 @@ model: there, take the corrections and the failed calls from your own context.
 **Cleanup.** Do it when the person chose merge and clean up, after
 *Finishing*. The merge leaves a linked worktree and its branch as they are.
 When the branch has no linked worktree, `gh` deletes the local branch itself,
-or a printed line says why it stays. Each branch and path goes into a command
+or a `warning:` line says that it stays. Each branch and path goes into a command
 only as *The text of an issue in a command* in `tracker.md` says.
 
 First leave the worktree, the way the session came in. In Claude Code, a

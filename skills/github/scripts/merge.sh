@@ -20,8 +20,9 @@
 # 3. The merge, of the commit that step 2 began with. gh's own --delete-branch
 #    comes only with no linked worktree on the branch, where gh can remove that
 #    worktree with its ignored files (#642), with no open pull request that
-#    merges into the branch, which GitHub would close (#626), and with no other
-#    commit on the local branch, which gh deletes with no look at it.
+#    merges into the branch, which GitHub would close (#626), and with no
+#    commit on the local branch that no remote has: gh deletes that branch with
+#    no look at it.
 # 4. The pull requests that merge into the branch get the base of this one.
 # 5. The branch on GitHub goes, when it is still at the commit that was merged.
 #    A branch of a fork stays, and so does one that step 4 could not free: its
@@ -62,27 +63,24 @@ look() {
 }
 onto() { gh pr list --base "$branch" --state open --limit 1000 --json number --jq '.[].number'; }
 
-look || stop 'gh gives the error above'
+look || { echo "PR #$pr could not be read: gh gives the error above"; exit 1; }
+path=$(git for-each-ref --format='%(refname) %(worktreepath)' "refs/heads/$branch" |
+  awk -v r="refs/heads/$branch " 'index($0, r) == 1 { print substr($0, length(r) + 1) }')
+linked=$path
+[ "$path" != "$(git worktree list --porcelain | sed -n '1s/^worktree //p')" ] || linked=''
 case $state in
   OPEN)
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
     [ -n "$word" ] || why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why"
     flags=() dir=.
     case $word in --admin | --auto) flags+=("$word") ;; esac
-    if [ "$fork" = false ]; then
-      path=$(git for-each-ref --format='%(refname) %(worktreepath)' "refs/heads/$branch" |
-        awk -v r="refs/heads/$branch " 'index($0, r) == 1 { print substr($0, length(r) + 1) }')
-      main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-      if [ -z "$path" ] || [ "$path" = "$main" ]; then
-        # gh moves the checkout that holds the branch to the base: run it there.
-        dir=${path:-.}
-        tip=$(git rev-parse -q --verify "refs/heads/$branch" || true)
-        if [ "${tip:-$oid}" = "$oid" ] && on_top=$(onto) && [ -z "$on_top" ]; then
-          flags+=(--delete-branch)
-        elif [ -n "$tip" ]; then
-          echo "warning: the local branch $branch stays: an open pull request merges into it, or it is not at the commit of PR #$pr"
-        fi
-      fi
+    if [ "$fork" = false ] && [ -z "$linked" ]; then
+      # gh moves the checkout that holds the branch to the base: run it there.
+      dir=${path:-.}
+      tip=$(git rev-parse -q --verify "refs/heads/$branch") || tip=$oid
+      lost=''
+      [ "$tip" = "$oid" ] || lost=$(git rev-list -n 1 "$tip" --not --remotes) || lost=$tip
+      if [ -z "$lost" ] && on_top=$(onto) && [ -z "$on_top" ]; then flags+=(--delete-branch); fi
     fi
     # gh can fail after the merge, as on the local branch: the state decides.
     rc=0
@@ -90,7 +88,7 @@ case $state in
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
       look || { echo "PR #$pr: the merge ran, and then its state could not be read. Run merge.sh again."; exit 1; }
     fi
-    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it later, when the rules of the repository hold'
+    [ "$state$rc" != OPEN0 ] || stop 'GitHub merges it later, when the rules of the repository hold, and a new run after that does the rest'
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
     ;;
   MERGED) ;;
@@ -117,5 +115,8 @@ else
   elif [ -n "$at" ]; then
     run git push -q origin --delete "refs/heads/$branch" || echo "warning: the branch $branch stays on GitHub: git could not delete it"
   fi
+fi
+if [ -z "$linked" ] && [ "${DRY_RUN:-}" != 1 ] && git show-ref -q --verify "refs/heads/$branch"; then
+  echo "warning: the local branch $branch stays"
 fi
 echo "PR #$pr is merged"

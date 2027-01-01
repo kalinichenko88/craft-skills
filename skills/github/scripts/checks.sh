@@ -10,7 +10,7 @@
 # A check can start late: with none, it reads again after a minute. It reads
 # the list, not gh's own --watch, whose exit code is 0 on a cancelled check.
 #
-# Needs only bash, gh and sed: every filter is gh's own --jq.
+# Needs only bash and gh: every filter is gh's own --jq.
 
 set -euo pipefail
 

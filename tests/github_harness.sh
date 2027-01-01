@@ -78,7 +78,11 @@ case "$1 $2" in
     [ ! -f "$FAKE/refused" ] || { cat "$FAKE/refused" >&2; exit 1; }
     case $* in *--auto*) exit 0 ;; esac
     jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json"
-    case $* in *--delete-branch*) git -C "$FAKE/origin.git" update-ref -d refs/heads/fix/91-rows ;; esac ;;
+    case $* in *--delete-branch*)
+      git -C "$FAKE/origin.git" update-ref -d refs/heads/fix/91-rows
+      git switch -q main
+      ! git show-ref -q --verify refs/heads/fix/91-rows || git branch -q -D fix/91-rows ;;
+    esac ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;
