@@ -8,10 +8,9 @@
 
 We will look for code that is not necessary with a text of the plugin,
 `skills/review-loop/simplify-lens.md`, at two moments: once on each branch,
-before the walk and round 1 of `craft:review-loop`, and in step 3 of
-`craft:debt`, over the path that the person names, or over the three folders
-with the highest score. One reader for a branch or a folder does it: Codex, and
-Opus in a host or a setup with no Codex. No step of the plugin uses ponytail.
+before the walk and round 1 of `craft:review-loop`, and over the scope of a
+debt map, in step 3 of `craft:debt`. One reader does it: Codex, and Opus in a
+host or a setup with no Codex. No step of the plugin uses ponytail.
 
 At the build of a feature, a Sonnet subagent simplifies the code of each part
 once, when the tests of the part pass and before its commit, by
@@ -58,12 +57,13 @@ Code.
 
   Of the 18 cuts of ten lines or more, Codex named 14, Opus 10, Sonnet 6 and
   ponytail 6.
-- One of these projects as a whole, 50,000 lines in 261 files: Codex named 18
-  cuts, and 38 in two of its folders with 16,000 lines. Opus named 29 in the
-  whole, for $11.34. So a map of a whole tree reads three folders.
-- In one of these folders, Codex had opened 14 of the 74 files. With the
-  sentence that asks it to name the files that it did not open, it opened all
-  74, and named 22 cuts and not 16.
+- A scope that is not read whole: in one of these folders Codex had opened 14
+  of the 74 files, and in one of the projects as a whole, 50,000 lines in 261
+  files, about 85. With the sentence that asks it to name the files that it
+  did not open, it opened all 74 and named 22 cuts and not 16, and in the
+  whole project it opened 260 and named 23 and not 18. Opus named 29 there,
+  for $11.34. A read of a folder finds more in it than a read of the whole:
+  38 in two folders with 16,000 lines.
 - On a small public case with five planted cuts and three things that must
   stay, Opus and Codex each named 15 of 15 in three runs, and none of the
   three (`spare` in `tests/review_loop_reader_eval.sh`).

@@ -56,8 +56,8 @@ candidate when:
 - a rule or a recorded decision of the project asks for it, or a comment
   beside it names the limit of the shortcut;
 - it checks input from outside, protects data or is a security measure;
-- it joins copies that change for different reasons, that need a flag for each
-  caller, or that sit in modules that do not know each other;
+- it makes new shared code of copies that change for different reasons, that
+  need a flag for each caller, or that no lower layer can hold for both;
 - it is a test, and one of its checks is in no other test: open both tests
   and compare them check by check;
 - it is the text of a decision record, a specification or a plan;

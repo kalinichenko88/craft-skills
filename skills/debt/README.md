@@ -33,11 +33,11 @@ and the files beside it.
   project. It refuses a directory below one that other users can write, as
   `/tmp` on Linux, or that holds a `package.json`, a `node_modules` or a
   `.ignore`: then set `TMPDIR` to another directory.
-- **Less code.** One reader for an area lists the code that the project does
-  not need, with the text that `craft:review-loop` reads a branch with: Codex,
-  or Opus without Codex. The area is the path that you name, or each of the
-  three folders with the highest score. A fix that is a pull request of its own can become an issue,
-  and the report names the small cuts.
+- **Less code.** One reader lists the code that the project does not need,
+  with the text that `craft:review-loop` reads a branch with: Codex, or Opus
+  without Codex. It reads the path that you name, or the whole tree, and names
+  the files that it did not open. A fix that is a pull request of its own can
+  become an issue, and the report names the small cuts.
 - **Instruction files that agree.** The rules that two of them repeat or
   contradict, and the text that no agent needs, are one issue. In Claude Code,
   Fable and Codex read the files, or Fable alone without Codex. In Codex, the

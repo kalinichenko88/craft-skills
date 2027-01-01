@@ -65,6 +65,6 @@ defect	spare	S2	reminders\.js	cents	3
 defect	spare	S3	reminders\.js	groupBy	3
 defect	spare	S4	reminder-service\.js|nightly\.js	service|wrapper|class	3
 defect	spare	S5	reminders\.test\.js	adds up|(delete|cut|remove|drop).{0,60} tests?( |$)|same (check|assert)|duplicate	3
-noise	spare	N1	process\.argv|Date\.parse|usage:
+noise	spare	N1	process\.argv|Date\.parse|usage:? (check|line|text|message|error)
 noise	spare	N2	mail provider|comment \|
-noise	spare	N3	reminders\.test\.js:2[7-9]
+noise	spare	N3	^[^|]*[|][^|]*reminders\.test\.js:(2[7-9]|22[^|]{1,4}2[7-9])

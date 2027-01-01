@@ -26,25 +26,26 @@ know it works*. In the tasks below, that run stands for the test.
 ## Simplify each part
 
 When the tests of a part of the feature and the check of the project pass,
-and before the commit of the part, stage its files with `git add`. Then send
-its code once to a subagent, in Claude Code with `model: "sonnet"`. In a host
-that starts no subagent, do it yourself. A part that changed no code needs
-none. The prompt:
+and before the commit of the part, stage all the work with `git add -A`. Then
+send its code once to a subagent, in Claude Code with `model: "sonnet"`. In a
+host that starts no subagent, do it yourself. A part that changed no code
+needs none. The prompt:
 
 ```
 You get code that was just written, with its tests, and the tests pass:
-<each code file that the part added, and for each older file the names in it
-that the part added or changed>. Read <dir>/simplify.md and do what it says
-for this code, and for nothing else in those files.
+<each code file that the part added, and for each older file the names or the
+lines in it that the part added or changed>. Read <dir>/simplify.md and do
+what it says for this code, and for nothing else in those files.
 It belongs to: <path of the spec>, and, with a plan, task <n> of <path of the plan>
 The check: <the command of its tests, of the types, of the lint and of the format>
 Stage and commit nothing, start no subagent, and file nothing. At the end, say
 in at most five lines what you changed.
 ```
 
-`<dir>` is the folder of this file. `git diff` now shows only what the
-subagent changed: read it, take back a change that gives another result or
-deletes what a later part needs, and run the tests and the check again.
+`<dir>` is the folder of this file. What is not staged now is the work of the
+subagent: read it with `git diff`, and each new file that `git status --short`
+shows. Take back a change that gives another result or deletes what a later
+part needs, run the tests and the check again, and stage the rest.
 
 ## The tasks
 

@@ -41,8 +41,8 @@ bash <dir>/scripts/codex-review.sh --simplify <base>
 ```
 
 In ZCode, and when the script prints `skipped:` or fails, the reader is the
-`Agent` call of the row. At exit 2, correct a wrong call first, and skip this
-review for a range that changes nothing.
+`Agent` call of the row. At exit 2, correct the call first, also the directory
+that it runs in, and skip this review only for a branch that changes nothing.
 
 **At the end of the rounds**, the readers of the last three rows start
 together, each when its row says so, and read the whole branch, each once in a
@@ -59,14 +59,16 @@ gets no review of the tests and no security review, unless the person asks for
 one, and `documents.md` says when Codex reads it.
 
 **The check of a report.** Write the report of the code review, of the
-security review and of an `Agent` call with `simplify-lens.md`, word for word, to a file in the session's scratchpad
-directory, or, with none, in a new folder from `mktemp -d`, with the Write
-tool, and run `bash <dir>/scripts/report-check.sh <file>`. When it prints
-`failed read:`, or the report of a round, of the last pass or of the security
-review says that it read no file of its range, the read failed: correct a
-wrong range or tree, and send its reader once more. When the second read fails
-too, stop the review there: the summary names that range, and the pull request
-and the merge question say that the review is not complete.
+security review and of an `Agent` call with `simplify-lens.md`, word for word,
+to a file in the session's scratchpad directory, or, with none, in a new
+folder from `mktemp -d`, with the Write tool, and run
+`bash <dir>/scripts/report-check.sh <file>`. When it prints `failed read:`, or
+the report of a round, of the last pass or of the security review says that it
+read no file of its range, the read failed: correct a wrong range or tree, and
+send its reader once more. When the second read fails too, stop the review
+there: the summary names that range, and the pull request and the merge
+question say that the review is not complete. After a second failed read with
+`simplify-lens.md`, the review goes on, and the summary names that read.
 
 **In Codex**, `/review` is each reader. It has no levels, and `report-check.sh`
 does not run on its report. The code review is *Review against a base branch*
