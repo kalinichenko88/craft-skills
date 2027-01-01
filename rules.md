@@ -3,8 +3,10 @@
 ## The repository's own gate
 
 Before you call a task done, run the repository's own check, as `make check`
-or what CI calls, or with none the closest equivalent and say so. Report its
-actual outcome.
+or what CI calls, or with none the closest equivalent and say so. When the
+change is in one part of the repository, as one app, and no other part reads
+it, run only the check of that part, if the repository has one, and name the
+parts that did not run. Report the actual outcome.
 
 ## A bug fix ships with its test
 
