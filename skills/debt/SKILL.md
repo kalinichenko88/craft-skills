@@ -160,9 +160,10 @@ importer's score, and a place over several files — the hits of one rule,
 clones, a dependency and its importers, a bundled finding — the highest of its
 files. A file outside the table gets its score from `measure.sh <file>`.
 
-The findings of step 5 are one place of their own, and so are those of step 6.
-*Their places* in `readers.md` says what covers these two, and their issues
-cover no other place.
+The findings of step 5 are one place of their own, and so are those of step 6:
+neither has a score or counts towards the three below. *Their places* in
+`readers.md` says which open debt issue covers each of them, and how that issue
+is re-measured.
 
 A hotspot is a place only when it holds more than one concern, the split can be
 named, and no rule of the files of step 2 keeps it whole. For example, a rule

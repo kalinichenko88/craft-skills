@@ -150,7 +150,8 @@ them, only a blank one is indented less.
   skill's `data.ere` leaves them out of every check.
 - A path of `in` holds a code file outside the `except` paths. While the tree
   has no code file at all, the invariant gives `no code yet`, and no error.
-- An invariant with no `Check:` line is review only.
+- An invariant with no `Check:` line is review only. `Check: by hand` is an
+  error.
 - A `lines` or a `files` check of an earlier version is not run: *A size
   check* in `invariants.md`.
 - Each invariant has a number of its own and at most one `Check:` line,

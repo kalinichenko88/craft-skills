@@ -75,11 +75,11 @@ In the last two cases, lines on stderr after `at <base>:` say so.
   a FAIL: an ADR that amends an invariant changes its `Check:` line in the
   same commit.
 - **Exit 2:** the lines on stderr give what to correct: the call, a line of the
-  architecture file (its syntax is in `first-file.md`), or the install. An
-  invariant with no line on stdout was not checked. The lines of the others
-  count as for exit 0 and 1: a hit of the change under a FAIL is a defect. A
-  fault in the base's file, or a check that cannot run at the base, gives no
-  exit 2: see the cases above.
+  architecture file (its syntax is in `first-file.md`), the install, or an
+  error of git. An invariant with no line on stdout was not checked. The lines
+  of the others count as for exit 0 and 1: a hit of the change under a FAIL is
+  a defect. A fault in the base's file, or a check that cannot run at the base,
+  gives no exit 2: see the cases above.
 - `No architecture file …`, exit 0: see `first-file.md`.
 
 It needs bash, git and awk, and reads `<skills>/debt/scripts/data.ere` to
