@@ -110,9 +110,9 @@ state
 echo 'GraphQL: Auto merge is not allowed for this repository (enablePullRequestAutoMerge)' >"$tmp/refused"
 says 'merge.sh gives the error of a refused --auto' $'(enablePullRequestAutoMerge)\nPR #96 is not merged: gh gives the reason above' "$(merge --auto)"
 
-# A linked worktree of the branch: no --delete-branch, which an older gh
-# failed on (#408) and a newer one removed the worktree with (#642). The
-# script deletes the branch on GitHub itself.
+# A linked worktree of the branch: no --delete-branch, with which gh can
+# remove the worktree and its ignored files (#642). The script deletes the
+# branch on GitHub itself.
 state
 git -C "$top" worktree add -q "$tmp/linked" "$branch"
 says 'merge.sh merges a branch in a linked worktree' 'PR #96 is merged' "$(merge)"

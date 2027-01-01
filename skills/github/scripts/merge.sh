@@ -43,7 +43,6 @@ usage() {
 { [ $# -eq 3 ] || [ $# -eq 4 ]; } && [[ ${1#\#} =~ ^[0-9]+$ ]] && [ -s "$2" ] && [ -s "$3" ] || usage
 pr=${1#\#} subject=$(head -n 1 "$2") body=$(cat "$3") word=${4:-}
 case $word in '' | --anyway | --admin | --auto) ;; *) usage ;; esac
-here=$(cd "$(dirname "$0")" && pwd)
 
 run() { if [ "${DRY_RUN:-}" = 1 ]; then echo "dry run:$(printf ' %q' "$@")"; else "$@"; fi; }
 stop() { echo "PR #$pr is not merged: $1"; exit 1; }
@@ -88,7 +87,7 @@ checks() {
 look || stop 'gh gives the error above'
 case $state in
   OPEN)
-    bash "$here/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
+    bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
     [ -n "$word" ] || checks
     flags=() dir=.
     case $word in --admin | --auto) flags+=("$word") ;; esac
