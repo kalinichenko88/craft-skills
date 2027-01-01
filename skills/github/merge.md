@@ -107,8 +107,28 @@ one-line comment, and none when one of its comments already gives that
 correction. It stays open, and the final report names it. The limit of
 two added findings does not stop a correction: it is for added findings.
 
-The last step reads the session for defects in this plugin: *The session at
-the end* in `plugin-defect.md`.
+The last step reads the session for defects in this plugin. It finds the steps
+that the person pointed out during the work, and the scripts of the plugin
+that failed. In Claude Code, send one `Agent` call with
+`subagent_type: "Explore"`, `model: "haiku"` and this prompt:
+
+```
+Read <dir>/session-scout.md and do what it says.
+Session: <the value of $CLAUDE_CODE_SESSION_ID>
+Plugin root: <two directories above <dir>>
+```
+
+Each item is a candidate, not a defect. A correction is a defect only when the
+step is a step of the plugin. A failed call is a defect only by *Make sure the
+plugin is wrong* in `plugin-defect.md`: a wrong call by the agent, a guard of
+Claude Code or a bug of the project is not. For each defect, go on there from
+*Read the files on `main`*, and show all the drafts in one question by *Ask
+the person*. In a checkout of `craft-skills`, file each one as a finding of
+`filing.md` instead. The Boy Scout check does not apply to them: the merged
+pull request takes no more fixes.
+
+Codex keeps its sessions as compressed files, and has no subagent with a
+model: there, take the corrections and the failed calls from your own context.
 
 **Cleanup.** Do it when the person chose merge and clean up, after
 *Finishing*. The merge leaves a linked worktree and its branch as they are.

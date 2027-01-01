@@ -77,7 +77,7 @@ correct result, so a script makes them, and no model reads a transcript.
    samples in `tests/fixtures/sessions/reads.tsv`.
 4. **The output stays on this computer.** The transcripts are of private
    projects too. A finding goes to the public tracker only as its shape and
-   its counts (*Public repositories* in `skills/github/SKILL.md`). Ask the
+   its counts (`skills/github/public.md`). Ask the
    person before you file it, unlike a defect that you find in the code of
    this checkout: the counts come from the private transcripts of other
    projects.

@@ -61,7 +61,8 @@ plugin ship a tool whose description always loads.
 
 ## Links
 
-#213, #64, #183, #205, `skills/github/plugin-defect.md`
+#213, #64, #183, #205, *Finishing* in `skills/github/merge.md`,
+`skills/github/session-scout.md`, `skills/github/plugin-defect.md`
 
 ## Checked
 

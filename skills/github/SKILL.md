@@ -16,13 +16,13 @@ matter there. `start.md` needs only `git` and an `origin`, on any host.
 | --- | --- | --- |
 | Writing a commit message | `type: one sentence`, at most 5 bullets under it, no `Co-Authored-By:` | *Commits* below |
 | `gh pr create`, or the person asks for a pull request | `craft:review-loop` on the branch first, whatever the size of the change; then `--assignee @me`; assign every issue it closes too; `closes.sh` after it and after each edit of the description; the merge question comes last | *Pull requests* below |
-| Merging | `merge.sh <PR> <subject file> <body file>`, never `gh pr merge`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch. A check that did not pass, or a refusal, stops the merge, and `--admin` or `--auto` only when the person names the flag; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
-| Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR, under **Also fixed**; clear but for a choice, the same after the person chooses. Otherwise add it to an open issue on the same code with `add-finding.sh`, or file a new one. A nit, or a failure that `filing.md` rules out: one line in the final report, no issue | `filing.md` |
-| A rule, a skill or a script of this plugin is wrong | Search `kalinichenko88/craft-skills`; show the person the issue, with nothing from their project; file it only after a yes. A step the person had to point out: do it at once, and *Finishing* in `merge.md` drafts it. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
+| Merging | `merge.sh`, never `gh pr merge`, and `--admin` or `--auto` only when the person names the flag; then *Finishing*, and *Cleanup* when the person asks for it | `merge.md` |
+| Finding something out of scope | In the task's module, clear and smaller than the task: fix it in this PR. Else an issue; for a nit, or a failure that `filing.md` rules out, one line in the final report | `filing.md` |
+| A rule, a skill or a script of this plugin is wrong | Show the person the issue for `kalinichenko88/craft-skills`, and file it only after a yes. In a checkout of `craft-skills`: the row above | `plugin-defect.md` |
 | Filing next to an existing issue | Name the relation, and correct the other side | `filing.md` |
 | Starting a change that has no issue, before its first edit | Unless the person or the project says to work here, the work is on changes that only this checkout holds or on its branch, or there is no `origin` with a commit: `worktree.sh --no-issue fix/what-it-does`, then move to the path that it prints | `start.md` |
-| Picking an issue up — `#91` or its URL | `take-in-check.sh`; before the next step, give the issue's number, its title and two or three sentences on what it asks; on `continue #91 on <branch>`, `continue.md` says which of the steps below run; close its duplicates; unless told otherwise, `worktree.sh` with `fix/91-what-it-does`; read what it is wired to; re-check its `path:line`; check every open bug and debt issue in the same area first; take along settled issues on the same code, and assign each one and put the label `in progress` on it when it joins; after the work, the check and the review, then the PR and the merge question, in the same turn, on the conditions in *The pull request* of `summary.md` in `craft:review-loop` | `take-in.md`; `continue.md` after a `continue` line |
-| Writing to a repository — an issue, a comment, a PR, a branch, a commit | `gh repo view <owner/name> --json visibility` on each repository that gets it, and when it fails, take it as `PUBLIC`; `PUBLIC`: no names, numbers, titles, paths or code from a private source. Write "a private tracker with 100 open issues" | *Public repositories* below |
+| Picking an issue up — `#91` or its URL | `take-in-check.sh`, then a worktree for the issue; the work ends with the review, the PR and the merge question, in the same turn | `take-in.md`; `continue.md` after a `continue` line |
+| Writing to a repository — an issue, a comment, a PR, a branch, a commit | `gh repo view <owner/name> --json visibility` on each repository that gets it, and when it fails, take it as `PUBLIC`; `PUBLIC`: no names, numbers, titles, paths or code from a private source. Write "a private tracker with 100 open issues" | *Public repositories* below; `public.md` when it prints `PUBLIC` or fails |
 | Editing a workflow | Pin `uses:` to the latest major; runtime ≥ host | *GitHub Actions* below |
 
 A file in the last column sits next to this one, in this skill's base
@@ -140,46 +140,8 @@ A write is an issue, a comment, a PR title or description, a branch name, a
 tag, a release, or a commit. A commit is its message and each file it changes:
 code, tests, fixtures and docs.
 
-`PUBLIC` means that everybody can read the text, and search engines index it.
-In a public repository, a case from a private source goes in only as its shape
-and its counts. A source is public only when anybody can open it without a
-login: a public repository, docs, a package page, a CVE record. Every other
-source is private:
-
-- A repository for which the command prints `PRIVATE` or `INTERNAL`, or
-  fails. A local checkout of one.
-- A work tracker, a wiki or a chat.
-- A log, a file or notes that the person gives you for the work, with their
-  consent too: do not offer to publish them.
-- The data of a person or a customer.
-
-Two texts are not a private source for the text that a repository gets: the
-repository's own content, as its paths, numbers and code, and a text that the
-person asks you to put there unasked, as a post or an issue that they dictate,
-except a detail in it from a source that is not their own.
-
-From a private source, leave out each detail that names the source or its
-content:
-
-| Leave out | Write instead |
-| --- | --- |
-| The repository, the organization, a URL, a local path | "a private tracker with 100 open issues" |
-| Issue and PR numbers, titles, quotes | The count and the shape: "two issues that cite the same `path:line`" |
-| File paths, branch names, identifiers, code | The same case with neutral names: `src/a.ts:42`, `parseOrderCsv` → `parseRows` |
-| People and customers | The role: "a customer", "a teammate" |
-
-Record a fixture from a public source when one has the shape, for example the
-issues of the repository you write to. When only a private source has the
-shape, keep its structure and every character the case depends on —
-whitespace, markup, order, a keyword — and replace the rest of its text as the
-table says. Write in the PR description that the fixture is a rewritten
-private payload, without a name of the source.
-
-An edit does not remove the old text. GitHub keeps the old body of an issue, a
-PR or a comment in its edit history, and an old title in the timeline. After a
-force push, the PR timeline still shows the old commit's SHA, and the commit
-stays readable by it. So check before the write. When private text went out,
-tell the person what went out and where. The person decides what to do.
+When it prints `PUBLIC` or fails, read `public.md`, next to this file, before
+the write.
 
 ## GitHub Actions
 

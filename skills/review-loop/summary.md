@@ -59,9 +59,8 @@ skill says where they go.
 
 In a public repository, the `## Review` section and each reply to a review
 comment are public. An example from a private source goes in without its
-names, numbers, titles, paths or code: *Public repositories* in the
-`craft:github` skill says what a private source is and what to write
-instead.
+names, numbers, titles, paths or code: `public.md` in the `craft:github` skill
+says what a private source is and what to write instead.
 
 ## The pull request
 

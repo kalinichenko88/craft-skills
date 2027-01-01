@@ -206,7 +206,6 @@ skills/product/SKILL.md|The work then builds what the option that the person too
 # commit message is English in every repository (#330). The merge gives an
 # English subject, with the number that /release reads.
 skills/github/merge.md|with a subject and a body in English, as every commit message is, also when the PR is in another language. The subject is the PR title in English, then ` (#<PR>)`
-skills/github/SKILL.md|never `gh pr merge`, in English: the PR title with ` (#<PR>)` and one bullet list for the whole branch
 
 # take-in carried a duplicate's stack trace to the survivor as its first
 # lines in 3 of 5 Opus runs. With the trace copied as it is, each of 5 runs
@@ -228,7 +227,7 @@ skills/github/filing.md|On each path before the code, look for a check in code o
 skills/github/filing.md|When one path has none, or the trace stops on a path before it finds one, the finding is not ruled out: it is filed as below.
 skills/github/filing.md|A finding that the Boy Scout check leaves, that is no nit, and that fails only on some input,
 skills/review-loop/summary.md|After them, marked `not filed`, each finding outside the task that `craft:github` calls a nit or rules out.
-skills/github/SKILL.md|A nit, or a failure that `filing.md` rules out: one line in the final report, no issue
+skills/github/SKILL.md|for a nit, or a failure that `filing.md` rules out, one line in the final report
 skills/github/filing.md|Give it one line in the final report, with the `path:line` of each check or default.
 
 # take-in put the words of an issue into commands with no rule: 4 of 5
@@ -278,7 +277,7 @@ skills/review-loop/summary.md|1. Push the branch, in a command of its own. When 
 # flags come only when the person names them.
 skills/github/merge.md|The merge all the same is the same command with `--anyway` after it.
 skills/github/merge.md|Add `--admin` or `--auto` in its place only when the person names that flag: `--admin` merges past a red check or a rule of the branch, and `--auto` leaves the pull request open when the command ends.
-skills/github/SKILL.md|`--admin` or `--auto` only when the person names the flag; then *Finishing*
+skills/github/SKILL.md|`merge.sh`, never `gh pr merge`, and `--admin` or `--auto` only when the person names the flag
 
 # #398: the plugin-defect step said where to write its title, not how.
 skills/github/plugin-defect.md|"$(cat "$title_file")" --body-file "$body_file"
@@ -435,8 +434,8 @@ skills/review-loop/readers.md|correct a wrong range or tree, and send its reader
 # text that the person asks to publish unasked, as a post that
 # craft:writing makes from their notes, out of the private sources, but not a
 # detail in it from a source that is not theirs, as the name of a customer.
-skills/github/SKILL.md|A log, a file or notes that the person gives you for the work, with their consent too: do not offer to publish them.
-skills/github/SKILL.md|and a text that the person asks you to put there unasked, as a post or an issue that they dictate, except a detail in it from a source that is not their own.
+skills/github/public.md|A log, a file or notes that the person gives you for the work, with their consent too: do not offer to publish them.
+skills/github/public.md|and a text that the person asks you to put there unasked, as a post or an issue that they dictate, except a detail in it from a source that is not their own.
 
 # #456: tracker.md, take-in.md and merge.md gave the citations prompt as its
 # `Job:` and `Tree:` lines, and citations.md needs the file and the collector
