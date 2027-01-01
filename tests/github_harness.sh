@@ -49,13 +49,26 @@ searches() {
   done | jq -s '{data: add}'
 }
 case "$1 $2" in
-  'api repos/{owner}/{repo}') case $filter in .default_branch) cat "$FAKE/default" 2>/dev/null || echo main ;; *) echo kalinichenko88/agent-skills ;; esac ;;
-  'api repos/{owner}/{repo}/branches/'*)
-    git -C "$FAKE/origin.git" show-ref -q --verify "refs/heads/${2#*/branches/}" || { echo 'gh: Branch not found (HTTP 404)' >&2; exit 1; }
-    [ -f "$FAKE/protected" ] && echo true || echo false ;;
+  'api repos/{owner}/{repo}') echo kalinichenko88/agent-skills ;;
   'api user') echo kalinichenko88 ;;
   'api graphql')
     case "$*" in *'search(query: '*) searches "$@" | jq -r "$filter"; exit ;; esac
+    # A branch of $FAKE/origin.git, with $FAKE/rules over its rules, and its
+    # deletion, which GitHub refuses at another commit.
+    for v in "$@"; do case $v in ref=* | at=*) printf -v "${v%%=*}" %s "${v#*=}" ;; esac; done
+    case "$*" in
+      *'ref(qualifiedName: $ref)'*)
+        o=$(git -C "$FAKE/origin.git" rev-parse -q --verify "$ref") || o=''
+        json rules | jq --arg o "$o" --arg n "${ref#refs/heads/}" --arg d "$(cat "$FAKE/default" 2>/dev/null || echo main)" '
+          {data: {repository: {id: "R_1", defaultBranchRef: {name: $d}, ref: (if $o == "" then null else
+            {name: $n, target: {oid: $o}, refUpdateRule: null, rules: {nodes: [{type: "REQUIRED_STATUS_CHECKS"}]}} + (add // {}) end)}}}' | jq -r "$filter"
+        exit ;;
+      *'updateRefs(input: '*)
+        [ ! -f "$FAKE/moved" ] || git -C "$FAKE/origin.git" update-ref "$ref" main
+        case "$*" in *'beforeOid: $at,'*) ;; *) at='' ;; esac
+        git -C "$FAKE/origin.git" update-ref -d "$ref" ${at:+"$at"} 2>/dev/null || { echo 'gh: Something went wrong while executing your query' >&2; exit 1; }
+        exit ;;
+    esac
     # As GitHub, only the issues that the query asks for.
     asked=$(grep -oE 'n[0-9]+: issueOrPullRequest' <<<"$*" | cut -d: -f1 | jq -Rsc 'split("\n") - [""]')
     jq --argjson asked "$asked" 'if $asked == [] then . else

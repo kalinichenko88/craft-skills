@@ -6,9 +6,9 @@
 #
 #   merge.sh <pr> <commit> <subject file> <body file> [--anyway | --admin | --auto]
 #
-# <commit> is the last commit that the person said yes to. The script merges no
-# other one: a commit pushed after that, as by the author of a pull request
-# from a fork, has no review.
+# <commit> is the last commit that the person said yes to. With another one on
+# GitHub the script stops: a commit pushed after that, as by the author of a
+# pull request from a fork, has no review.
 #
 # Each file holds a text of the squash commit. A closing keyword before an
 # issue's number in one of them closes that issue, and no list of the pull
@@ -25,19 +25,23 @@
 #    request that merges into the branch (#626), can remove a linked worktree
 #    with its ignored files (#642), and looks at no commit that it deletes.
 # 4. The branch on GitHub, when it is still at the merged commit. The open pull
-#    requests that merge into it get the base of this one, and then it goes.
+#    requests that merge into it get the base of this one, and then it goes,
+#    through the API of the repository that the pull request is in: origin can
+#    be a fork of it, and a push runs the hooks of the checkout.
 # 5. The local branch, when it is at the merged commit too. The checkout that
 #    holds it goes to the base first. In a linked worktree it stays: Cleanup in
 #    merge.md decides on both.
 #
 # A branch that other work uses stays, here and on GitHub: the default branch
-# and a protected one, as in a merge of main into a release, and a branch of a
-# fork, whose author chose the name.
+# and one that a rule keeps, as in a merge of main into a release, and a branch
+# of a fork, whose author chose the name.
 #
-# A rerun on a merged pull request does steps 4 and 5.
+# A rerun on a merged pull request does steps 4 and 5. After --auto, it also
+# says when GitHub merged another commit.
 #
 # DRY_RUN=1 prints the commands that would write, and runs none.
 # Needs only bash, gh, git and awk: every filter is gh's own --jq.
+# shellcheck disable=SC2016 # the variables of a query are GitHub's
 
 set -euo pipefail
 
@@ -71,7 +75,7 @@ look() {
 look || { echo "PR #$pr could not be read: gh gives the error above"; exit 1; }
 case $state in
   OPEN)
-    [[ $oid == "$commit"* ]] || stop "its last commit is $oid, and not $commit. Nobody said yes to what came after it"
+    [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. Push what GitHub does not have, or ask the person about $oid, and give that one after a yes"
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
     [ -n "$word" ] || why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why"
     flags=()
@@ -88,40 +92,51 @@ case $state in
   *) stop "it is $state" ;;
 esac
 
-# shared: other work uses the branch, or the two reads that tell it failed.
-shared() {
-  local default
-  default=$(gh api 'repos/{owner}/{repo}' --jq .default_branch) && [ "$branch" != "$default" ] &&
-    [ "$(gh api "repos/{owner}/{repo}/branches/$branch" --jq .protected)" = false ] || return 0
-  return 1
+[[ $oid == "$commit"* ]] || echo "warning: GitHub merged $oid, and the person said yes to $commit"
+
+# remote: the ID of the repository, the commit that the branch is at, or
+# "gone", and whether other work uses the branch. refUpdateRule is the
+# protection of a branch as each person can read it; rules are the rulesets.
+remote() {
+  gh api graphql -F owner='{owner}' -F name='{repo}' -f ref="refs/heads/$branch" -f query='
+    query($owner: String!, $name: String!, $ref: String!) { repository(owner: $owner, name: $name) {
+      id defaultBranchRef { name }
+      ref(qualifiedName: $ref) { name target { oid } refUpdateRule { allowsDeletions } rules(first: 100) { nodes { type } } } } }' \
+    --jq '.data.repository | .defaultBranchRef.name as $default | [.id, .ref.target.oid // "gone",
+      (.ref != null and (.ref.name == $default or .ref.refUpdateRule.allowsDeletions == false or any(.ref.rules.nodes[]; .type == "DELETION")))] | @tsv'
 }
 own=''
 if [ "$fork" != false ]; then
-  echo "The branch $branch is in a fork: it stays"
-elif ! at=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1); then
-  echo "warning: origin could not be read: the branch $branch can still be on GitHub"
-elif [ -n "$at" ] && shared; then
-  echo "warning: the branch $branch stays, here and on GitHub: it is the default branch or a protected one, or gh could not tell"
+  echo "The branch $branch is in a fork: it stays, there and here"
+elif ! line=$(remote); then
+  echo "warning: the branch $branch could not be read on GitHub: it can still be there, and here"
 else
-  own=1
-  # A branch that is gone: GitHub gave the pull requests on it their new base.
-  if [ -n "$at" ] && [ "$at" != "$oid" ]; then
-    echo "warning: the branch $branch stays on GitHub: it is at $at, and the merge took $oid"
-  elif [ -n "$at" ]; then
-    waits=''
-    if on_top=$(gh pr list --base "$branch" --state open --limit 1000 --json number --jq '.[].number'); then
-      for n in $on_top; do
-        if run gh pr edit "$n" --base "$base" </dev/null; then echo "PR #$n merges into $base now"; else waits+=" #$n"; fi
-      done
-    else
-      waits=' (their list could not be read)'
-    fi
-    if [ -n "$waits" ]; then
-      echo "warning: the branch $branch stays on GitHub: open pull requests merge into it, and each one needs the base $base first:$waits"
-    else
-      # The lease: git deletes no commit that came after the look at it.
-      run git push -q --force-with-lease="refs/heads/$branch:$oid" origin ":refs/heads/$branch" ||
-        echo "warning: the branch $branch stays on GitHub: git could not delete it"
+  IFS=$'\t' read -r repo at keep <<<"$line"
+  if [ "$keep" != false ]; then
+    echo "warning: the branch $branch stays, here and on GitHub: it is the default branch, or a rule keeps it"
+  else
+    own=1
+    # A branch that is gone: GitHub gave the pull requests on it their new base.
+    if [ "$at" != gone ] && [ "$at" != "$oid" ]; then
+      echo "warning: the branch $branch stays on GitHub: it is at $at, and the merge took $oid"
+    elif [ "$at" != gone ]; then
+      waits=''
+      if on_top=$(gh pr list --base "$branch" --state open --limit 1000 --json number --jq '.[].number'); then
+        for n in $on_top; do
+          if run gh pr edit "$n" --base "$base" </dev/null; then echo "PR #$n merges into $base now"; else waits+=" #$n"; fi
+        done
+      else
+        waits=' (their list could not be read)'
+      fi
+      if [ -n "$waits" ]; then
+        echo "warning: the branch $branch stays on GitHub: open pull requests merge into it, and each one needs the base $base first:$waits"
+      else
+        # With beforeOid, GitHub deletes no commit that came after the look.
+        run gh api graphql --silent -f repo="$repo" -f ref="refs/heads/$branch" -f at="$oid" -f none="$(printf '%040d' 0)" -f query='
+          mutation($repo: ID!, $ref: GitRefname!, $at: GitObjectID!, $none: GitObjectID!) {
+            updateRefs(input: {repositoryId: $repo, refUpdates: [{name: $ref, beforeOid: $at, afterOid: $none}]}) { clientMutationId } }' ||
+          echo "warning: GitHub did not delete the branch $branch: it is gone already, it moved, or a rule keeps it"
+      fi
     fi
   fi
 fi

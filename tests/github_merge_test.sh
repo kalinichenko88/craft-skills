@@ -17,7 +17,7 @@ skip='{"bucket": "skipping", "name": "docs", "link": "l2"}'
 # commit that origin has too, and PR #96 from it, changed by the fields given.
 state() {
   local set='.'
-  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/default" "$tmp/protected"
+  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/default" "$tmp/rules" "$tmp/moved"
   git init -q -b main "$top"
   git init -q --bare -b main "$tmp/origin.git"
   git -C "$top" remote add origin "$tmp/origin.git"
@@ -62,7 +62,7 @@ git -C "$top" push -q origin "$branch"
 later=$(git -C "$top" rev-parse "$branch")
 jq --arg oid "$later" '.headRefOid = $oid' "$tmp/pr.json" >"$tmp/pr.new" && mv "$tmp/pr.new" "$tmp/pr.json"
 for word in '' --anyway; do
-  says 'merge.sh stops on a commit after the one that it was given' "PR #96 is not merged: its last commit is $later, and not $oid." "$(merge ${word:+"$word"})"
+  says 'merge.sh stops on a commit after the one that it was given' "PR #96 is not merged: its last commit on GitHub is $later, and the person said yes to $oid." "$(merge ${word:+"$word"})"
 done
 check 'merge.sh writes nothing on a commit after the one that it was given' '' "$(writes)"
 state
@@ -189,15 +189,34 @@ check 'merge.sh keeps the branch when it cannot list what is on top' "$branch" "
 
 # A branch that other work uses, as main in a merge into a release: it stays,
 # and the pull requests into it keep their base.
-for case in default protected unread; do
+for case in default protection ruleset; do
   state
   echo 97 >"$tmp/on-top"
-  fails='no failure asked'
-  case $case in default) echo "$branch" >"$tmp/default" ;; protected) : >"$tmp/protected" ;; *) fails=/branches/ ;; esac
-  says "merge.sh says that a branch stays: $case" "warning: the branch $branch stays, here and on GitHub" "$(FAKE_FAIL=$fails merge)"
+  case $case in
+    default) echo "$branch" >"$tmp/default" ;;
+    protection) echo '[{"refUpdateRule": {"allowsDeletions": false}}]' >"$tmp/rules" ;;
+    ruleset) echo '[{"rules": {"nodes": [{"type": "UPDATE"}, {"type": "DELETION"}]}}]' >"$tmp/rules" ;;
+  esac
+  says "merge.sh says that a branch stays: $case" "warning: the branch $branch stays, here and on GitHub" "$(merge)"
   check "merge.sh keeps a branch here and on GitHub: $case" "$branch$branch" "$(remote)$(here)"
   check "merge.sh changes no pull request into a branch that stays: $case" '' "$(writes | grep '^pr edit' || true)"
 done
+
+# Each branch of a repository can have rules that forbid no deletion.
+state
+echo '[{"refUpdateRule": {"allowsDeletions": true}, "rules": {"nodes": [{"type": "REQUIRED_SIGNATURES"}]}}]' >"$tmp/rules"
+merge >/dev/null
+check 'merge.sh deletes a branch whose rules forbid no deletion' '' "$(remote)$(here)"
+state
+says 'merge.sh says that it cannot read the branch on GitHub' \
+  "warning: the branch $branch could not be read on GitHub: it can still be there, and here" "$(FAKE_FAIL='ref(qualifiedName' merge)"
+check 'merge.sh keeps a branch that it cannot read on GitHub' "$branch$branch" "$(remote)$(here)"
+# origin can be another repository than that of the pull request, as a fork of
+# it: GitHub, not origin, holds the branch.
+state
+git -C "$top" remote set-url origin "$tmp/nothing.git"
+check 'merge.sh deletes the branch with no use of origin' $'PR 96 is yours: nothing to do\nPR #96 is merged' "$(merge)"
+check 'merge.sh deletes the branch in the repository of the pull request' '' "$(remote)$(here)"
 
 # A merge that GitHub refuses leaves all as it is.
 state
@@ -214,7 +233,7 @@ check 'merge.sh keeps the branch after a refused merge' "$branch$branch" "$(remo
 # here is other work.
 state isCrossRepository=true
 check 'merge.sh merges a pull request of a fork' \
-  $'PR 96 is yours: nothing to do\nThe branch fix/91-rows is in a fork: it stays\nPR #96 is merged' "$(merge)"
+  $'PR 96 is yours: nothing to do\nThe branch fix/91-rows is in a fork: it stays, there and here\nPR #96 is merged' "$(merge)"
 check 'merge.sh keeps the branches with the name of a fork'\''s branch' "$branch$branch" "$(remote)$(here)"
 state
 says 'merge.sh stops when it cannot read the pull request' $'PR #96 could not be read: gh gives the error above\nexit 1' "$(FAKE_FAIL=isCrossRepository merge)"
@@ -230,20 +249,20 @@ echo 97 >"$tmp/on-top"
 says 'merge.sh says that the branch on GitHub has another commit' "it is at $(git -C "$tmp/linked" rev-parse HEAD), and the merge took $oid" "$(merge)"
 check 'merge.sh keeps a branch with another commit' "$branch" "$(remote)"
 check 'merge.sh changes no pull request into a branch with another commit' '' "$(writes)"
-# The lease: a push between the look and the deletion.
+# A push between the look and the deletion.
 state
-# shellcheck disable=SC2016 # the text of the fake git
-printf '#!/bin/sh\n[ "$1" != push ] || "%s" -C "%s" update-ref "refs/heads/%s" main\nexec "%s" "$@"\n' \
-  "$(command -v git)" "$tmp/origin.git" "$branch" "$(command -v git)" >"$tmp/bin/git"
-chmod +x "$tmp/bin/git"
-out=$(merge)
-rm "$tmp/bin/git"
-says 'merge.sh says that a branch which moved stays' "warning: the branch $branch stays on GitHub: git could not delete it" "$out"
+: >"$tmp/moved"
+says 'merge.sh says that a branch which moved stays' "warning: GitHub did not delete the branch $branch" "$(merge)"
 check 'merge.sh deletes no commit that came after its look' "$branch" "$(remote)"
 # A rerun after a merge does what is left.
 state state='"MERGED"'
 check 'merge.sh on a merged pull request deletes its branch' 'PR #96 is merged' "$(merge)"
 check 'merge.sh merges no merged pull request' '' "$(args)$(remote)$(here)"
+# After --auto, GitHub can merge a commit that came later.
+state state='"MERGED"'
+merged=$oid oid=$(git -C "$top" rev-parse main)
+says 'merge.sh says that GitHub merged another commit' \
+  "warning: GitHub merged $merged, and the person said yes to $oid"$'\nPR #96 is merged' "$(merge)"
 # GitHub can delete the branch itself.
 state state='"MERGED"'
 git -C "$tmp/origin.git" update-ref -d "refs/heads/$branch"
@@ -290,7 +309,7 @@ git -C "$top" switch -q "$branch"
 echo 97 >"$tmp/on-top"
 out=$(DRY_RUN=1 merge)
 for part in 'dry run: gh pr merge 96 --squash --match-head-commit' 'dry run: gh pr edit 97 --base main' \
-  'dry run: git push -q --force-with-lease=refs/heads/fix/91-rows:' "dry run: git -C $top switch -q main" 'dry run: git branch -q -D fix/91-rows'; do
+  'dry run: gh api graphql --silent -f repo=R_1 -f ref=refs/heads/fix/91-rows -f at=' "dry run: git -C $top switch -q main" 'dry run: git branch -q -D fix/91-rows'; do
   says "merge.sh prints its write in a dry run: $part" "$part" "$out"
 done
 check 'merge.sh writes nothing in a dry run' "$branch$branch" "$(writes)$(remote)$(here)"

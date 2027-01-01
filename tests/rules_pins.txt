@@ -72,7 +72,7 @@ skills/review-loop/summary.md|When `git for-each-ref --format='%(worktreepath)' 
 
 # #439: the local branch of the main checkout stays while a linked worktree
 # holds the base branch, in 0 of 66 repositories: merge.sh then warns.
-skills/github/merge.md|When the branch has no linked worktree, the script deletes the local branch itself, or a `warning:` line says that it stays.
+skills/github/merge.md|When the branch has no linked worktree, the script deletes the local branch itself, or says that it stays.
 
 # After a merge, #117, #205 and #213 still quoted the room left in rules.md,
 # and no citation of theirs showed it. *Finishing* gives the scout a

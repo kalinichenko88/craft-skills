@@ -171,6 +171,12 @@ case $out in *'with the same name. git deletes the ignored files there with no w
   *) fail 'worktree.sh names the ignored files that go with a worktree' "$out" ;;
 esac
 rm -r "$tmp/old/.env" "$tmp/old/build"
+mv "$tmp/old" "$tmp/moved"
+out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
+case $out in *'That worktree is not there.'*'The person decides between three ways:'*'with --local'*) ;;
+  *) fail 'worktree.sh gives the three ways when the worktree is not there' "$out" ;;
+esac
+mv "$tmp/moved" "$tmp/old"
 out=$(cd "$tmp/old" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
   fail 'worktree.sh goes on with an old local branch that the main checkout holds' "$out"
 check 'worktree.sh gives the way to a branch that the main checkout holds' \
