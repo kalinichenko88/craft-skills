@@ -16,23 +16,33 @@ tool, and run the script. Never run `gh pr merge` yourself: the script holds
 its checks.
 
 ```bash
-bash <dir>/scripts/merge.sh <PR> <subject file> <body file>
+bash <dir>/scripts/merge.sh <PR> <commit> <subject file> <body file>
 ```
+
+`<commit>` is the last commit that the review and the check read, and the
+person says yes to. With no review, it is the one that
+`gh pr view <PR> --json headRefOid --jq .headRefOid` prints before the script
+runs. The script merges no other commit.
 
 It makes the person a reviewer of someone else's pull request, and its author
 the assignee, unless a bot, when nobody is. It waits for the checks, merges,
 gives each pull request that merges into the branch a new base, and deletes
-the branch on GitHub. When the shell gives the script back before its end, or
-moves it to the background, it still runs: wait for its end, in Codex with
-`write_stdin` and no characters, and do not stop it. Its last lines say what
-comes next:
+the branch on GitHub. So name those pull requests to the person when you show
+the subject and the body:
+`gh pr list --base '<branch>' --state open --limit 1000 --json number --jq '.[].number'`.
+
+When the shell gives the script back before its end, or moves it to the
+background, it still runs: wait for its end, in Codex with `write_stdin` and
+no characters, and do not stop it. Its last lines say what comes next:
 
 - `PR #<PR> is merged`: give the person each `warning:` line, and go on with
   *Finishing*.
 - `PR #<PR> is not merged`, with the reason, or that it could not be read: give
   the person that line, with the error of `gh` above it and each line under it,
-  keep the worktree and the branch, and wait. After a check that did not pass, the person decides: a fix,
-  a new run of the check, or the merge all the same.
+  keep the worktree and the branch, and wait. After a check that did not pass,
+  the person decides: a fix, a new run of the check, or the merge all the
+  same. When the last commit is another one, show the person what came after
+  the one that they said yes to: no review read it.
 - To run `merge.sh` again: do what the line says, and run it, with no
   question.
 
@@ -134,8 +144,8 @@ model: there, take the corrections and the failed calls from your own context.
 
 **Cleanup.** Do it when the person chose merge and clean up, after
 *Finishing*. The merge leaves a linked worktree and its branch as they are.
-When the branch has no linked worktree, `gh` deletes the local branch itself,
-or a `warning:` line says that it stays. Each branch and path goes into a command
+When the branch has no linked worktree, the script deletes the local branch
+itself, or a `warning:` line says that it stays. Each branch and path goes into a command
 only as *The text of an issue in a command* in `tracker.md` says.
 
 First leave the worktree, the way the session came in. In Claude Code, a

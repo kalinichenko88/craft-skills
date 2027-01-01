@@ -16,8 +16,8 @@ skip='{"bucket": "skipping", "name": "docs", "link": "l2"}'
 # state <name>=<JSON> ...: a new repository on main, whose branch has one
 # commit that origin has too, and PR #96 from it, changed by the fields given.
 state() {
-  local oid set='.'
-  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/merged-in"
+  local set='.'
+  rm -rf "$top" "$tmp/linked" "$tmp/origin.git" "$tmp"/checks.* "$tmp/on-top" "$tmp/refused" "$tmp/default" "$tmp/protected"
   git init -q -b main "$top"
   git init -q --bare -b main "$tmp/origin.git"
   git -C "$top" remote add origin "$tmp/origin.git"
@@ -37,27 +37,37 @@ state() {
 printf 'fix: keep the empty rows (#96)\n' >"$tmp/subject"
 printf -- '- Keep an empty row\n- Test it\n' >"$tmp/body"
 # merge <option>: what merge.sh prints, and "exit <code>" when it fails.
-merge() { (cd "$top" && bash "$scripts/merge.sh" 96 "$tmp/subject" "$tmp/body" "$@" 2>&1) || echo "exit $?"; }
-merged() { grep '^pr merge' "$tmp/calls" || true; }
+merge() { (cd "$top" && bash "$scripts/merge.sh" 96 "$oid" "$tmp/subject" "$tmp/body" "$@" 2>&1) || echo "exit $?"; }
 remote() { git -C "$tmp/origin.git" for-each-ref --format='%(refname:short)' "refs/heads/$branch"; }
-has() { case $2 in *"$3"*) ;; *) fail "$1" "$2" ;; esac; }
+here() { git -C "$top" for-each-ref --format='%(refname:short)' "refs/heads/$branch"; }
 says() { # says <name> <part> <out>
   case $3 in *"$2"*) ;; *) fail "$1" "$3" ;; esac
 }
-# args: the options of the one call of gh pr merge, without its texts and the
-# commit of --match-head-commit.
-args() { tr '\n' ' ' <"$tmp/calls" | grep -oE 'pr merge 96 .*- Test it( --[a-z-]+)*' | sed 's/ --match-head-commit .*- Test it//' || true; }
+# args: the options of the one call of gh pr merge, without its texts.
+args() { tr '\n' ' ' <"$tmp/calls" | grep -oE 'pr merge 96 .*- Test it( --[a-z-]+)*' | sed "s/ --match-head-commit $oid --subject .*- Test it//" || true; }
 
-# No linked worktree, and no pull request on top: gh deletes the branch.
 state
 check 'merge.sh merges when each check passed or was skipped' \
   "$(printf 'PR 96 is yours: nothing to do\nPR #96 is merged')" "$(merge)"
-check 'merge.sh has gh delete the branch' 'pr merge 96 --squash --delete-branch' "$(args)"
+check 'merge.sh has gh delete nothing' 'pr merge 96 --squash' "$(args)"
 says 'merge.sh gives gh the subject and the body' \
   $'--subject fix: keep the empty rows (#96) --body - Keep an empty row\n- Test it' "$(cat "$tmp/calls")"
-check 'the branch is gone on GitHub after gh deleted it' '' "$(remote)"
-# gh takes the commit that the checks read, and not one pushed after it.
-says 'merge.sh merges the commit that it began with' "--match-head-commit $(jq -r .headRefOid "$tmp/pr.json") " "$(merged)"
+check 'merge.sh deletes the branch on GitHub and here' '' "$(remote)$(here)"
+
+# Only the commit that the person said yes to: a later one has no review.
+state
+git -C "$top" switch -q "$branch"
+git -C "$top" commit -q --allow-empty -m 'fix: work after the review'
+git -C "$top" push -q origin "$branch"
+later=$(git -C "$top" rev-parse "$branch")
+jq --arg oid "$later" '.headRefOid = $oid' "$tmp/pr.json" >"$tmp/pr.new" && mv "$tmp/pr.new" "$tmp/pr.json"
+for word in '' --anyway; do
+  says 'merge.sh stops on a commit after the one that it was given' "PR #96 is not merged: its last commit is $later, and not $oid." "$(merge ${word:+"$word"})"
+done
+check 'merge.sh writes nothing on a commit after the one that it was given' '' "$(writes)"
+state
+oid=${oid:0:12}
+says 'merge.sh takes a short commit' 'PR #96 is merged' "$(merge)"
 
 # The checks (#309). The buckets decide.
 for bucket in fail cancel; do
@@ -74,7 +84,7 @@ echo "$waiting" >"$tmp/checks.1"
 echo "$waiting" >"$tmp/checks.2"
 echo "[$pass]" >"$tmp/checks.3"
 merge >/dev/null
-check 'merge.sh waits for a pending check, and then merges' 'pr merge 96 --squash --delete-branch' "$(args)"
+check 'merge.sh waits for a pending check, and then merges' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh reads a pending check twice a minute' 2 "$(grep -c '^sleep 30$' "$tmp/calls")"
 state
 echo "$waiting" >"$tmp/checks.1"
@@ -85,7 +95,7 @@ check 'merge.sh merges nothing on a pending check' '' "$(args)"
 state
 : >"$tmp/checks.1"
 merge >/dev/null
-check 'merge.sh merges a pull request with no check' 'pr merge 96 --squash --delete-branch' "$(args)"
+check 'merge.sh merges a pull request with no check' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh reads the checks again after a minute when there is none' 1 "$(grep -c '^sleep 60$' "$tmp/calls")"
 state
 : >"$tmp/checks.1"
@@ -95,14 +105,21 @@ state
 says 'merge.sh stops when it cannot read the checks' 'its checks could not be read: gh: HTTP 502' "$(FAKE_FAIL='pr checks' merge)"
 check 'merge.sh merges nothing when it cannot read the checks' '' "$(args)"
 
+# An error of the read is no answer on a check that starts late.
+state
+echo error >"$tmp/checks.1"
+: >"$tmp/checks.2"
+echo '[{"bucket": "fail", "name": "late", "link": "l5"}]' >"$tmp/checks.3"
+says 'merge.sh waits for a late check after an error' $'did not pass:\nfail late l5' "$(merge)"
+
 # The words of the person: no look at the checks, and only the flag they name.
 for word in --anyway --admin --auto; do
   state
   echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
   out=$(merge "$word")
-  want="$word --delete-branch"
-  [ "$word" != --anyway ] || want=--delete-branch
-  check "merge.sh with $word" "pr merge 96 --squash $want" "$(args)"
+  want=" $word"
+  [ "$word" != --anyway ] || want=''
+  check "merge.sh with $word" "pr merge 96 --squash$want" "$(args)"
   check "merge.sh with $word reads no check" '' "$(grep '^pr checks' "$tmp/calls" || true)"
   [ "$word" = --auto ] || says "merge.sh with $word merges" 'PR #96 is merged' "$out"
 done
@@ -113,59 +130,74 @@ state
 echo 'GraphQL: Auto merge is not allowed for this repository (enablePullRequestAutoMerge)' >"$tmp/refused"
 says 'merge.sh gives the error of a refused --auto' $'(enablePullRequestAutoMerge)\nPR #96 is not merged: gh gives the reason above' "$(merge --auto)"
 
-# A linked worktree of the branch: no --delete-branch, with which gh can
-# remove the worktree and its ignored files (#642). The script deletes the
-# branch on GitHub itself.
+# The branch here goes only at the merged commit, and not out of a linked
+# worktree, which holds ignored files (#642): Cleanup decides on both.
 state
 git -C "$top" worktree add -q "$tmp/linked" "$branch"
-says 'merge.sh merges a branch in a linked worktree' 'PR #96 is merged' "$(merge)"
-check 'merge.sh gives no --delete-branch for a linked worktree' 'pr merge 96 --squash' "$(args)"
+check 'merge.sh says nothing of the branch of a linked worktree' $'PR 96 is yours: nothing to do\nPR #96 is merged' "$(merge)"
 check 'merge.sh deletes the branch of a linked worktree on GitHub' '' "$(remote)"
-case $(merge) in *'the local branch'*) fail 'merge.sh speaks of the local branch of a linked worktree' ;; esac
 check 'merge.sh keeps the linked worktree and its branch' "$branch" "$(git -C "$tmp/linked" branch --show-current)"
-# The main checkout holds the branch: gh switches it, so gh runs there.
+# The main checkout holds the branch: it goes to the base, with the merge.
 state
+git -C "$top" switch -q "$branch"
 git -C "$top" worktree add -q -b other "$tmp/linked" main
-git -C "$top" switch -q "$branch"
-(cd "$tmp/linked" && bash "$scripts/merge.sh" 96 "$tmp/subject" "$tmp/body" >/dev/null)
-check 'merge.sh merges in the checkout that holds the branch' "$top" "$(cat "$tmp/merged-in")"
-
-# gh deletes the local branch with no look at its commits: one with a commit
-# that no remote has stays.
+git -C "$tmp/linked" commit -q --allow-empty -m 'fix: the squash commit'
+git -C "$tmp/linked" push -q origin other:main
+(cd "$tmp/linked" && bash "$scripts/merge.sh" 96 "$oid" "$tmp/subject" "$tmp/body" >/dev/null)
+check 'merge.sh deletes the branch of the main checkout' '' "$(here)"
+check 'merge.sh leaves the main checkout on the merge' 'main fix: the squash commit' \
+  "$(git -C "$top" branch --show-current) $(git -C "$top" log -1 --format=%s)"
+# Changes that git cannot carry to the base.
 state
+echo base >"$top/rows"
+git -C "$top" add rows
+git -C "$top" commit -q -m 'fix: rows on main'
 git -C "$top" switch -q "$branch"
-git -C "$top" commit -q --allow-empty -m 'fix: work that no push has'
-says 'merge.sh says that a local branch with more work stays' "warning: the local branch $branch stays" "$(merge)"
-check 'merge.sh gives no --delete-branch for a local branch with more work' 'pr merge 96 --squash' "$(args)"
-check 'merge.sh deletes the merged commit of that branch on GitHub' '' "$(remote)"
-# One that is only behind the pull request goes, as after Update branch.
-state headRefOid='"1111111111111111111111111111111111111111"'
-merge >/dev/null
-check 'merge.sh has gh delete a local branch that is behind' 'pr merge 96 --squash --delete-branch' "$(args)"
-# With no local branch, there is none to lose.
-state
-git -C "$top" branch -q -D "$branch"
-merge >/dev/null
-check 'merge.sh has gh delete a branch that is only on GitHub' 'pr merge 96 --squash --delete-branch' "$(args)"
+echo mine >"$top/rows"
+out=$(merge)
+says 'merge.sh says that git keeps the branch' $'git gives the error above\nPR #96 is merged' "$out"
+check 'merge.sh keeps the changes of the main checkout' "$branch mine" "$(git -C "$top" branch --show-current) $(cat "$top/rows")"
+# A commit that is only here, also when this clone saw it on GitHub once (the
+# branch there can go back by force).
+for seen in '' yes; do
+  state
+  git -C "$top" switch -q "$branch"
+  git -C "$top" commit -q --allow-empty -m 'fix: work that the pull request does not have'
+  mine=$(git -C "$top" rev-parse "$branch")
+  [ -z "$seen" ] || git -C "$top" update-ref "refs/remotes/origin/$branch" "$mine"
+  says 'merge.sh says that a local branch with more work stays' \
+    "warning: the local branch $branch stays: it is at $mine, and the merge took $oid"$'\nPR #96 is merged' "$(merge)"
+  check 'merge.sh keeps a local branch with more work' "$branch" "$(here)"
+  check 'merge.sh deletes the merged commit of that branch on GitHub' '' "$(remote)"
+done
 
 # Pull requests on top: GitHub closes one whose base is deleted (#626).
 state
 printf '97\n98\n' >"$tmp/on-top"
 out=$(merge)
-check 'merge.sh gives no --delete-branch under a pull request on top' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh gives each pull request on top the base, after the merge' \
   "$(printf 'pr merge 96\npr edit 97 --base main\npr edit 98 --base main')" "$(writes | sed 's/^\(pr merge 96\) .*/\1/')"
-says 'merge.sh says the new base of a pull request on top' $'PR #97 merges into main now\nPR #98 merges into main now\nwarning: the local branch fix/91-rows stays\nPR #96 is merged' "$out"
+says 'merge.sh says the new base of a pull request on top' $'PR #97 merges into main now\nPR #98 merges into main now\nPR #96 is merged' "$out"
 check 'merge.sh deletes the branch after the pull requests on top have a new base' '' "$(remote)"
 state
 printf '97\n98\n' >"$tmp/on-top"
 says 'merge.sh names a pull request on top that keeps its base' 'needs the base main first: #98' "$(FAKE_FAIL='pr edit 98' merge)"
 check 'merge.sh keeps the branch of a pull request on top that keeps its base' "$branch" "$(remote)"
 state
-out=$(FAKE_FAIL='pr list' merge)
-check 'merge.sh gives no --delete-branch when it cannot list what is on top' 'pr merge 96 --squash' "$(args)"
-says 'merge.sh says that it cannot list what is on top' 'first: (their list could not be read)' "$out"
+says 'merge.sh says that it cannot list what is on top' 'first: (their list could not be read)' "$(FAKE_FAIL='pr list' merge)"
 check 'merge.sh keeps the branch when it cannot list what is on top' "$branch" "$(remote)"
+
+# A branch that other work uses, as main in a merge into a release: it stays,
+# and the pull requests into it keep their base.
+for case in default protected unread; do
+  state
+  echo 97 >"$tmp/on-top"
+  fails='no failure asked'
+  case $case in default) echo "$branch" >"$tmp/default" ;; protected) : >"$tmp/protected" ;; *) fails=/branches/ ;; esac
+  says "merge.sh says that a branch stays: $case" "warning: the branch $branch stays, here and on GitHub" "$(FAKE_FAIL=$fails merge)"
+  check "merge.sh keeps a branch here and on GitHub: $case" "$branch$branch" "$(remote)$(here)"
+  check "merge.sh changes no pull request into a branch that stays: $case" '' "$(writes | grep '^pr edit' || true)"
+done
 
 # A merge that GitHub refuses leaves all as it is.
 state
@@ -176,30 +208,47 @@ says 'merge.sh gives the error of a refused merge' 'the base branch policy prohi
 says 'merge.sh says that a refused merge did not run' $'PR #96 is not merged: gh gives the reason above\nexit 1' "$out"
 check 'merge.sh never adds a flag that passes a rule' 'pr merge 96 --squash' "$(args)"
 check 'merge.sh changes no pull request on top after a refused merge' '' "$(writes | grep '^pr edit' || true)"
-check 'merge.sh keeps the branch after a refused merge' "$branch" "$(remote)"
+check 'merge.sh keeps the branch after a refused merge' "$branch$branch" "$(remote)$(here)"
 
-# A fork: its author chose the name of the branch, and the same name here can
-# hold other work.
+# A fork: its author chose the name of the branch, as main, and the same name
+# here is other work.
 state isCrossRepository=true
-says 'merge.sh merges a pull request of a fork' $'is in a fork: it stays\nwarning: the local branch fix/91-rows stays\nPR #96 is merged' "$(merge)"
-check 'merge.sh gives no --delete-branch for a fork' 'pr merge 96 --squash' "$(args)"
-check 'merge.sh keeps the branch on origin with the name of a fork'\''s branch' "$branch" "$(remote)"
+check 'merge.sh merges a pull request of a fork' \
+  $'PR 96 is yours: nothing to do\nThe branch fix/91-rows is in a fork: it stays\nPR #96 is merged' "$(merge)"
+check 'merge.sh keeps the branches with the name of a fork'\''s branch' "$branch$branch" "$(remote)$(here)"
 state
 says 'merge.sh stops when it cannot read the pull request' $'PR #96 could not be read: gh gives the error above\nexit 1' "$(FAKE_FAIL=isCrossRepository merge)"
 check 'merge.sh writes nothing when it cannot read the pull request' '' "$(writes)"
 
-# The branch on GitHub at another commit than the merged one stays.
-state
+# The branch on GitHub at another commit than the merged one is new work, and
+# so are the pull requests into it.
+state state='"MERGED"'
 git -C "$top" worktree add -q "$tmp/linked" "$branch"
-git -C "$tmp/linked" commit -q --allow-empty -m 'fix: work after the pull request'
+git -C "$tmp/linked" commit -q --allow-empty -m 'fix: work after the merge'
 git -C "$tmp/linked" push -q origin "$branch"
-says 'merge.sh says that the branch on GitHub has another commit' \
-  "it is at $(git -C "$tmp/linked" rev-parse HEAD), and the merge took $(git -C "$tmp/linked" rev-parse HEAD^)" "$(merge)"
+echo 97 >"$tmp/on-top"
+says 'merge.sh says that the branch on GitHub has another commit' "it is at $(git -C "$tmp/linked" rev-parse HEAD), and the merge took $oid" "$(merge)"
 check 'merge.sh keeps a branch with another commit' "$branch" "$(remote)"
+check 'merge.sh changes no pull request into a branch with another commit' '' "$(writes)"
+# The lease: a push between the look and the deletion.
+state
+# shellcheck disable=SC2016 # the text of the fake git
+printf '#!/bin/sh\n[ "$1" != push ] || "%s" -C "%s" update-ref "refs/heads/%s" main\nexec "%s" "$@"\n' \
+  "$(command -v git)" "$tmp/origin.git" "$branch" "$(command -v git)" >"$tmp/bin/git"
+chmod +x "$tmp/bin/git"
+out=$(merge)
+rm "$tmp/bin/git"
+says 'merge.sh says that a branch which moved stays' "warning: the branch $branch stays on GitHub: git could not delete it" "$out"
+check 'merge.sh deletes no commit that came after its look' "$branch" "$(remote)"
 # A rerun after a merge does what is left.
 state state='"MERGED"'
-check 'merge.sh on a merged pull request deletes its branch' $'warning: the local branch fix/91-rows stays\nPR #96 is merged' "$(merge)"
-check 'merge.sh merges no merged pull request' '' "$(args)$(remote)"
+check 'merge.sh on a merged pull request deletes its branch' 'PR #96 is merged' "$(merge)"
+check 'merge.sh merges no merged pull request' '' "$(args)$(remote)$(here)"
+# GitHub can delete the branch itself.
+state state='"MERGED"'
+git -C "$tmp/origin.git" update-ref -d "refs/heads/$branch"
+check 'merge.sh takes a branch that GitHub deleted' 'PR #96 is merged' "$(merge)"
+check 'merge.sh deletes the local branch of one that GitHub deleted' '' "$(here)"
 state state='"CLOSED"'
 check 'merge.sh on a closed pull request' "$(printf 'PR #96 is not merged: it is CLOSED\nexit 1')" "$(merge)"
 
@@ -237,16 +286,17 @@ done
 printf 'fix: keep the empty rows (#96)\n' >"$tmp/subject"
 
 state
-git -C "$top" worktree add -q "$tmp/linked" "$branch"
+git -C "$top" switch -q "$branch"
 echo 97 >"$tmp/on-top"
 out=$(DRY_RUN=1 merge)
 for part in 'dry run: gh pr merge 96 --squash --match-head-commit' 'dry run: gh pr edit 97 --base main' \
-  'dry run: git push -q origin --delete refs/heads/fix/91-rows'; do
+  'dry run: git push -q --force-with-lease=refs/heads/fix/91-rows:' "dry run: git -C $top switch -q main" 'dry run: git branch -q -D fix/91-rows'; do
   says "merge.sh prints its write in a dry run: $part" "$part" "$out"
 done
-check 'merge.sh writes nothing in a dry run' "$branch" "$(writes)$(remote)"
+check 'merge.sh writes nothing in a dry run' "$branch$branch" "$(writes)$(remote)$(here)"
 
-for bad in '96' "abc $tmp/subject $tmp/body" "96 $tmp/subject $tmp/nothing" "96 $tmp/subject $tmp/body --force"; do
+for bad in '96' "abc $oid $tmp/subject $tmp/body" "96 $tmp/subject $tmp/body" "96 main $tmp/subject $tmp/body" \
+  "96 $oid $tmp/subject $tmp/nothing" "96 $oid $tmp/subject $tmp/body --force"; do
   rc=0
   # shellcheck disable=SC2086 # the words are the arguments
   bash "$scripts/merge.sh" $bad >/dev/null 2>&1 || rc=$?

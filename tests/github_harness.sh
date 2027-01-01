@@ -49,7 +49,10 @@ searches() {
   done | jq -s '{data: add}'
 }
 case "$1 $2" in
-  'api repos/{owner}/{repo}') echo kalinichenko88/agent-skills ;;
+  'api repos/{owner}/{repo}') case $filter in .default_branch) cat "$FAKE/default" 2>/dev/null || echo main ;; *) echo kalinichenko88/agent-skills ;; esac ;;
+  'api repos/{owner}/{repo}/branches/'*)
+    git -C "$FAKE/origin.git" show-ref -q --verify "refs/heads/${2#*/branches/}" || { echo 'gh: Branch not found (HTTP 404)' >&2; exit 1; }
+    [ -f "$FAKE/protected" ] && echo true || echo false ;;
   'api user') echo kalinichenko88 ;;
   'api graphql')
     case "$*" in *'search(query: '*) searches "$@" | jq -r "$filter"; exit ;; esac
@@ -65,24 +68,20 @@ case "$1 $2" in
   'pr edit') ;;
   'pr list') cat "$FAKE/on-top" 2>/dev/null || true ;;
   # Each list of the checks takes the next of checks.1, checks.2 and so on; the
-  # last one stays. An empty file is a pull request with no check.
+  # last one stays. An empty file is a pull request with no check, and one with
+  # the word error a read that failed.
   'pr checks')
     f=$(ls "$FAKE"/checks.[0-9] | head -n 1)
     [ -s "$f" ] || { echo "no checks reported on the 'fix/91-rows' branch" >&2; rc=1; }
+    ! grep -qx error "$f" || { echo 'gh: HTTP 502' >&2; rc=1; }
     [ "${rc:-0}" = 1 ] || jq -r "$filter" "$f"
     [ "$(ls "$FAKE"/checks.[0-9] | wc -l)" -eq 1 ] || rm "$f"
     exit "${rc:-0}" ;;
   # As gh, a refused merge fails and leaves the pull request open.
   'pr merge')
-    pwd -P >"$FAKE/merged-in"
     [ ! -f "$FAKE/refused" ] || { cat "$FAKE/refused" >&2; exit 1; }
     case $* in *--auto*) exit 0 ;; esac
-    jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json"
-    case $* in *--delete-branch*)
-      git -C "$FAKE/origin.git" update-ref -d refs/heads/fix/91-rows
-      git switch -q main
-      ! git show-ref -q --verify refs/heads/fix/91-rows || git branch -q -D fix/91-rows ;;
-    esac ;;
+    jq '.state = "MERGED"' "$FAKE/pr.json" >"$FAKE/pr.new" && mv "$FAKE/pr.new" "$FAKE/pr.json" ;;
   'issue view')
     jq ".data.repository.n$3 | {body, assignees: [.assignees.nodes[]?]}" "$FAKE/graphql.json" | jq -r "$filter" ;;
   'issue edit') while [ $# -gt 0 ] && [ "$1" != --body-file ]; do shift; done; [ $# = 0 ] || cp "$2" "$FAKE/body" ;;

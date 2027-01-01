@@ -162,6 +162,15 @@ case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old lo
 old=$(git -C "$tmp/old" rev-parse --show-toplevel)
 check 'worktree.sh gives the way to a branch that a worktree holds' \
   "$(ways ", after git worktree remove $old, never with --force: git refuses a worktree with changes, and the person decides on them")" "$(tail -4 <<<"$out")"
+# git removes a worktree with its ignored files, and says nothing of them.
+printf '.env\nbuild/\n' >"$(git -C "$tmp/repo" rev-parse --path-format=absolute --git-common-dir)/info/exclude"
+mkdir "$tmp/old/build"
+touch "$tmp/old/.env" "$tmp/old/build/a"
+out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
+case $out in *'with the same name. git deletes the ignored files there with no word: .env build/'*) ;;
+  *) fail 'worktree.sh names the ignored files that go with a worktree' "$out" ;;
+esac
+rm -r "$tmp/old/.env" "$tmp/old/build"
 out=$(cd "$tmp/old" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
   fail 'worktree.sh goes on with an old local branch that the main checkout holds' "$out"
 check 'worktree.sh gives the way to a branch that the main checkout holds' \

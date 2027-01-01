@@ -19,7 +19,7 @@ set -euo pipefail
   exit 2
 }
 
-waited=0 again=''
+waited=0 last=''
 while :; do
   # "= " marks a check that did not pass, apart from what gh says on stderr.
   if out=$(gh pr checks "${1#\#}" --json name,bucket,link \
@@ -30,14 +30,16 @@ while :; do
       printf 'these checks did not pass:\n%s\n' "$open"
       exit 1
     fi
-    again='' waited=$((waited + 30))
-    sleep 30
-  elif [ -z "$again" ]; then
-    again=1
-    sleep 60
+    last='' pause=30
   else
-    case $out in *'no checks reported'*) exit 0 ;; esac
-    echo "its checks could not be read: $out"
-    exit 1
+    case $out in *'no checks reported'*) now=none ;; *) now=error ;; esac
+    [ "$now$last" != nonenone ] || exit 0
+    if [ "$now" = "$last" ] || [ "$waited" -ge 1200 ]; then
+      echo "its checks could not be read: $out"
+      exit 1
+    fi
+    last=$now pause=60
   fi
+  sleep "$pause"
+  waited=$((waited + pause))
 done

@@ -102,14 +102,16 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
     if [ -n "$n" ]; then
+      ignored=''
       case $path in
         '') first='' ;;
         "$(git worktree list --porcelain | sed -n '1s/^worktree //p')") first=', after that checkout is on the default branch' ;;
-        *) first=", after git worktree remove $(printf %q "$path"), never with --force: git refuses a worktree with changes, and the person decides on them" ;;
+        *) first=", after git worktree remove $(printf %q "$path"), never with --force: git refuses a worktree with changes, and the person decides on them"
+          ignored=$(git -C "$path" status --short --ignored 2>/dev/null | sed -n 's/^!! //p' | paste -sd ' ' -) ;;
       esac
       echo 'The person decides between three ways:'
       echo '- Keep the branch, and run this script again with another name.'
-      echo "- Delete the branch$first. Then run this script again with the same name."
+      echo "- Delete the branch$first. Then run this script again with the same name.${ignored:+ git deletes the ignored files there with no word: $ignored}"
       echo '- When the branch holds this work, run this script again with --local: it takes the branch as it is.'
     fi
   } >&2
