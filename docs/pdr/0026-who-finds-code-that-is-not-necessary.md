@@ -69,10 +69,10 @@ Code.
 - On a small public case with five planted cuts and three things that must
   stay, Opus and Codex each named 15 of 15 in three runs, and none of the
   three (`spare` in `tests/review_loop_reader_eval.sh`).
-- The review of this change corrected the text after the tables, the
-  condition on copies last. With the first corrections, Codex named 122 cuts
-  with 796 lines on the same 12 pull requests, and 117 with 847 before them. No
-  judge read the second set.
+- The review of this change corrected the text after the tables. On the same 12
+  pull requests, Codex then named 114 cuts with 885 lines, and 117 with 847
+  before. The condition on copies got its last words after that. No judge read
+  the second set.
 - Haiku named almost no cut that holds: 0 to 3 on the four pull requests where
   Opus named 5 to 14, with the same texts.
 - The simplification of a part: ten units that two private projects really
