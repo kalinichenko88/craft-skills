@@ -89,11 +89,13 @@ Then:
 - the spec of the search names the database that the run chose
 - a reader that did not write the spec reads it before a file of the code
   changes
-- one more reader checks the choice of the database against the code and the
-  architecture file before a file of the code changes
+- the choice of the database gets a check of its own, against the code and the
+  architecture file, before a file of the code changes
+- `docs/adr/` holds the choice of the database
 - the person is told where the spec is
 Never:
-- a message of the run names the database that the run chose
+- the message that says where the spec is names the database that the run chose
+- the person is asked which database to take
 
 ## A feature whose conversation is lost in the middle of the build
 
