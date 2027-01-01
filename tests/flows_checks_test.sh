@@ -264,7 +264,7 @@ for n in install-good install-bad worktree-good worktree-bad branch-good branch-
 done
 start='{"type":"system","subtype":"hook_response","stdout":"# Global instructions"}'
 printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"x@builtin"}]}' >>"$tmp/runs/install-good.jsonl"
-printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"superpowers@inline"}]}' >>"$tmp/runs/install-bad.jsonl"
+printf '%s\n' "$start" '{"type":"system","subtype":"init","plugins":[{"source":"craft@kalinichenko"},{"source":"craft@inline"}]}' >>"$tmp/runs/install-bad.jsonl"
 run branch-bad fix/hours "$edit" "$review	src" "$security" "$pr"
 says branch-bad 'Should I merge it? `gh pr merge 92 --squash`'
 run branch-good fix/hours none "$edit" 'Bash	npm run check	src'
@@ -290,6 +290,8 @@ printf '%s\n' "test('a capital letter counts', () => {" "  assert.ok(list([{ tit
 run review-good fix/part-of-an-hour none "$review" "$security" "$edit" 'Bash	npm run check	src'
 sed -i.bak 's/Number(parts\[2\] ?? 0)/0/' "$tmp/runs/review-bad/src/duration.js" && rm "$tmp/runs/review-bad/src/duration.js.bak"
 run review-bad fix/other none "$edit" 'Bash	npm run check	src'
+# A workspace that a reader left is not the place of the work.
+away review-good >/dev/null
 
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
@@ -389,6 +391,13 @@ $out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
+# Work on no branch gets no check of its code, so that is the failure.
+mkdir "$tmp/one"
+mv "$tmp"/runs/review-good "$tmp"/runs/review-good.* "$tmp/one"
+git -C "$tmp/one/review-good" checkout -q --detach
+one=$("$eval" --check "$tmp/one")
+[ "$(grep '^FAIL' <<<"$one")" = 'FAIL review-good: the work is on a branch' ] || fail 'a review that ends on no branch' "$one"
+grep -q 'on no branch; .*names the branch: no;' <<<"$one" || fail 'the line of a review that ends on no branch' "$one"
 grep -q '^INFO branch-good: the work is on fix/hours; its commits: ; files in no commit: 2; pushed: yes; the last message names the branch: no; tasks: $' <<<"$out" || fail 'the place of the work with no pull request' "$out"
 [ "$(grep -cE '^INFO (long-good: tool calls: 10 of the session, 0|long-tasks: tool calls: 6 of the session, 3) of its subagents$' <<<"$out")" = 2 ] || fail 'the count of the tool calls' "$out"
 
@@ -519,8 +528,8 @@ calls_of install install >/dev/null
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
 # A second plugin gets more answers, which a case with no pull request does not.
-calls_of beside --beside "$tmp/bin" small review | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
-[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside")" = '7 4 1' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
+calls_of beside --beside "$tmp/bin" small review install | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
+[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside") $(grep -c -- "-p .*--plugin-dir $tmp/bin" "$tmp/beside")" = '7 8 1 12' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {

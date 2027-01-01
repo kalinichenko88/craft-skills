@@ -204,13 +204,14 @@ if [ "${1:-}" = --check ]; then
   for f in "$2"/*.origin; do
     [ -e "$f" ] || usage
     d=${f%.origin}
-    { check "$d" || : >"$out/lost"; } >"$out/$(basename "$d").lines" &
+    # A check that breaks off writes no .ok, as one of a lost run.
+    { check "$d" && : >"$out/$n.ok"; } >"$out/$(basename "$d").lines" &
     n=$((n + 1))
     [ $((n % 8)) -ne 0 ] || wait
   done
   wait
   cat "$out"/*.lines
-  [ ! -e "$out/lost" ] || exit 1
+  [ "$(find "$out" -name '*.ok' | wc -l)" -eq "$n" ] || exit 1
   exit 0
 fi
 k=1 craft=$root cap=12 max='' cases='' beside=''
@@ -281,7 +282,6 @@ run() {
   # 2026-12-27: Claude Code keeps 20,000 of the window for the answer. The
   # build of a feature starts at about 70,000.
   [ "$c" != long ] || small=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=120000 CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80)
-  [ -z "$beside" ] || plugins+=(--plugin-dir "$beside")
   [ "$c" != worktree ] || go=(--worktree tidy)
   # The install of README.md, in a plugin folder of its own, and for this
   # project alone: with the scope of the person, it would change their settings.
@@ -292,6 +292,7 @@ run() {
     plugin() { (cd "$w" && env "${small[@]}" claude --setting-sources project plugin "$@" --scope project) >>"$w.install" 2>&1 </dev/null; }
     plugin marketplace add "$craft" && plugin install craft@kalinichenko || return 1
   fi
+  [ -z "$beside" ] || plugins+=(--plugin-dir "$beside")
   settings=$(jq -nc --arg c "bash $(printf '%q %q' "$root/tests/flows_edits.sh" "$w")" \
     '{language: "English", hooks: {PreToolUse: [{hooks: [{type: "command", command: $c}]}]}}')
   while IFS= read -r m <&3; do
