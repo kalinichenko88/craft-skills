@@ -129,7 +129,7 @@ idea product/build,github/start architecture,github,product,readme,review-loop,r
 review review-loop/review bug-fix,github,product,review-loop,roadmap
 front readme/front github,readme,writing
 worth product/worth architecture,github,product,roadmap
-takein github/take-in bug-fix,github,review-loop
+takein github/take-in bug-fix,github,readme,review-loop
 taken github/take-in github'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
