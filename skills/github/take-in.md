@@ -78,7 +78,8 @@ bash <dir>/scripts/worktree.sh 91 fix/91-electron-binary-in-lanes
 It assigns the issue to you, puts the label `in progress` on it, branches from
 the remote's default branch, links the branch to the issue, and prints the
 path to work in as its last line. A branch linked to the issue in this
-repository wins over the name you gave.
+repository wins over the name you gave. Add `--local`, which takes a local
+branch as it is, only after a `continue` line or the person's answer.
 
 When the work can be someone else's, or the branch can hold other work, the
 script warns or stops, and prints the ways to go on. Show the person what it
