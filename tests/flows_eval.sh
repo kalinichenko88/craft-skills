@@ -90,21 +90,23 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 # Each case, the files of scenarios/ whose flow it runs, and the skills that
-# its runs loaded, by the line "skills:" of their checks on both hosts. A change
-# of one of them, of rules.md or of hooks/ makes the case due before a release:
+# its runs used on either host: the ones that they loaded, by the line "skills:"
+# of their checks, and the ones with a script that another skill ran, as
+# craft:product runs roadmap.sh. A change of one of them, of rules.md or of
+# hooks/ makes the case due before a release:
 # .claude/skills/release/scripts/due.sh.
-table='feature product/build architecture,github,product,readme,review-loop
+table='feature product/build architecture,github,product,readme,review-loop,roadmap
 resume product/build github,product,readme,review-loop
 small product/build github,review-loop
 shared product/build bug-fix,github,review-loop
-commit product/build,github/pull-request github,product,readme,review-loop
-long product/build architecture,github,product,readme,review-loop
+commit product/build,github/pull-request github,product,readme,review-loop,roadmap
+long product/build architecture,github,product,readme,review-loop,roadmap
 cut product/build bug-fix,github,product,readme,review-loop
 install product/build bug-fix,github,review-loop
 worktree product/build bug-fix,github,review-loop
 branch github/start bug-fix,github
-idea product/build,github/start architecture,github,product,readme,review-loop
-review review-loop/review bug-fix,github,product,review-loop'
+idea product/build,github/start architecture,github,product,readme,review-loop,roadmap
+review review-loop/review bug-fix,github,product,review-loop,roadmap'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
@@ -405,7 +407,7 @@ row() {
   # Two that failed decide, also next to a lost one.
   [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host: a run broke off, $good passed and $bad failed"; return; }
   if [ "$host" = claude ]; then
-    cost=$(awk '{ for (i = 1; i <= NF; i++) s += $i; printf "%.2f", s / NF }' <<<"$costs")
+    cost=$(LC_ALL=C awk '{ for (i = 1; i <= NF; i++) s += $i; printf "%.2f", s / NF }' <<<"$costs")
     model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)
   else
     model=$(sed -n 's/^model = "\(.*\)"$/\1/p' "$runs/$c-1.codex/config.toml")

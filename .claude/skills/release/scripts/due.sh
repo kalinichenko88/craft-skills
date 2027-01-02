@@ -40,7 +40,7 @@ head=$(git rev-parse 'HEAD^{tree}')
 changes=$(awk -v head="$head" '{ print $0, head }' <<<"$trees" |
   git diff-tree --stdin -r --no-renames --name-only -- rules.md hooks skills ':(exclude,glob)skills/*/README.md')
 
-awk -v last="$last" '
+LC_ALL=C awk -v last="$last" '
   FNR == 1 { file++ }
   file == 1 { tree[$1] = $2; next }
   file == 2 && /^[0-9a-f]+ [0-9a-f]+$/ { at = $1; next }

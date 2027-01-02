@@ -77,7 +77,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
 
    - `LOST`: a run of the case broke off, as at a used-up limit. It stays due,
      and the release does not wait for it.
-   - `WAIT`: the case failed in two runs or more. Show each `FAIL` line of it.
+   - `WAIT`: the case failed in two runs or more, also when a third one broke
+     off. Show each `FAIL` line of it.
 
    When the table changed, bring it to `main`, whatever else `main` got in the
    meantime: commit it alone on a branch, as

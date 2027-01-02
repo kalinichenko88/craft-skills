@@ -148,6 +148,7 @@ want 'a case that fails in each run' 0 'branch-1 branch-2 branch-3' 1.00 0/3
 grep -q '^WAIT branch: claude fails in 3 of 3 runs$' <<<"$out" || fail 'the release does not wait' "$out"
 [ "$(cat "$tmp/rules")" = one ] || fail 'a run reads another text than that of its commit' "$(cat "$tmp/rules")"
 [ "$(grep -v "^branch	" "$repo/tests/flows_runs.tsv")" = "$before" ] || fail 'a run changes the row of another case'
+tail -n +2 "$repo/tests/flows_runs.tsv" | LC_ALL=C sort -c || fail 'a run leaves the table with no order'
 last=$row
 
 echo none >"$tmp/rules"
@@ -159,9 +160,10 @@ record branch-1 '' --codex branch
 record branch-1 'commit-1 shared-1 cut-1 resume-1 small-1' commit shared cut resume branch small
 { [ "$row" != "$last" ] && grep -qxF "$row" "$tmp/small-1.tsv"; } || fail 'the row of a case waits for the cases after the fifth' "$row; $out"
 
-for args in '--runs 2 branch' "--craft $tmp branch"; do
+for args in '--runs 2 branch' "--craft $tmp branch" "--beside $tmp branch" '--max 5 branch'; do
   # shellcheck disable=SC2086
-  ! FAKE="$tmp" PATH="$tmp/bin:$PATH" "$repo/tests/flows_eval.sh" --record $args >/dev/null 2>&1 || fail "the eval takes --record $args"
+  record branch-1 '' $args
+  [ "$code$calls" = 2 ] || fail "the eval takes --record $args" "$code; $calls; $out"
 done
 
 echo 'flows_runs_test: ok'
