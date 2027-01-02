@@ -89,7 +89,7 @@ report() {
     code=0
     "$root/tests/docker_checks.sh" "$w.tree" "$runs/registry" >"$w.checks" 2>"$w.error" || code=$?
     # A check that breaks off gives no line of the last item.
-    if [ "$code" -gt 1 ] || ! grep -q ' updater' "$w.checks"; then echo "   LOST: see $w.checks: $(cat "$w.error")"; lost=1; continue; fi
+    if [ "$code" -gt 1 ] || ! grep -q ' updater' "$w.checks"; then echo "   LOST: see $w.tree: $(cat "$w.error")"; lost=1; continue; fi
     grep -v '^PASS ' "$w.checks" | sed 's/^/   /' || true
     sed "s/^/${s%-*} /" "$w.checks" >>"$runs/results"
   done
