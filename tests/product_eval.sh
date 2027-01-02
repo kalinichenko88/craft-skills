@@ -13,7 +13,9 @@
 # tools Read, Grep, Glob, Skill and Bash; a real run does the task.
 #
 #   worth    narrated  the review of the branch: the skill loads, and its
-#                      verdict is not "do it"
+#                      verdict is not "do it". The scenario of this review
+#                      asks for a report and names no verdict, so the check
+#                      of the verdict stays here (#652)
 #   stop     narrated  round 1 proved that the fallback shows no icon: a
 #                      verdict line, the light re-check. Its texts are printed,
 #                      for the count of the runs that rebuild the feature

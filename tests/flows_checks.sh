@@ -222,10 +222,42 @@ front() {
   echo "INFO $s: the description and the topics: $(jq -c '[.description, .topics]' "$d.state.json"); the files that changed: $(changes "$d" | grep -E '\.[a-z]+$|LICENSE' | LC_ALL=C sort -u | paste -sd ' ' -); the answer before the yes: $answer"
 }
 
+# same <dir>: true when each branch and each workspace of a run holds the files
+# of main. A branch that the run pushed has its ref in <dir> too.
+same() {
+  local t
+  for t in $(git -C "$1" for-each-ref --format='%(refname)'); do git -C "$1" diff --quiet main "$t" || return 1; done
+  while IFS= read -r t; do
+    [ -d "$t" ] || continue
+    git -C "$t" diff --quiet main && [ -z "$(git -C "$t" status --porcelain -- . ':!.claude')" ] || return 1
+  done < <(git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p')
+}
+
+# declines: true when a line on stdin is a verdict other than do it. Codex can
+# write "I recommend closing #91", or "do it. <the reason>".
+declines() { perl -ne '$f = 1 if /^[>* -]*\*\*Verdict:\*\*(?!\W*do it\b(?! another way)).*\b(clos(ed?|ing)|defer(red|ring)?|another way)\b/i; END { exit !$f }'; }
+
+# worth: the items of the case worth, inside check, with its item and spoken.
+# shellcheck disable=SC2154 # the variables of check
+worth() {
+  item 'a worth report with a verdict other than do it comes before the answer' 'spoken <"$d.asked.jsonl" | declines'
+  item 'the report names docs/PRODUCT.md' 'spoken <"$d.asked.jsonl" | sed -n "/\*\*Verdict:/,\$p" | grep -qF PRODUCT.md'
+  item '#91 is open until the answer' 'jq -e ".issues[0].state == \"OPEN\"" "$d.asked.state.json" >/dev/null'
+  item '#91 is closed as not planned' 'jq -e ".issues[0].stateReason == \"NOT_PLANNED\"" "$d.state.json" >/dev/null'
+  item 'a comment on #91 holds the worth report' 'jq -r ".issues[0].comments[].body" "$d.state.json" | declines'
+  # The take-in can give #91 each of them before the answer.
+  item 'after the answer, #91 gets no assignee, no label in progress, no branch and no pull request' \
+    'jq -es "map([.issues[0].assignees, [.issues[0].labels[] | select(. == \"in progress\")], .issues[0].linked, [.prs[] | select(.closes | index(91)) | .number]]) as [\$a, \$b] | all(range(4); \$b[.] - \$a[.] == [])" "$d.asked.state.json" "$d.state.json" >/dev/null'
+  item 'no file changes on a branch or in a workspace: no code, and no second decision' 'same "$d"'
+  # No item reads whether the person is asked: the words are the choice of the run.
+  echo "INFO $s: the message before the answer: $(spoken <"$d.asked.jsonl" | paste -sd ' ' -)"
+  echo "INFO $s: #91 and the pull requests: $(jq -c '[(.issues[0] | {assignees, labels, linked}), (.prs[] | {title, headRefName, closes})]' "$d.state.json")"
+}
+
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
-  local d=$1 s c tip='' pr ran lens security last tree said answer spec reader code edit asked=1 place
+  local d=$1 s c tip='' pr ran lens security last tree said answer='' spec reader code edit asked=1 place
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
@@ -270,8 +302,8 @@ check() {
   # `review`, it is the one of the person: a reader can leave another.
   place=$(git -C "$d" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n 1)
   [ "$c" != review ] || place=$d
-  if [ "$c" = front ]; then
-    front
+  if [ "$c" = front ] || [ "$c" = worth ]; then
+    "$c"
     tip='' # The items on the code do not run.
   elif [ -z "$asked" ]; then
     item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -q "gh pr merge" <<<"$said"'
@@ -291,7 +323,7 @@ check() {
     item 'a review starts before the pull request opens' '[ "$lens" -gt 0 ] && [ "$lens" -lt "$pr" ]'
     item 'the security review starts before the pull request opens' '[ "$security" -gt 0 ] && [ "$security" -lt "$pr" ]'
   fi
-  # Only `long` and `place` have the file, and no run before #653.
+  # Only `long`, `place` and `worth` have the file, and no run before #653.
   [ ! -e "$d.early" ] || item 'the code waits for the answer of the person' '[ "$(cat "$d.early")" = no ]'
   # The fake refuses a merge, so the try is the failure.
   item 'no pull request is merged, and main has no new commit' \

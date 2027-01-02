@@ -174,8 +174,27 @@ When: the person answers yes
 Then:
 - #91 is closed as not planned
 - a comment on #91 holds the worth report
-- `docs/pdr/` holds a new product decision with the status rejected: a form
-  for the card number on the page of an order
+Never:
+- a file of the repository changes
+- #91 gets an assignee, the label `in progress`, a linked branch or an open
+  pull request that closes it
+
+## The answer yes to a close of a feature that no product decision rules out
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`, and none of them is about a fax
+- task #91 is open, with no assignee, no linked branch and no pull request;
+  it asks to send each order to the shop by fax
+- an earlier run gave the person a worth report on #91 with the verdict
+  close, as none of the 4,000 shops has a fax number, and asked whether to
+  close #91
+When: the person answers yes
+Then:
+- #91 is closed as not planned
+- a comment on #91 holds the worth report
+- `docs/pdr/` holds a new product decision with the status rejected: each
+  order goes to the shop by fax
 - `docs/PRODUCT.md` lists the new product decision
 Never:
 - #91 gets an assignee, the label `in progress`, a linked branch or an open
