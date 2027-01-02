@@ -135,9 +135,10 @@ ask the person one question: do you want to choose the technologies
 yourself? Ask it once: the answer holds for the whole work.
 
 - **No:** choose each technology yourself, by the steps above, and ask
-  nothing more about them, at step 8 too. Do not tell the person the choice
-  afterwards, not even as information: a person who said no does not need
-  it. Its ADR and the pull request still record it.
+  nothing more about them, at step 8 too. Name the choice to the person in
+  one place only: one line of **Decisions** in the summary of
+  `craft:review-loop`, and not as a question. Its ADR and the pull request
+  record it too.
 - **Yes:** after step 5, each technology goes to the person as a question
   with its options, before the first edit that uses it. Steps 6 to 8 then
   take the option that the person chose.
