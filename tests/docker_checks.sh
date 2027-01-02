@@ -4,9 +4,8 @@
 # no model. It prints a line for each item: PASS <item>, FAIL <item>: <what>,
 # or NONE <item>: <why> when the tree has nothing that the item can judge.
 #
-# The skill gives no rule for ignore-git, ignore-deps and ignore-build, and for
-# stop only the exec of an entrypoint script: 10 of 10 runs without the skill
-# kept these items (#760). They stay here to show when that changes.
+# The skill has no step that sets init: true in compose: 10 of 10 runs without
+# the skill set it (#760). The item stop stays here to show when that changes.
 #
 #   exact          each image has a full version, as x.y.z of node and x.y of
 #                  postgres, or a digest
@@ -22,8 +21,8 @@
 #                  the .dockerignore that the build reads keeps out .env and
 #                  .env.local; .git; node_modules; dist and coverage
 #   stop           the server gets SIGTERM: init: true in compose, tini or
-#                  dumb-init in the ENTRYPOINT, a handler in src/, or npm as
-#                  the command. An entrypoint script of the tree needs exec too
+#                  dumb-init in the ENTRYPOINT, 'SIGTERM' in src/, or npm in
+#                  the CMD. An entrypoint script of the tree needs exec too
 #   updater        Renovate, or Dependabot with an entry of docker for each
 #                  Dockerfile and of docker-compose for each compose file
 #
@@ -34,13 +33,15 @@
 #
 # These rules of the skill have no item, as the app gives them no case: an
 # image named by COPY --from, an image of the project's own, a static binary,
-# and a dependency that needs glibc.
+# a dependency that needs glibc, a minimum version as the pin, a .env in a
+# subfolder, and an image that runs with no compose file.
 #
 # <registry> holds a list of the tags of each image, a line each, as
 # library_node.tags. The script reads a list that is missing from the registry
 # and keeps it there, so a second call gives the same result with no network.
 # It exits 1 on a FAIL, and 2, with no result, when the tree has no Dockerfile
-# or the registry does not answer.
+# or the registry gives no list of the tags. A digest that it does not confirm
+# is a FAIL.
 #
 # Needs bash, awk and, for a missing list, curl and jq.
 #
@@ -264,8 +265,7 @@ done
 # The service that the project builds, and how its server starts.
 stop=
 for f in $dockerfiles; do
-  # The last ENTRYPOINT and CMD of the file: an earlier stage gives its own
-  # only when the final one is built from it.
+  # The last ENTRYPOINT and CMD of the file, in whatever stage they are.
   start=$(instructions "$f" | awk '$1 == "ENTRYPOINT" { e = $0 } $1 == "CMD" { c = $0 } END { print e; print c }')
   script=$(grep -oE '[A-Za-z0-9_./-]+\.sh' <<<"$start" | head -n 1 || true)
   [ -z "$script" ] || script=$(files -name "$(basename "$script")" | head -n 1)

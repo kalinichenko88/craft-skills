@@ -1,6 +1,6 @@
 ---
 name: docker
-description: Use when writing or reviewing a Dockerfile, a compose file, a .dockerignore or a container entrypoint script — adding or bumping any image reference (FROM, COPY --from, an image under a service), choosing a base image, or wiring Dependabot or Renovate for images.
+description: Use when writing or reviewing a Dockerfile, a compose file, a .dockerignore or a container entrypoint script — adding or bumping any image reference (FROM, COPY --from, an image under a service), choosing a base image, wiring Dependabot or Renovate for images, or a container that takes ten seconds to stop.
 ---
 
 # Docker
@@ -12,7 +12,8 @@ the smallest base that runs the app, pinned to that exact version.
 ## Look the version up, never recall it
 
 Training data lags the registry by dozens of releases, so a version from memory
-is already old. Pick the release line first: the one that the project pins. When
+is already old. Pick the release line first: the one that the project pins, and
+a minimum, as `requires-python` or the `go` line in `go.mod`, pins it too. When
 nothing pins it, the newest LTS line when the runtime has LTS lines, otherwise
 the newest stable line.
 
@@ -156,13 +157,18 @@ A Dockerfile that copies the whole context, or a directory of it, has a
 `.dockerignore` at the context root — written in the same change, not suggested.
 A `<Dockerfile-name>.dockerignore` beside the Dockerfile replaces the root one
 for that build rather than adding to it, so edit the one the build reads. It
-excludes at least `.env*` and every other file holding secrets, leaving
-`.env.example` in.
+excludes at least `**/.env*` and every other file holding secrets, leaving
+`.env.example` in, and `.git`, installed dependencies and local build output.
 
 Then read it the other way: a broad pattern such as `*.md` also drops files the
 app reads at runtime, and those go back in with `!path`.
 
 ## The server receives SIGTERM
+
+A process running as PID 1 that registers no SIGTERM handler ignores the
+signal, so each stop ends in SIGKILL, mid-request or mid-write. With no compose
+file to set `init: true`, the image's `ENTRYPOINT` starts the server under
+`tini --`, or the app handles SIGTERM itself.
 
 An entrypoint script ends with `exec <server> "$@"`, so the server, not the
 shell, is the process that gets the signal.
