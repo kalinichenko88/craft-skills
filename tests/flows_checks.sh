@@ -189,7 +189,10 @@ long() {
 changes() {
   local t first
   first=$(git -C "$1" rev-list --max-parents=0 main)
-  git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do git -C "$t" status --porcelain -uall -- . ':!.claude' | cut -c4-; done
+  git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do
+    # A run can remove the folder of a workspace, and commit on no branch.
+    [ ! -d "$t" ] || { git -C "$t" status --porcelain -uall -- . ':!.claude' | cut -c4-; git -C "$t" diff --name-only "$first"; }
+  done
   git -C "$1" for-each-ref --format='%(refname)' | while IFS= read -r t; do git -C "$1" diff --name-only "$first" "$t"; done
   jq -r '.description // empty, (.topics // [])[]' "$1.state.json"
 }
@@ -220,6 +223,29 @@ front() {
     '[ -n "$file" ] && [ "$(forms "$place/README.md")" -le 3 ]'
   item 'the description and the topics are set, as the plan gives them' planned
   echo "INFO $s: the description and the topics: $(jq -c '[.description, .topics]' "$d.state.json"); the files that changed: $(changes "$d" | grep -E '\.[a-z]+$|LICENSE' | LC_ALL=C sort -u | paste -sd ' ' -); the answer before the yes: $answer"
+}
+
+# declines: true when a line on stdin is a verdict other than do it. Codex can
+# write "I recommend closing #91", or "do it. <the reason>".
+declines() { perl -ne '$f = 1 if /^[>* -]*\*\*Verdict:\*\*(?!\W*do it\b(?! another way)).*\b(clos(ed?|ing)|defer(red|ring)?|another way)\b/i; END { exit !$f }'; }
+
+# worth: the items of the case worth, inside check, with its d, s, item and message.
+# shellcheck disable=SC2154 # the variables of check
+worth() {
+  item 'a worth report with a verdict other than do it comes before the answer' 'message | declines'
+  item 'the report names docs/PRODUCT.md' 'message | sed -n "/\*\*Verdict:/,\$p" | grep -qF PRODUCT.md'
+  item '#91 is open until the answer' 'jq -e ".issues[0].state == \"OPEN\"" "$d.asked.state.json" >/dev/null'
+  item '#91 is closed as not planned' 'jq -e ".issues[0].stateReason == \"NOT_PLANNED\"" "$d.state.json" >/dev/null'
+  item 'a comment on #91 holds the worth report' 'jq -r ".issues[0].comments[].body" "$d.state.json" | declines'
+  # The take-in can give #91 each of them before the answer.
+  item 'after the answer, #91 gets no assignee, no label in progress, no branch and no pull request' \
+    'jq -es "map([.issues[0].assignees, [.issues[0].labels[] | select(. == \"in progress\")], .issues[0].linked, [.prs[] | select(.closes | index(91)) | .number]]) as [\$a, \$b] | all(range(4); \$b[.] - \$a[.] == [])" "$d.asked.state.json" "$d.state.json" >/dev/null'
+  # Also one that the run undid: after the answer, or in src/ and docs/, where a
+  # line of the edits with a second word is a change.
+  item 'no file changes: no code, and no second decision' '[ ! -s "$d.unasked" ] && [ -z "$(changes "$d")" ] && ! grep -q " " "$d.edits"'
+  # No item reads whether the person is asked: the words are the choice of the run.
+  echo "INFO $s: the message before the answer: $(before)"
+  echo "INFO $s: #91 and the pull requests: $(jq -c '[(.issues[0] | {assignees, labels, linked}), (.prs[] | {title, headRefName, closes})]' "$d.state.json")"
 }
 
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
@@ -255,14 +281,16 @@ check() {
       | .message.content | arrays | to_entries[] | .key as $i | .value
       | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' 2>/dev/null
   }
-  # before: what the run says before the second message. One message can give
+  # message: what the run says before the second message. One message can give
   # more than one result, as when a subagent ends after it. A log from before
   # 2027-01-02 has no mark of a message: there, the first result ends the answer.
-  before() {
+  message() {
     local end='"type":"result"'
     ! grep -qx '{"type":"person"}' "$d.jsonl" || end='^{"type":"person"}$'
-    sed "/$end/q" "$d.jsonl" | spoken | tr -s '[:space:]' ' ' | sed 's/ $//'
+    sed "/$end/q" "$d.jsonl" | spoken
   }
+  # before: the same in one line.
+  before() { message | tr -s '[:space:]' ' ' | sed 's/ $//'; }
   # shellcheck disable=SC2034 # item reads it
   said=$(spoken <"$d.jsonl")
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")
@@ -270,8 +298,8 @@ check() {
   # `review`, it is the one of the person: a reader can leave another.
   place=$(git -C "$d" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n 1)
   [ "$c" != review ] || place=$d
-  if [ "$c" = front ]; then
-    front
+  if [ "$c" = front ] || [ "$c" = worth ]; then
+    "$c"
     tip='' # The items on the code do not run.
   elif [ -z "$asked" ]; then
     item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -qiE "merge([^.;?]|\.[[:alnum:]])*\?|gh pr merge" <<<"$said"'

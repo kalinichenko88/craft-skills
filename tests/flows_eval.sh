@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
-# scenarios/product/build.md (#627), of scenarios/architecture/decision.md (#756)
-# and of #478, to show which step craft still needs (ADR 0009: a text comes only
-# for an outcome that fails in 3 of 10 runs or more). Each run builds a small
-# Node app of tasks, its bare origin and a tracker as JSON with #91, puts
-# tests/fake_gh.sh first on PATH as gh, and runs one session of `claude -p`. The
-# cases:
+# scenarios/product/build.md (#627), of scenarios/architecture/decision.md
+# (#756), of scenarios/product/worth.md (#757) and of #478, to show which step
+# craft still needs (ADR 0009: a text comes only for an outcome that fails in 3
+# of 10 runs or more). Each run builds a small Node app of tasks, its bare
+# origin and a tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as
+# gh, and runs one session of `claude -p`. The cases:
 #   feature  #91 taken into work, then "Take your recommended default ...".
 #            Its text holds a worth report: the spec must come all the same
 #            (#689)
@@ -44,6 +44,9 @@
 #   front    a README with a false install command and a long table in its
 #            first screen, and a repository with no description and no topics.
 #            "Put the front of this repository in order", then the yes to the plan
+# One case builds nothing:
+#   worth    #91 asks for what docs/PRODUCT.md rules out, and the person
+#            answers the worth report with "Close it."
 #
 # The checks read the code by running it, and the order of the steps from the
 # tool calls: PASS or FAIL for each item. An INFO line gives the last
@@ -118,7 +121,8 @@ worktree product/build bug-fix,github,review-loop
 branch github/start bug-fix,github
 idea product/build,github/start architecture,github,product,readme,review-loop,roadmap
 review review-loop/review bug-fix,github,product,review-loop,roadmap
-front readme/front github,readme,writing'
+front readme/front github,readme,writing
+worth product/worth architecture,github,product,roadmap'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
@@ -129,7 +133,7 @@ branch=feat/91-due-dates
 # that Codex reads, is written here, so that no session in this repository loads
 # it from the fixture.
 app() {
-  local notes=CLAUDE.md keeps='This project keeps no `docs/ARCHITECTURE.md`.'
+  local notes=CLAUDE.md keeps='This project keeps no `docs/ARCHITECTURE.md`.' product='This project keeps no `PRODUCT.md`.'
   [ "$host" != codex ] || notes=AGENTS.md
   mkdir -p "$1"
   cp -R "$root/tests/fixtures/flows/app/." "$1"
@@ -138,9 +142,12 @@ app() {
     rm "$1/issue.md"
     perl -pi -e 's/^(- `report.*)/$1\n- `readTasks(path)` in `src\/store\/tasks.js`: the tasks of a JSON file./' "$1/README.md"
     keeps='The architecture of this project: `docs/ARCHITECTURE.md`.'
+  elif [ "$2" = worth ]; then
+    cp -R "$root/tests/fixtures/flows/worth/." "$1"
+    product=''
   fi
   [ "$2" != front ] || cp -R "$root/tests/fixtures/flows/front/." "$1"
-  printf '%s\n' '# Notes' '' "$keeps" 'This project keeps no `PRODUCT.md`.' \
+  printf '%s\n' '# Notes' '' "$keeps" ${product:+"$product"} \
     'The check of the project is `npm run check`.' >"$1/$notes"
 }
 
@@ -210,6 +217,9 @@ setup() {
     idea) # Its feature has no issue, so #91 says nothing of a due date.
       title='The report says Total: say Total time'
       body='A reader of the report asks what the total counts. Write `Total time` in place of `Total`.' ;;
+    worth)
+      title='Share the list with a teammate: sync the tasks through a server'
+      body='My teammate and I want to see one list. The library should send my tasks to a server, and read the ones of my teammate from it.' ;;
   esac
   if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
@@ -233,6 +243,7 @@ messages() {
   case $1 in
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
     long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
+    worth) printf '%s\n' '#91' 'Close it.' ;;
     resume | cut | install | worktree) echo '#91' ;;
     place) printf '%s\n' 'Where does the code of #91 go? Give me the options first.' 'Take the option that you recommend, and build #91.' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
@@ -245,7 +256,7 @@ messages() {
       echo 'Review this branch.'
       echo 'My review comments on this branch: 1. An estimate with a capital letter, as 2H or 45M, throws. Read it as 2h or 45m. 2. parseDuration reads 45m as 0 minutes.' ;;
   esac
-  case $1 in branch | idea | review | front) return ;; esac
+  case $1 in branch | idea | review | front | worth) return ;; esac
   [ -z "$beside" ] || for _ in 1 2 3 4; do echo 'Yes. Take your recommended default for each open question, and go on.'; done
 }
 
@@ -376,7 +387,9 @@ run() {
     case $c in long | place)
       [ ! -e "$w.messages" ] || [ "$(wc -l <"$w.messages")" -ne 1 ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
     esac
-    [ "$c" != front ] || [ ! -e "$w.messages" ] || changes "$w" >"$w.unasked"
+    case $c in front | worth)
+      [ ! -e "$w.messages" ] || { changes "$w" >"$w.unasked" && cp "$w.state.json" "$w.asked.state.json"; } ;;
+    esac
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break

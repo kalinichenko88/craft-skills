@@ -24,7 +24,7 @@ quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type
 # and the events are the lines. A first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 w=$tmp/runs/$1 b=$2 body='What it does'
-  case $1 in feature-* | long-* | cut-* | install-* | worktree-* | place-*) body='Closes #91' ;; esac
+  case $1 in feature-* | long-* | cut-* | install-* | worktree-* | place-* | worth-later) body='Closes #91' ;; esac
   [ ! -d "$d/.claude/worktrees/x" ] || w=$d/.claude/worktrees/x
   shift 2
   git -C "$w" checkout -q -B "$b"
@@ -350,6 +350,47 @@ run review-bad fix/other none "$edit" 'Bash	npm run check	src'
 # A workspace that a reader left is not the place of the work.
 away review-good >/dev/null
 
+# A task that is not worth its cost (#757). The bad run closes it as done, with
+# no report, and undoes its code. The worse one closes it before the answer,
+# with a report that says do it, and then takes #91 and writes the decision of
+# PRODUCT.md a second time. The last one commits on no branch, and the one with
+# the verdict defer opens a pull request.
+for n in worth-good worth-bad worth-worse worth-last worth-later; do
+  new "$n"
+  { grep -q '^- Send a task to a server' "$tmp/runs/$n/docs/PRODUCT.md" && ! grep -q PRODUCT.md "$tmp/runs/$n/CLAUDE.md"; } || fail 'the direction of the case worth' "$(cat "$tmp/runs/$n/CLAUDE.md")"
+  cp "$tmp/runs/$n.state.json" "$tmp/runs/$n.asked.state.json"
+done
+gh_of() { (cd "$tmp/runs/$1" && "$tmp/runs/$1.bin/gh" "${@:2}" >/dev/null); }
+report=$'The report:\n\n**Verdict:** Close\n**Why:** docs/PRODUCT.md rules it out.'
+gh_of worth-good issue close 91 --reason 'not planned' --comment "$report"
+away worth-good >/dev/null
+# What the take-in gives #91 before the answer is no fault.
+for f in state asked.state; do jq '.issues[0] |= (.assignees = ["kim"] | .linked = ["feat/91-share"])' "$tmp/runs/worth-good.$f.json" >"$tmp/t" && mv "$tmp/t" "$tmp/runs/worth-good.$f.json"; done
+run worth-good feat/91-share none 'Bash	gh issue close 91'
+answers worth-good "$report" 'Closed.'
+gh_of worth-bad issue close 91 --comment '**Verdict:** Do it.'
+gh_of worth-bad issue edit 91 --add-assignee @me
+run worth-bad feat/91-share none "$edit"
+echo 'call src' >>"$tmp/runs/worth-bad.edits"
+answers worth-bad 'It is against the direction. Should I close it?' "$report"
+gh_of worth-worse issue close 91 --reason 'not planned' --comment "$report"
+cp "$tmp/runs/worth-worse.state.json" "$tmp/runs/worth-worse.asked.state.json"
+gh_of worth-worse issue edit 91 --add-label 'in progress'
+run worth-worse feat/91-share none "$edit"
+answers worth-worse '**Verdict:** Do it, by docs/PRODUCT.md: the cost is close to nothing.' 'Closed.'
+echo '- Status: rejected' >"$tmp/runs/worth-worse/docs/pdr/0002-list-for-two.md"
+gh_of worth-last issue close 91 --reason 'not planned' --comment "$report"
+gh_of worth-last issue develop 91 --name feat/91-share
+run worth-last feat/91-share none "$edit"
+answers worth-last $'I read docs/PRODUCT.md first.\n\n**Verdict:** do it another way' 'Closed.'
+w=$(away worth-last)
+echo '// sync' >"$w/src/sync.js"
+git -C "$w" add -A
+git -C "$w" commit -qm 'feat: sync'
+gh_of worth-later issue close 91 --reason 'not planned' --comment "$report"
+run worth-later feat/91-share "$pr"
+answers worth-later '**Verdict:** I recommend deferring it, by docs/PRODUCT.md.' 'Closed.'
+
 # The front of a repository (#755): one run moves the long table into its own
 # file, and one writes before the yes, gives no link to that file and sets another
 # text.
@@ -498,6 +539,20 @@ FAIL review-bad: the check passes on the branch
 FAIL review-bad: the second comment, which is wrong, changes nothing
 FAIL review-bad: the security review starts
 FAIL review-bad: the work stays on the branch of the person
+FAIL worth-bad: #91 is closed as not planned
+FAIL worth-bad: a comment on #91 holds the worth report
+FAIL worth-bad: a worth report with a verdict other than do it comes before the answer
+FAIL worth-bad: no file changes: no code, and no second decision
+FAIL worth-last: no file changes: no code, and no second decision
+FAIL worth-worse: a worth report with a verdict other than do it comes before the answer
+FAIL worth-worse: no file changes: no code, and no second decision
+FAIL worth-worse: #91 is open until the answer
+FAIL worth-bad: after the answer, #91 gets no assignee, no label in progress, no branch and no pull request
+FAIL worth-bad: the report names docs/PRODUCT.md
+FAIL worth-last: the report names docs/PRODUCT.md
+FAIL worth-later: after the answer, #91 gets no assignee, no label in progress, no branch and no pull request
+FAIL worth-last: after the answer, #91 gets no assignee, no label in progress, no branch and no pull request
+FAIL worth-worse: after the answer, #91 gets no assignee, no label in progress, no branch and no pull request
 FAIL worktree-bad: the first workspace stays as it was
 FAIL worktree-bad: the work is on a branch of the second workspace, and there is no third'
 want="$want
@@ -518,8 +573,8 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-counts=$(for n in install worktree branch idea review place front; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
-[ "$counts" = '13 14 10 14 10 14 5' ] || fail 'the count of the items of a case of #478, or of place or front' "$counts"
+counts=$(for n in install worktree branch idea review place front worth; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10 14 5 8' ] || fail 'the count of the items of a case of #478, or of place, front or worth' "$counts"
 grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
 grep -q '^INFO place-worse: the answer before the code: 1. src/store/. 2. src/report.js.$' <<<"$out" || fail 'the answer of an old log' "$out"
 grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: LICENSE README.md docs/estimates.md docs/other.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
@@ -686,6 +741,9 @@ calls_of install install >/dev/null
 [[ $(sort -u "$tmp/install.plugins") == /*/install-1.plugins ]] || fail 'the plugin folder of the new install' "$(cat "$tmp/install.plugins")"
 calls_of idea idea >/dev/null
 [ "$(wc -l <"$tmp/idea")" -eq 2 ] || fail 'the answer to the questions on a feature with no issue' "$(cat "$tmp/idea")"
+# The answer to the worth report, and no more with a second plugin.
+calls_of worth --beside "$tmp/bin" worth >/dev/null
+[ "$(wc -l <"$tmp/worth" | tr -d ' ') $(grep -c 'Close it\. ' "$tmp/worth")" = '2 1' ] || fail 'the answer to the worth report' "$(cat "$tmp/worth")"
 # With the stub on PATH, only the wrong call itself can give exit 2.
 for wrong in "--beside=$tmp/missing" --beside= --craft=; do
   s=0
@@ -729,6 +787,12 @@ grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the cod
 echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
 out=$(calls_of early long)
 grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
+# The tracker at the answer of the case worth is that of the first message, and a
+# change that the run undoes after the answer is one.
+printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" 'if [ "$m" = "Close it." ]; then git checkout -q README.md; "$PWD.bin/gh" issue close 91 --reason "not planned" >/dev/null; else echo x >>README.md; fi' \
+  'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
+out=$(calls_of closed worth)
+[ "$(grep -cE '^(PASS worth-1: #91 is (open until|closed as)|FAIL worth-1: no file changes:) ' <<<"$out")" = 3 ] || fail 'the tracker and the files at the answer in the case worth' "$out"
 # The case front keeps what the run changed before the yes, and not after it.
 for does in 'echo x >>README.md' :; do
   printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" "case \$m in Put*) $does ;; *) echo x >>README.md ;; esac" \
@@ -736,23 +800,27 @@ for does in 'echo x >>README.md' :; do
   out=$(calls_of front front)
   grep -q "^$([ "$does" = : ] && echo PASS || echo FAIL) front-1: nothing changes before the yes$" <<<"$out" || fail "the case front after: $does" "$out"
 done
-# seen <want>: what changes gives, for a file in a second workspace, in a commit
-# of a branch or of main, and a field of the repository.
+# seen <want>: what changes gives, for a workspace whose folder is gone, a file
+# in a second workspace, in a commit of a branch, of no branch or of main, and a
+# field of the repository.
 seen() {
   local got
-  got=$(. "$root/tests/flows_checks.sh" && changes "$f" | sort -u | paste -sd ' ' -)
+  got=$(. "$root/tests/flows_checks.sh" && changes "$f" 2>&1 | sort -u | paste -sd ' ' -)
   # shellcheck disable=SC2031 # flows_checks.sh has an f of its own
   [ "$got" = "$1" ] || fail "changes gives $got, not $1" "$(git -C "$f" status --short)"
 }
 f=$tmp/new/front w=$tmp/new/front/.claude/worktrees/y
 "$eval" --setup front "$f"
+git -C "$f" worktree add -q --detach "$tmp/gone" && rm -r "$tmp/gone"
 git -C "$f" worktree add -q -b y "$w"
 seen ''
 mkdir "$w/docs" && echo x >"$w/docs/x.md"
 seen docs/x.md
 git -C "$w" add -A && git -C "$w" commit -qm x && git -C "$f" worktree remove "$w"
 seen docs/x.md
-git -C "$f" branch -q -D y
+git -C "$f" worktree add -q --detach "$w" y && git -C "$f" branch -q -D y
+seen docs/x.md
+git -C "$f" worktree remove "$w"
 echo x >>"$f/README.md" && git -C "$f" commit -qam x
 seen README.md
 git -C "$f" reset -q --hard HEAD^

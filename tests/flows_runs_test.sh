@@ -18,7 +18,6 @@ cd "$root"
 # The files with no case yet: the parts of #652 take them out one by one.
 none='github/filing
 github/take-in
-product/worth
 roadmap/later
 roadmap/milestone
 roadmap/next
