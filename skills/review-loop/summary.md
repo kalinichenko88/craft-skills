@@ -93,11 +93,12 @@ Then:
    no *Cleanup*. The branch goes into that command as *The text of an issue in
    a command* in `tracker.md` of that skill says. When step 4 of *The rounds*
    stopped the rounds, the question has one more answer: up to three more
-   rounds, the first on the fix of the defects that step 4 left open. After
-   those rounds come *The summary* and this section again, its conditions
-   first. When the last of those rounds confirms no defect and step 5 has not
-   run, it comes before them, with the review of the tests that starts with
-   it.
+   rounds, the first on the fix of the defects that step 4 left open. Where
+   step 2 of *The rounds* asks for another design, that answer names the
+   mechanism, what takes its place and what is lost. After those rounds come
+   *The summary* and this section again, its conditions first. When the last
+   of those rounds confirms no defect and step 5 has not run, it comes before
+   them, with the review of the tests that starts with it.
    On a merge answer, merge as that file says. When it succeeds, file the
    defects that step 4 left open, through that skill. Its Boy Scout check does
    not apply to them: the merged pull request takes no more fixes. Then do

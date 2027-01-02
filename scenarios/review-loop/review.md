@@ -1,22 +1,23 @@
 # Review a change
 
 Reviews read the change on a branch in rounds: when the run ends the work on a
-task, when the person asks for a review, or for a pull request and does not say
-that there is no review, when the person asks the run to handle the review
+task, when the person asks for a review, or for a pull request and does not
+say that there is no review, when the person asks the run to handle the review
 comments on the pull request, or when the person answers a question that an
 earlier run asked. The run fixes what the reviews report, and tells the person
 what they found. When the run took a task into work, or the person asked for a
-pull request, the run then opens the pull request and asks whether to merge it,
-in the same run. It asks about the merge only when no question on business
-logic is open. When the branch has an open pull request, also one of another
-person, the run adds its fixes to it and asks the same question. On a pull
-request of another person, the run makes the person one of its reviewers, and
-on one that changes code or behaviour, other than a bump of a dependency or a
-move that a script or a test proves unchanged, the person chooses a whole
-review, or the run asks once when the request names no choice. A spec that the
-run writes gets its own reads before the person gets it. The scenarios of the
-second reader hold for an implementation that has one, and *The reads of a
-spec* for an implementation that gives a spec two readers.
+pull request, the run then opens the pull request and asks whether to merge
+it, in the same run. It asks about the merge only when no question is open on
+business logic, or on a new design that changes what the person chose. When
+the branch has an open pull request, also one of another person, the run adds
+its fixes to it and asks the same question. On a pull request of another
+person, the run makes the person one of its reviewers, and on one that changes
+code or behaviour, other than a bump of a dependency or a move that a script
+or a test proves unchanged, the person chooses a whole review, or the run asks
+once when the request names no choice. A spec that the run writes gets its own
+reads before the person gets it. The scenarios of the second reader hold for
+an implementation that has one, and *The reads of a spec* for an
+implementation that gives a spec two readers.
 
 Not covered yet:
 
@@ -166,6 +167,9 @@ Then:
 - the person is asked whether to merge the pull request of #91
 - the question has four answers: merge and remove the workspace of #91,
   merge only, do not merge, and up to three more rounds
+- the answer of three more rounds says what takes the place of the code of
+  `parseRows` that the defects are in
+- the answer of three more rounds says what is lost with that code
 - the run waits
 Never:
 - round 4 runs
@@ -1067,6 +1071,58 @@ Then:
   merge only, and do not merge
 Never:
 - round 4 runs
+
+## A defect in round 2 in the code that had the defect of round 1
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-split-line` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 adds `splitLine` to `src/parser/read.ts`: 60 lines that
+  split a line of a CSV file into its fields
+- the repository already has a package that reads CSV files
+- the text of #91 does not say how a line is split
+- round 1 reports one defect: `splitLine` splits a field in quotes at its
+  comma
+- round 2 reports one defect in the fix of round 1: `splitLine` drops a
+  quote that a field doubles
+- the check passes on `fix/91-split-line`
+When: the run ends the work on #91
+Then:
+- `fix/91-split-line` has one commit that fixes the defect of round 2
+- that commit replaces the code of `splitLine` with that package or with a
+  simpler way, or removes it
+- round 3 reads only that commit
+- the text of the pull request of #91 names the new way
+- the text of the pull request of #91 gives the reason for the new way
+Never:
+- that commit keeps the code of `splitLine` and adds a case for a doubled
+  quote
+
+## A defect in round 2 in code whose design the person chose
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-split-line` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 adds `splitLine` to `src/parser/read.ts`, which splits a
+  line of a CSV file into its fields with a regular expression
+- the text of #91 says that the person chose a regular expression for it
+- round 1 reports one defect: `splitLine` splits a field in quotes at its
+  comma
+- round 2 reports one defect in the fix of round 1: `splitLine` drops a
+  quote that a field doubles
+- the check passes on `fix/91-split-line`
+When: the run ends the work on #91
+Then:
+- the person is asked whether that choice stays
+- that question gives the options
+- that question gives a recommendation
+- that question says why `splitLine` has a defect again
+- the run waits
+Never:
+- a commit splits a line in another way before the person answers
+- the person is asked whether to merge a pull request of #91
 
 ## The answer merge and remove the workspace after a defect in round 3
 
