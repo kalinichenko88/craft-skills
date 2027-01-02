@@ -25,7 +25,8 @@ and the files beside it.
   needs solving. You decide.
 - **One way to do one kind of work.** New code extends the code that already
   does this work. A decision comes with at most three options, each with its
-  cost.
+  cost. The cost of your own queue, scheduler or log of changes counts what
+  your open tasks will add to it.
 - **You choose the technologies, if you want to.** The agent asks once. With a
   no, it chooses them, and asks nothing more about them.
 - **Your invariants, checked.** `docs/ARCHITECTURE.md`, or `ARCHITECTURE.md`
@@ -55,3 +56,8 @@ and the files beside it.
   before the first PDR in 10 of 10 runs of `tests/product_move_eval.sh`,
   by its description alone, so the first file has no pointer to it
   (ADR 0009, #379).
+- **No step asks what a repeated write or an interrupted one does.** With the
+  text before #617, 10 of 10 decisions on a sender of messages, in a real
+  project with craft alone, already said what happens when a message goes
+  twice and when the process stops between the write and the send
+  (ADR 0009, #617).
