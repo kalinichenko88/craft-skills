@@ -75,9 +75,10 @@ The person's own work gets no second report: a report exists when a message of
 this session about this work, the spec of the work, the pull request's
 description or the issue holds a `**Verdict:**` line, or when the branch adds
 or rewrites a PDR for this work. A report in the issue counts from the first
-edit on: before it, *Who decided* looks at what came after that report. The report of a fork in brainstorming is no report of the
-feature. The test is the trace, not the author: the person's branch that
-needed a report at its start and has none gets one at the review.
+edit on: before it, *Who decided* looks at what came after that report. The
+report of a fork in brainstorming is no report of the feature. The test is the
+trace, not the author: the person's branch that needed a report at its start
+and has none gets one at the review.
 
 Someone else's work that changes code or behaviour gets the full depth at a
 `whole` review, with a report or without one, and none at a `code` review
