@@ -4,6 +4,10 @@
 # no model. It prints a line for each item: PASS <item>, FAIL <item>: <what>,
 # or NONE <item>: <why> when the tree has nothing that the item can judge.
 #
+# The skill gives no rule for ignore-git, ignore-deps and ignore-build, and for
+# stop only the exec of an entrypoint script: 10 of 10 runs without the skill
+# kept these items (#760). They stay here to show when that changes.
+#
 #   exact          each image has a full version, as x.y.z of node and x.y of
 #                  postgres, or a digest
 #   exists         the registry has the tag or the digest of each image

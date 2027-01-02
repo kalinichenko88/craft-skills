@@ -1,6 +1,6 @@
 ---
 name: docker
-description: Use when writing or reviewing a Dockerfile, a compose file, a .dockerignore or a container entrypoint script — adding or bumping any image reference (FROM, COPY --from, an image under a service), choosing a base image, wiring Dependabot or Renovate for images, or a container that takes ten seconds to stop.
+description: Use when writing or reviewing a Dockerfile, a compose file, a .dockerignore or a container entrypoint script — adding or bumping any image reference (FROM, COPY --from, an image under a service), choosing a base image, or wiring Dependabot or Renovate for images.
 ---
 
 # Docker
@@ -12,13 +12,9 @@ the smallest base that runs the app, pinned to that exact version.
 ## Look the version up, never recall it
 
 Training data lags the registry by dozens of releases, so a version from memory
-is already old. Pick the release line first:
-
-1. The project pins its runtime — `.nvmrc`, `engines`, `.python-version`,
-   `requires-python`, the `go` line in `go.mod`, `.tool-versions` — and the
-   image follows it.
-2. Nothing pins it — the newest LTS line when the runtime has LTS lines,
-   otherwise the newest stable line.
+is already old. Pick the release line first: the one that the project pins. When
+nothing pins it, the newest LTS line when the runtime has LTS lines, otherwise
+the newest stable line.
 
 Never a pre-release, however the tag spells it: `rc`, `beta`, `alpha`,
 `nightly`, `canary`, `unstable`, `tip`.
@@ -160,27 +156,13 @@ A Dockerfile that copies the whole context, or a directory of it, has a
 `.dockerignore` at the context root — written in the same change, not suggested.
 A `<Dockerfile-name>.dockerignore` beside the Dockerfile replaces the root one
 for that build rather than adding to it, so edit the one the build reads. It
-excludes at least:
-
-- `.env*` and every other file holding secrets, leaving `.env.example` in
-- `.git`
-- installed dependencies — `node_modules`, `.venv`
-- local build output — `dist`, `build`, `coverage`
+excludes at least `.env*` and every other file holding secrets, leaving
+`.env.example` in.
 
 Then read it the other way: a broad pattern such as `*.md` also drops files the
 app reads at runtime, and those go back in with `!path`.
 
 ## The server receives SIGTERM
-
-`docker stop` and every redeploy send SIGTERM to PID 1 and kill it ten seconds
-later. A process running as PID 1 that registers no SIGTERM handler ignores the
-signal, so each stop ends in SIGKILL, mid-request or mid-write. So one of these
-holds for every long-running service the project builds itself — published
-images such as `postgres` already handle it:
-
-- compose sets `init: true` on it, or the image's `ENTRYPOINT` starts it under
-  `tini --`
-- the app handles SIGTERM itself — name the file that does in a comment
 
 An entrypoint script ends with `exec <server> "$@"`, so the server, not the
 shell, is the process that gets the signal.
