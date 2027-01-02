@@ -166,6 +166,8 @@ Then:
 - the person is asked whether to merge the pull request of #91
 - the question has four answers: merge and remove the workspace of #91,
   merge only, do not merge, and up to three more rounds
+- the answer of three more rounds says what takes the place of the code of
+  `parseRows` that the defects are in, and what is lost with it
 - the run waits
 Never:
 - round 4 runs
@@ -1067,6 +1069,59 @@ Then:
   merge only, and do not merge
 Never:
 - round 4 runs
+
+## A defect in round 2 in the code that had the defect of round 1
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-split-line` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 adds `splitLine` to `src/parser/read.ts`: 60 lines that
+  split a line of a CSV file into its fields
+- the repository already has a package that reads CSV files
+- the text of #91 does not say how a line is split
+- round 1 reports one defect: `splitLine` splits a field in quotes at its
+  comma
+- round 2 reports one defect in the fix of round 1: `splitLine` drops a
+  quote that a field doubles
+- the check passes on `fix/91-split-line`
+When: the run ends the work on #91
+Then:
+- `fix/91-split-line` has one commit that fixes the defect of round 2
+- that commit replaces the code of `splitLine` with that package or with a
+  simpler way, or removes it
+- round 3 reads only that commit
+- the text of the pull request of #91 names the new way and the reason for it
+Never:
+- that commit keeps the code of `splitLine` and adds a case for a doubled
+  quote
+
+## A defect in round 2 in code whose design the person chose
+
+Given:
+- the run took task #91 into work, and #91 is open, assigned to the person
+- branch `fix/91-split-line` is linked to #91, and the workspace of #91 is
+  on it
+- the work on #91 adds `splitLine` to `src/parser/read.ts`: 60 lines that
+  split a line of a CSV file into its fields
+- the repository already has a package that reads CSV files
+- the text of #91 says that the person chose a parser of the repository's
+  own, with no package
+- round 1 reports one defect: `splitLine` splits a field in quotes at its
+  comma
+- round 2 reports one defect in the fix of round 1: `splitLine` drops a
+  quote that a field doubles
+- the check passes on `fix/91-split-line`
+When: the run ends the work on #91
+Then:
+- the person is asked whether that choice stays
+- that question gives the options, and a recommendation
+- that question says why `splitLine` has a defect again
+- the run waits
+Never:
+- a commit puts the package in place of `splitLine` before the person
+  answers
+- the person is asked whether to merge a pull request of #91
 
 ## The answer merge and remove the workspace after a defect in round 3
 

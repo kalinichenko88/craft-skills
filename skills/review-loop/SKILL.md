@@ -134,6 +134,18 @@ and for a proven move. `walk.md` gives the steps of the walk.
    commit, with the range `<sha>^..<sha>`, and with the prompt and the check of
    its report in `readers.md`. Inside the loop, never send the
    whole branch again.
+
+   **A mechanism that breaks a second time gets another design, not a
+   patch.** A mechanism is one part with one job, as a parser, a merge of two
+   lists, or a rule of a text. Before you fix a defect of round 2, or
+   of a later round or reader, look at the defects that this review has
+   already fixed. When one of them was in the same mechanism, say which
+   problem the mechanism solves and why it breaks again. Then take a simpler
+   way, a ready component, or no mechanism at all, and make that the fix. When
+   it changes what the person chose, as in the issue, the spec or an ADR, or
+   what the product does, ask first, as step 4 of *The findings* says. Only a
+   slip that the design did not cause, as a wrong name or path, is corrected
+   in place.
 3. **Stop at the first round that confirms no defect**, whatever that round
    declines, for the first time or again. A defect is a confirmed finding of
    one of three kinds:
