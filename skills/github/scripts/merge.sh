@@ -6,9 +6,9 @@
 #
 #   merge.sh <pr> <commit> <subject file> <body file> [--anyway | --admin | --auto]
 #
-# <commit> is the last commit that the person said yes to. With another one on
-# GitHub the script stops: a commit pushed after that, as by the author of a
-# pull request from a fork, has no review.
+# <commit> is the one that the person said yes to. With another one on GitHub
+# the script stops: a commit pushed after that, as by the author of a pull
+# request from a fork, has no review.
 #
 # Each file holds a text of the squash commit. A closing keyword before an
 # issue's number in one of them closes that issue, and no list of the pull
@@ -16,9 +16,10 @@
 #
 # The options are words of the person. --anyway, after a check that did not
 # pass, and --admin of gh pr merge, past a rule of the repository too, merge
-# with no look at the checks. So does --auto of gh pr merge while a rule holds
-# the pull request back: GitHub then waits. In any other state gh can merge at
-# once, so the script waits for the checks first.
+# with no look at the checks. So does --auto of gh pr merge in the state
+# BLOCKED, where a rule holds the pull request back and GitHub waits. In each
+# other state the script waits for the checks: in some of them gh merges at
+# once.
 #
 # The steps:
 # 1. pr-people.sh <pr> merge, whose failure stops nothing.

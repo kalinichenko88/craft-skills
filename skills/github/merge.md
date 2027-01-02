@@ -19,10 +19,9 @@ its checks.
 bash <dir>/scripts/merge.sh <PR> <commit> <subject file> <body file>
 ```
 
-`<commit>` is the last commit that the person said yes to: the last one of
-the branch that you reviewed or made in this session. With none, read it
-before the merge question, or when the person asks for the merge with no
-question: `gh pr view <PR> --json headRefOid --jq .headRefOid`.
+`<commit>` is the commit that the merge question named. When the person asks
+for the merge with no question, read it then:
+`gh pr view <PR> --json headRefOid --jq .headRefOid`.
 
 It makes the person a reviewer of someone else's pull request, and its author
 the assignee, unless a bot, when nobody is. It waits for the checks, merges,
