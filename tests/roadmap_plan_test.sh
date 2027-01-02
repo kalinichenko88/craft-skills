@@ -20,6 +20,7 @@ check 'unblock prints its write in a dry run' 'dry run: gh issue edit 20 --remov
 check 'a dry run writes nothing' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
 check 'block writes the link' "$(printf 'https://github.com/kalinichenko88/agent-skills/issues/19\n#19 is blocked by #21')" "$(bash "$scripts/plan.sh" block 19 '#21')"
 check 'block writes it once' 'issue edit 19 --add-blocked-by 21' "$(grep 'issue edit' "$FAKE/calls")"
+check 'unblock writes the link off' "$(printf 'https://github.com/kalinichenko88/agent-skills/issues/20\n#20 is no longer blocked by #21')" "$(bash "$scripts/plan.sh" unblock 20 21)"
 check 'block to itself' 'refused: an issue cannot wait on itself' "$(bash "$scripts/plan.sh" block 19 19 2>&1 || true)"
 # A cycle through an inherited blocker: #11 is a sub-issue of #10, and #12
 # waits on #11. Blocking #10 on #12 makes #11 wait on #12.
@@ -44,11 +45,12 @@ case $out in *'dry run: gh api graphql'*'i=I_22 -f b=I_19'*addSubIssue*) ;; *) f
 : >"$FAKE/calls"
 check 'sub writes the link' '#19 is a sub-issue of #22' "$(bash "$scripts/plan.sh" sub 22 19)"
 check 'sub leaves a child to the parent that it has' 0 "$(grep -cE 'issue edit|replaceParent' "$FAKE/calls" || true)"
-check 'sub stops when GitHub refuses the child' 'gh: HTTP 502' "$(FAKE_FAIL=addSubIssue bash "$scripts/plan.sh" sub 22 19 2>&1)"
+check 'sub stops when GitHub refuses the child' $'gh: HTTP 502\nexit 1' "$(FAKE_FAIL=addSubIssue bash "$scripts/plan.sh" sub 22 19 2>&1 || echo "exit $?")"
 
-# plan.sh on milestones.
+# plan.sh on milestones. The issues are not in the order of their numbers, so
+# close has to sort them.
 reset
-put '19 20 21'
+put '21 19 20'
 ms '(.[] | select(.title | startswith("M1 ")) | .description) = "Goal."'
 out=$(DRY_RUN=1 bash "$scripts/plan.sh" current M1)
 check 'current adds the mark after a blank line' "$(printf 'Goal.\n\nCurrent.')" "$(cat "$(sed -n 's/.*description=@\([^ ]*\).*/\1/p' <<<"$out")")"

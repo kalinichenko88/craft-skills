@@ -73,9 +73,9 @@ code to find which tasks would change the same functions.
 
 ## Needs
 
-`bash`, `git`, `awk` and `gh`, authenticated against a GitHub remote. The board also
-needs the `project` scope on the `gh` token. Run once on each machine, in a
-terminal of your own, not through `!` in Claude Code:
+`bash`, `git`, `awk` and `gh` 2.99 or later, authenticated against a GitHub
+remote. The board also needs the `project` scope on the `gh` token. Run once
+on each machine, in a terminal of your own, not through `!` in Claude Code:
 
 ```sh
 gh auth refresh -h github.com -s project

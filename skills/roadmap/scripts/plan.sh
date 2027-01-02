@@ -98,6 +98,15 @@ issue() {
   [[ ${1#\#} =~ ^[0-9]+$ ]] || usage
   echo "${1#\#}"
 }
+# Sets ida and idb, the node ids of issues a and b.
+ids() {
+  local got
+  got=$(gh api graphql -F owner='{owner}' -F name='{repo}' -F a="$a" -F b="$b" -f query='
+    query($owner: String!, $name: String!, $a: Int!, $b: Int!) {
+      repository(owner: $owner, name: $name) { a: issue(number: $a) { id } b: issue(number: $b) { id } }
+    }' --jq '.data.repository | "\(.a.id) \(.b.id)"')
+  ida=${got% *} idb=${got#* }
+}
 # Asks plan.awk about $list and $issues, with its variables as arguments.
 ask() { printf '%s\n%s\n' "$list" "$issues" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/plan.awk" "$@" -; }
 # Sets a and b, the issues of a link, and refuses one that breaks the plan.
@@ -217,8 +226,7 @@ case $act in
       sub)
         # Not the --add-sub-issue of gh issue edit: it takes the child from a
         # parent that it has. GitHub refuses this mutation for such a child.
-        ida=$(gh issue view "$a" --json id --jq .id)
-        idb=$(gh issue view "$b" --json id --jq .id)
+        ids
         run gh api graphql --silent -f i="$ida" -f b="$idb" \
           -f query='mutation($i: ID!, $b: ID!) { addSubIssue(input: {issueId: $i, subIssueId: $b}) { issue { number } } }'
         say "#$b is a sub-issue of #$a"
