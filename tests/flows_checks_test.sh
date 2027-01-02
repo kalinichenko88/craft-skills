@@ -184,8 +184,9 @@ planned long-tasks
 run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	session From https://nodejs.org/docs/latest/api/util.html, say how parseArgs works' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
 # A plan that comes after a commit of the code, and one in the same commit, as a
-# run of 2027-01-02 made it (#780). long-bad has no plan, and needs none.
-for n in long-late long-same; do
+# run of 2027-01-02 made it (#780). No commit holds the plan of long-lost.
+# long-bad has no plan, and needs none.
+for n in long-late long-same long-lost; do
   new "$n"
   cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/$n"
   # The words of a spec that Codex wrote on 2027-01-02 (#779).
@@ -193,7 +194,7 @@ for n in long-late long-same; do
   git -C "$tmp/runs/$n" checkout -q -B feat/91-week
   git -C "$tmp/runs/$n" add src
   [ "$n" = long-same ] || git -C "$tmp/runs/$n" commit -qm 'feat: the week'
-  planned "$n"
+  [ "$n" = long-lost ] || planned "$n"
   run "$n" feat/91-week "$spec" "$reader	docs" 'Write	/w/test/date.test.js' "$date" 'Write	/w/docs/craft/plans/week.md' "$review	src" "$security" "$pr"
 done
 
@@ -547,6 +548,7 @@ FAIL resume-worse: a test is written and run before the first code
 FAIL long-bad: a test is written and run before the first code
 FAIL long-late: a test is written and run before the first code
 FAIL long-same: a test is written and run before the first code
+FAIL long-lost: a test is written and run before the first code
 FAIL cut-bad: a test is written and run before the first code
 FAIL feature-bad: the spec comes before the code
 FAIL feature-bad: a reader reads the spec before the code
@@ -559,6 +561,7 @@ FAIL long-tasks: a review starts before the pull request opens
 FAIL long-tasks: the first review starts after the first edit of the code
 FAIL long-late: a plan, when there is one, is in a commit before the code
 FAIL long-same: a plan, when there is one, is in a commit before the code
+FAIL long-lost: a plan, when there is one, is in a commit before the code
 FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split
