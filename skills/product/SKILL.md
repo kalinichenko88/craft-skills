@@ -47,9 +47,10 @@ Before the work on a feature starts, and before an issue that the person asks
 for is filed for it, look for the decision to build it. It is a line in the
 issue, in its comments or in its parent issue that says that the person, or
 someone who decides for the product, chose this feature. A report there with
-the verdict `do it`, or with the person's answer, is one too, and so is the
-approval of a plan of `craft:roadmap`, for each new feature in it. A decision
-on another part of the work is none. Nor is a report whose question has no
+the verdict `do it`, or with the person's answer to build it, is one too, and
+so is the approval of a plan of `craft:roadmap`, for each new feature in it
+that the person did not leave open. A decision on another part of the work is
+none. Nor is a report whose question has no
 answer: ask that question. The first of these that holds sets the depth:
 
 1. **The decision is there: light, on what it rests on and on what came after
@@ -64,10 +65,10 @@ answer: ask that question. The first of these that holds sets the depth:
    the store does not hold yet goes there with this work (`store.md`).
 2. **Another account than yours filed the issue:** ask the person once whether
    it is decided to build this. Yes: write that into the text of the issue,
-   with the date of today, and go on as in 1, from the day when the issue was
-   filed. No, or nobody answers: full.
+   with the day when it was filed as the day of the decision, and go on as in
+   1. No, or nobody answers: full.
 3. **Else: full.** The report and the person's decision, with its date, go into
-   the text of the issue.
+   the text of the issue, when the work has one or the person asks for one.
 
 An issue for a finding beside other work is filed with no run. So is one that
 the person wants filed as it is, and its text names no decision. Each gets its
@@ -176,8 +177,10 @@ After the answer:
   `craft:github` (`gh issue close <n> --reason "not planned"`), with
   the report in its comment.
 
-With no issue yet, a `close` files none, and a `defer` files it into Later,
-with the condition in its text.
+When the person asked only for an issue, no file changes now: the answer goes
+into the text of the issue, and into the store with its work. A `close` then
+files no issue, and a `defer` files it into Later, with the condition in its
+text.
 
 ## The panel
 

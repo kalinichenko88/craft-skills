@@ -46,7 +46,7 @@ Never:
 Given:
 - the repository has no milestone and no task
 - `docs/product.md` describes the users of the product, its goal, and what
-  its first demo shows
+  its first demo shows; the code has no part of that demo yet
 - an earlier run asked the person what `docs/product.md` leaves open about the
   roadmap
 When: the person answers the last of those questions

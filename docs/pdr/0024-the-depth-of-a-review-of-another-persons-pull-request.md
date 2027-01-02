@@ -18,9 +18,11 @@ with its two readers, and runs the review of the architecture beside round
 1 at any level. A request that names a depth takes it. Else the agent asks
 once, also for a request with several pull requests, each time: no answer
 becomes a default. The question says what each depth checks and when it
-fits. The agent keeps the answer for an author in its own memory, where the
-host has one, and not in the project; the next time it recommends that
-depth and says so. With none remembered, it recommends `whole` for each one that adds a capability for the product's users, or changes
+fits. The agent keeps the answer for an author and a kind of change in its
+own memory, where the host has one, and not in the project; at the next such
+change of that author it recommends that depth and says so, unless the
+request says that the person decided to take the change: that gets `code`.
+With none remembered, it recommends `whole` for each one that adds a capability for the product's users, or changes
 what the product does for them, unless the request says that the person
 decided to take it, and `code` for the rest, with the reason in one
 sentence. With no person and no depth in the request, the review is `code`,

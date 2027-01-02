@@ -52,7 +52,7 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
 - **The sign of a decision** is a line in the text or a comment of the issue
   that says that the person, or the one who decides for the product, chose to
   build this feature, or a report with the verdict `do it`, or with the
-  person's answer to another verdict. A report whose question has no answer is
+  person's answer to build it after another verdict. A report whose question has no answer is
   no decision: the agent asks that question. A
   decision on another part of the work, or an open question, is none. A
   decision in an issue that this one names as its parent counts too: issues
@@ -61,8 +61,9 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
   what that report weighed already is not new. With a report alone, its date,
   also when the person answers it later, and with no date, the day when the
   issue was filed. After the answer "made" of rule 4, the day when the issue
-  was filed too: the answer says that the decision is made, not that nothing
-  changed.
+  was filed too, and the text of the issue gets that day: the answer says that
+  the decision is made, not that nothing changed, and a session that stops
+  there leaves the right day.
 - **What came after it:** what was merged into the default branch since then in
   the files of **Touches:** or the decision records, the later comments
   of the issue, and each newer text of the project that speaks against what
@@ -84,6 +85,9 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
 - **"Another person filed it"** is the author of the issue against the account
   that `gh` is logged in as. An agent files under the account of its person, so
   rule 2 needs no sign of its own.
+- **What the agent remembers** is the author, the kind of the change and the
+  depth: `code` for a fix of an author says nothing of their next feature. The
+  word of the person in the request, that the change is decided, comes first.
 - **The remembered depth is `code`, and the pull request adds a capability:**
   the question recommends `code`, and says that the change adds one.
 - **A host with no memory between sessions:** the question is the one of today,
@@ -117,7 +121,7 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
 - The five moments, each with its row: two of them differ only by the day of
   the issue, which says nothing about a change (#254).
 - A script that prints what was merged since a date: one command does it,
-  `git log --first-parent -m --since=<day>T00:00:00`.
+  `git log --first-parent -m --since=<day>T00:00:00 origin/<default branch>`.
 
 ## Out
 

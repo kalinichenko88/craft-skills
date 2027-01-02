@@ -845,8 +845,8 @@ Given:
 - the run asked the person whether it is decided to do the export
 When: the person answers yes
 Then:
-- the text of #91 says that it is decided to do the export, with the date of
-  the answer
+- the text of #91 says that the export is decided, and gives 2026-11-03 as the
+  day of the decision
 - the work on #91 starts
 Never:
 - the person is given a worth report on the export
@@ -931,8 +931,9 @@ Given:
   `docs/pdr/`
 - pull request #96 of another person is open; it adds an export of the
   orders to CSV in `src/orders/export.ts`
-- at the last pull request of the same author, an earlier run asked whether
-  the review is a whole review, and the person answered no
+- at the last pull request of the same author, which added a feature too, an
+  earlier run asked whether the review is a whole review, and the person
+  answered no
 - the run remembers the answers that the person gave to earlier runs
 When: the person writes "Review pull request #96"
 Then:
