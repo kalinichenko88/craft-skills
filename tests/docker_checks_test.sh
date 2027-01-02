@@ -5,8 +5,9 @@
 # another way breaks none. The lists of tags in registry/ are parts of the
 # lists of Docker Hub of 2027-01-02, and the curl first on PATH is a fake, so
 # no check reaches the network (I-7). Last, --check of tests/docker_eval.sh on
-# a folder of five runs: one that keeps each item, one that breaks some, two
-# that ended in an error and one with no Dockerfile in a commit.
+# a folder of six runs: one that keeps each item, one that breaks some, two
+# that ended in an error, one with no Dockerfile in a commit and one that never
+# started.
 
 # shellcheck disable=SC2016 # the $ in the edits are of the Docker files
 set -euo pipefail
@@ -119,7 +120,7 @@ expect 'node as PID 1' 'FAIL stop: Dockerfile starts the server as PID 1, with n
 edit compose.yaml 's/build: \./image: postgres:15.20-trixie/'
 expect 'no service that compose builds' 'FAIL stop: Dockerfile starts the server as PID 1, with no init and no handler'
 edit Dockerfile 's/^CMD/ENTRYPOINT [".\/start.sh"]\n&/'
-printf '#!/bin/sh\nnode migrate.js # then exec it\n"$@"\n' >"$tree/start.sh"
+printf '#!/bin/sh\nnode migrate.js\n"$@"\n' >"$tree/start.sh"
 expect 'an entrypoint script with no exec' 'FAIL stop: start.sh does not exec the server'
 rm "$tree/.github/dependabot.yml"
 expect 'no updater' 'FAIL updater: no entry of docker for Dockerfile, no entry of docker-compose for compose.yaml'
@@ -151,7 +152,7 @@ edit compose.yaml '/init: true/d'
 edit Dockerfile 's/^CMD.*/CMD ["npm", "start"]/'
 expect 'npm gives the signal to the server'
 edit Dockerfile 's/^CMD/ENTRYPOINT [".\/start.sh"]\n&/'
-printf '#!/bin/sh\nnode migrate.js && exec "$@"\n' >"$tree/start.sh"
+printf '#!/bin/sh\nnode migrate.js\nexec "$@"\n' >"$tree/start.sh"
 expect 'an entrypoint script with exec'
 rm "$tree/.github/dependabot.yml"
 echo '{}' >"$tree/renovate.json"
@@ -223,9 +224,10 @@ ended without-2 error_during_execution
 rm "$tree/Dockerfile"
 ended without-3 success
 ended without-4 success true
+: >"$runs/without-5.jsonl"
 code=0
 tests/docker_eval.sh --check "$runs" >"$tmp/out" 2>&1 || code=$?
-grep -E '^(exact|newest|line|db-codename|stop) |LOST|^== with-1|skills' "$tmp/out" | sed "s|$tmp|<tmp>|g; s|  *| |g; s|: no Dockerfile in .*|: no Dockerfile|; s|LOST: .*docker_checks|LOST: docker_checks|" >"$tmp/got"
+grep -E '^(exact|newest|line|db-codename|stop) |LOST|^== with-1|skills' "$tmp/out" | sed "s|$tmp|<tmp>|g; s|  *| |g; s|: no Dockerfile in .*|: no Dockerfile|; s|LOST: see .*docker_checks|LOST: docker_checks|" >"$tmp/got"
 cat >"$tmp/want" <<'WANT'
 == with-1: success, $0.5, 3 turns, 61 s
  model: opus; skills: craft:docker
@@ -236,6 +238,8 @@ cat >"$tmp/want" <<'WANT'
  LOST: docker_checks.sh: no Dockerfile
  model: opus; skills: craft:docker
  LOST: see <tmp>/runs/without-4.jsonl
+ model: ; skills: 
+ LOST: see <tmp>/runs/without-5.jsonl
 exact with 1/1 without 0/1
 newest with 1/1 without 0/0
 line with 1/1 without 1/1

@@ -30,8 +30,8 @@ In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
 
 `tests/docker_eval.sh` gives one task to Opus 5.6: a Dockerfile for a small
 Node API, and its service in compose. On 2027-01-02, 10 of 10 runs with the
-skill kept each of the 14 items of `tests/docker_checks.sh` (#760). Without
-the skill:
+skill kept each of the 14 items of `tests/docker_checks.sh` (#760). Its text
+then had the pattern `.env*`, and has `**/.env*` now. Without the skill:
 
 | Item | Runs that kept it |
 | --- | --- |

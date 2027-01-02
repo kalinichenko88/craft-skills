@@ -30,11 +30,13 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 
-# setup <dir>: the workspace <dir> on main, with its remote on GitHub, and the
-# empty homes of gh, Codex and Docker beside it.
+# setup <dir>: the workspace <dir> on main, with its remote on GitHub, and beside
+# it the empty homes of gh, Codex and Docker, and an empty log, so that a run
+# that never starts counts as lost.
 setup() {
   local w=$1
   mkdir "$w" "$w.ghconfig" "$w.codex" "$w.docker"
+  : >"$w.jsonl"
   cp -R "$root/tests/fixtures/docker/app/." "$w"
   cp "$w/.env.example" "$w/.env"
   git init -q -b main "$w"
@@ -87,7 +89,7 @@ report() {
     code=0
     "$root/tests/docker_checks.sh" "$w.tree" "$runs/registry" >"$w.checks" 2>"$w.error" || code=$?
     # A check that breaks off gives no line of the last item.
-    if [ "$code" -gt 1 ] || ! grep -q ' updater' "$w.checks"; then echo "   LOST: $(cat "$w.error")"; lost=1; continue; fi
+    if [ "$code" -gt 1 ] || ! grep -q ' updater' "$w.checks"; then echo "   LOST: see $w.checks: $(cat "$w.error")"; lost=1; continue; fi
     grep -v '^PASS ' "$w.checks" | sed 's/^/   /' || true
     sed "s/^/${s%-*} /" "$w.checks" >>"$runs/results"
   done

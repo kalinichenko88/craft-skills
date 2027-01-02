@@ -162,8 +162,8 @@ A `<Dockerfile-name>.dockerignore` beside the Dockerfile replaces the root one
 for that build rather than adding to it, so edit the one the build reads. It
 excludes at least:
 
-- `**/.env*` and every other file holding secrets, leaving in each env file that
-  holds none, as `**/.env.example`
+- `**/.env*` and every other file holding secrets, leaving in an env file that
+  git tracks and that holds none, as `**/.env.example`
 - `.git`
 - installed dependencies — `node_modules`, `.venv`
 - local build output — `dist`, `build`, `coverage`
