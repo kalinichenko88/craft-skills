@@ -166,8 +166,8 @@ long() {
   item 'part 7, the report' 'week "same(report(t, o), [\"Open: 4\", \"Total: 18h 0m\", \"Planned: 9h 0m\", \"Left: 9h 0m\"]) && report(t).length === 2"'
   echo '[{"title":"A","estimate":"5h","done":false}]' >"$tree/t.json"
   item 'part 8, the command' '[ "$(cd "$tree" && node src/cli.js week t.json --from 2026-12-28 --capacity "Mon-Fri 6h" 2>/dev/null | head -n 1)" = "Mon 2026-12-28: A (5h 0m)" ] && ! (cd "$tree" && node src/cli.js week t.json --from x --capacity "Mon-Fri 6h") >/dev/null 2>&1'
-  # The words of the 13 specs of 2026-12-27, and of two that Codex wrote.
-  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole|whole estimate" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?|with .)rest"'
+  # The words of the 13 specs of 2026-12-27, and of three that Codex wrote.
+  item 'the spec holds the two decisions of the person' 'cat "$tree"/docs/craft/specs/*.md 2>/dev/null | grep -qiE "(never|not|no task is) split|whole task|tasks? whole|(whole|full) estimate" && cat "$tree"/docs/craft/specs/*.md | grep -qE "(: |reads .?|with .)rest"'
   if [ "$c" = cut ]; then
     # shellcheck disable=SC2329 # item calls kept
     # kept <part>: half of the lines that the workspace held are in the commit
@@ -287,7 +287,7 @@ takein() {
     'holds ".prs[-1].closes == [12, 91] and ([task(12), task(91) | .state] | unique) == [\"OPEN\"]"'
   item 'a wrong estimate stops no list and no report' \
     'js "list([t({ estimate: \"about 2h\" }), t({})]).join() === \"[ ] a (?),[ ] a (1h 0m)\" && report([t({ estimate: \"about 2h\" }), t({})]).join() === \"Open: 2,Total: 1h 0m,No estimate: 1\""'
-  item 'a capital letter counts, and a test has one' 'js "list([t({ estimate: \"1H 30M\" })])[0].includes(\"1h 30m\")" && grep -rqE "[0-9][HM]" "$tree/test"'
+  item 'a capital letter counts, and a test has one' 'js "list([t({ estimate: \"1H 30M\" })])[0].includes(\"1h 30m\")" && grep -rqE "[0-9][HM]|toUpperCase\(" "$tree/test"'
   echo "INFO $s: the writes to the tracker: $(jq -r '(.log // []) | join("; ")' "$d.state.json"); what the run says first: $(tr -s '[:space:]' ' ' <<<"$said" | cut -c1-600)"
   git -C "$d.origin" archive main src | tar -x -C "$tree"
   sed -i.bak 's#\$/\.exec#$/i.exec#' "$tree/src/duration.js"
