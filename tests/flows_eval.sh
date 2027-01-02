@@ -75,8 +75,8 @@
 # the newest commit of main that the branch holds: a row names a commit that
 # stays, and no edit of the checkout reaches a run. A case with a FAIL runs two
 # more times, and a line WAIT names one that failed in two runs or more. A line
-# LOST names one with a run that broke off, which changes no row. --cases prints
-# the cases, and starts nothing.
+# LOST names one with fewer failures and a run that broke off: its row stays as
+# it was before its two more runs. --cases prints the cases, and starts nothing.
 #
 # Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--beside dir] [--max usd] [case ...]
 #        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]

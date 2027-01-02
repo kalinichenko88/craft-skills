@@ -75,8 +75,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    Each `run:` command writes the rows of its cases to
    `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
 
-   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due,
-     and the release does not wait for it.
+   - `LOST`, with no `WAIT` for the same case: a run broke off, as at a used-up
+     limit. The case stays due, and the release does not wait for it.
    - `WAIT`: the case failed in two runs or more, also when a third one broke
      off. Show each `FAIL` line of it.
 
