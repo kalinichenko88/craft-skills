@@ -89,14 +89,16 @@ and the files beside it.
   none worse, and the ten lost four lines in all: it makes small corrections,
   and finds no large cut (PDR 0026). The text comes in part from
   `LegendApp/legend-skills`.
-- **A plan when there is more to build.** When the spec gives three tasks or
-  more, or when you ask for a plan, subagents or another model, the agent writes a plan of them to `docs/craft/plans/`, and deletes it
-  before the review. It builds the tasks itself or gives each one to a
-  subagent, by the size of the work, and tells you in one line which and why.
-  Your word for one way wins. A reader checks each important task, and each task
-  of a subagent except a simple one, before the next task starts. These are
-  house choices (ADR 0014), and no run has measured them. The person made the
-  ones under *We decided* of
+- **A plan when there is more to build.** When the agent divides the feature
+  into three tasks or more, or when you ask for a plan, subagents or another
+  model, it writes a plan of them to `docs/craft/plans/`, and deletes it
+  before the review. In 7 of 10 runs on a feature of eight parts, it wrote
+  none (#780): to get a plan, ask for one. It builds the tasks itself or gives
+  each one to a subagent, by the size of the work, and tells you in one line
+  which and why. Your word for one way wins. A reader checks each important
+  task, and each task of a subagent except a simple one, before the next task
+  starts. These are house choices (ADR 0014), and no run has measured their
+  worth. The person made the ones under *We decided* of
   [the spec of #684](../../docs/craft/specs/2026-12-30-build-from-a-plan.md),
   and took the ones under *I decided for you* with the merge of that work. The
   steps come in part from `obra/superpowers` too.

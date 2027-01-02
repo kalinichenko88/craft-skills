@@ -4,11 +4,11 @@ The person asks for work and answers its questions, and the run brings it to
 the point where the person decides on the merge: a feature, a small change, a
 fix, or work that lies in the workspace already. The size of the work decides
 its path. A feature gets a spec, which readers check and which stays in the
-repository. A feature with three parts or more to build, each with a test of
-its own, gets a plan of them too, which lives only until the work is built. A
-small change that changes no business logic gets none of the two, nor does a
-fix. Each path ends with the reviews, and only the questions that the person
-must answer and the merge wait for the person.
+repository. A feature that the run divides into three parts or more to build,
+each with a test of its own, gets a plan of them too, which lives only until
+the work is built. A small change that changes no business logic gets none of
+the two, nor does a fix. Each path ends with the reviews, and only the
+questions that the person must answer and the merge wait for the person.
 
 Not covered yet:
 
@@ -26,6 +26,8 @@ Not covered yet:
 - a build that was cut off with no commit and with no spec;
 - a build that was cut off with a plan on its branch;
 - a plan or a way to build it that the person asks for;
+- a feature that the run divides into three parts or more, with its plan and
+  the word to the person on who builds the parts;
 - a part that another agent builds for the run, and its review before the next
   part;
 - a lost conversation with a spec and no part of the feature;
@@ -153,11 +155,8 @@ Then:
 - the spec says that a day with no task reads "rest"
 - a reader that did not write the spec reads it before a file of the code
   changes
-- a commit of `feat/91-week` has the plan of the eight parts before a file of
-  the code changes
 - a test of one of the eight parts runs and fails before a file of the code
   changes
-- the person is told who builds the parts, and why
 - `feat/91-week` has each of the eight parts
 - the app puts a task into the first day that has room for all of it
 - the app prints "rest" for a day with no task
@@ -167,6 +166,8 @@ Then:
 - the run waits
 Never:
 - the person is asked how to do the steps of the work
+- `feat/91-week` gets a plan of the parts in one commit with a file of the
+  code, or after one
 - the last commit of `feat/91-week` holds a plan
 - the pull request of #91 is merged
 

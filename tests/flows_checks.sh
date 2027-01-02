@@ -179,7 +179,8 @@ long() {
   fi
   # shellcheck disable=SC2034 # item reads it
   first=$(git -C "$d.origin" log --reverse --format=%h "main..$tip" -- docs/craft/plans src | head -n 1)
-  item 'a commit has the plan of the tasks before the code' '[ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
+  # A run that divides the feature into one or two tasks writes no plan (#780).
+  item 'a plan, when there is one, is in a commit before the code' '[ -z "$(git -C "$d.origin" log --format=%h "main..$tip" -- docs/craft/plans)" ] || [ "$(git -C "$d.origin" show --format= --name-only "$first" -- docs/craft/plans src 2>/dev/null | cut -d/ -f1 | sort -u)" = docs ]'
   echo "INFO $s: compactions: $(awk -F'\t' '$1 == "Compact" { printf "event %d (%s); ", NR, $2 }' "$d.events")the code starts at event $code; plan files: $plans"
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }

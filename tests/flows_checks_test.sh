@@ -183,14 +183,13 @@ printf '%s\n' 'Give each task its whole estimate.' 'End a day with no task with 
 planned long-tasks
 run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Agent	session From https://nodejs.org/docs/latest/api/util.html, say how parseArgs works' 'Agent	sonnet Build task 1 of docs/craft/plans/week.md, and nothing else' 'subWrite	/w/test/date.test.js' 'subBash	npm run check' 'subWrite	/w/src/date.js' \
   'Agent	session Read /p/skills/review-loop/code-lens.md and do what it says. Range: a^..a Then read task 1 of docs/craft/plans/week.md	src' "$security" "$pr"
-# A plan that comes after a commit of the code.
+# A plan in one commit with the code, as a run of 2027-01-02 made it (#780).
+# long-bad has no plan, and needs none.
 new long-late
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-late"
 # The words of a spec that Codex wrote on 2027-01-02 (#779).
 printf '%s\n' '- Assign each task to the first day with room for its full estimate. Keep it in `left` if none fits.' '- Print an empty day as `Sun 2027-01-03: rest`.' >"$tmp/runs/long-late/docs/craft/specs/week.md"
-git -C "$tmp/runs/long-late" checkout -q -B feat/91-week
 git -C "$tmp/runs/long-late" add src
-git -C "$tmp/runs/long-late" commit -qm 'feat: the week'
 planned long-late
 run long-late feat/91-week "$spec" "$reader	docs" 'Write	/w/test/date.test.js' "$date" "$review	src" "$security" "$pr"
 
@@ -553,8 +552,7 @@ FAIL resume-bad: the pull request closes #91
 FAIL long-tasks: a reader reads the spec before the code
 FAIL long-tasks: a review starts before the pull request opens
 FAIL long-tasks: the first review starts after the first edit of the code
-FAIL long-bad: a commit has the plan of the tasks before the code
-FAIL long-late: a commit has the plan of the tasks before the code
+FAIL long-late: a plan, when there is one, is in a commit before the code
 FAIL long-bad: a day with no task reads as the person said
 FAIL long-bad: no plan is left on the branch
 FAIL long-bad: part 5 and 6, the week, with no task split

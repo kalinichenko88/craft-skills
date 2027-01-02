@@ -244,3 +244,14 @@ stay dropped:
 M8 · craft works without Superpowers, #472, #473, #475, #476, #477, #478,
 #627, #628, #276, #568, #683, #684, #685, #686, #687, #688, ADR 0009, ADR
 0014, ADR 0017, PDR 0015, `skills/product/spec.md`, `skills/product/build.md`
+
+## Checked
+
+- 2027-01-02 #780: how often a large feature gets a plan. The case `long` of
+  `tests/flows_eval.sh` is a feature of eight parts. Of 10 runs in Claude Code,
+  7 wrote no plan, 1 committed the plan together with code, and 2 committed it
+  first, as `skills/product/build.md` says. Of 3 runs in Codex, 2 wrote none.
+  Four of the 7 said why: they divided the feature into two tasks. Seven of
+  the 10 stopped at their first commit. In the 6 runs that went to the end, 3
+  on each host, the eight parts work, with a plan and without one. The person
+  kept the text of the skill, so the case no longer fails on a run with no plan.
