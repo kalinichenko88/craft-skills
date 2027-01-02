@@ -33,6 +33,9 @@ and the files beside it.
 - **What is left in a milestone**, in the order of its dependencies: what is
   free, in progress or blocked, and by what.
 - **A plan made with you**, from the project's documents and its open issues.
+  One that adds a feature comes with one report on its worth, and your approval
+  is the decision on each new feature in it. This is the person's choice, from
+  #676 (ADR 0014, PDR 0027).
 - **New issues triaged.** Each one that no session works on is checked against
   the code. It is closed with the reason, or gets a question for its author,
   or a label and a milestone.

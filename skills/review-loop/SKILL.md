@@ -67,13 +67,25 @@ behaviour, and that *Worth first* does not skip, has two depths:
 A request that names a depth takes it: "do not weigh it" names `code`, and
 the worth or the architect names `whole`. Else, before *Worth first*, ask
 once and wait for the answer, also for a request with several pull
-requests. Recommend `whole` for each one that adds a capability for the
-product's users, or changes what the product does for them, unless the
-request says that the person decided to take it, and `code` for the rest,
-with the reason in one sentence. The answer takes the recommendation as it
-is, or names one depth for all or one for each. With no person and no depth
-in the request, the depth is `code`, and the summary names each of *Worth
-first* and the review of the architecture that did not run.
+requests. The question says what each depth checks and when it fits: `code`,
+how the change is made, when it is decided that the product gets it; `whole`,
+also whether the product needs it, when that is still to judge. It recommends
+the first of these that holds, with the reason in one sentence:
+
+1. `code`, when the request says that the person decided to take the change;
+2. the depth that you remember for the author and such a change. Say that you
+   remember it, and when it is `code` for a new capability, say that the
+   change adds one;
+3. `whole`, when the change adds a capability for the product's users, or
+   changes what the product does for them;
+4. `code`.
+
+After the answer, keep the author, the kind of the change and the depth in
+your own memory across sessions, where the host has one, and never in a file
+of the repository. The answer takes the recommendation as it is, or names one
+depth for all or one for each. With no person and no depth in the request, the
+depth is `code`, and the summary names each of *Worth first* and the review of
+the architecture that did not run.
 
 ## Worth first
 

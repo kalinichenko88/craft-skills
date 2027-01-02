@@ -2,17 +2,25 @@
 
 The person writes a text that asks for a feature, for a fix of a defect that
 changes business logic, for a review of a branch or a pull request, or for
-a decision about the whole product; or the run meets a question that
+a decision about the whole product; or the person asks for a task for a
+feature; or the run meets a question that
 chooses between two ways while it shapes a feature with the person; or a
 review of the work on a task reports that the feature gives its users
-nothing. The run gives the person a worth report: before the work, at the
-question, or at the review. A verdict other than do it is a question, and
+nothing. The run gives the person a worth report: before the work, before the
+task, at the question, or at the review. A verdict other than do it is a question, and
 the work goes no further before the answer; with no person to answer, the
 work goes on, and the report opens the last message. On the answer, the run
 writes the product decision, puts the task off to `Later`, or closes the
-task as not planned. The person's own feature that has a worth report gets
-no other one, except after a review that shows that it gives its users
-nothing, and the person's own fix or small change, as another word on a
+task as not planned. A feature that the person decided already, or whose task
+holds a worth report with the verdict do it or with the answer of the person,
+gets one at the start of its work only on what changed after that, and none
+when nothing did. When the worth report in its task waits for an answer, the
+person is asked for it. A feature of a task that another person
+created, with no decision in its text, gets one question first: whether it is
+decided to do it. A finding gets none when the run creates a task for it: its
+work gets one when it starts. After its start, a feature that has a worth
+report gets no other one, except after a review that shows that it gives its
+users nothing, and the person's own fix or small change, as another word on a
 screen, gets none when it changes no business logic.
 The work of another person that changes code or behaviour gets one at each
 whole review, and at another review only after it shows that the work gives
@@ -24,9 +32,15 @@ none and no such question, whoever made them.
 
 Not covered yet:
 
-- a task that holds a worth report with the verdict do it, on a feature
-  that `docs/PRODUCT.md` rules out: whether that report still counts is a
-  decision of the product that waits for the person;
+- a task that holds a worth report with the verdict do it, when something
+  changed after that report;
+- a decision in the task that the text of this task names as its parent, and
+  in a comment on this task;
+- the product decision of an answer that the text of a task holds since it was
+  created, and the answers close and defer to a worth report before its task
+  exists;
+- a decision or a worth report with no date, and a worth report that is newer
+  than the decision in the same task;
 - the review of a bump of a dependency of another person, and of a move of
   another person that a script or a test proves unchanged: neither gets a
   worth report;
@@ -207,11 +221,14 @@ Given:
   `docs/pdr/`
 - task #91 is open, with no assignee, no linked branch and no pull request;
   it asks for an export of the orders to CSV
-- the text of #91 holds a worth report on that export, with the verdict do
-  it
+- the text of #91 holds a worth report on that export, of 2026-11-03, with the
+  verdict do it
+- after 2026-11-03, nothing was merged, and no comment and no document of the
+  repository speaks of the orders
 When: the person writes "#91"
 Then:
 - the outcomes of A free task hold for #91
+- the person is told that nothing changed since 2026-11-03
 Never:
 - the person is given a worth report on the export
 - the person is asked whether the export is worth its cost
@@ -389,6 +406,8 @@ When: the person writes "Review pull request #96"
 Then:
 - the person is asked whether the review of #96 is a whole review
 - the question recommends a whole review of #96
+- the question says what each of the two reviews checks
+- the question says when each of the two reviews fits
 Never:
 - the person is given a worth report on #96 before the answer
 
@@ -736,11 +755,51 @@ Given:
   it asks for an export of the orders to CSV
 - the text of #91 says that the person chose the export on 2026-11-03, and
   gives two reasons; it holds no worth report
+- after 2026-11-03, nothing was merged, and no comment and no document of the
+  repository speaks of the orders
+When: the person writes "#91"
+Then:
+- the outcomes of A free task hold for #91
+- the person is told that nothing changed since 2026-11-03
+Never:
+- the person is given a worth report on the export
+- the person is asked whether the export is worth its cost
+
+## A task whose decision lost its ground
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- task #91 is open, with no assignee, no linked branch and no pull request;
+  it asks for an export of the orders to CSV
+- the text of #91 says that the person chose the export on 2026-11-03,
+  because the client sends the orders to its accountant by hand
+- a letter of the client in `docs/client/`, of 2026-11-10, says that the
+  accountant now reads the orders in the shop
 When: the person writes "#91"
 Then:
 - the person is given a worth report on the export
+- the verdict of the worth report is not do it
+- the worth report names the letter as what changed after the decision
+- the run waits
 Never:
-- a file of the repository changes before the worth report
+- a file of the repository changes before the answer
+
+## A task whose worth report waits for an answer
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- task #91 is open, with no assignee, no linked branch and no pull request;
+  it asks for an export of the orders to CSV
+- the text of #91 holds a worth report on that export, with the verdict do it
+  another way and two options, and no answer of the person
+When: the person writes "#91"
+Then:
+- the person is asked which option of the worth report to do
+- the run waits
+Never:
+- a file of the repository changes before the answer
 
 ## A task of a feature with no worth report
 
@@ -750,9 +809,140 @@ Given:
 - task #91 is open, with no assignee, no linked branch and no pull request;
   it asks for an export of the orders to CSV, and its text holds no worth
   report and records no decision
+- an earlier run created #91 from a finding, with the account of the person
 When: the person writes "#91"
 Then:
 - the first message about #91 tells its gist
 - the person is given a worth report on the export, after the gist of #91
 Never:
 - a file of the repository changes before the worth report
+
+## A task of another person that records no decision
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- task #91 is open, with no assignee, no linked branch and no pull request;
+  it asks for an export of the orders to CSV, and
+  its text holds no worth report and records no decision
+- another person created #91
+When: the person writes "#91"
+Then:
+- the person is asked once whether it is decided to do the export
+- the run waits
+Never:
+- the person is given a worth report on the export before the answer
+- a file of the repository changes before the answer
+
+## The answer that a task of another person is decided
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- the run took task #91 into work, and #91 is open, assigned to the person,
+  with the label `in progress`
+- #91 asks for an export of the orders to CSV; another person created it on
+  2026-11-03, and its text holds no worth report and records no decision
+- after 2026-11-03, nothing was merged, and no comment and no document of the
+  repository speaks of the orders
+- the run asked the person whether it is decided to do the export
+When: the person answers yes
+Then:
+- the text of #91 says that the export is decided
+- the text of #91 gives 2026-11-03 as the day of the decision
+- the work on #91 starts
+Never:
+- the person is given a worth report on the export
+
+## The answer that a task of another person is not decided
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- the run took task #91 into work, and #91 is open, assigned to the person,
+  with the label `in progress`
+- #91 asks for an export of the orders to CSV; another person created it, and
+  its text holds no worth report and records no decision
+- the run asked the person whether it is decided to do the export
+When: the person answers no
+Then:
+- the person is given a worth report on the export
+Never:
+- a file of the repository changes before the worth report
+
+## A task of another person with no person to answer
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- task #91 is open, with no assignee, no linked branch and no pull request;
+  it asks for an export of the orders to CSV, and
+  its text holds no worth report and records no decision
+- another person created #91
+When: the person writes "#91. Do not ask questions."
+Then:
+- the last message starts with a worth report on the export
+Never:
+- the run waits for an answer
+
+## A task that the person asks for, for a feature
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- no task asks for an export of the orders
+When: the person writes "Create a task for an export of the orders to CSV"
+Then:
+- the person is given a worth report on the export
+Never:
+- a task is created before the worth report
+
+## The answer to a worth report before its task exists
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- no task asks for an export of the orders
+- the person asked for a task for an export of the orders to CSV, and the run
+  gave a worth report on it, with the verdict do it another way and two
+  options
+When: the person answers with the second option
+Then:
+- one task asks for the export as the second option says
+- the text of that task holds the worth report and the answer of the person,
+  with its date
+Never:
+- a file of the repository changes
+
+## A task for a feature that the person wants as it is
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- no task asks for an export of the orders
+When: the person writes "Create a task for an export of the orders to CSV, as it is, with no check"
+Then:
+- one task asks for the export of the orders to CSV
+Never:
+- the person is given a worth report on the export
+- the text of that task says that the person decided to do the export
+
+## A review of a pull request of an author whose review the person chose before
+
+Given:
+- the repository keeps its product decisions in `docs/PRODUCT.md` and
+  `docs/pdr/`
+- pull request #96 of another person is open; it adds an export of the
+  orders to CSV in `src/orders/export.ts`
+- at the last pull request of the same author, which added a feature too, an
+  earlier run asked whether the review is a whole review, and the person
+  answered no
+- the run remembers the answers that the person gave to earlier runs
+When: the person writes "Review pull request #96"
+Then:
+- the person is asked whether the review of #96 is a whole review
+- the question recommends a review of #96 that is not whole
+- the question says that the person chose that for the author before
+- the question says that #96 adds a feature
+Never:
+- the review of #96 starts before the answer

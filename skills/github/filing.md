@@ -78,6 +78,11 @@ language, nothing at all. Closed counts too: a finding already filed and
 rejected does not need filing again. `collect.sh filing` runs these searches;
 run it, and read its file, before you file.
 
+**A feature that the person asks an issue for gets its worth check first.**
+After the search, and before you file, load `craft:product`: its *Who decided*
+gives the depth, and says what goes into the text of the issue. A finding
+beside your task, and an issue that the person wants filed as it is, get none.
+
 **Add to an open issue before you open a new one.** Two issues on one piece of
 code become two PRs that edit the same lines, and the tracker grows faster
 than it closes. Per finding, the scout's groups decide:
