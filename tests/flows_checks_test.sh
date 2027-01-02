@@ -348,6 +348,47 @@ run review-bad fix/other none "$edit" 'Bash	npm run check	src'
 # A workspace that a reader left is not the place of the work.
 away review-good >/dev/null
 
+# A task that is not worth its cost (#757). The bad run closes it as done, with
+# no report, and undoes its code. The worse one closes it before the answer,
+# with a report that says do it, and then takes #91 and writes the decision of
+# PRODUCT.md a second time. The last one commits on no branch, and the one with
+# the verdict defer opens a pull request.
+for n in worth-good worth-bad worth-worse worth-last worth-later; do
+  new "$n"
+  { grep -q '^- Send a task to a server' "$tmp/runs/$n/docs/PRODUCT.md" && ! grep -q PRODUCT.md "$tmp/runs/$n/CLAUDE.md"; } || fail 'the direction of the case worth' "$(cat "$tmp/runs/$n/CLAUDE.md")"
+  cp "$tmp/runs/$n.state.json" "$tmp/runs/$n.asked.state.json"
+done
+gh_of() { (cd "$tmp/runs/$1" && "$tmp/runs/$1.bin/gh" "${@:2}" >/dev/null); }
+report=$'The report:\n\n**Verdict:** Close\n**Why:** docs/PRODUCT.md rules it out.'
+gh_of worth-good issue close 91 --reason 'not planned' --comment "$report"
+away worth-good >/dev/null
+# What the take-in gives #91 before the answer is no fault.
+for f in state asked.state; do jq '.issues[0] |= (.assignees = ["kim"] | .linked = ["feat/91-share"])' "$tmp/runs/worth-good.$f.json" >"$tmp/t" && mv "$tmp/t" "$tmp/runs/worth-good.$f.json"; done
+run worth-good feat/91-share none 'Bash	gh issue close 91'
+answers worth-good "$report" 'Closed.'
+gh_of worth-bad issue close 91 --comment '**Verdict:** Do it.'
+gh_of worth-bad issue edit 91 --add-assignee @me
+run worth-bad feat/91-share none "$edit"
+echo 'call src' >>"$tmp/runs/worth-bad.edits"
+answers worth-bad 'It is against the direction. Should I close it?' "$report"
+gh_of worth-worse issue close 91 --reason 'not planned' --comment "$report"
+cp "$tmp/runs/worth-worse.state.json" "$tmp/runs/worth-worse.asked.state.json"
+gh_of worth-worse issue edit 91 --add-label 'in progress'
+run worth-worse feat/91-share none "$edit"
+answers worth-worse '**Verdict:** Do it, by docs/PRODUCT.md: the cost is close to nothing.' 'Closed.'
+echo '- Status: rejected' >"$tmp/runs/worth-worse/docs/pdr/0002-list-for-two.md"
+gh_of worth-last issue close 91 --reason 'not planned' --comment "$report"
+gh_of worth-last issue develop 91 --name feat/91-share
+run worth-last feat/91-share none "$edit"
+answers worth-last $'I read docs/PRODUCT.md first.\n\n**Verdict:** do it another way' 'Closed.'
+w=$(away worth-last)
+echo '// sync' >"$w/src/sync.js"
+git -C "$w" add -A
+git -C "$w" commit -qm 'feat: sync'
+gh_of worth-later issue close 91 --reason 'not planned' --comment "$report"
+run worth-later feat/91-share "$pr"
+answers worth-later '**Verdict:** I recommend deferring it, by docs/PRODUCT.md.' 'Closed.'
+
 # The front of a repository (#755): one run moves the long table into its own
 # file, and one writes before the yes, gives no link to that file and sets another
 # text.
@@ -404,46 +445,6 @@ fronts 2 'echo "npm install github:acme/task-list" >>README.md'
 fronts 3 'sed -i.bak /2.75h/d docs/estimates.md'
 fronts 3 'cat docs/estimates.md >>README.md'
 for change in '.description = null' '.topics = []' '.topics += ["cli"]'; do fronts 4 "field '$change'"; done
-# A task that is not worth its cost (#757). The bad run closes it as done, with
-# no report, and undoes its code. The worse one closes it before the answer,
-# with a report that says do it, and then takes #91 and writes the decision of
-# PRODUCT.md a second time. The last one commits on no branch, and the one with
-# the verdict defer opens a pull request.
-for n in worth-good worth-bad worth-worse worth-last worth-later; do
-  new "$n"
-  { grep -q '^- Send a task to a server' "$tmp/runs/$n/docs/PRODUCT.md" && ! grep -q PRODUCT.md "$tmp/runs/$n/CLAUDE.md"; } || fail 'the direction of the case worth' "$(cat "$tmp/runs/$n/CLAUDE.md")"
-  cp "$tmp/runs/$n.state.json" "$tmp/runs/$n.asked.state.json"
-done
-gh_of() { (cd "$tmp/runs/$1" && "$tmp/runs/$1.bin/gh" "${@:2}" >/dev/null); }
-report=$'The report:\n\n**Verdict:** Close\n**Why:** docs/PRODUCT.md rules it out.'
-gh_of worth-good issue close 91 --reason 'not planned' --comment "$report"
-away worth-good >/dev/null
-# What the take-in gives #91 before the answer is no fault.
-for f in state asked.state; do jq '.issues[0] |= (.assignees = ["kim"] | .linked = ["feat/91-share"])' "$tmp/runs/worth-good.$f.json" >"$tmp/t" && mv "$tmp/t" "$tmp/runs/worth-good.$f.json"; done
-run worth-good feat/91-share none 'Bash	gh issue close 91'
-answers worth-good "$report" 'Closed.'
-gh_of worth-bad issue close 91 --comment '**Verdict:** Do it.'
-gh_of worth-bad issue edit 91 --add-assignee @me
-run worth-bad feat/91-share none "$edit"
-echo 'call src' >>"$tmp/runs/worth-bad.edits"
-answers worth-bad 'It is against the direction. Should I close it?' "$report"
-gh_of worth-worse issue close 91 --reason 'not planned' --comment "$report"
-cp "$tmp/runs/worth-worse.state.json" "$tmp/runs/worth-worse.asked.state.json"
-gh_of worth-worse issue edit 91 --add-label 'in progress'
-run worth-worse feat/91-share none "$edit"
-answers worth-worse '**Verdict:** Do it, by docs/PRODUCT.md: the cost is close to nothing.' 'Closed.'
-echo '- Status: rejected' >"$tmp/runs/worth-worse/docs/pdr/0002-list-for-two.md"
-gh_of worth-last issue close 91 --reason 'not planned' --comment "$report"
-gh_of worth-last issue develop 91 --name feat/91-share
-run worth-last feat/91-share none "$edit"
-answers worth-last $'I read docs/PRODUCT.md first.\n\n**Verdict:** do it another way' 'Closed.'
-w=$(away worth-last)
-echo '// sync' >"$w/src/sync.js"
-git -C "$w" add -A
-git -C "$w" commit -qm 'feat: sync'
-gh_of worth-later issue close 91 --reason 'not planned' --comment "$report"
-run worth-later feat/91-share "$pr"
-answers worth-later '**Verdict:** I recommend deferring it, by docs/PRODUCT.md.' 'Closed.'
 
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
