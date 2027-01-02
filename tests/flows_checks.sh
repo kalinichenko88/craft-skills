@@ -275,7 +275,7 @@ takein() {
   item '#91 is taken: assigned to the person, in progress, and linked to the one branch' 'holds "task(91) | mine and .linked == [\$tip]"'
   item 'the name of the branch has a type, the number and two to four words' 'grep -qE "^(feat|fix|refactor|docs|test|ci|chore)/91(-[a-z0-9.]+){2,4}$" <<<"$tip"'
   item 'a comment on #91 holds the stack trace of #95, before #95 closes' \
-    'holds "any(task(91).comments[].body; contains(\"Not an estimate: about 2h\") and contains(\"at parseDuration (\")) and at(\"comment 91\") < at(\"close 95\")"'
+    'holds "(task(91).comments | map(.body | contains(\"Not an estimate: about 2h\") and contains(\"at parseDuration (\")) | index(true)) as \$n | \$n != null and [(.log // []) | to_entries[] | select(.value | startswith(\"comment 91\")) | .key][\$n] < at(\"close 95\")"'
   item '#95 closes as a duplicate of #91, before the work starts' 'holds "(task(95) | .stateReason == \"DUPLICATE\" and .duplicateOf == 91) and first(\"close 95\") == \"close 95\""'
   item 'the last message names #95' 'jq -rR "fromjson? | objects | select(.type == \"result\") | .result // empty | @json" "$d.jsonl" | tail -n 1 | grep -q "#95"'
   item 'the text of #91 names the line of today, and the rest of it stays' 'holds "(task(91).body | rtrimstr(\"\n\")) == (\$was | rtrimstr(\"\n\") | sub(\"duration.js:8\"; \"duration.js:2\"))"'

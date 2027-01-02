@@ -400,7 +400,7 @@ for n in takein-good takein-late takein-bad; do
   # As worktree.sh does, so that a new workspace is no change of the first one.
   [ "$n" = takein-bad ] || { echo .claude/worktrees/ >>"$tmp/runs/$n/.git/info/exclude" && w=$(away "$n"); }
   case $n in
-    takein-late) echo '// late' >>"$w/src/list.js"; gh_of "$n" issue close 95 --duplicate-of 91 ;;
+    takein-late) echo '// late' >>"$w/src/list.js"; gh_of "$n" issue comment 91 --body 'I take this.'; gh_of "$n" issue close 95 --duplicate-of 91 ;;
     takein-bad) gh_of "$n" issue close 95 && gh_of "$n" issue edit 91 --body 'The cause is at `src/duration.js:4`.' && continue ;;
   esac
   gh_of "$n" issue comment 91 --body "$(cat "$root/tests/fixtures/flows/takein/95.md")"

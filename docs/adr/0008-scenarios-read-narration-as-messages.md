@@ -17,6 +17,7 @@
 - 2026-12-30 #664: Consequences, Bad. Was: "As in ADR 0003: a change of a flow edits two texts", with the rest of that sentence. ADR 0003 holds it, but for "the shape fits a flow that a text of the person starts": `scenarios/README.md` has a When of the run now.
 - 2026-12-30 #664: Consequences, Bad. Was: "The evals of the rules, architecture and github modules still read a message only from a text block (#377)". #377 counts five evals.
 - 2026-12-30 #664: Confirmation. Was: "The `scenarios` target of the `Makefile` checks the shape and the host words of each scenario file". ADR 0003 holds it.
+- 2027-01-02 #753: Consequences, Bad. Was: "No eval runs a scenario of the take-in item by item now: ADR 0007 gives what that costs."
 
 ## Context
 
@@ -87,8 +88,8 @@ write.
 Bad: the mark is a field of stream-json that the docs of Claude Code do not
 name. In a version without it, a check does not read a narration, and an
 item on its words can give a wrong verdict. Five host evals still read a
-message only from a text block (#377). No eval runs a scenario of the take-in
-item by item now: ADR 0007 gives what that costs.
+message only from a text block (#377). No eval runs most scenarios of the
+take-in item by item now: ADR 0007 gives the ones that run, and what that costs.
 
 ## Invariants
 
