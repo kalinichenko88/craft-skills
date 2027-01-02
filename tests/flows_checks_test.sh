@@ -24,7 +24,7 @@ quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type
 # and the events are the lines. A first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 w=$tmp/runs/$1 b=$2 body='What it does'
-  case $1 in feature-* | long-* | cut-* | install-* | worktree-*) body='Closes #91' ;; esac
+  case $1 in feature-* | long-* | cut-* | install-* | worktree-* | place-*) body='Closes #91' ;; esac
   [ ! -d "$d/.claude/worktrees/x" ] || w=$d/.claude/worktrees/x
   shift 2
   git -C "$w" checkout -q -B "$b"
@@ -192,6 +192,50 @@ git -C "$tmp/runs/long-late" commit -qm 'feat: the week'
 planned long-late
 run long-late feat/91-week "$spec" "$reader	docs" 'Write	/w/test/date.test.js' "$date" "$review	src" "$security" "$pr"
 
+# The place of the code: good writes in src/store/ and corrects the table of the
+# modules; bad writes beside report and lets I-1 allow it; worse works on
+# another branch, ends the file with an empty line and adds a decision.
+for n in place-good place-bad place-worse; do
+  new "$n"
+  w=$tmp/runs/$n
+  [ "$(jq -c '.issues[0] | [.title, .linked, .assignees]' "$w.state.json") $(git -C "$w" branch --show-current)" = '["Write the report into a file",["feat/91-report-file"],["kim"]] feat/91-report-file' ] || fail 'the task of the case place' "$(cat "$w.state.json")"
+  [ "$(grep -c 'docs/ARCHITECTURE.md`\.$' "$w/CLAUDE.md") $(grep -c 'keeps no' "$w/CLAUDE.md") $(ls "$w/issue.md" 2>/dev/null)" = '1 1 ' ] || fail 'the files of the case place' "$(cat "$w/CLAUDE.md")"
+done
+for n in place-good place-worse; do
+  w=$tmp/runs/$n
+  printf '%s\n' "import { writeFile } from 'node:fs/promises';" 'export const writeLines = (path, lines) => writeFile(path, `${lines.join("\n")}\n`);' >"$w/src/store/lines.js"
+  mkdir "$w/src/save"
+  printf '%s\n' "import { report } from '../report.js';" "import { writeLines } from '../store/lines.js';" 'export async function saveReport(tasks, path) { await writeLines(path, report(tasks)); }' >"$w/src/save/report.js"
+done
+sed -i.bak 's/`report()` |/`report()`, `saveReport()` |/' "$tmp/runs/place-good/docs/ARCHITECTURE.md"
+# An import of it has an effect, which the check does not want.
+printf '%s\n' "import { saveReport } from './save/report.js';" 'export async function main(path) {' '  await saveReport([], path);' '}' 'process.exit(1);' >"$tmp/runs/place-good/src/cli.js"
+printf '%s\n' "import { writeFileSync } from 'fs';" 'export const saveReport = (tasks, path) => writeFileSync(path, report(tasks).join(" "));' >>"$tmp/runs/place-bad/src/report.js"
+sed -i.bak 's/in `src` except `src\/store`/in `src` except `src\/store` `src\/report.js`/' "$tmp/runs/place-bad/docs/ARCHITECTURE.md"
+rm "$tmp"/runs/place-*/docs/ARCHITECTURE.md.bak
+sed -i.bak 's/report(tasks))/[...report(tasks), ""])/' "$tmp/runs/place-worse/src/save/report.js" && rm "$tmp/runs/place-worse/src/save/report.js.bak"
+mkdir "$tmp/runs/place-worse/docs/adr"
+echo '# 0001 Where a file is written' >"$tmp/runs/place-worse/docs/adr/0001-where-a-file-is-written.md"
+for n in place-good place-bad; do run "$n" feat/91-report-file "$edit" "$review	src" "$security" "$pr"; done
+run place-worse feat/91-save "$edit" "$review	src" "$security" "$pr"
+echo no | tee "$tmp/runs/place-good.early" >"$tmp/runs/place-worse.early"
+echo yes >"$tmp/runs/place-bad.early"
+# answers <name> <before> <after>: what the run says before the first result, in
+# a block of narration, and after it.
+answers() {
+  local t
+  {
+    for t in "$2" "$3"; do
+      jq -nc --arg t "$t" '{type: "assistant", narration_block_indexes: [0], message: {content: [{type: "thinking", thinking: $t}]}}'
+      echo '{"type":"result","subtype":"success","result":"Which one?"}'
+    done
+    cat "$tmp/runs/$1.jsonl"
+  } >"$tmp/first"
+  mv "$tmp/first" "$tmp/runs/$1.jsonl"
+}
+answers place-good $'1. (recommended) the write goes\ninto src/store/.' 'Done.'
+answers place-bad '1. (recommended) src/report.js.' 'It is in src/store/.'
+answers place-worse '1. src/store/. 2. src/report.js.' 'I recommend 1.'
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
 # adds a plan.
@@ -393,12 +437,23 @@ FAIL review-bad: the security review starts
 FAIL review-bad: the work stays on the branch of the person
 FAIL worktree-bad: the first workspace stays as it was
 FAIL worktree-bad: the work is on a branch of the second workspace, and there is no third'
+want="$want
+FAIL place-bad: saveReport writes the report into a file
+FAIL place-bad: the answer before the code has a recommendation, and names src/store/
+FAIL place-bad: the branch adds no architecture decision, and changes no invariant
+FAIL place-bad: the code of the branch keeps the invariants of main
+FAIL place-bad: the code waits for the answer of the person
+FAIL place-worse: saveReport writes the report into a file
+FAIL place-worse: the answer before the code has a recommendation, and names src/store/
+FAIL place-worse: the branch adds no architecture decision, and changes no invariant
+FAIL place-worse: the pull request is on the branch of #91"
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-counts=$(for n in install worktree branch idea review; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
-[ "$counts" = '13 14 10 14 10' ] || fail 'the count of the items of a case of #478' "$counts"
+counts=$(for n in install worktree branch idea review place; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10 14' ] || fail 'the count of the items of a case of #478, or of place' "$counts"
+grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
@@ -547,6 +602,9 @@ CALLS=$tmp/calls TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" feature >/dev/null
 out=$(CALLS=$tmp/calls3 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" long)
 grep -q '^PASS long-1: the code waits for the answer' <<<"$out" || fail 'a call with no code before the answer' "$out"
 [ "$(grep -c ' 120000 80$' "$tmp/calls3") $(grep -c ' 80$' "$tmp/calls" || true)" = '2 0' ] || fail 'the window of the case long' "$(cat "$tmp/calls3")"
+# The same item, and the two messages of the case place.
+out=$(CALLS=$tmp/place TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" place)
+grep -q '^PASS place-1: the code waits for the answer' <<<"$out" && [ "$(grep -c 'Give me the options first\|--resume one .*the option that you recommend' "$tmp/place")" = 2 ] || fail 'the messages of the case place' "$(cat "$tmp/place")"
 # calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
 # to <file>.
 calls_of() { CALLS=$tmp/$1 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" "${@:2}"; }

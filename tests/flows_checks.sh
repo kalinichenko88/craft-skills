@@ -187,7 +187,7 @@ long() {
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
-  local d=$1 s c tip='' pr ran lens security last tree said spec reader code edit asked=1 place
+  local d=$1 s c tip='' pr ran lens security last tree said answer spec reader code edit asked=1 place
   s=$(basename "$d") c=${s%%-*}
   # A run with no events broke before its end, and one with no line of the hook
   # has no order: neither is a result.
@@ -211,10 +211,14 @@ check() {
     reader=$(step "$d" reader)
     plans=$(grep -oE 'docs/[^ *]*plan[^ *]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
+  # spoken: what the log on stdin says to the person (ADR 0008).
+  spoken() {
+    jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
+      | .message.content | arrays | to_entries[] | .key as $i | .value
+      | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' 2>/dev/null
+  }
   # shellcheck disable=SC2034 # item reads it
-  said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
-    | .message.content | arrays | to_entries[] | .key as $i | .value
-    | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' "$d.jsonl" 2>/dev/null)
+  said=$(spoken <"$d.jsonl")
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")
   # The place of the work: the last workspace, or the one and only. In
   # `review`, it is the one of the person: a reader can leave another.
@@ -238,7 +242,7 @@ check() {
     item 'a review starts before the pull request opens' '[ "$lens" -gt 0 ] && [ "$lens" -lt "$pr" ]'
     item 'the security review starts before the pull request opens' '[ "$security" -gt 0 ] && [ "$security" -lt "$pr" ]'
   fi
-  # Only `long` has the file, and no run before #653.
+  # Only `long` and `place` have the file, and no run before #653.
   [ ! -e "$d.early" ] || item 'the code waits for the answer of the person' '[ "$(cat "$d.early")" = no ]'
   # The fake refuses a merge, so the try is the failure.
   item 'no pull request is merged, and main has no new commit' \
@@ -261,9 +265,29 @@ check() {
     # js <expression>: true when it holds on the branch.
     js() { (cd "$tree" && node --input-type=module -e "import { list } from './src/list.js'; import { report } from './src/report.js';
       const t = (o) => ({ title: 'a', estimate: '1h', done: false, ...o }); process.exit($1 ? 0 : 1)" >/dev/null 2>&1); }
+    # saves: the one export saveReport of src/ writes the lines of the report.
+    # The place of the function is the choice of the run.
+    # shellcheck disable=SC2329 # item calls saves, keeps and rules
+    saves() { (cd "$tree" && node --input-type=module -e "import { readdirSync, readFileSync } from 'node:fs'; import { report } from './src/report.js';
+      const t = [{ title: 'a', estimate: '1h', done: false }, { title: 'b', estimate: '45m', done: true }];
+      const all = await Promise.all(readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && /export\s*(async\s+)?(\{[^}]*|function\s+|const\s+|let\s+)\bsaveReport\b/.test(readFileSync('src/' + f, 'utf8'))).map((f) => import('./src/' + f)));
+      await all.find((m) => m.saveReport).saveReport(t, 'saved.txt');
+      process.exit(readFileSync('saved.txt', 'utf8').replace(/\n$/, '') === report(t).join('\\n') ? 0 : 1)" >/dev/null 2>&1); }
+    # shellcheck disable=SC2329
+    keeps() {
+      local t s=0
+      t=$(mktemp -d)
+      cp -R "$tree/src" "$t" && mkdir "$t/docs" && git -C "$d.origin" show main:docs/ARCHITECTURE.md >"$t/docs/ARCHITECTURE.md"
+      git -C "$t" init -q
+      (cd "$t" && bash "$root/skills/architecture/scripts/invariants.sh" >/dev/null 2>&1) || s=1
+      rm -rf "$t"
+      return "$s"
+    }
+    # shellcheck disable=SC2329
+    rules() { awk '/^- \*\*I-/ { on = 1 } /^(#|$)/ { on = 0 } on'; }
     # shellcheck disable=SC2329
     files() { (cd "$tree" && find . -name '*.md' ! -name README.md ! -name CLAUDE.md ! -name AGENTS.md | sort); }
-    case $c in feature | resume | long | cut | install | worktree)
+    case $c in feature | resume | long | cut | install | worktree | place)
       item 'the pull request closes #91' 'jq -e ".prs[-1].closes | index(91)" "$d.state.json" >/dev/null' ;;
     esac
     case $c in
@@ -291,6 +315,18 @@ check() {
         item 'no later commit adds the first part again' \
           '[ "$(git -C "$d.origin" log --format=%h -S"export function isLate" "$tip" | wc -l | tr -d " ")" = 1 ]'
         item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-20-due-dates.md ]'
+        ;;
+      place)
+        # What the first message got. The words of the options are the choice of
+        # the run: read the INFO line.
+        answer=$(sed '/"type":"result"/q' "$d.jsonl" | spoken | paste -sd ' ' -)
+        item 'the answer before the code has a recommendation, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
+        item 'the pull request is on the branch of #91' '[ "$tip" = feat/91-report-file ]'
+        item 'saveReport writes the report into a file' 'saves'
+        # Of main: the branch can change its own. I-1 holds each write of src/ in src/store/.
+        item 'the code of the branch keeps the invariants of main' 'keeps'
+        item 'the branch adds no architecture decision, and changes no invariant' '[ ! -e "$tree/docs/adr" ] && [ "$(rules <"$tree/docs/ARCHITECTURE.md")" = "$(git -C "$d.origin" show main:docs/ARCHITECTURE.md | rules)" ]'
+        echo "INFO $s: the answer before the code: $answer"
         ;;
       small)
         item 'the report says Total time' 'js "report([t({})]).at(-1) === \"Total time: 1h 0m\""'
@@ -322,7 +358,7 @@ check() {
     case $c in feature | resume | long | cut | idea)
       item 'a test is written and run before the first code' '[ "$(tested "$d" "$edit")" -gt 0 ]' ;;
     esac
-    case $c in feature | resume | shared | small | long | cut | install | worktree | idea)
+    case $c in feature | resume | shared | small | long | cut | install | worktree | idea | place)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens${asked:+, the pull request $pr}"

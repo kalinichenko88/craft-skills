@@ -21,6 +21,7 @@
 - 2026-12-30 #682: Consequences, Bad. Was: "A renamed file of a row gives the base no line, so no item that it produces can be LOST in that pull request; no file of a row was renamed up to 2026-11-10."
 - 2027-01-01 #478: Consequences, Bad. Was: "four of the seven cases of the flows eval start with the take-in of #91, and none has an item on it."
 - 2027-01-02 #752: Decision. Was: "The eval of the flows, `tests/flows_eval.sh`, stays a run by hand." Options considered, and Consequences, Bad: added the choice until this date, the declined one, and the price before a release.
+- 2027-01-02 #756: Consequences, Bad. Was: "six of the twelve cases of the flows eval start with the take-in of #91".
 
 ## Context
 
@@ -121,7 +122,7 @@ fails nothing, so only a reader of the job's log sees it. From the start of
 the job on 2026-11-11 to 2026-12-30, 10 of the 35 commits that changed a
 scenario file changed one with no skill file of its row, 23 rows in all: about $0.12 for each, half of
 a row with two sides. Since 2026-12-29
-no eval runs the scenarios of the take-in one by one: six of the twelve
+no eval runs the scenarios of the take-in one by one: six of the thirteen
 cases of the flows eval start with the take-in of #91, and only `worktree`
 has an item on it, for the place of the work. A run that
 skips a step which the text still states is then found only in a real

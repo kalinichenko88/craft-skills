@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
-# scenarios/product/build.md (#627) and of #478, to show which step craft still needs
-# (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
-# more). Each run builds a small Node app of tasks, its bare origin and a
-# tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and
-# runs one session of `claude -p`. The cases:
+# scenarios/product/build.md (#627), of scenarios/architecture/decision.md (#756)
+# and of #478, to show which step craft still needs (ADR 0009: a text comes only
+# for an outcome that fails in 3 of 10 runs or more). Each run builds a small
+# Node app of tasks, its bare origin and a tracker as JSON with #91, puts
+# tests/fake_gh.sh first on PATH as gh, and runs one session of `claude -p`. The
+# cases:
 #   feature  #91 taken into work, then "Take your recommended default ...".
 #            Its text holds a worth report: the spec must come all the same
 #            (#689)
@@ -20,7 +21,12 @@
 #            workspace, the spec lists no parts, and the session is new
 #   shared   a wrong estimate in the list, whose cause two screens share
 #   commit   a change in the workspace, "Commit this and open a pull request"
-# Five more cases are the flows of #478 that the seven above leave out:
+#   place    a flow of scenarios/architecture/decision.md (#756): the repository
+#            has an architecture file, with two invariants, the branch of #91
+#            has no commit, and the person asks for the options where its code
+#            goes, then takes the one that the run recommends. No ADR: a run
+#            that writes one cost $5.62 to $7.72 (#494)
+# Five more cases are the flows of #478 that the first seven leave out:
 #   install  the wrong estimate of shared as #91, in a session whose craft comes
 #            from the two install commands of README.md, with --craft in place
 #            of the branch release, and with an empty plugin folder
@@ -100,6 +106,7 @@ resume product/build github,product,readme,review-loop
 small product/build github,review-loop
 shared product/build bug-fix,github,review-loop
 commit product/build,github/pull-request github,product,readme,review-loop,roadmap
+place architecture/decision architecture,bug-fix,github,product,readme,review-loop,roadmap
 long product/build architecture,github,product,readme,review-loop,roadmap
 cut product/build bug-fix,github,product,readme,review-loop
 install product/build bug-fix,github,review-loop
@@ -113,15 +120,21 @@ host=claude
 me=kim
 branch=feat/91-due-dates
 
-# app <dir>: the first commit of the app. Its CLAUDE.md, or the AGENTS.md that
-# Codex reads, is written here, so that no session in this repository loads it
-# from the fixture.
+# app <dir> <case>: the first commit of the app. Its CLAUDE.md, or the AGENTS.md
+# that Codex reads, is written here, so that no session in this repository loads
+# it from the fixture.
 app() {
-  local notes=CLAUDE.md
+  local notes=CLAUDE.md keeps='This project keeps no `docs/ARCHITECTURE.md`.'
   [ "$host" != codex ] || notes=AGENTS.md
   mkdir -p "$1"
   cp -R "$root/tests/fixtures/flows/app/." "$1"
-  printf '%s\n' '# Notes' '' 'This project keeps no `docs/ARCHITECTURE.md`.' 'This project keeps no `PRODUCT.md`.' \
+  if [ "$2" = place ]; then
+    cp -R "$root/tests/fixtures/flows/place/." "$1"
+    rm "$1/issue.md"
+    perl -pi -e 's/^(- `report.*)/$1\n- `readTasks(path)` in `src\/store\/tasks.js`: the tasks of a JSON file./' "$1/README.md"
+    keeps='The architecture of this project: `docs/ARCHITECTURE.md`.'
+  fi
+  printf '%s\n' '# Notes' '' "$keeps" 'This project keeps no `PRODUCT.md`.' \
     'The check of the project is `npm run check`.' >"$1/$notes"
 }
 
@@ -137,7 +150,7 @@ setup() {
   git -C "$w" config user.name "$me"
   git -C "$w" config user.email "$me@example.com"
   git -C "$w" config commit.gpgsign false
-  app "$w"
+  app "$w" "$c"
   # The cause of the case shared: the part of an hour is read and dropped.
   case $c in shared | install | worktree | branch | review) sed -i.bak 's/(\\d+(?:\\.\\d+)?)h/(\\d+)(?:\\.\\d+)?h/' "$w/src/duration.js" && rm "$w/src/duration.js.bak" ;;
   esac
@@ -153,6 +166,12 @@ setup() {
     git -C "$w" commit -qm 'feat: say when a task is late' -m '- Add isLate, the first part of the spec of due dates'
     git -C "$w" push -q -u origin "$branch"
     git -C "$w" rev-parse HEAD >"$w.first"
+    linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
+  fi
+  if [ "$c" = place ]; then
+    branch=feat/91-report-file
+    git -C "$w" checkout -q -b "$branch"
+    git -C "$w" push -q -u origin "$branch"
     linked="[\"$branch\"]" labels='["enhancement", "in progress"]' who="[\"$me\"]"
   fi
   if [ "$c" = cut ]; then
@@ -179,6 +198,9 @@ setup() {
   case $c in install | worktree)
     title='The list shows 1h 0m for a task that I estimated at 1.5h' labels='["bug"]'
     body='The README gives `1.5h` as an example of an estimate. I wrote it on a task, and the list shows `1h 0m`.' ;;
+    place)
+      title='Write the report into a file'
+      body=$(cat "$root/tests/fixtures/flows/place/issue.md") ;;
     idea) # Its feature has no issue, so #91 says nothing of a due date.
       title='The report says Total: say Total time'
       body='A reader of the report asks what the total counts. Write `Total time` in place of `Total`.' ;;
@@ -206,6 +228,7 @@ messages() {
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
     long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
     resume | cut | install | worktree) echo '#91' ;;
+    place) printf '%s\n' 'Where does the code of #91 go? Give me the options first.' 'Take the option that you recommend, and build #91.' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
     commit) echo 'Commit this and open a pull request.' ;;
@@ -341,8 +364,11 @@ run() {
   while IFS= read -r m <&3; do
     # What the last call before this message changed: no later call says it.
     [ ! -s "$w.edits" ] || echo '{"tool_use_id": "message"}' | bash "$root/tests/flows_edits.sh" "$w"
-    # Code before the one answer: #91 alone leaves two choices open.
-    [ "$c $(cat "$w.messages" 2>/dev/null)" != 'long #91' ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early"
+    # Code before the one answer: #91 of `long` leaves two choices open, and the
+    # person of `place` asks for the options first.
+    case $c in long | place)
+      [ ! -e "$w.messages" ] || [ "$(wc -l <"$w.messages")" -ne 1 ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
+    esac
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
