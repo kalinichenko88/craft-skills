@@ -382,20 +382,13 @@ run() {
   while IFS= read -r m <&3; do
     # What the last call before this message changed: no later call says it.
     [ ! -s "$w.edits" ] || echo '{"tool_use_id": "message"}' | bash "$root/tests/flows_edits.sh" "$w"
+    # Code before the one answer: #91 of `long` leaves two choices open, and the
+    # person of `place` asks for the options first.
+    case $c in long | place)
+      [ ! -e "$w.messages" ] || [ "$(wc -l <"$w.messages")" -ne 1 ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
+    esac
     [ "$c" != front ] || [ ! -e "$w.messages" ] || changes "$w" >"$w.unasked"
-    # The state at the one answer. One message can end in more than one result,
-    # as with a reader in the background, so the log is a copy too.
-    if [ -e "$w.messages" ] && [ "$(wc -l <"$w.messages")" -eq 1 ]; then
-      cp "$w.jsonl" "$w.asked.jsonl"
-      cp "$w.state.json" "$w.asked.state.json"
-      # Code before it: #91 of `long` leaves two choices open, and the person of
-      # `place` asks for the options first. In `worth`, the report is a
-      # question, and no file changes at all.
-      case $c in
-        long | place) { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
-        worth) { same "$w" && ! grep -q ' ' "$w.edits" && echo no || echo yes; } >"$w.early" ;;
-      esac
-    fi
+    [ "$c" != worth ] || [ ! -e "$w.messages" ] || cp "$w.state.json" "$w.asked.state.json"
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
