@@ -7,7 +7,9 @@ roadmap: the milestones in order, each with its goal and its `Done when`,
 the new tasks of each milestone, their dependencies, and the current
 milestones. After a milestone with no open task, the proposal also says
 whether to close it. The run writes nothing to the tracker before the person
-approves the proposal, and one approval covers all of it.
+approves the proposal, and one approval covers all of it. A proposal that
+adds a feature comes with one worth report on the whole of it, and the approval
+is the decision to do each of its features.
 
 Not covered yet:
 
@@ -39,6 +41,23 @@ Never:
 - a task is created
 - a dependency is created
 
+## The proposal of a roadmap
+
+Given:
+- the repository has no milestone and no task
+- `docs/product.md` describes the users of the product, its goal, and what
+  its first demo shows
+- an earlier run asked the person what `docs/product.md` leaves open about the
+  roadmap
+When: the person answers the last of those questions
+Then:
+- the person is asked to approve a roadmap
+- the message that asks holds one worth report, on the whole roadmap
+- the run waits
+Never:
+- a task is created
+- the person is given a worth report on each task of the roadmap
+
 ## The approval of a roadmap
 
 Given:
@@ -61,6 +80,8 @@ Then:
 - the task Add the sign-up form is open, in `M1 · First demo`
 - the task Show an empty dashboard is open, in `M1 · First demo`
 - the task Take a card payment is open, in `M2 · Payments`
+- the text of each of the three tasks says that the person decided it, with the
+  date of the answer
 - Show an empty dashboard waits on Add the sign-up form
 - the `Done when` of `M1 · First demo` names the id of Add the sign-up form
   in its outcome a new user signs up

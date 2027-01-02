@@ -28,9 +28,11 @@ and the files beside it.
 - **A code or a whole review of someone else's work.** When it changes code or
   behaviour, and your request does not say which one you want, the agent asks
   you once, with a recommendation: `whole` adds the worth report, and the
-  review of the architecture at any level. This is the person's choice, from
-  #604 and the spec `docs/superpowers/specs/2026-12-16-review-depth-design.md`
-  (ADR 0014, PDR 0024).
+  review of the architecture at any level. Where the host has a memory, the
+  agent keeps your answer for the author there, and next time it asks again and
+  recommends that depth. These are the person's choices, from #604, #676 and
+  the spec `docs/superpowers/specs/2026-12-16-review-depth-design.md` (ADR
+  0014, PDR 0024).
 - **The front through craft:readme.** An edit of the README or the
   CONTRIBUTING that GitHub shows goes through
   [`craft:readme`](../readme/README.md) before round 1. This is the person's

@@ -14,7 +14,7 @@ whether to build it, and what.
 
 | Moment | Depth | Read first |
 | --- | --- | --- |
-| A feature starts: a new capability, or a change of what the product does for its users | full; none when a report for it exists (*The trace*) | *The run*; `spec.md` before the first edit |
+| A feature starts, or an issue for it is filed on the person's word: a new capability, or a change of what the product does for its users | full, light or none, as *Who decided* says | *Who decided*, *The run*; `spec.md` before the first edit |
 | A bug fix that changes business logic: a rule, a calculation, a state, a permission, the data | light | *The run* |
 | A review of someone else's branch or pull request that changes code or behaviour | full at a `whole` review of `craft:review-loop`; none at a `code` review | *The trace* |
 | A review of one's own branch that adds a capability or changes what the product does | none when a report for it exists; else the depth of its start | *The trace* |
@@ -41,12 +41,41 @@ the verdict and its reason, and another field only when it has content.
 **Full.** The panel (*The panel*): two readers in parallel, each with a web
 search, and neither sees the other's answer. The main session merges them.
 
+## Who decided
+
+Before the work on a feature starts, and before an issue that the person asks
+for is filed for it, look for the decision to build it. It is a line in the
+issue, in its comments or in its parent issue that says that the person chose
+this feature, or a report there with the verdict `do it` or with the person's
+answer. A decision on another part of the work is none. Nor is a report whose
+question has no answer: ask that question. The first of these that holds sets
+the depth:
+
+1. **The decision is there: light, on what came after it alone.** Read the
+   commits on the default branch since its date that touch the files of the
+   work or the decision records, the later comments, and each newer text of the
+   project that speaks against what the decision rests on. What a later report
+   weighed is not new. With no date, take the day when the issue was filed.
+   Nothing came after it that bears on the work: no run. Say "nothing changed
+   since the decision of <date>", and go on. A verdict other than `do it` names
+   what changed.
+2. **Another account than yours filed the issue:** ask the person once whether
+   it is decided to build this. Yes: write that into the issue, with the date
+   of today, and go on as in 1, from the day when the issue was filed. No, or
+   nobody answers: full.
+3. **Else: full.** When an issue is filed for the feature, the report and the
+   person's decision go into it, with the date.
+
+An issue for a finding beside other work is filed with no run, and so is one
+that the person wants filed as it is: 3 holds when its work starts.
+
 ## The trace
 
 The person's own work gets no second report: a report exists when a message of
 this session about this work, the spec of the work, the pull request's
 description or the issue holds a `**Verdict:**` line, or when the branch adds
-or rewrites a PDR for this work. The report of a fork in brainstorming is no report of the
+or rewrites a PDR for this work. A report in the issue counts from the first
+edit on: before it, *Who decided* looks at what came after that report. The report of a fork in brainstorming is no report of the
 feature. The test is the trace, not the author: the person's branch that
 needed a report at its start and has none gets one at the review.
 
@@ -211,7 +240,7 @@ and the report says so.
 | "The person asked for it, so it is worth doing" | A request names a solution. Count who gains first, from the real data. |
 | "The benefit is small, but the task is clear, so I build it" | A small benefit is the finding. Give the count and the cheaper way, and ask. |
 | "The architect checked the task" | The architect checks where the code goes, not whether to build it. |
-| "I can check it myself; the panel is too much here" | The table sets the depth. A feature start is full: send both readers, and wait for them. |
+| "I can check it myself; the panel is too much here" | The table and *Who decided* set the depth. When it is full, send both readers, and wait for them. |
 | "I will widen a limit to make it work: a CSP, a quota, a permission" | A limit that blocks the feature is a decision of the product. It goes in the report, and the person decides. |
 | "A general risk is better than none" | A risk with no number and no source for this task is noise. Leave it out. |
 | "The decision is accepted, so it is settled" | An accepted decision is a hypothesis that won once. Check its *Rests on*. |

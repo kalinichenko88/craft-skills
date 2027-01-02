@@ -15,7 +15,8 @@ person.
 - **Problem:** the line of the block of *The start of a feature* in
   `craft:architecture`, and who has the problem.
 - **Verdict:** the report, from its `**Verdict:**` line on, and the person's
-  answer to it, when there is one. A new session looks for that line (*The
+  answer to it, when there is one. With no run, `do it`, and the line "nothing
+  changed since the decision of <date>". A new session looks for that line (*The
   trace* in `SKILL.md`).
 - **We decided:** each decision that the person made or agreed to.
 - **I decided for you:** each call that you made, with its reason: a default

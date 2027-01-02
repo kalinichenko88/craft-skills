@@ -4,6 +4,11 @@
 - Level: feature
 - Date: 2026-12-16
 
+## Updates
+
+- 2027-01-02 #676: Decision. Was: "Else the agent asks once, also for a request with several pull requests: it recommends `whole` for each one that adds a capability for the product's users".
+- 2027-01-02 #676: Revisit when. Was: "On five requests in a row with no depth, the person answers the question with the same depth: then that depth becomes the default with no question."
+
 ## Decision
 
 A review of another person's pull request that changes code or behaviour
@@ -11,8 +16,11 @@ has two depths. A `code` review is the review loop with no worth report
 before round 1. A `whole` review gives the worth report of the full depth,
 with its two readers, and runs the review of the architecture beside round
 1 at any level. A request that names a depth takes it. Else the agent asks
-once, also for a request with several pull requests: it recommends `whole`
-for each one that adds a capability for the product's users, or changes
+once, also for a request with several pull requests, each time: no answer
+becomes a default. The question says what each depth checks and when it
+fits. The agent keeps the answer for an author in its own memory, where the
+host has one, and not in the project; the next time it recommends that
+depth and says so. With none remembered, it recommends `whole` for each one that adds a capability for the product's users, or changes
 what the product does for them, unless the request says that the person
 decided to take it, and `code` for the rest, with the reason in one
 sentence. With no person and no depth in the request, the review is `code`,
@@ -37,11 +45,15 @@ review.
 
 ## Revisit when
 
-On five requests in a row with no depth, the person answers the question
-with the same depth: then that depth becomes the default with no question.
+The person declines the remembered depth of one author twice in a row, or
+asks for a depth with no question.
 
 ## Options considered
 
+- Five equal answers in a row end the question: dropped on 2027-01-02 (#676).
+  The agent cannot know whether the product decision of a pull request is the
+  person's to check, and it differs from author to author.
+- Take the remembered depth of an author with no question: the same reason.
 - Ask when the request names no depth: chosen. One stop on most requests.
 - Ask only when the pull request adds a capability for the product's
   users, else `code` with one line: fewer stops, but the agent decides what
@@ -55,6 +67,6 @@ with the same depth: then that depth becomes the default with no question.
 
 ## Links
 
-#604, #370, `docs/superpowers/specs/2026-12-16-review-depth-design.md`,
+#604, #370, #676, PDR 0027, `docs/superpowers/specs/2026-12-16-review-depth-design.md`,
 *Someone else's pull request* in `skills/review-loop/SKILL.md`, *The trace*
 in `skills/product/SKILL.md`

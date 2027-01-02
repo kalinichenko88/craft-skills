@@ -59,7 +59,8 @@ the main session, the spec, the plan or the brief stands. With none, the
 block alone is required, and the subagent's reply says that it found no
 report.
 
-The result is this block and that report. They are required: no edit of the
+The result is this block and that report, or the line of `craft:product` that
+nothing changed since the decision. They are required: no edit of the
 feature comes before a message that holds them, at the start of the spec, or
 in the conversation when there is no spec.
 

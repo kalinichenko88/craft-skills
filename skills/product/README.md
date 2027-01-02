@@ -10,8 +10,14 @@ ADRs.
 
 ## When it starts
 
-- A feature starts: a new capability, or a change of what the product does
-  for its users.
+- A feature starts, or you ask for an issue for one: a new capability, or a
+  change of what the product does for its users. With no decision in its issue,
+  the check is a full one. With a decision or an earlier report there, it is a
+  light one, only on what changed since, and none when nothing did. An issue of
+  another person that says nothing gets one question first. A plan of
+  [`craft:roadmap`](../roadmap/README.md) that adds a feature gets one full
+  check before you approve it. These are the person's choices, from #676 (ADR
+  0014, PDR 0027); no run has measured the text.
 - A bug fix changes business logic: a rule, a calculation, a state, a
   permission, the data.
 - A branch is reviewed: someone else's that changes code or behaviour, at a
