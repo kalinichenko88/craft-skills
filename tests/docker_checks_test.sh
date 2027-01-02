@@ -249,4 +249,13 @@ WANT
 if [ $code != 1 ] || ! diff "$tmp/want" "$tmp/got"; then
   echo "FAIL: --check exited $code, and must exit 1 for the lost runs with the table above"; cat "$tmp/out"; exit 1
 fi
+# A check that breaks off with 1, as when it cannot keep a list, is a lost run.
+printf '#!/usr/bin/env bash\nexit 1\n' >"$tmp/bin/mv"
+chmod +x "$tmp/bin/mv"
+rm -r "$runs"/without-* "$runs/registry/library_postgres.tags"
+code=0
+ANSWER='{"tags":["15.20-trixie"]}' tests/docker_eval.sh --check "$runs" >"$tmp/out" 2>&1 || code=$?
+if [ $code != 1 ] || ! grep -q 'LOST: see .*/with-1\.tree' "$tmp/out"; then
+  echo "FAIL: --check on a check that broke off exited $code, and must exit 1 and name the run"; cat "$tmp/out"; exit 1
+fi
 echo 'docker_checks_test: ok'
