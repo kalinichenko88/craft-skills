@@ -53,30 +53,29 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    For Claude Code and for Codex, it prints the cases of `tests/flows_eval.sh`
    that are due, each with the mean cost of a run, or `no price` when none is
    on record, as for each case in Codex. Its last heading names the evals of
-   `craft:writing` and of the conventions skills. When the release starts again
-   at step 1, give the script the `$base` of the pass before as its argument:
-   it then prints only what changed after that pass, as the person answered for
-   the rest. With nothing due, go on to step 4. Else show the person the list,
-   and ask one question for each of these two that has an entry:
+   `craft:writing` and of the conventions skills. With no case and no eval in
+   the list, go on to step 4. Else show the person the whole list, also when
+   the release starts again at step 1 and the person answered for a part of it
+   before: a text can have changed since. Ask one question for each of these two
+   that has an entry:
 
    - **The cases.** Say that one that fails runs two more times, and that one
      in Codex spends the weekly limit there, and its reader of a spec spends
      Claude. A yes is for their price and for the merge of their table. After
      a no, they stay due for the next release.
    - **The evals under the last heading.** Name the pull request that changed
-     the text, and say whether it ran the eval. Give a price only when an
-     earlier pull request names one. After a yes, run it as its row in
-     `CONTRIBUTING.md` says, with `$last` as the base where the row names one,
-     and show the person the result: the person decides whether the release
-     goes on.
+     the text, and say whether the eval ran on the text as it is now, there or
+     in this release. Give a price only when an earlier pull request names
+     one. After a yes, run it as its row in `CONTRIBUTING.md` says, with `$last`
+     as the base where the row names one, and show the person the result: the
+     person decides whether the release goes on.
 
    Run what got a yes, and take each other case out of its `run:` command. Run
    one command after the other, with no other eval or review at the same time.
    Each `run:` command writes the rows of its cases to
    `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
 
-   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due
-     for the next release.
+   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due.
    - `WAIT`: the case failed in two runs or more. Show each `FAIL` line of it.
 
    When the table changed, bring it to `main`, whatever else `main` got in the

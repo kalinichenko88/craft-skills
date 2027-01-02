@@ -4,8 +4,7 @@
 # nothing changed; a change of one skill, of its README.md, of a skill that no
 # case names, of rules.md and of hooks/; a case with no run on record, a run
 # after the change, and runs that failed. Then the evals of the skills with no
-# case, a second pass of a release, a commit that the clone does not hold, and a
-# wrong call.
+# case, a commit that the clone does not hold, and a wrong call.
 
 set -eu
 
@@ -14,10 +13,10 @@ due=$root/.claude/skills/release/scripts/due.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fail() { printf 'FAIL: %s\n%s\n' "$1" "${2:-}"; exit 1; }
-# check <name> <want> [<base>]: the output of due.sh.
+# check <name> <want>: the output of due.sh.
 check() {
   local got
-  got=$(cd "$repo/tests" && bash "$due" ${3:+"$3"}) || fail "$1: exit $?" "$got"
+  got=$(cd "$repo/tests" && bash "$due") || fail "$1: exit $?" "$got"
   [ "$got" = "$2" ] || fail "$1" "$(diff <(echo "$2") <(echo "$got"))"
 }
 commit() { git -C "$repo" add -A -f && git -C "$repo" commit -qm "$1" && sha=$(git -C "$repo" rev-parse --short HEAD); }
@@ -115,32 +114,12 @@ big       \$2.50    it passed in 1/3 of its last runs
 run: tests/flows_eval.sh --record big
 == Codex: 0 of 3 cases due" ] || fail 'a case that failed' "$got"
 
-# A second pass prints only what changed after the commit of the first one: not
-# the failed case, nor those with no run on record, whose text stayed.
-table big claude "$sha" 2.50 1/3 small claude "$sha" 0.25 1/1
-commit 'the table of a first pass'
-pass=$sha
-check 'a second pass with no change' "== Claude Code: 0 of 3 cases due
-== Codex: 0 of 3 cases due
-== Evals of writing and the conventions skills, whose text changed since $pass
-none" "$pass"
-echo three | tee "$repo/skills/a/SKILL.md" >"$repo/skills/writing/SKILL.md"
-commit 'skill a and writing during the runs'
-check 'a second pass after a change' "== Claude Code: 1 of 3 cases due, \$2.50
-big       \$2.50    skills/a/ since $(cut -f 4 "$repo/tests/flows_runs.tsv" | tail -n 1), and it passed in 1/3 of its last runs
-run: tests/flows_eval.sh --record big
-== Codex: 1 of 3 cases due
-big       no price no run on record
-run: tests/flows_eval.sh --record --codex big
-== Evals of writing and the conventions skills, whose text changed since $pass
-skills/writing/: tests/writing_eval.sh" "$pass"
-
 table big claude abcdef1 2.50 1/1 small claude "$sha" 0.25 1/1
 code=0
 out=$(cd "$repo" && bash "$due" 2>&1) || code=$?
 [ "$code" != 0 ] && [[ $out == *abcdef1* ]] || fail 'a commit that the clone does not hold' "$code $out"
 code=0
-out=$(cd "$repo" && bash "$due" "$one" "$two" 2>&1) || code=$?
-[ "$code $out" = '2 usage: due.sh [<base>]' ] || fail 'two arguments' "$code $out"
+out=$(cd "$repo" && bash "$due" claude 2>&1) || code=$?
+[ "$code $out" = '2 usage: due.sh' ] || fail 'an argument' "$code $out"
 
 echo 'release_due_test: ok'
