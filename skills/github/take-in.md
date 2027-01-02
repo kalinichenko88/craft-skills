@@ -83,10 +83,10 @@ branch as it is, only after a `continue` line or the person's answer.
 
 When the work can be someone else's, or the branch can hold other work, the
 script warns or stops, and prints the ways to go on. Show the person what it
-printed, ask which way to take, and wait. When the person gave the answer
-already, as after `take-in-check.sh`, use it. Never remove a worktree with
-`git worktree remove --force`: git refuses a worktree with changes, and the
-person decides on them.
+printed, ask which way to take, and wait. When the person said it already, as
+whose the work is after `take-in-check.sh`, ask nothing, and use that answer.
+Never remove a worktree with `git worktree remove --force`: git refuses a
+worktree with changes, and the person decides on them.
 
 Then move into the worktree, when the script made one or found the branch in
 one, and the path that it printed is not the checkout that the session started
