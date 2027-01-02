@@ -30,7 +30,5 @@ In short: the conditions and the exceptions are in [`SKILL.md`](SKILL.md).
 
 - **No step that sets `init: true` in compose.** In `tests/docker_eval.sh`,
   one task on a small Node API with a compose file, 10 of 10 runs without the
-  skill set it on the service. The skill gives the step for an image that runs
-  with no compose file (ADR 0009, #760).
-- **No list of the files that pin a runtime.** In the same 10 runs, each
-  session found the Node line of the project.
+  skill set it on the service. The skill gives the steps for a service without
+  it (ADR 0009, #760).
