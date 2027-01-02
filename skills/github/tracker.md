@@ -19,8 +19,9 @@ not errors: a refusal from `take-in-check.sh` or `add-finding.sh`, and the two
 stops of `worktree.sh`: when every branch linked to the issue is in another
 repository, and when a local branch has the name you gave and no branch is
 linked to the issue. `take-in.md`, `start.md` and `filing.md` say what to do
-then. A refusal from `keep-open.sh` is not an error either: it names each line
-of the description that closes the issue with a keyword, and says what to do.
+then. A refusal from `closes.sh` or `merge.sh` is not an error either: the
+script names the lines or the reason, and *Pull requests* in `SKILL.md` and
+`merge.md` say what to do.
 
 ## Reading the tracker
 
@@ -95,7 +96,8 @@ assignee says who may take the issue, not that its work runs.
 **The label `in progress`** says that the work on an issue runs. `worktree.sh`
 puts it on at take-in, with the assignee, and creates it in a repository that
 has none. Each other step that takes an issue into work puts it on too, with
-`--add-label "in progress"` next to `--add-assignee @me` (`take-in.md`).
+`--add-label "in progress"` next to `--add-assignee @me` (`take-in.md`,
+`neighbours.md`).
 When `gh` says that the label is not found, create it first:
 `gh label create "in progress" --description "The work on it runs" --color fbca04`.
 *Finishing* in `merge.md` takes it off. No step takes it off work that stops

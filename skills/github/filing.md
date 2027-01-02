@@ -26,7 +26,7 @@ A bug brings its own test, as the global prompt says. List each fix in the PR
 description under **Also fixed**, one line per item. Total them each time one
 joins: when the new one makes all of them together not smaller than the task's
 own diff will be, the new one is an issue, filed as below. The issues that ride
-along have their own total, in `take-in.md`. Fails any condition — a file in
+along have their own total, in `neighbours.md`. Fails any condition — a file in
 another module, a bug that shows outside the module too, a design choice, a
 question on business logic (what the product should do where its docs, tests
 and names do not say it; a bug is code that crashes or does not do what they

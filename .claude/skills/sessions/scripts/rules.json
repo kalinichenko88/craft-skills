@@ -44,11 +44,11 @@
     "bash": "^(bash(\\s+-\\S+)*\\s+)?\\S*scripts/take-in-check[.]sh\\b"
   },
   {
-    "rule": "merge.md before gh pr merge",
+    "rule": "merge.md before merge.sh or gh pr merge",
     "from": "github/SKILL.md",
     "says": "merge[.]md",
     "text": "github/merge.md",
-    "bash": "^gh\\s+pr\\s+merge\\b"
+    "bash": "^gh\\s+pr\\s+merge\\b|^(bash(\\s+-\\S+)*\\s+)?\\S*scripts/merge[.]sh\\b"
   },
   {
     "rule": "filing.md or plugin-defect.md before a new issue or add-finding.sh",

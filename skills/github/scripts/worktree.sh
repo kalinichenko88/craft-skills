@@ -65,8 +65,11 @@ if [ -n "$list" ]; then
   repo=$(gh api 'repos/{owner}/{repo}' --jq .full_name)
   linked=$(awk -F'\t' -v r="/$repo/tree/" '{ s = r $1 } substr($2, length($2) - length(s) + 1) == s { print $1 }' <<<"$list")
   if [ -z "$linked" ]; then
-    echo "#$n is linked only to branches in another repository:" >&2
-    cut -f2 <<<"$list" >&2
+    {
+      echo "#$n is linked only to branches in another repository:"
+      cut -f2 <<<"$list"
+      echo 'The person decides. Another name stops the same way: this script goes on only when the issue has a linked branch in this repository, or no linked branch at all.'
+    } >&2
     exit 1
   fi
 fi
@@ -98,6 +101,24 @@ if [ -z "$linked$keep" ] && git show-ref -q --verify "refs/heads/$branch"; then
     [ -z "$path" ] || echo "It is checked out in $path.${gone:+ $gone}"
     echo "Its commits on no remote:"
     git log --oneline "refs/heads/$branch" --not --remotes
+    if [ -n "$n" ]; then
+      first='' after='' ignored=''
+      case $path in
+        '') ;;
+        "$(git worktree list --porcelain | sed -n '1s/^worktree //p')") first=', after that checkout is on the default branch' ;;
+        *)
+          if [ -n "$gone" ]; then
+            after=', after the step above for that worktree' first=$after
+          else
+            first=", after git worktree remove $(printf %q "$path"), never with --force: git refuses a worktree with changes, and the person decides on them"
+            ignored=$(git -C "$path" status --short --ignored 2>/dev/null | sed -n 's/^!! //p' | paste -sd ' ' -) || true
+          fi ;;
+      esac
+      echo 'The person decides between three ways:'
+      echo '- Keep the branch, and run this script again with another name.'
+      echo "- Delete the branch$first. Then run this script again with the same name.${ignored:+ git deletes the ignored files there with no word: $ignored}"
+      echo "- When the branch holds this work, run this script again with --local$after: it takes the branch as it is."
+    fi
   } >&2
   exit 1
 fi
@@ -142,7 +163,7 @@ if [ -n "$n" ]; then
   [ -n "$have" ] || run gh label create "$label" --description 'The work on it runs' --color fbca04
   if [ -n "$warning" ]; then
     echo "warning: $warning"
-    echo "It is not assigned to you. If the work is yours: gh issue edit $n --add-assignee @me --add-label '$label'"
+    echo "It is not assigned to you. Ask the person whose the work is, unless they said it already. If it is someone else's: say so, wait, and push nothing to it. If it is yours: gh issue edit $n --add-assignee @me --add-label '$label'"
   else
     run gh issue edit "$n" --add-assignee @me --add-label "$label"
   fi
@@ -180,12 +201,8 @@ if [ -n "$keep" ]; then
   run git worktree add "$path" "$branch"
 elif [ -z "$n" ]; then
   run git worktree add -q --no-track -b "$branch" "$path" "refs/remotes/origin/$main"
-elif [[ $(gh issue develop --help) == *--worktree* ]]; then
+else
   run gh issue develop "$n" --name "$branch" --checkout --worktree "$path"
-else # gh older than 2.99
-  run gh issue develop "$n" --name "$branch"
-  run git fetch origin "refs/heads/$branch"
-  run git worktree add "$path" "$branch"
 fi
 
 # Keeps git add -A in the main checkout from recording the worktree as an

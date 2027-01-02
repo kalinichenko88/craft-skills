@@ -3,18 +3,17 @@
 Read `tracker.md`, next to this file, before the first step: it runs the
 scripts and reads the tracker. `<dir>` is this skill's base directory.
 
-An issue named on its own — `#91`, "take #91", its URL — as the session's first
-message, or after a talk about which task is next, is the request to take it
-into work; a mention inside other work is not. Check it first: `bash
-<dir>/scripts/take-in-check.sh 91`, or with its URL. It prints `take #91`, or
-each reason why not, one per line. When every reason is your own work on this
-computer, a last line follows them: `continue #91 on <branch>`.
+An issue named on its own — `#91`, "take #91", its URL — as the session's
+first message, or after a talk about which task is next, is the request to
+take it into work; a mention inside other work is not. Check it first:
+`bash <dir>/scripts/take-in-check.sh 91`, or with its URL. It prints each sign
+of work on the issue, as a line that starts with `#91`, and a verdict as its
+last line.
 
 **Then say what the task is.** When the check stops with an error, report it
-and stop (`tracker.md`): no summary is due. The error is any line other than
-`take #91`, `continue #91 on <branch>` and the lines that start with `#91`.
-Otherwise read the issue: `gh issue view 91 --json title,body`, or with its
-URL. After a `continue` line, first read `continue.md` too, next to this file:
+and stop (`tracker.md`): no summary is due. An error has none of the verdicts
+below as its last line. Otherwise read the issue:
+`gh issue view 91 --json title,body`, or with its URL. After a `continue` line, first read `continue.md` too, next to this file:
 another open session can hold the work, so do not say yet that you go on with
 it. Before the next step, write its number, its title and two or three
 sentences of your own: what is wrong or what is wanted, and what must be true
@@ -26,26 +25,21 @@ write in the issue's language, and say in this message that the person can name
 another. When this read fails, say so with its error, and stop. The same read
 gives the files, symbols and words for `collect.sh` below.
 
-Then act on what the check printed:
+Then act on the verdict:
 
-- `continue #91 on <branch>`: the issue is assigned to you, and its branch,
-  linked or the branch of your open pull request, is a local branch here with
-  the branch's last commit on GitHub. Ask nothing, and go on with
-  `continue.md`.
-- `closed`, or a line that names someone else: say so and wait. These lines
-  win over the lines below.
-- `PR #<n> by you`, with no `continue` line: the work has a pull request
-  already. Say so and stop.
-- Only `assigned to you`, `label in progress` and `branch` lines, or some of
-  them: another session of yours can work on the issue, on this computer or on
-  another one. Show the person what the script printed, and ask one at a time,
-  in this order:
-  1. With no `assigned to you` line: whose is the work? GitHub does not say
-     whose a branch or a label is. Someone else's: say so and wait, and do not
-     ask 2.
-  2. Does the work run somewhere else, or does it continue here? Somewhere
-     else: stop. Here: go on with the steps below.
-- An issue of another repository than this checkout's: say so and stop.
+- `take #91`: go on with the steps below.
+- `continue #91 on <branch>`: the work continues on this computer. Ask
+  nothing, and go on with `continue.md`.
+- `wait #91`: the issue is closed, or someone else has it. Say so and wait.
+- `stop #91`: the work has your open pull request already, or the issue is of
+  another repository than this checkout's. Say so and stop.
+- `ask whose #91`: GitHub does not say whose a branch or a label is. Show the
+  person what the script printed, and ask whose the work is. Someone else's:
+  say so and wait. Theirs: ask the next question too.
+- `ask where #91`: another session of yours can work on the issue, on this
+  computer or on another one. Show the person what the script printed, and ask
+  whether the work runs somewhere else, or continues here. Somewhere else:
+  stop. Here: go on with the steps below.
 
 **The tracker is read next.** Run `collect.sh take-in` (`tracker.md`) with the
 issue's number and the names it gives. While a subagent reads the file, you can
@@ -55,32 +49,9 @@ bugs and debt in the same area, the neighbours, and the linked issues, open
 work and history; the rest of this file works from them. An issue with `##
 Also:` sections is one task: its own problem and every added one.
 
-**Its duplicates close first.** A duplicate — the same report, in different
-words or not, about the same place — closes against the issue in hand before
-the work starts, once anything it adds (a repro, an error message, a surface)
-is carried into a comment on the survivor. Each stack trace or log in its
-text goes there in a code block of its own, with a fence of at least three
-backticks and longer than any run of backticks in it. A line that is not
-output of the tool whose log it is can be left out, with a marker in its
-place; every other line goes as it is.
-A secret in what it carries, as a token or a password, is replaced by
-`<secret>`: in the final report, name the issue that still shows it. The
-survivor's comment never goes into a shell command: write it with the file
-tool to a new file outside every checkout, and post it
-with `--body-file`. A duplicate that is busy (`tracker.md`)
-stays open: say so. A report that gives only what someone saw — no cause, no
-code — matches by symptom alone: it waits for the reproduction, run in the
-task's worktree, and closes the same way once that shows the same cause;
-otherwise it stays open, with a comment naming what else could explain it.
-Name every one closed in the final report.
-
-```bash
-gh issue comment 91 --body-file <file>
-gh issue close 96 --duplicate-of 91 --comment "Same report as #91; what it adds is copied there."
-```
-
-The same defect on another surface is not a duplicate: it is the task, and
-*Taking neighbours along* below takes it in, with every other hit.
+**Its duplicates close first.** A duplicate is the same report, in different
+words or not, about the same place. When the scout's groups hold one, close it
+before the work starts, as `duplicates.md`, next to this file, says.
 
 **The work then starts in a worktree**, by default — this line is the explicit
 instruction a harness's worktree tool waits for. The user's message or the
@@ -90,10 +61,10 @@ label `in progress` on it (`tracker.md`): "a branch only" runs `worktree.sh`
 with `--here`, which makes no worktree and works in the current checkout, and
 "stay on this branch" runs
 `gh issue edit 91 --add-assignee @me --add-label "in progress"` and touches no
-branch. `worktree.sh` does not assign the issue in four cases, below: it warns
-in two and stops in two. "Stay on this branch" checks the cases of the warning
-first, with `gh issue develop --list 91` and the issue's assignees. In that
-check, a branch linked in any repository counts.
+branch. "Stay on this branch" first reads `gh issue develop --list 91` and the
+issue's assignees: when someone else is assigned and you are not, or nobody is
+and a branch is linked, in any repository, the work can be someone else's, so
+ask before you assign it.
 
 The branch, and the worktree when one is made, carry one name that says what
 the work is: `<type>/<number>-<two to four words>`, the type from *Commits* in
@@ -105,49 +76,17 @@ bash <dir>/scripts/worktree.sh 91 fix/91-electron-binary-in-lanes
 ```
 
 It assigns the issue to you, puts the label `in progress` on it, branches from
-the remote's default branch, links the branch to the issue, and prints the path
-to work in as its last line. A branch linked to the issue in this repository
-wins over the name you gave. A linked branch already checked out is worked on
-where it is. A session already in a worktree, as one started with
-`claude --worktree` or `codex --worktree`, checks the branch out where it is,
-unless that worktree holds other work: changes, or commits that the default
-branch of origin does not have. `--here` checks it out where it is in any
-checkout. With `--local`, the script takes a local branch as it is, with git:
-it makes and links no branch, reads no linked branch, and does not stop on the
-local branch.
+the remote's default branch, links the branch to the issue, and prints the
+path to work in as its last line. A branch linked to the issue in this
+repository wins over the name you gave. Add `--local`, which takes a local
+branch as it is, only after a `continue` line or the person's answer.
 
-A linked branch in another repository does not win: without `--branch-repo`,
-`gh` would make a new branch with the same name here. When every linked branch
-is in another repository, as a fork's, the script stops before it assigns or
-makes anything, and prints their URLs. Give the person those URLs and wait:
-the person decides. A rerun with another name stops the same way. A rerun goes
-on only when the issue has a linked branch in this repository, or no linked
-branch at all.
-
-A local branch with the name you gave, in a worktree or not, stops the script
-too when the issue has no linked branch: it can be a merged pull request's
-branch that stayed, or commits never pushed. The script stops before it
-assigns or makes anything, names the worktree that holds the branch, if one
-does, and lists the branch's commits that are on no remote. Show them to the
-person and wait. The person decides between three ways:
-
-- Keep the branch, and run the script again with another name.
-- Delete the branch, and run the script again with the same name. When the
-  script names a worktree, remove it first with `git worktree remove '<path>'`,
-  never with `--force`: git refuses a worktree with changes, and the person
-  decides on them. When it names the main checkout, switch that checkout to
-  the default branch first.
-- When the branch holds this work, run the script again with `--local`. It
-  takes the branch as it is, in the worktree that holds it or in a new one,
-  and assigns the issue as at any take-in.
-
-An issue that someone else is assigned to and you are not is theirs, and so is
-its linked branch. A linked branch in this repository, on an issue that nobody
-is assigned to, can be someone else's too. In both cases the script warns, and
-does not assign the issue to you. Find out whose the work is before you push
-to it. When the person said it after `take-in-check.sh`, use that answer.
-Someone else's: say so and wait. Yours: run the command the warning gives,
-which assigns the issue to you and puts the label `in progress` on it.
+When the work can be someone else's, or the branch can hold other work, the
+script warns or stops, and prints the ways to go on. Show the person what it
+printed, ask which way to take, and wait. When the person said it already, as
+whose the work is after `take-in-check.sh`, ask nothing, and use that answer.
+Never remove a worktree with `git worktree remove --force`: git refuses a
+worktree with changes, and the person decides on them.
 
 Then move into the worktree, when the script made one or found the branch in
 one, and the path that it printed is not the checkout that the session started
@@ -183,75 +122,14 @@ edit the body. Then save the body with
 every checkout, correct the citations there with the file tool, and post it
 with `gh issue edit 91 --body-file <file>`.
 
-## Taking neighbours along
+## The open issues on the same code
 
-Before the first edit, sort the open issues on the code the task will change.
-The issue in hand stays the task throughout. A busy hit (`tracker.md`) gets no
-verdict below and stays as it is. Say so.
-
-1. **Search.** The scout's groups hold the hits, found by identifier and by
-   title, so a report that names no file still shows up. When the work reaches
-   a file or symbol that `collect.sh` did not get, run
-   `collect.sh filing 'verify_target'` and read its file.
-2. **Pull in the task's own defect.** A hit reporting the same wrong behaviour,
-   fixed the same way, in another function or file is not a ride-along: it is
-   the task, because a bug fix guards every surface the bug shows on
-   (`craft:bug-fix`). Its fix joins the diff, it closes next to the task's issue,
-   and the PR title names the defect rather than the one place reported.
-3. **Check every open bug and every debt issue in the same area first**,
-   whatever the task is — a feature too. Bug and debt are the labels `bug` and
-   `debt`, or the repository's own names for them in `gh label list`. An
-   unlabelled issue that the scout marked `bug` or `debt` on its `why:` line
-   counts too. They cost least to close while their code is being rewritten.
-   So one PR can deliver the task, fix a bug in the same code and remove the
-   debt there. Check each one against the code, and run a bug's reproduction
-   when it gives one. Each ends in one of four ways:
-   - **Already gone** — a commit on the default branch removed its cause: the
-     debt's code is gone, or the bug's cause is fixed and its reproduction now
-     passes. Close it with a comment that names that commit, and for a bug
-     that run. A bug that gives no reproduction, or that shows only sometimes,
-     is not already gone because one run passes: it stays open, with a comment
-     that says what the code now does.
-   - **The change removes it** — the task's own diff takes out its cause, with
-     no code added for it but a bug's test. It closes with the PR.
-   - **Rides along** — it passes the four tests in step 4, with *Same module*
-     widened to the same area: its fix changes a file in the same module, or a
-     file of the screen, window or command the task changes, or a test of that
-     screen, window or command.
-   - **Stays open** — none of these. If it names a file that the change
-     touches, *Finishing* in `merge.md` checks its text against the merged
-     code and the decisions of the PR.
-4. **Check every other hit.** It rides along only if it passes all four,
-   measured against the fix for the issue in hand alone:
-   - **Same module** — it changes a file the task already changes, in any
-     function, or a file next to them in the same module, as `filing.md`
-     draws the module. The same topic in another module is another PR.
-   - **Settled** — its body already says what to do; nothing in it waits on a
-     decision.
-   - **Smaller** — its share of the diff is smaller than that fix.
-   - **Separable** — dropping it leaves the task whole, so a reviewer can ask
-     for it to be split out and lose nothing but a line in the description.
-5. **Total the ones that passed.** While the total is not smaller than that
-   fix, drop the largest, one at a time. Past that line the ride-alongs
-   outweigh the issue the PR is named for. An issue the change removes does
-   not count toward the total: the task's own code fixes it, so it cannot be
-   dropped, and a bug's test is required by the global prompt.
-
-Nothing passes: ship the task alone — that is the usual case, not a failure to
-look. Each issue that the PR closes beside the task is a whole issue, not a
-Boy Scout fix: a bug brings its own test, and the PR closes it under
-**Also closes** (*Pull requests* in `SKILL.md`). Assign it to you and put the
-label `in progress` on it as soon as it gets that verdict, as the task is at
-take-in, so nobody else takes it while the work runs:
-
-```bash
-gh issue edit 15 --add-assignee @me --add-label "in progress"
-```
-
-In an issue with `## Also:` sections, give a verdict to each problem, not one
-to the issue. When the change fixes some of them, their tests join the diff,
-and the issue stays open: the description says `Part of #15` (*Pull
-requests* in `SKILL.md`).
+Before the first edit, sort the open issues on the code the task will change:
+the task takes an issue along, or leaves it. When the scout's groups hold a
+bug or debt in the same area, a neighbour, or the same wrong behaviour in
+another place, read `neighbours.md`, next to this file, and do its steps. When the work reaches a file or symbol that
+`collect.sh` did not get, run `collect.sh filing 'verify_target'` and read its
+file: an open issue on that code goes by `neighbours.md` too.
 
 ## After the work
 

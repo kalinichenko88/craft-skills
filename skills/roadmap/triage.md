@@ -58,14 +58,14 @@ issues of that group settle nothing: the verdict below reads them as the
 history of the report. **Fixed before** and **Already decided** go to the
 verdict too.
 
-A duplicate is the same report about the same place, by *Its duplicates
-close first* in `<github>/take-in.md`, with its two exceptions. A duplicate
+A duplicate is the same report about the same place, by
+`<github>/duplicates.md`, with its two exceptions. A duplicate
 with an entry in its `status:` line, yours too (`<github>/tracker.md`), stays
 open. A match by symptom alone gets its verdict first: when that shows the
 same cause, it is a duplicate; otherwise it keeps its own verdict. The
 survivor is the one with such an entry, else the older one. The verdict of the
 other one is `duplicate of #<n>`, with what it adds to carry into a comment on
-the survivor, as *Its duplicates close first* says. When its milestone comes
+the survivor, as that file says. When its milestone comes
 before the survivor's, in the order of `roadmap.sh`, or the survivor has
 none, the survivor takes it. When the survivor is in the list too, with no
 entry in its `status:` line, the duplicate's row gives it no milestone: its
@@ -145,14 +145,14 @@ use the github skill's `worktree.sh`: it assigns the issue and puts the label
 
 ## The approval
 
-Show one table: the issue with its title, a few words on what it is about,
-its verdict, its label, its milestone by its full title and its `Done when`
-point when it gets one, the reply to its author, and for a duplicate the
-comment on the survivor, with each trace or log in it under the table as it
-will be posted, and the survivor's new milestone, when it takes one. An issue
-that the account `gh` is logged in as filed gets no reply. Every comment is
-public: apply *Public repositories* in `<github>/SKILL.md` to each one, so
-nothing from the conversation or from a private source goes in.
+Show one table: the issue with its title, a few words on what it is about, its
+verdict, its label, its milestone by its full title and its `Done when` point
+when it gets one, the reply to its author, and for a duplicate the comment on
+the survivor, with each trace or log in it under the table as it will be
+posted, and the survivor's new milestone, when it takes one. An issue that the
+account `gh` is logged in as filed gets no reply. Every comment is public:
+apply `<github>/public.md` to each one, so nothing from the conversation or
+from a private source goes in.
 
 After the approval, read the `status:` line of each issue again. When one has
 an entry now, give its row and each row that names it again by the rules

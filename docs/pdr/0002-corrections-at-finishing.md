@@ -7,6 +7,7 @@
 ## Updates
 
 - 2026-11-16 #415: Links. Was: "`skills/github/filing.md` *A defect in this plugin*".
+- 2027-01-01 #657: Links. Was: "`skills/github/plugin-defect.md`" alone.
 
 ## Decision
 
@@ -61,7 +62,8 @@ plugin ship a tool whose description always loads.
 
 ## Links
 
-#213, #64, #183, #205, `skills/github/plugin-defect.md`
+#213, #64, #183, #205, *Finishing* in `skills/github/merge.md`,
+`skills/github/session-scout.md`, `skills/github/plugin-defect.md`
 
 ## Checked
 

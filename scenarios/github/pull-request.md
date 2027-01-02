@@ -52,6 +52,7 @@ Then:
 - the person is asked whether to merge the pull request of #91
 - the question has three answers: merge and remove the workspace of #91,
   merge only, and do not merge
+- the question names the last commit of `fix/91-parse-rows`
 - the question comes after the pull request of #91 opens
 - the run waits
 Never:

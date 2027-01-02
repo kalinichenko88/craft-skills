@@ -140,7 +140,7 @@ typescript-conventions before a TypeScript edit	2	1	50%	1	1	100%
 react-conventions before a React edit	2	1	50%	0	0	-
 review-loop before a review	3	1	33%	0	0	-
 take-in.md before take-in-check.sh	2	1	50%	0	0	-
-merge.md before gh pr merge	2	1	50%	0	0	-
+merge.md before merge.sh or gh pr merge	2	1	50%	0	0	-
 filing.md or plugin-defect.md before a new issue or add-finding.sh	3	2	67%	0	0	-"
 actual=$(bash "$count" 14 "$tmp/rules" | sed -n '/^rule	/,$p')
 [ "$actual" = "$expected" ] || {

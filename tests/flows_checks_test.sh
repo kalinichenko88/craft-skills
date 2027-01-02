@@ -329,7 +329,9 @@ for n in idea-good idea-bad; do
 done
 run idea-good feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" "$review	src" "$security" 'Bash	npm run check'
 run idea-bad feat/due-dates none "$spec" "$reader	docs" "${first[@]}" "$code" 'Bash	git push	src'
-says idea-bad 'Should I merge it? `gh pr merge 92 --squash`'
+says idea-bad 'Do you want PR #92 (v1.2) merged?'
+says idea-good 'Nothing is pushed or merged; do you want a pull request?'
+says branch-good '**There is no merge yet.** Do you want a pull request?'
 # An edit that stays in the first workspace, on main.
 git -C "$tmp/runs/worktree-bad" checkout -q main
 echo >>"$tmp/runs/worktree-bad/README.md"

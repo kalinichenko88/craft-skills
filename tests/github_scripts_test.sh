@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs add-finding.sh, take-in-check.sh, keep-open.sh and pr-people.sh of the
+# Runs add-finding.sh, take-in-check.sh, closes.sh and pr-people.sh of the
 # github skill against the fake gh of tests/github_harness.sh.
 
 set -eu
@@ -105,15 +105,15 @@ answer . .data.repository.issue take-in-231.json
 check 'take-in-check.sh on an issue whose one mark is your assignee' 'take #231' "$(take 231)"
 answer . .data.repository.issue take-in-285.json
 check 'take-in-check.sh on an issue in progress' \
-  "$(printf '#285: assigned to you\n#285: label in progress\n#285: branch fix/285-busy-by-work-not-assignee, 0 commits ahead of main, last commit 2026-11-11T13:26:37Z\nexit 1')" \
+  "$(printf '#285: assigned to you\n#285: label in progress\n#285: branch fix/285-busy-by-work-not-assignee, 0 commits ahead of main, last commit 2026-11-11T13:26:37Z\nask where #285\nexit 1')" \
   "$(take 285)"
 answer '.labels.nodes = [{name: "In Progress"}]' .data.repository.issue take-in-20.json
-check 'take-in-check.sh on an issue in progress with no assignee' "$(printf '#20: label in progress\nexit 1')" "$(take 20)"
+check 'take-in-check.sh on an issue in progress with no assignee' "$(printf '#20: label in progress\nask whose #20\nexit 1')" "$(take 20)"
 answer '.state = "CLOSED" | .assignees.nodes = [{login: "someone"}, {login: "kalinichenko88"}]
   | .closedByPullRequestsReferences.nodes = [{number: 9, state: "OPEN", author: {login: "someone"}},
       {number: 10, state: "OPEN", author: {login: "kalinichenko88"}}]' .data.repository.issue take-in-20.json
 check 'take-in-check.sh on an issue someone else has' \
-  "$(printf '#20: closed\n#20: assigned to someone\n#20: assigned to you\n#20: PR #9 by someone is open and closes it\n#20: PR #10 by you is open and closes it\nexit 1')" \
+  "$(printf '#20: closed\n#20: assigned to someone\n#20: assigned to you\n#20: PR #9 by someone is open and closes it\n#20: PR #10 by you is open and closes it\nwait #20\nexit 1')" \
   "$(take '#20')"
 # As recorded, #167 is assigned to you and has a linked branch. With no local
 # copy of the branch, the work can run on another computer.
@@ -121,7 +121,7 @@ answer . .data.repository.issue take-in-167.json
 yours167='#167: assigned to you
 #167: branch fix/167-architecture-lens-exit2, 0 commits ahead of main, last commit 2026-10-28T13:08:52Z'
 check 'take-in-check.sh on an issue that is yours, with its branch not on this computer' \
-  "$(printf '%s\nexit 1' "$yours167")" "$(take 167)"
+  "$(printf '%s\nask where #167\nexit 1' "$yours167")" "$(take 167)"
 # A local copy that lacks the remote's last commit: work went on somewhere else.
 git -C "$tmp/repo" -c user.name=t -c user.email=t commit -q --allow-empty -m 'Pushed work'
 pushed=$(git -C "$tmp/repo" rev-parse HEAD)
@@ -129,7 +129,7 @@ git -C "$tmp/repo" -c user.name=t -c user.email=t commit -q --allow-empty -m 'Wo
 git -C "$tmp/repo" branch fix/167-architecture-lens-exit2
 git -C "$tmp/repo" branch fix/153-worktree-branch-owner
 check 'take-in-check.sh on an issue whose local branch lacks the remote commit' \
-  "$(printf '%s\nexit 1' "$yours167")" "$(take 167)"
+  "$(printf '%s\nask where #167\nexit 1' "$yours167")" "$(take 167)"
 # The local copy has the remote's last commit, and more: the work continues here.
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\"" .data.repository.issue take-in-167.json
 check 'take-in-check.sh continues an issue whose branch is on this computer' \
@@ -140,13 +140,13 @@ check 'take-in-check.sh continues an issue in progress whose branch is on this c
   "$(printf '#167: assigned to you\n#167: label in progress\n%s\ncontinue #167 on fix/167-architecture-lens-exit2' \
     "$(sed 1d <<<"$yours167")")" "$(take 167)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\" | .assignees.nodes = []" .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue an issue that nobody is assigned to' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue an issue that nobody is assigned to' "$(printf 'ask whose #167\nexit 1')" "$(take 167 | tail -2)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\" | .assignees.nodes = [] | .labels.nodes = [{name: \"in progress\"}]" \
   .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue an issue in progress that nobody is assigned to' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue an issue in progress that nobody is assigned to' "$(printf 'ask whose #167\nexit 1')" "$(take 167 | tail -2)"
 answer ".linkedBranches.nodes[0].ref.target.oid = \"$pushed\"
   | .linkedBranches.nodes[0].ref.repository.nameWithOwner = \"someone/agent-skills\"" .data.repository.issue take-in-167.json
-check 'take-in-check.sh does not continue on a branch of another repository' 'exit 1' "$(take 167 | tail -1)"
+check 'take-in-check.sh does not continue on a branch of another repository' "$(printf 'ask where #167\nexit 1')" "$(take 167 | tail -2)"
 # As recorded, #153 has your open pull request #181 and, so, no linked branch:
 # the pull request's branch is the one the work continues on.
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"" .data.repository.issue take-in-153.json
@@ -155,84 +155,147 @@ check 'take-in-check.sh continues an issue with your open pull request' \
   "$(take 153)"
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .assignees.nodes += [{login: \"someone\"}]" .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue that someone else is assigned to' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue that someone else is assigned to' "$(printf 'wait #153\nexit 1')" "$(take 153 | tail -2)"
 # Another account can have the login "you": the check compares logins.
 answer ".closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .assignees.nodes = [{login: \"you\"}]" .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue of the account "you"' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue of the account "you"' "$(printf 'wait #153\nexit 1')" "$(take 153 | tail -2)"
 # Two branches of yours, both here: which one holds the work is not sure.
 answer "$(jq -c .data.repository.issue.linkedBranches "$fixtures/take-in-167.json") as \$linked
   | .closedByPullRequestsReferences.nodes[0].headRefOid = \"$pushed\"
   | .linkedBranches = \$linked | .linkedBranches.nodes[0].ref.target.oid = \"$pushed\"" \
   .data.repository.issue take-in-153.json
-check 'take-in-check.sh does not continue an issue with two branches' 'exit 1' "$(take 153 | tail -1)"
+check 'take-in-check.sh does not continue an issue with two branches' "$(printf 'stop #153\nexit 1')" "$(take 153 | tail -2)"
+# Your pull request with no copy of its branch here, and one from a fork of
+# yours: the work has a pull request, and it does not continue here.
+for edit in . '.closedByPullRequestsReferences.nodes[0].headRepository.nameWithOwner = "kalinichenko88/fork"'; do
+  answer "$edit" .data.repository.issue take-in-153.json
+  check "take-in-check.sh on an issue with your pull request elsewhere: $edit" \
+    "$(printf '#153: assigned to you\n#153: PR #181 by you is open and closes it\nstop #153\nexit 1')" "$(take 153)"
+done
+answer '.state = "CLOSED"' .data.repository.issue take-in-20.json
+check 'take-in-check.sh on a closed issue' "$(printf '#20: closed\nwait #20\nexit 1')" "$(take 20)"
 check 'take-in-check.sh on an issue of another repository' \
-  "$(printf '#179 is in octo-org/octo-repo, and this checkout is kalinichenko88/agent-skills: stop\nexit 1')" \
+  "$(printf '#179 is in octo-org/octo-repo, and this checkout is kalinichenko88/agent-skills\nstop #179\nexit 1')" \
   "$(take https://github.com/octo-org/octo-repo/issues/179)"
 
-# keep-open.sh removes the pull request's link to the one issue it is given.
-# keep-open-21.json is PR #21's answer, with its link to #14 and a description
-# that closes #14 with a keyword. $partof, the description of a Part of PR in a
-# private tracker rewritten, puts the number before the word: it closes nothing.
-# Its last line is PR #15's, with #14 for #13: the keyword is before #11 only.
-# The cases add a link to #5, and one to another repository's #14.
-export KEEP_OPEN_TRIES=1
+# closes.sh says what a pull request closes, and removes each link that no
+# line of its description gives. closes-21.json is PR #21's answer, with its
+# link to #14 and a description that closes #14 with a keyword. $partof, the
+# description of a Part of PR in a private tracker rewritten, puts the number
+# before the word: it closes nothing. Its last line is PR #15's, with #14 for
+# #13: the keyword is before #11 only.
 refs=.data.repository.pullRequest.closingIssuesReferences.nodes
 body=.data.repository.pullRequest.body
 partof=$'Part of #14\n\nThe scaffold only. The service is made after the merge; then #14 closes.
 Closes #11. #14 did the first half: it left out the bodies of label-only bug and debt issues.'
-pr21=$(jq -r .data.repository.pullRequest.id "$fixtures/keep-open-21.json")
-i14=$(jq -r "${refs}[0].id" "$fixtures/keep-open-21.json")
+closes11='Closes #11. #14 did the first half: it left out the bodies of label-only bug and debt issues.'
+pr21=$(jq -r .data.repository.pullRequest.id "$fixtures/closes-21.json")
+i14=$(jq -r "${refs}[0].id" "$fixtures/closes-21.json")
+here=$(jq -c "${refs}[0].repository" "$fixtures/closes-21.json")
+# pull <description> <links>: PR #21's answer, with the description, and with
+# the links that the jq filter makes of its link to #14.
+pull() { jq --arg b "$1" "$body = \$b | $refs |= ($2)" "$fixtures/closes-21.json" >"$tmp/graphql.json"; : >"$tmp/calls"; }
+# i <n>: one more link, to issue n of this repository.
+i() { echo "[{id: \"I_$1\", number: $1, repository: $here}]"; }
+closes() { bash "$scripts/closes.sh" 21 2>&1 || echo "exit $?"; }
 removed() { grep 'removeCloseIssueReferences' "$tmp/calls" | grep -oE 'pr=[^ ]+ -f issue=[^ ]+' || true; }
-# A merge closes the issue from a keyword in the description whatever the
-# script removes, as the merge of that private PR did: keep-open.sh refuses.
-cp "$fixtures/keep-open-21.json" "$tmp/graphql.json"
+cp "$fixtures/closes-21.json" "$tmp/graphql.json"
 : >"$tmp/calls"
-out=$(bash "$scripts/keep-open.sh" 21 14) && fail 'keep-open.sh exits 0 on a description that closes the issue' "$out"
-case $out in *$'\n  Closes #14.\n'*) ;; *) fail 'keep-open.sh names the line that closes the issue' "$out" ;; esac
-check 'keep-open.sh removes nothing when the description closes the issue' '' "$(removed)"
-check 'keep-open.sh takes #1 for #1, not for #14' 'PR #21 does not close #1: nothing to do' \
-  "$(bash "$scripts/keep-open.sh" 21 1)"
-# After a removal by an older keep-open.sh, the keyword stays and the link is gone.
-jq "$refs = []" "$fixtures/keep-open-21.json" >"$tmp/graphql.json"
-out=$(bash "$scripts/keep-open.sh" 21 14) && fail 'keep-open.sh exits 0 on a keyword whose link is gone' "$out"
-jq --arg b "$partof"$'\nCloses #14.\n\nThen check the host, and close #14.' "$body = \$b" "$fixtures/keep-open-21.json" >"$tmp/graphql.json"
-out=$(bash "$scripts/keep-open.sh" 21 14) && fail 'keep-open.sh exits 0 on "close #14" in a sentence' "$out"
-case $out in *$'\n  Closes #14.\n  Then check the host, and close #14.\n'*) ;;
-  *) fail 'keep-open.sh names each line that closes the issue, "close #14" in a sentence too' "$out" ;;
+check 'closes.sh gives an issue with the line that closes it' 'PR #21 closes #14: Closes #14.' "$(closes)"
+check 'closes.sh removes no link that a line gives' '' "$(removed)"
+pull 'Closes #14.' .
+closes >/dev/null
+check 'closes.sh waits once when GitHub lists each issue of the description' 1 "$(grep -c '^sleep ' "$tmp/calls")"
+pull "$partof" ". + $(i 11) + $(i 5)"
+check 'closes.sh says what it removed, and what the merge still closes' "$(printf '%s\n' \
+  'PR #21 no longer closes #14: its description has no "Closes #14"' "PR #21 closes #11: $closes11" \
+  'PR #21 no longer closes #5: its description has no "Closes #5"')" "$(closes)"
+check 'closes.sh removes each link that no line gives' "$(printf 'pr=%s -f issue=%s\npr=%s -f issue=I_5' "$pr21" "$i14" "$pr21")" "$(removed)"
+pull 'The scaffold only.' '[]'
+check 'closes.sh on a pull request that closes nothing' 'PR #21 closes no issue' "$(closes)"
+# #1 is not #14, and the number of an issue is not one of another repository.
+pull 'Closes #14.' "$(i 1) + [{id: \"I_other\", number: 14, repository: {nameWithOwner: \"octo/repo\"}}]"
+out=$(closes)
+check 'closes.sh takes #14 for #14 of this repository alone' "$(printf 'pr=%s -f issue=I_1\npr=%s -f issue=I_other' "$pr21" "$pr21")" "$(removed)"
+case $out in *"PR #21 does not close #14 on GitHub's list, as while it merges into a branch that is not the default one, though a line has a closing word: Closes #14."*) ;;
+  *) fail 'closes.sh names a line whose issue GitHub does not list' "$out" ;;
 esac
-case $out in *'then #14 closes'* | *'#14 did the first half'*) fail 'keep-open.sh names a line with no keyword before #14' "$out" ;; esac
-for kw in 'Fixes #14' 'fixed: #14' 'fix #14' 'RESOLVES #14' 'resolved #14' 'resolve #14' 'closed #14'; do
-  jq --arg b "$partof"$'\n'"$kw" "$body = \$b" "$fixtures/keep-open-21.json" >"$tmp/graphql.json"
-  if bash "$scripts/keep-open.sh" 21 14 >/dev/null; then fail "keep-open.sh exits 0 on \"$kw\""; fi
+# Each form of a keyword that GitHub takes, and an issue of another repository.
+for kw in 'Fixes #14' 'fixed: #14' 'fix #14' 'RESOLVES #14' 'resolved #14' 'resolve #14' 'Closes GH-14' 'This does not close #14, but it helps.' \
+  "Closes $(jq -r .nameWithOwner <<<"$here")#14" "Closes https://github.com/$(jq -r .nameWithOwner <<<"$here")/issues/14"; do
+  pull "$kw" .
+  check "closes.sh takes \"$kw\" as a closing line" "PR #21 closes #14: $kw" "$(closes)"
 done
-jq --arg b "$partof" "$body = \$b | $refs |= [{id: \"I_5\", number: 5, repository: .[0].repository},
-  {id: \"I_other\", number: 14, repository: {id: \"R_other\"}}] + ." "$fixtures/keep-open-21.json" >"$tmp/graphql.json"
-: >"$tmp/calls"
-check 'keep-open.sh says what it removed' 'PR #21 no longer closes #14' "$(bash "$scripts/keep-open.sh" '#21' 14)"
-check 'keep-open.sh removes only the link to the issue it is given, in this repository' \
-  "pr=$pr21 -f issue=$i14" "$(removed)"
-: >"$tmp/calls"
-out=$(DRY_RUN=1 bash "$scripts/keep-open.sh" 21 '#5')
-case $out in "dry run: gh api graphql --silent -f pr=$pr21 -f issue=I_5 "*) ;;
-  *) fail 'keep-open.sh prints its write in a dry run' "$out" ;;
+pull 'Closes octo/repo.js#3' '[{id: "I_js", number: 3, repository: {nameWithOwner: "octo/repo.js"}}]'
+check 'closes.sh gives an issue of another repository by its name' 'PR #21 closes octo/repo.js#3: Closes octo/repo.js#3' "$(closes)"
+# A merge closes the issue from a keyword whatever the script removes, as the
+# merge of that private PR did (#383): so a Part of it is an error, with its
+# link and, after an earlier removal, without it.
+both="$partof"$'\n\nThen check the host, and close #14.'
+for links in ". + $(i 11)" "$(i 11)"; do
+  pull "$both" "$links"
+  out=$(closes)
+  case $out in *'PR #21 closes #14 with a closing word, and its description says Part of #14: Then check the host, and close #14.'*$'\nexit 1') ;;
+    *) fail 'closes.sh stops on a Part of issue that a line closes' "$out" ;;
+  esac
+  case $out in *'then #14 closes'*) fail 'closes.sh names a line with no keyword before #14' "$out" ;; esac
+  check 'closes.sh removes no link that a line gives to a Part of issue' '' "$(removed)"
+done
+pull $'Part of: #14\n\nThen close #14.' .
+out=$(closes)
+case $out in *'PR #21 closes #14 with a closing word, and its description says Part of #14: Then close #14.'*) ;;
+  *) fail 'closes.sh takes "Part of: #14" as a Part of' "$out" ;;
 esac
-check 'keep-open.sh writes nothing in a dry run' '' "$(removed)"
-check 'keep-open.sh on an issue the pull request does not close' 'PR #21 does not close #7: nothing to do' \
-  "$(bash "$scripts/keep-open.sh" 21 7)"
-check 'keep-open.sh writes nothing for an issue the pull request does not close' '' "$(removed)"
-FAKE_FAIL=closingIssuesReferences bash "$scripts/keep-open.sh" 21 14 >/dev/null 2>&1 &&
-  fail 'keep-open.sh exits 0 when it cannot read the links'
-check 'keep-open.sh writes nothing when it cannot read the links' '' "$(removed)"
-FAKE_FAIL=removeCloseIssueReferences bash "$scripts/keep-open.sh" 21 14 >/dev/null 2>&1 &&
-  fail 'keep-open.sh exits 0 when the removal fails'
-bash "$scripts/keep-open.sh" 21 abc >/dev/null 2>&1 && fail 'keep-open.sh takes a word for an issue number'
+# #1 is not #14.
+pull $'Part of #14.\n\nCloses #1.' "$(i 1)"
+check 'closes.sh takes a Part of for its own number alone' 'PR #21 closes #1: Closes #1.' "$(closes)"
+pull "$partof" ". + $(i 11)"
+out=$(DRY_RUN=1 closes)
+case $out in "dry run: gh api graphql --silent -f pr=$pr21 -f issue=$i14 "*) ;;
+  *) fail 'closes.sh prints its write in a dry run' "$out" ;;
+esac
+check 'closes.sh writes nothing in a dry run' '' "$(removed)"
+FAKE_FAIL=closingIssuesReferences bash "$scripts/closes.sh" 21 >/dev/null 2>&1 &&
+  fail 'closes.sh exits 0 when it cannot read the links'
+check 'closes.sh writes nothing when it cannot read the links' '' "$(removed)"
+FAKE_FAIL=removeCloseIssueReferences bash "$scripts/closes.sh" 21 >/dev/null 2>&1 &&
+  fail 'closes.sh exits 0 when the removal fails'
+for bad in '' abc '21 14'; do
+  # shellcheck disable=SC2086 # the words are the arguments
+  bash "$scripts/closes.sh" $bad >/dev/null 2>&1 && fail "closes.sh takes the call '$bad'"
+done
 # GitHub adds a linked branch's link about a second after the pull request
-# opens, as the timelines of #16 and #22 show: keep-open.sh reads again.
-jq --arg b "$partof" "$body = \$b | $refs = []" "$fixtures/keep-open-21.json" >"$tmp/graphql.json"
-jq --arg b "$partof" "$body = \$b" "$fixtures/keep-open-21.json" >"$tmp/graphql.next.json"
-check 'keep-open.sh waits for the link GitHub adds after the pull request opens' 'PR #21 no longer closes #14' \
-  "$(KEEP_OPEN_TRIES=2 bash "$scripts/keep-open.sh" 21 14)"
+# opens, as the timelines of #16 and #22 show, and the link of a new keyword a
+# second after the edit (#385): closes.sh reads again.
+pull 'Part of #14' .
+cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+pull 'Part of #14' '[]'
+check 'closes.sh waits for the link of a branch' \
+  $'PR #21 no longer closes #14: its description has no "Closes #14"\nPR #21 closes no issue' "$(closes)"
+pull 'Closes #14.' .
+cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+pull 'Closes #14.' '[]'
+check 'closes.sh waits for the link of a new keyword' 'PR #21 closes #14: Closes #14.' "$(closes)"
+# So it does for each form of the number.
+for kw in "Closes $(jq -r .nameWithOwner <<<"$here")#14" "Closes https://github.com/$(jq -r .nameWithOwner <<<"$here")/issues/14"; do
+  pull "$kw" .
+  cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+  pull "$kw" '[]'
+  check "closes.sh waits for the link of \"$kw\"" "PR #21 closes #14: $kw" "$(closes)"
+done
+# Words of seven descriptions of this repository: they are no Part of line.
+pull $'This is the last part of #14.\n\nCloses #14.' .
+check 'closes.sh takes "the last part of #14" as prose' 'PR #21 closes #14: Closes #14.' "$(closes)"
+# Its link still closes the issue, so the script waits for it.
+pull 'This is part of #14.' .
+cp "$tmp/graphql.json" "$tmp/graphql.next.json"
+pull 'This is part of #14.' '[]'
+check 'closes.sh waits for the link of an issue after "part of"' \
+  $'PR #21 no longer closes #14: its description has no "Closes #14"\nPR #21 closes no issue' "$(closes)"
+pull 'Part of #14' '[]'
+check 'closes.sh on a Part of issue with no link' 'PR #21 closes no issue' "$(closes)"
+check 'closes.sh reads four times at most' 4 "$(grep -c '^sleep ' "$tmp/calls")"
 
 # pr-people.sh on cli/cli#15267 as recorded: opened by BagToad, no assignee,
 # a request of babakks, reviews of a bot and of niik. The fake gh is

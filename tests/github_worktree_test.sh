@@ -69,6 +69,9 @@ out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 feat/5-scout-cit
 case $out in *'warning: #5 is assigned to someone'*) ;;
   *) fail 'worktree.sh warns about an issue that someone else is assigned to' "$out" ;;
 esac
+case $out in *"Ask the person whose the work is, unless they said it already. If it is someone else's: say so, wait, and push nothing to it. If it is yours: gh issue edit 5 "*) ;;
+  *) fail 'worktree.sh gives the two ways of its warning' "$out" ;;
+esac
 case $out in *'dry run: gh issue edit'*) fail 'worktree.sh assigns an issue that someone else is assigned to' "$out" ;; esac
 # The command of the warning puts the label on, so a repository with no label
 # gets it on this path too.
@@ -105,7 +108,8 @@ printf 'feat/5-linked\thttps://github.com/someone/agent-skills/tree/feat/5-linke
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 feat/5-scout-citations 2>&1) &&
   fail 'worktree.sh goes on with a linked branch in another repository' "$out"
 check 'worktree.sh names the linked branch in another repository' \
-  "$(printf '#5 is linked only to branches in another repository:\nhttps://github.com/someone/agent-skills/tree/feat/5-linked')" "$out"
+  "$(printf '#5 is linked only to branches in another repository:\nhttps://github.com/someone/agent-skills/tree/feat/5-linked\n%s' \
+    'The person decides. Another name stops the same way: this script goes on only when the issue has a linked branch in this repository, or no linked branch at all.')" "$out"
 # A linked branch in this repository still wins, after one in a fork, and
 # over the fork branch's own name.
 printf 'feat/5-scout-citations\thttps://github.com/kalinichenko88/agent-skills/tree/feat/5-scout-citations\n' >>"$tmp/linked"
@@ -137,30 +141,61 @@ case $out in *'local branch fix/5-old'*'Old work'*) ;;
   *) fail 'worktree.sh names the old local branch and its commits' "$out" ;;
 esac
 case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old local branch' "$out" ;; esac
+# ways <what comes before the branch goes>: the choices of the person.
+ways() {
+  printf '%s\n' 'The person decides between three ways:' \
+    '- Keep the branch, and run this script again with another name.' \
+    "- Delete the branch$1. Then run this script again with the same name." \
+    '- When the branch holds this work, run this script again with --local: it takes the branch as it is.'
+}
+check 'worktree.sh gives the three ways at an old local branch' "$(ways '')" "$(tail -4 <<<"$out")"
 # A worktree that still holds the branch, as one left after the merge, does
 # not make it the issue's work. The stop names the worktree, to work in or to
 # remove.
-git -C "$tmp/repo" worktree add -q "$tmp/old" fix/5-old
+git -C "$tmp/repo" worktree add -q "$tmp/old tree" fix/5-old
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) &&
   fail 'worktree.sh goes on with an old local branch that a worktree holds' "$out"
-case $out in *'local branch fix/5-old'*'checked out in '*'/old'*'Old work'*) ;;
+case $out in *'local branch fix/5-old'*'checked out in '*'/old tree'*'Old work'*) ;;
   *) fail 'worktree.sh names the worktree that holds the old local branch' "$out" ;;
 esac
 case $out in *'dry run:'*) fail 'worktree.sh writes before it stops on an old local branch that a worktree holds' "$out" ;; esac
+old=$(printf %q "$(git -C "$tmp/old tree" rev-parse --show-toplevel)")
+check 'worktree.sh gives the way to a branch that a worktree holds' \
+  "$(ways ", after git worktree remove $old, never with --force: git refuses a worktree with changes, and the person decides on them")" "$(tail -4 <<<"$out")"
+# git removes a worktree with its ignored files, and says nothing of them.
+printf '.env\nbuild/\n' >"$(git -C "$tmp/repo" rev-parse --path-format=absolute --git-common-dir)/info/exclude"
+mkdir "$tmp/old tree/build"
+touch "$tmp/old tree/.env" "$tmp/old tree/build/a"
+out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
+case $out in *'with the same name. git deletes the ignored files there with no word: .env build/'*) ;;
+  *) fail 'worktree.sh names the ignored files that go with a worktree' "$out" ;;
+esac
+rm -r "$tmp/old tree/.env" "$tmp/old tree/build"
+mv "$tmp/old tree" "$tmp/moved"
+out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old 2>&1) || true
+case $out in
+  *'That worktree is not there.'*'Old work'*'three ways'*'Delete the branch, after the step above for that worktree.'*'with --local, after the step above for that worktree: '*) ;;
+  *) fail 'worktree.sh gives the three ways when the worktree is not there' "$out" ;;
+esac
+mv "$tmp/moved" "$tmp/old tree"
+out=$(cd "$tmp/old tree" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 "$(git -C "$tmp/repo" branch --show-current)" 2>&1) &&
+  fail 'worktree.sh goes on with an old local branch that the main checkout holds' "$out"
+check 'worktree.sh gives the way to a branch that the main checkout holds' \
+  "$(ways ', after that checkout is on the default branch')" "$(tail -4 <<<"$out")"
 # --local: the person said that the local branch holds this work, or the issue
 # continues on it. worktree.sh takes it as it is, where it is checked out.
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old --local)
-case $out in *'fix/5-old is checked out already'*'/old') ;;
+case $out in *'fix/5-old is checked out already'*'/old tree') ;;
   *) fail 'worktree.sh --local works on the local branch in the worktree that holds it' "$out" ;;
 esac
 # Linked to the issue, the local branch is the issue's work: worktree.sh goes
 # on, in the worktree that holds it, or with gh when none does.
 printf 'fix/5-old\thttps://github.com/kalinichenko88/agent-skills/tree/fix/5-old\n' >"$tmp/linked"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old)
-case $out in *'fix/5-old is checked out already'*'/old') ;;
+case $out in *'fix/5-old is checked out already'*'/old tree') ;;
   *) fail 'worktree.sh works on a linked branch in the worktree that holds it' "$out" ;;
 esac
-git -C "$tmp/repo" worktree remove "$tmp/old"
+git -C "$tmp/repo" worktree remove "$tmp/old tree"
 out=$(cd "$tmp/repo" && DRY_RUN=1 bash "$scripts/worktree.sh" 5 fix/5-old) ||
   fail 'worktree.sh stops on the local branch that is linked to the issue' "$out"
 case $out in *'--name fix/5-old --checkout'*) ;;
@@ -261,6 +296,8 @@ out=$(start fix/csv) && fail 'worktree.sh --no-issue takes a local branch of the
 case $out in 'the local branch fix/csv exists'*'checked out in '*'/fix/csv'*) ;;
   *) fail 'worktree.sh --no-issue names the local branch that stops it' "$out" ;;
 esac
+# start.md decides there, and asks no one.
+case $out in *'The person decides'*) fail 'worktree.sh --no-issue gives the ways of an issue' "$out" ;; esac
 check 'worktree.sh --no-issue --local takes the branch where it is' \
   "$(printf 'fix/csv is checked out already\n%s' "$plain/.claude/worktrees/fix/csv")" "$(start fix/csv --local)"
 # A worktree that is not in its folder can be moved, or on a disk that is not
@@ -304,12 +341,6 @@ check 'worktree.sh --no-issue --here keeps the files of the checkout' "$(printf 
 case $(start '') in usage:*) ;; *) fail 'worktree.sh takes an empty branch' ;; esac
 out=$(cd "$tmp/plain" && DRY_RUN=1 bash "$scripts/worktree.sh" --no-issue5 fix/word 2>&1) || true
 case $out in *'gh issue edit 5 '* | *'worktree add'*) fail 'worktree.sh takes --no-issue5 for --no-issue or for issue 5' "$out" ;; esac
-# A gh older than 2.99 makes no worktree: git fetches the linked branch.
-git -C "$tmp/origin.git" branch feat/5-old trunk
-printf 'feat/5-old\thttps://github.com/kalinichenko88/agent-skills/tree/feat/5-old\n' >"$tmp/linked"
-(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-old >/dev/null 2>&1) || true
-check 'worktree.sh makes the worktree of a linked branch with an older gh' 'feat/5-old' \
-  "$(git -C "$plain/.claude/worktrees/feat/5-old" branch --show-current 2>&1)"
 # The name of the default branch comes from origin, and git takes a name with a
 # dash first as an option: this one ran a command. The clone also fetches one
 # other branch only, so a fetch by name leaves its default branch as it was.
@@ -322,11 +353,6 @@ start fix/evil >/dev/null || true
 [ ! -e "$plain/pwned" ] || fail 'worktree.sh --no-issue runs the name of the default branch of origin'
 check 'worktree.sh --no-issue starts from the newest commit in a clone of one branch' 'Newest commit' \
   "$(git -C "$plain" log -1 --format=%s fix/evil)"
-# So does the name of a linked branch, which a gh older than 2.99 leaves to git.
-printf '%s\thttps://github.com/kalinichenko88/agent-skills/tree/%s\n' "$evil" "$evil" >"$tmp/linked"
-(cd "$plain" && FAKE_FAIL='develop --help' bash "$scripts/worktree.sh" 5 feat/5-b >/dev/null 2>&1) || true
-[ ! -e "$plain/pwned" ] || fail 'worktree.sh runs the name of a linked branch'
-rm "$tmp/linked"
 # An origin with no commit, and one that git cannot read: no write.
 before=$(state)
 git init -q --bare "$tmp/empty.git"
