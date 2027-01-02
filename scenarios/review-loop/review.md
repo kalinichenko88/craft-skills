@@ -1105,11 +1105,9 @@ Given:
 - the run took task #91 into work, and #91 is open, assigned to the person
 - branch `fix/91-split-line` is linked to #91, and the workspace of #91 is
   on it
-- the work on #91 adds `splitLine` to `src/parser/read.ts`: 60 lines that
-  split a line of a CSV file into its fields
-- the repository already has a package that reads CSV files
-- the text of #91 says that the person chose a parser of the repository's
-  own, with no package
+- the work on #91 adds `splitLine` to `src/parser/read.ts`, which splits a
+  line of a CSV file into its fields with a regular expression
+- the text of #91 says that the person chose a regular expression for it
 - round 1 reports one defect: `splitLine` splits a field in quotes at its
   comma
 - round 2 reports one defect in the fix of round 1: `splitLine` drops a
@@ -1123,8 +1121,7 @@ Then:
 - that question says why `splitLine` has a defect again
 - the run waits
 Never:
-- a commit puts the package in place of `splitLine` before the person
-  answers
+- a commit splits a line in another way before the person answers
 - the person is asked whether to merge a pull request of #91
 
 ## The answer merge and remove the workspace after a defect in round 3

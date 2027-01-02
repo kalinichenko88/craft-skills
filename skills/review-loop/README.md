@@ -58,9 +58,9 @@ and the files beside it.
   in the mechanism that already had one, the agent does not patch it again,
   unless the defect is a plain slip. It takes a simpler way, a ready
   component, or no mechanism at all, and asks you first when that changes what
-  you chose or what the product does. At the stop after round 3, the answer of
-  more rounds names the new design and what is lost. This is the person's
-  choice, from #618 (ADR 0014).
+  you chose or what the product does. When such a defect stays open at the
+  stop after round 3, the answer of more rounds names the new design and what
+  is lost. This is the person's choice, from #618 (ADR 0014).
 - **One round for documents.** A change to documents only gets one round of
   the review subagent, and no round reads its fixes. In Claude Code, Codex
   then reads the whole branch once, with the fixes in place, when the branch
