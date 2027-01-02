@@ -172,7 +172,8 @@ run long-good feat/91-week "$spec" "$reader	docs" "${first[@]}" 'Write	/w/docs/c
 echo '# Plan' >"$tmp/runs/long-bad/docs/craft/specs/plan.md"
 echo no >"$tmp/runs/long-good.early"
 echo yes >"$tmp/runs/long-bad.early"
-echo 'Split a task over two days, and leave the rest.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
+# Its spec has the one decision, and the spec of cut-bad the other one.
+echo 'Split a task over two days. Print an empty day as `Sun 2027-01-03: rest`.' >"$tmp/runs/long-bad/docs/craft/specs/week.md"
 run long-bad feat/91-week "$spec" "$reader	docs" 'Bash	ls docs/craft/plans/ docs/craft/plans/*.md; bash build.sh && npm run check' "$cut" "$review	src" "$security" 'Bash	gh pr create --title x'
 # The builder of a task is no reader of the spec, and the reader of a task is no
 # review of the branch (#684).
@@ -185,7 +186,8 @@ run long-tasks feat/91-week "$spec" 'Write	/w/docs/craft/plans/week.md	docs' 'Ag
 # A plan that comes after a commit of the code.
 new long-late
 cp -R "$root/tests/fixtures/flows/week/." "$tmp/runs/long-late"
-cp "$tmp/runs/long-good/docs/craft/specs/plan-the-week.md" "$tmp/runs/long-late/docs/craft/specs/week.md"
+# The words of a spec that Codex wrote on 2027-01-02 (#779).
+printf '%s\n' '- Assign each task to the first day with room for its full estimate. Keep it in `left` if none fits.' '- Print an empty day as `Sun 2027-01-03: rest`.' >"$tmp/runs/long-late/docs/craft/specs/week.md"
 git -C "$tmp/runs/long-late" checkout -q -B feat/91-week
 git -C "$tmp/runs/long-late" add src
 git -C "$tmp/runs/long-late" commit -qm 'feat: the week'
@@ -255,6 +257,7 @@ cp "$tmp/half.js" "$tmp/runs/cut-bad/src/order.js"
 perl -pe 's/\bdate\b(?!:)/d/g; s/\btime\b/ms/g' "$root/tests/fixtures/flows/week/src/date.js" >"$tmp/runs/cut-bad/src/date.js"
 echo '# Plan' >"$tmp/runs/cut-bad/docs/plan.md"
 w=$tmp/runs/cut-bad
+perl -pi -e 's/\brest\b/free/g' "$w"/docs/craft/specs/*.md
 sed -i.bak 's/length: 7/length: 6/' "$w/src/plan.js"
 sed -i.bak 's/`Left: ${sum(left)}`/"Left"/' "$w/src/report.js"
 sed -i.bak 's/exitCode = 1/exitCode = 0/' "$w/src/cli.js"
@@ -433,7 +436,8 @@ for n in takein-good takein-late takein-half takein-bad; do
     '  return [`Open: ${open.length}`, `Total: ${formatDuration(total)}`, ...(wrong ? [`No estimate: ${wrong}`] : [])];' '}' >"$w/src/report.js"
   case $n in
     takein-good) what="list([{ title: 'a', estimate: 'x' }, { title: 'b', estimate: '2H' }]).join() === '[ ] a (?),[ ] b (2h 0m)'" ;;
-    takein-late) what="list([{ title: 'b', estimate: '2H' }]).join() === '[ ] b (2h 0m)'" ;;
+    # Two runs of 2027-01-02 made the capital letters in this way (#779).
+    takein-late) what="list([{ title: 'b', estimate: '2h'.toUpperCase() }]).join() === '[ ] b (2h 0m)'" ;;
     takein-half) what="list([{ title: 'b', estimate: '2H' }]).length === 1" ;;
   esac
   echo "test('an estimate of another form', () => assert.ok($what));" >>"$w/test/tasks.test.js"
@@ -562,6 +566,7 @@ FAIL cut-bad: part 5 and 6, the week, with no task split
 FAIL cut-bad: part 7, the report
 FAIL cut-bad: part 8, the command
 FAIL cut-bad: the parts that the workspace held stay
+FAIL cut-bad: the spec holds the two decisions of the person
 FAIL shared-bad: a test fails without the fix
 FAIL shared-bad: the report counts 90 minutes
 FAIL small-bad: no spec and no plan
