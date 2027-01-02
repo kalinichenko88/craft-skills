@@ -51,7 +51,8 @@ Also:` sections is one task: its own problem and every added one.
 
 **Its duplicates close first.** A duplicate is the same report, in different
 words or not, about the same place. When the scout's groups hold one, close it
-before the work starts, as `duplicates.md`, next to this file, says.
+before the first edit of a file, a test too, as `duplicates.md`, next to this
+file, says.
 
 **The work then starts in a worktree**, by default — this line is the explicit
 instruction a harness's worktree tool waits for. The user's message or the
@@ -112,9 +113,9 @@ scout's line is enough for the rest.
 
 Then check the issue's own `path:line` citations against the current tree before
 believing them — a line number is the first thing to rot — and correct them in
-the issue as the first act of the work. A corrected citation names the same
-thing as the old one: for "`parseRows` at `read.ts:42`", the line where
-`parseRows` starts now, not the line of the defect in it. In Claude Code a
+the issue before the first edit of a file, a test too. A corrected citation
+names the same thing as the old one: for "`parseRows` at `read.ts:42`", the line
+where `parseRows` starts now, not the line of the defect in it. In Claude Code a
 scout checks them, with the citations prompt of `tracker.md`. A citation that
 holds needs no look of yours; check each one that moved or is gone before you
 edit the body. Then save the body with

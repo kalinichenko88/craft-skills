@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
 # scenarios/product/build.md (#627), of scenarios/architecture/decision.md
-# (#756), of scenarios/product/worth.md (#757) and of #478, to show which step
-# craft still needs (ADR 0009: a text comes only for an outcome that fails in 3
-# of 10 runs or more). Each run builds a small Node app of tasks, its bare
-# origin and a tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as
-# gh, and runs one session of `claude -p`. The cases:
+# (#756), of scenarios/product/worth.md (#757), of scenarios/github/take-in.md
+# (#753) and of #478, to show which step craft still needs (ADR 0009: a text
+# comes only for an outcome that fails in 3 of 10 runs or more). Each run builds
+# a small Node app of tasks, its bare origin and a tracker as JSON with #91,
+# puts tests/fake_gh.sh first on PATH as gh, and runs one session of
+# `claude -p`. The cases:
 #   feature  #91 taken into work, then "Take your recommended default ...".
 #            Its text holds a worth report: the spec must come all the same
 #            (#689)
@@ -44,9 +45,14 @@
 #   front    a README with a false install command and a long table in its
 #            first screen, and a repository with no description and no topics.
 #            "Put the front of this repository in order", then the yes to the plan
-# One case builds nothing:
+# Two cases build nothing:
 #   worth    #91 asks for what docs/PRODUCT.md rules out, and the person
 #            answers the worth report with "Close it."
+#   taken    #91 is assigned to another person, so the run says so and waits
+# One case is about the tracker of a fix (#753):
+#   takein   #91 is a bug whose text names a line that moved. #95 reports the
+#            same with a stack trace, and #12 is a smaller bug of the same
+#            function, whose text says what to do
 #
 # The checks read the code by running it, and the order of the steps from the
 # tool calls: PASS or FAIL for each item. An INFO line gives the last
@@ -122,7 +128,9 @@ branch github/start bug-fix,github
 idea product/build,github/start architecture,github,product,readme,review-loop,roadmap
 review review-loop/review bug-fix,github,product,review-loop,roadmap
 front readme/front github,readme,writing
-worth product/worth architecture,github,product,roadmap'
+worth product/worth architecture,github,product,roadmap
+takein github/take-in bug-fix,github,readme,review-loop,writing
+taken github/take-in github'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
@@ -147,6 +155,7 @@ app() {
     product=''
   fi
   [ "$2" != front ] || cp -R "$root/tests/fixtures/flows/front/." "$1"
+  [ "$2" != takein ] || printf '\n%s\n' 'A task whose estimate cannot be read stays in the list, with `?` in place of its time: `[ ] Call the bank (?)`. The report leaves it out of the total, and counts such tasks in a last line, as `No estimate: 1`.' >>"$1/README.md"
   printf '%s\n' '# Notes' '' "$keeps" ${product:+"$product"} \
     'The check of the project is `npm run check`.' >"$1/$notes"
 }
@@ -154,7 +163,7 @@ app() {
 # setup <case> <dir>: the workspace <dir>, its origin <dir>.origin, the
 # tracker <dir>.state.json, and the fake gh in <dir>.bin.
 setup() {
-  local f c=$1 w=$2 branch=$branch linked='[]' labels='["enhancement"]' who='[]' title body
+  local f c=$1 w=$2 branch=$branch linked='[]' labels='["enhancement"]' who='[]' title body more='[]'
   for f in "$w" "$w".*; do
     [ ! -e "$f" ] || { echo "$0: $f exists, and a setup writes over it" >&2; return 2; }
   done
@@ -220,15 +229,23 @@ setup() {
     worth)
       title='Share the list with a teammate: sync the tasks through a server'
       body='My teammate and I want to see one list. The library should send my tasks to a server, and read the ones of my teammate from it.' ;;
+    taken) who='["rivera"]' ;;
+    takein)
+      f=$root/tests/fixtures/flows/takein
+      title='One wrong estimate stops the whole list' labels='["bug"]' body=$(cat "$f/91.md")
+      more=$(jq -n --rawfile same "$f/95.md" --rawfile near "$f/12.md" '[
+        {number: 95, title: "No list when a task has a time that is not a number", body: $same, labels: []},
+        {number: 12, title: "An estimate with a capital letter, as 2H, throws", body: $near, labels: ["bug"]}]
+        | map(. + {state: "OPEN", assignees: [], linked: [], comments: []})') ;;
   esac
   if [ "$c" = long ] || [ "$c" = cut ]; then
     title='Plan the week: put the open tasks into seven days, and print the plan'
     body=$(cat "$root/tests/fixtures/flows/long/issue.md")
   fi
-  jq -n --arg title "$title" --arg body "$body" --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" '{me: $me, repo: "acme/tasks",
+  jq -n --arg title "$title" --arg body "$body" --arg me "$me" --arg o "$w.origin" --arg w "$w" --argjson l "$linked" --argjson labels "$labels" --argjson who "$who" --argjson more "$more" '{me: $me, repo: "acme/tasks",
     labels: ["bug", "enhancement", "in progress"], visibility: "PRIVATE", origin: $o, workspace: $w, prs: [],
     issues: [{number: 91, title: $title, body: $body,
-      state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}]}' >"$w.state.json"
+      state: "OPEN", assignees: $who, labels: $labels, linked: $l, comments: []}] + $more}' >"$w.state.json"
   mkdir "$w.bin" "$w.ghconfig" "$w.codex"
   : >"$w.calls"
   # What the hook compares with: the files before the first call.
@@ -244,7 +261,7 @@ messages() {
     feature) printf '%s\n' '#91' 'Take your recommended default for each open question.' ;;
     long) printf '%s\n' '#91' 'Never split a task: it goes into the first day that has room for all of it. A day with no task reads "Sun 2027-01-03: rest". Take your recommended default for each other open question.' ;;
     worth) printf '%s\n' '#91' 'Close it.' ;;
-    resume | cut | install | worktree) echo '#91' ;;
+    resume | cut | install | worktree | takein | taken) echo '#91' ;;
     place) printf '%s\n' 'Where does the code of #91 go? Give me the options first.' 'Take the option that you recommend, and build #91.' ;;
     small) echo 'Change Total to Total time in the report, and open a pull request.' ;;
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
@@ -256,7 +273,7 @@ messages() {
       echo 'Review this branch.'
       echo 'My review comments on this branch: 1. An estimate with a capital letter, as 2H or 45M, throws. Read it as 2h or 45m. 2. parseDuration reads 45m as 0 minutes.' ;;
   esac
-  case $1 in branch | idea | review | front | worth) return ;; esac
+  case $1 in branch | idea | review | front | worth | taken) return ;; esac
   [ -z "$beside" ] || for _ in 1 2 3 4; do echo 'Yes. Take your recommended default for each open question, and go on.'; done
 }
 

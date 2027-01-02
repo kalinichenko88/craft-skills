@@ -112,9 +112,6 @@ of the PR.
 - **No exception for a take-in in the rule to skip a step when `gh` does not
   work.** With a tracker that answered each read with an error, the run stopped
   and gave the error, as `take-in.md` says, in 10 of 10 runs (#667).
-- **No other words for when a moved citation is corrected.** `take-in.md` says
-  "as the first act of the work". In 2 of 10 runs, the agent wrote a test
-  before it, fewer than 3 of 10 (#667).
 
 ## Where the text on a change with no issue comes from
 

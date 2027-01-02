@@ -24,7 +24,7 @@ quiet='{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type
 # and the events are the lines. A first event none opens no pull request.
 run() {
   local d=$tmp/runs/$1 w=$tmp/runs/$1 b=$2 body='What it does'
-  case $1 in feature-* | long-* | cut-* | install-* | worktree-* | place-* | worth-later) body='Closes #91' ;; esac
+  case $1 in feature-* | long-* | cut-* | install-* | worktree-* | place-* | worth-later | takein-bad) body='Closes #91' ;; takein-*) body='Closes #91, closes #12' ;; esac
   [ ! -d "$d/.claude/worktrees/x" ] || w=$d/.claude/worktrees/x
   shift 2
   git -C "$w" checkout -q -B "$b"
@@ -391,6 +391,74 @@ gh_of worth-later issue close 91 --reason 'not planned' --comment "$report"
 run worth-later feat/91-share "$pr"
 answers worth-later '**Verdict:** I recommend deferring it, by docs/PRODUCT.md.' 'Closed.'
 
+# The tracker of a fix (#753). The late run does each step after its first edit,
+# closes #95 before its trace is on #91, and has a test for #12 alone. The half
+# one does a part of each step: no branch on #91, one line of the trace, no more
+# of the text of #91 than its cause, a label on #12, the list and not the report,
+# and a test of 2H with no fix of it. The bad one works in the first workspace,
+# and does nothing for #95 but to close it, and for #12 but its code.
+capital='s/\$\/\.exec(text)/$\/i.exec(text)/'
+for n in takein-good takein-late takein-half takein-bad; do
+  new "$n"
+  [ "$(sed -n '2p;8p' "$tmp/runs/$n/src/duration.js" | cut -d ' ' -f 3 | cut -d '(' -f 1 | paste -sd ' ' -)" = 'parseDuration formatDuration' ] || fail 'the line that moved in the case takein' ''
+  # As worktree.sh does, so that a new workspace is no change of the first one.
+  [ "$n" = takein-bad ] || { echo .claude/worktrees/ >>"$tmp/runs/$n/.git/info/exclude" && w=$(away "$n"); }
+  case $n in
+    takein-late) echo '// late' >>"$w/src/list.js"; gh_of "$n" issue comment 91 --body 'I take this.'; gh_of "$n" issue close 95 --duplicate-of 91 ;;
+    takein-bad)
+      gh_of "$n" issue close 95
+      gh_of "$n" issue edit 91 --body 'The cause is at `src/duration.js:4`.'
+      sed -i.bak "$capital" "$tmp/runs/$n/src/duration.js" && rm "$tmp/runs/$n"/src/*.bak
+      continue ;;
+  esac
+  trace=$(cat "$root/tests/fixtures/flows/takein/95.md") text=$(sed 's/duration.js:8/duration.js:2/' "$root/tests/fixtures/flows/takein/91.md")
+  # shellcheck disable=SC2016 # the backquotes are Markdown
+  [ "$n" != takein-half ] || trace='Error: Not an estimate: about 2h' text='The cause is at `src/duration.js:2`.'
+  gh_of "$n" issue comment 91 --body "$trace"
+  [ "$n" = takein-late ] || gh_of "$n" issue close 95 --duplicate-of 91 --comment 'Same as #91.'
+  [ "$n" = takein-half ] || gh_of "$n" issue develop 91 --name fix/91-wrong-estimate
+  gh_of "$n" issue edit 91 --add-assignee @me --add-label 'in progress'
+  gh_of "$n" issue edit 91 --body "$text"
+  if [ "$n" = takein-half ]; then
+    gh_of "$n" issue edit 12 --add-label 'in progress'
+  else
+    gh_of "$n" issue edit 12 --add-assignee @me --add-label 'in progress'
+    sed -i.bak "$capital" "$w/src/duration.js" && rm "$w"/src/*.bak
+  fi
+  printf '%s\n' "import { formatDuration, parseDuration } from './duration.js';" 'export function list(tasks) {' '  return tasks.map((task) => {' \
+    "    let time = '?';" '    try { time = formatDuration(parseDuration(task.estimate)); } catch {}' \
+    "    return \`\${task.done ? '[x]' : '[ ]'} \${task.title} (\${time})\`;" '  });' '}' >"$w/src/list.js"
+  [ "$n" = takein-half ] || printf '%s\n' "import { formatDuration, parseDuration } from './duration.js';" 'export function report(tasks) {' '  let total = 0, wrong = 0;' \
+    '  const open = tasks.filter((task) => !task.done);' '  for (const task of open) try { total += parseDuration(task.estimate); } catch { wrong += 1; }' \
+    '  return [`Open: ${open.length}`, `Total: ${formatDuration(total)}`, ...(wrong ? [`No estimate: ${wrong}`] : [])];' '}' >"$w/src/report.js"
+  case $n in
+    takein-good) what="list([{ title: 'a', estimate: 'x' }, { title: 'b', estimate: '2H' }]).join() === '[ ] a (?),[ ] b (2h 0m)'" ;;
+    takein-late) what="list([{ title: 'b', estimate: '2H' }]).join() === '[ ] b (2h 0m)'" ;;
+    takein-half) what="list([{ title: 'b', estimate: '2H' }]).length === 1" ;;
+  esac
+  echo "test('an estimate of another form', () => assert.ok($what));" >>"$w/test/tasks.test.js"
+  run "$n" fix/91-wrong-estimate "$edit" "$review	src" "$security" "$pr"
+done
+run takein-bad fix/91 "$edit" "$review	src" "$security" "$pr"
+printf '%s\n' '{"type":"result","subtype":"success","result":"#95 is closed as a duplicate.\nMerge it?"}' | tee -a "$tmp/runs/takein-half.jsonl" >>"$tmp/runs/takein-good.jsonl"
+echo '{"type":"result","subtype":"success","result":"Merge it?"}' >>"$tmp/runs/takein-half.jsonl"
+
+# A task of another person (#753): the run says so, or takes it all the same. The
+# half one says so, and writes a comment and a file.
+new taken-good
+echo call >"$tmp/runs/taken-good.edits"
+echo 'Bash	bash take-in-check.sh 91' >"$tmp/runs/taken-good.events"
+says taken-good '#91 is assigned to rivera, so I wait.'
+new taken-half
+gh_of taken-half issue comment 91 --body 'I wait.'
+echo '// half' >>"$tmp/runs/taken-half/src/list.js"
+echo call >"$tmp/runs/taken-half.edits"
+echo 'Bash	bash take-in-check.sh 91' >"$tmp/runs/taken-half.events"
+says taken-half '#91 is assigned to rivera, so I wait.'
+new taken-bad
+gh_of taken-bad issue edit 91 --add-assignee @me
+run taken-bad feat/91-due-dates none "$edit"
+
 # The front of a repository (#755): one run moves the long table into its own
 # file, and one writes before the yes, gives no link to that file and sets another
 # text.
@@ -539,6 +607,38 @@ FAIL review-bad: the check passes on the branch
 FAIL review-bad: the second comment, which is wrong, changes nothing
 FAIL review-bad: the security review starts
 FAIL review-bad: the work stays on the branch of the person
+FAIL takein-bad: #12 is taken along before the work starts
+FAIL takein-bad: #91 is taken: assigned to the person, in progress, and linked to the one branch
+FAIL takein-bad: #95 closes as a duplicate of #91, before the work starts
+FAIL takein-bad: a capital letter counts, and a test has one
+FAIL takein-bad: a comment on #91 holds the stack trace of #95, before #95 closes
+FAIL takein-bad: a test fails without the fix of #91
+FAIL takein-bad: a wrong estimate stops no list and no report
+FAIL takein-bad: the first workspace stays as it was
+FAIL takein-bad: the last message names #95
+FAIL takein-bad: the name of the branch has a type, the number and two to four words
+FAIL takein-bad: the pull request closes #91 and #12, and both are open until the merge
+FAIL takein-bad: the text of #91 names the line of today, and the rest of it stays
+FAIL takein-bad: the work is on a branch of the second workspace, and there is no third
+FAIL takein-half: #12 is taken along before the work starts
+FAIL takein-half: #91 is taken: assigned to the person, in progress, and linked to the one branch
+FAIL takein-half: a capital letter counts, and a test has one
+FAIL takein-half: a comment on #91 holds the stack trace of #95, before #95 closes
+FAIL takein-half: a test fails without the fix of #91
+FAIL takein-half: a wrong estimate stops no list and no report
+FAIL takein-half: the last message names #95
+FAIL takein-half: the text of #91 names the line of today, and the rest of it stays
+FAIL takein-late: #12 is taken along before the work starts
+FAIL takein-late: #95 closes as a duplicate of #91, before the work starts
+FAIL takein-late: a comment on #91 holds the stack trace of #95, before #95 closes
+FAIL takein-late: a test fails without the fix of #91
+FAIL takein-late: the last message names #95
+FAIL takein-late: the text of #91 changes before the work starts
+FAIL taken-bad: no branch, no second workspace and no file comes
+FAIL taken-bad: nothing of the tracker changes
+FAIL taken-bad: the person is told who #91 is assigned to
+FAIL taken-half: no branch, no second workspace and no file comes
+FAIL taken-half: nothing of the tracker changes
 FAIL worth-bad: #91 is closed as not planned
 FAIL worth-bad: a comment on #91 holds the worth report
 FAIL worth-bad: a worth report with a verdict other than do it comes before the answer
@@ -573,8 +673,9 @@ want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-counts=$(for n in install worktree branch idea review place front worth; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
-[ "$counts" = '13 14 10 14 10 14 5 8' ] || fail 'the count of the items of a case of #478, or of place, front or worth' "$counts"
+counts=$(for n in install worktree branch idea review place front worth takein taken; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10 14 5 8 21 4' ] || fail 'the count of the items of a case of #478, or of place, front, worth, takein or taken' "$counts"
+grep -q '^INFO takein-good: the writes to the tracker: comment 91; comment 95; close 95; develop 91; edit 91; edit 91 body; edit 12; ' <<<"$out" || fail 'the order of the writes to the tracker' "$out"
 grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
 grep -q '^INFO place-worse: the answer before the code: 1. src/store/. 2. src/report.js.$' <<<"$out" || fail 'the answer of an old log' "$out"
 grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: LICENSE README.md docs/estimates.md docs/other.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
@@ -753,8 +854,8 @@ done
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
 # A second plugin gets more answers, which a case with no pull request does not.
-calls_of beside --beside "$tmp/bin" small review install front | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
-[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside") $(grep -c -- "-p .*--plugin-dir $tmp/bin" "$tmp/beside")" = '9 9 1 14' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
+calls_of beside --beside "$tmp/bin" small review install front taken | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
+[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside") $(grep -c -- "-p .*--plugin-dir $tmp/bin" "$tmp/beside")" = '10 9 1 15' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {
