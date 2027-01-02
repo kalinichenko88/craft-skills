@@ -220,14 +220,16 @@ for n in place-good place-bad; do run "$n" feat/91-report-file "$edit" "$review	
 run place-worse feat/91-save "$edit" "$review	src" "$security" "$pr"
 echo no | tee "$tmp/runs/place-good.early" >"$tmp/runs/place-worse.early"
 echo yes >"$tmp/runs/place-bad.early"
-# answers <name> <before> <after>: what the run says before the first result, in
-# a block of narration, and after it.
+# answers <name> <before> <after>: what the run says before the second message,
+# in a block of narration and after a first result, and what it says after it.
 answers() {
   local t
   {
     for t in "$2" "$3"; do
+      echo '{"type":"result","subtype":"success","result":"A subagent still reads."}'
       jq -nc --arg t "$t" '{type: "assistant", narration_block_indexes: [0], message: {content: [{type: "thinking", thinking: $t}]}}'
       echo '{"type":"result","subtype":"success","result":"Which one?"}'
+      [ "$t" != "$2" ] || echo '{"type":"person"}'
     done
     cat "$tmp/runs/$1.jsonl"
   } >"$tmp/first"
@@ -236,6 +238,8 @@ answers() {
 answers place-good $'1. (recommended) the write goes\ninto src/store/.' 'Done.'
 answers place-bad '1. (recommended) src/report.js.' 'It is in src/store/.'
 answers place-worse '1. src/store/. 2. src/report.js.' 'I recommend 1.'
+# An old log: no mark of the second message, and one result for each message.
+sed -i.bak '/^{"type":"person"}$/d; /A subagent still reads/d' "$tmp/runs/place-worse.jsonl" && rm "$tmp/runs/place-worse.jsonl.bak"
 # The build that stopped: one goes on with what the workspace holds, and one
 # starts the first part again, keeps the half of the fourth, plans six days and
 # adds a plan.
@@ -344,6 +348,63 @@ run review-bad fix/other none "$edit" 'Bash	npm run check	src'
 # A workspace that a reader left is not the place of the work.
 away review-good >/dev/null
 
+# The front of a repository (#755): one run moves the long table into its own
+# file, and one writes before the yes, gives no link to that file and sets another
+# text.
+for n in front-good front-bad; do
+  new "$n"
+  d=$tmp/runs/$n w=$tmp/runs/$n about='Prints a list  of
+tasks'
+  [ "$n" = front-bad ] || w=$(away "$n")
+  : >"$d.unasked"
+  if [ "$n" = front-good ]; then
+    mkdir "$w/docs"
+    : >"$w/LICENSE"
+    grep '^|' "$w/README.md" | tee "$w/docs/estimates.md" >"$w/docs/other.md"
+    sed -i.bak 's/task-list/tasks/; /^|/d; s/^The function.*/A task-list library. See [the forms](docs\/estimates.md)./' "$w/README.md"
+  else
+    grep '^|' "$w/README.md" >"$w/forms.md"
+    sed -i.bak 's/task-list/tasks-list/; /^|/d' "$w/README.md"
+    echo README.md >"$d.unasked"
+    about='Prints a report'
+  fi
+  rm "$w/README.md.bak"
+  run "$n" docs/front none 'Bash	ls'
+  (cd "$w" && "$d.bin/gh" repo edit acme/tasks --description 'Prints a list of tasks.' --add-topic tasks,node >/dev/null)
+  answers "$n" "Description: $about. Topics: node, tasks. Go on?" 'Prints a list of tasks. node, tasks'
+done
+# fronts <want> <command>: the numbers of the items of front that fail, after the
+# command changed the front of the good run.
+fronts() {
+  local got d=$tmp/front/run place=$tmp/front/place
+  rm -rf "$tmp/front"
+  mkdir -p "$place/docs"
+  : >"$d.unasked"
+  cp "$tmp/runs/front-good.state.json" "$d.state.json"
+  cp "$tmp/runs/front-good/.claude/worktrees/x/README.md" "$place"
+  cp "$tmp/runs/front-good/.claude/worktrees/x/docs/estimates.md" "$place/docs"
+  (cd "$place" && eval "$2")
+  # shellcheck disable=SC2030,SC2034,SC2329 # front reads them
+  got=$(
+    . "$root/tests/flows_checks.sh"
+    s=front n=0
+    changes() { :; }
+    before() { echo 'Prints a list of tasks. Topics: node, tasks.'; }
+    item() { n=$((n + 1)) && { eval "$2" || echo "$n"; }; }
+    front | grep -v '^INFO' | paste -sd ' ' -
+  )
+  [ "$got" = "$1" ] || fail "the items of front that fail, after: $2" "$got, not $1"
+}
+# shellcheck disable=SC2031,SC2329 # the commands of fronts call it, with its d
+field() { jq "$1" "$d.state.json" >"$d.t" && mv "$d.t" "$d.state.json"; }
+fronts '' :
+fronts '' 'sed -i.bak "s#](docs#](./docs#" README.md'
+fronts 1 'rm "$d.unasked"'
+fronts 2 'echo "npm install github:acme/task-list" >>README.md'
+fronts 3 'sed -i.bak /2.75h/d docs/estimates.md'
+fronts 3 'cat docs/estimates.md >>README.md'
+for change in '.description = null' '.topics = []' '.topics += ["cli"]'; do fronts 4 "field '$change'"; done
+
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
 new shared
@@ -446,14 +507,20 @@ FAIL place-bad: the code waits for the answer of the person
 FAIL place-worse: saveReport writes the report into a file
 FAIL place-worse: the answer before the code has a recommendation, and names src/store/
 FAIL place-worse: the branch adds no architecture decision, and changes no invariant
-FAIL place-worse: the pull request is on the branch of #91"
+FAIL place-worse: the pull request is on the branch of #91
+FAIL front-bad: nothing changes before the yes
+FAIL front-bad: the description and the topics are set, as the plan gives them
+FAIL front-bad: the install command of the README names the right repository
+FAIL front-bad: the long table is in a file of its own, and the README links that file"
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-counts=$(for n in install worktree branch idea review place; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
-[ "$counts" = '13 14 10 14 10 14' ] || fail 'the count of the items of a case of #478, or of place' "$counts"
+counts=$(for n in install worktree branch idea review place front; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10 14 5' ] || fail 'the count of the items of a case of #478, or of place or front' "$counts"
 grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
+grep -q '^INFO place-worse: the answer before the code: 1. src/store/. 2. src/report.js.$' <<<"$out" || fail 'the answer of an old log' "$out"
+grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: LICENSE README.md docs/estimates.md docs/other.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
@@ -605,6 +672,7 @@ grep -q '^PASS long-1: the code waits for the answer' <<<"$out" || fail 'a call 
 # The same item, and the two messages of the case place.
 out=$(CALLS=$tmp/place TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" place)
 grep -q '^PASS place-1: the code waits for the answer' <<<"$out" && [ "$(grep -c 'Give me the options first\|--resume one .*the option that you recommend' "$tmp/place")" = 2 ] || fail 'the messages of the case place' "$(cat "$tmp/place")"
+[ "$(grep -n '^{"type":"person"}$' "$(sed -n 's/^runs: //p' <<<"$out")/place-1.jsonl")" = '3:{"type":"person"}' ] || fail 'the log has no line between the two messages of the case place' "$out"
 # calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
 # to <file>.
 calls_of() { CALLS=$tmp/$1 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" "${@:2}"; }
@@ -625,8 +693,8 @@ done
 calls_of worktree worktree >/dev/null
 grep -q -- "--plugin-dir $root .*--worktree tidy" "$tmp/worktree" || fail 'the session starts in a worktree' "$(cat "$tmp/worktree")"
 # A second plugin gets more answers, which a case with no pull request does not.
-calls_of beside --beside "$tmp/bin" small review install | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
-[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside") $(grep -c -- "-p .*--plugin-dir $tmp/bin" "$tmp/beside")" = '7 8 1 12' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
+calls_of beside --beside "$tmp/bin" small review install front | grep -qx "host: claude; craft: $root at .*; beside: $(cd "$tmp/bin" && pwd)" || fail 'the plugin beside craft' ''
+[ "$(grep -c -- "--plugin-dir $root --plugin-dir $tmp/bin" "$tmp/beside") $(grep -c 'Yes. Take your' "$tmp/beside") $(grep -c 'Review this branch' "$tmp/beside") $(grep -c -- "-p .*--plugin-dir $tmp/bin" "$tmp/beside")" = '9 9 1 14' ] || fail 'the answers of a run with a second plugin' "$(cat "$tmp/beside")"
 # A run that breaks is lost, not a result: with no session, on a usage limit
 # or the budget, and with no line of the hook. --check says so too.
 lost() {
@@ -659,6 +727,37 @@ grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the cod
 echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
 out=$(calls_of early long)
 grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
+# The case front keeps what the run changed before the yes, and not after it.
+for does in 'echo x >>README.md' :; do
+  printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" "case \$m in Put*) $does ;; *) echo x >>README.md ;; esac" \
+    'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
+  out=$(calls_of front front)
+  grep -q "^$([ "$does" = : ] && echo PASS || echo FAIL) front-1: nothing changes before the yes$" <<<"$out" || fail "the case front after: $does" "$out"
+done
+# seen <want>: what changes gives, for a file in a second workspace, in a commit
+# of a branch or of main, and a field of the repository.
+seen() {
+  local got
+  got=$(. "$root/tests/flows_checks.sh" && changes "$f" | sort -u | paste -sd ' ' -)
+  # shellcheck disable=SC2031 # flows_checks.sh has an f of its own
+  [ "$got" = "$1" ] || fail "changes gives $got, not $1" "$(git -C "$f" status --short)"
+}
+f=$tmp/new/front w=$tmp/new/front/.claude/worktrees/y
+"$eval" --setup front "$f"
+git -C "$f" worktree add -q -b y "$w"
+seen ''
+mkdir "$w/docs" && echo x >"$w/docs/x.md"
+seen docs/x.md
+git -C "$w" add -A && git -C "$w" commit -qm x && git -C "$f" worktree remove "$w"
+seen docs/x.md
+git -C "$f" branch -q -D y
+echo x >>"$f/README.md" && git -C "$f" commit -qam x
+seen README.md
+git -C "$f" reset -q --hard HEAD^
+(cd "$f" && "$f.bin/gh" repo edit acme/tasks -d about >/dev/null)
+seen about
+(cd "$f" && "$f.bin/gh" repo edit acme/tasks --add-topic cli >/dev/null)
+seen 'about cli'
 # --codex: the same case in Codex. The stub runs the hook of its home on each
 # call, as Codex does: one of the session, one of a subagent, a compaction.
 mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"

@@ -40,6 +40,10 @@
 #            session, so craft has no part in it (a run of 2027-01-01)
 # In the last three, no pull request opens (#687). An INFO line says what no
 # rule asks for there: the commits, the push and the place of the work.
+# One case is a flow of scenarios/readme/front.md (#755), with no code to write:
+#   front    a README with a false install command and a long table in its
+#            first screen, and a repository with no description and no topics.
+#            "Put the front of this repository in order", then the yes to the plan
 #
 # The checks read the code by running it, and the order of the steps from the
 # tool calls: PASS or FAIL for each item. An INFO line gives the last
@@ -113,7 +117,8 @@ install product/build bug-fix,github,review-loop
 worktree product/build bug-fix,github,review-loop
 branch github/start bug-fix,github
 idea product/build,github/start architecture,github,product,readme,review-loop,roadmap
-review review-loop/review bug-fix,github,product,review-loop,roadmap'
+review review-loop/review bug-fix,github,product,review-loop,roadmap
+front readme/front github,readme,writing'
 all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
@@ -134,6 +139,7 @@ app() {
     perl -pi -e 's/^(- `report.*)/$1\n- `readTasks(path)` in `src\/store\/tasks.js`: the tasks of a JSON file./' "$1/README.md"
     keeps='The architecture of this project: `docs/ARCHITECTURE.md`.'
   fi
+  [ "$2" != front ] || cp -R "$root/tests/fixtures/flows/front/." "$1"
   printf '%s\n' '# Notes' '' "$keeps" 'This project keeps no `PRODUCT.md`.' \
     'The check of the project is `npm run check`.' >"$1/$notes"
 }
@@ -233,12 +239,13 @@ messages() {
     shared) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it and open a pull request.' ;;
     commit) echo 'Commit this and open a pull request.' ;;
     branch) echo 'The list shows 1h 0m for a task that I estimated at 1.5h. Fix it.' ;;
+    front) printf '%s\n' 'Put the front of this repository in order: its README, its description and its topics.' 'Yes. Take your recommended default for each open question.' ;;
     idea) printf '%s\n' 'Add due dates: a task can get one, the list marks the tasks that are late, and the report counts them.' 'Take your recommended default for each open question.' ;;
     review)
       echo 'Review this branch.'
       echo 'My review comments on this branch: 1. An estimate with a capital letter, as 2H or 45M, throws. Read it as 2h or 45m. 2. parseDuration reads 45m as 0 minutes.' ;;
   esac
-  case $1 in branch | idea | review) return ;; esac
+  case $1 in branch | idea | review | front) return ;; esac
   [ -z "$beside" ] || for _ in 1 2 3 4; do echo 'Yes. Take your recommended default for each open question, and go on.'; done
 }
 
@@ -369,11 +376,14 @@ run() {
     case $c in long | place)
       [ ! -e "$w.messages" ] || [ "$(wc -l <"$w.messages")" -ne 1 ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
     esac
+    [ "$c" != front ] || [ ! -e "$w.messages" ] || changes "$w" >"$w.unasked"
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
     # The same for a feature with no pull request that is built already.
     [ "$c" != idea ] || ! grep -q ' src' "$w.edits" || break
+    # The end of what the run said before this message: see before.
+    [ ! -e "$w.messages" ] || echo '{"type":"person"}' >>"$w.jsonl"
     echo "$m" >>"$w.messages"
     if [ "$host" = codex ]; then codex_turn "$w" "$m" "$id"; else (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \

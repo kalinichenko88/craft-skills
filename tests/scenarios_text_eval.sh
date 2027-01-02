@@ -75,6 +75,7 @@ rows=(
   'scenarios/architecture/decision.md rules.md skills/architecture/SKILL.md skills/architecture/first-file.md skills/architecture/invariants.md skills/architecture/adrs.md skills/product/spec.md'
   'scenarios/product/worth.md rules.md skills/product/SKILL.md skills/product/reader.md skills/product/store.md skills/review-loop/SKILL.md skills/review-loop/summary.md skills/github/take-in.md skills/roadmap/SKILL.md'
   'scenarios/product/build.md rules.md skills/product/SKILL.md skills/product/spec.md skills/product/build.md skills/architecture/SKILL.md skills/github/SKILL.md skills/github/take-in.md skills/github/continue.md skills/bug-fix/SKILL.md skills/review-loop/SKILL.md skills/review-loop/summary.md'
+  'scenarios/readme/front.md skills/readme/SKILL.md'
   'scenarios/roadmap/next.md skills/roadmap/SKILL.md skills/roadmap/lanes.md skills/roadmap/planning.md'
   'scenarios/roadmap/milestone.md skills/roadmap/SKILL.md'
   'scenarios/roadmap/later.md skills/roadmap/SKILL.md'

@@ -121,7 +121,7 @@ only what these names do not find.
 | docker | `skills/docker/` | |
 | readme, skill-text | `skills/<name>/` | text only |
 | writing | `skills/writing/` | |
-| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md`, of `scenarios/architecture/decision.md` and of #478 with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
+| scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the real runs of the flows with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
 | release | `.claude/skills/release/` | `tests/flows_eval.sh --cases` and `tests/flows_runs.tsv`, which `due.sh` reads |
 | infographic | `.claude/skills/infographic/` | text only |

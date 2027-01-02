@@ -1,0 +1,10 @@
+{
+  "name": "tasks",
+  "version": "1.0.0",
+  "private": true,
+  "repository": "github:acme/tasks",
+  "type": "module",
+  "scripts": {
+    "check": "node --test"
+  }
+}
