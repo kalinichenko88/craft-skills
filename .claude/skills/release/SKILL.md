@@ -61,8 +61,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
 
    - **The cases.** Say that one that fails runs two more times, and that one
      in Codex spends the weekly limit there, and its reader of a spec spends
-     Claude. A yes is for their price and for the merge of their table. After
-     a no, they stay due for the next release.
+     Claude. A yes is for their price and for the merge of their table. A case
+     with a no stays due, and the release does not wait for it.
    - **The evals under the last heading.** Name the pull request that changed
      the text, and say whether the eval ran on the text as it is now, there or
      in this release. Give a price only when an earlier pull request names
@@ -75,7 +75,8 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    Each `run:` command writes the rows of its cases to
    `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
 
-   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due.
+   - `LOST`: a run of the case broke off, as at a used-up limit. It stays due,
+     and the release does not wait for it.
    - `WAIT`: the case failed in two runs or more. Show each `FAIL` line of it.
 
    When the table changed, bring it to `main`, whatever else `main` got in the

@@ -296,8 +296,7 @@ and their numbers are not used again: a file does one job, at any length
   repository (`craft:github`).
 - **Release.** `/release` alone moves `version` and the branch `release`, and
   writes `CHANGELOG.md`. Before that, and after the person's yes for the price,
-  it runs each case of the flows eval whose text changed since its last run
-  (#652).
+  it runs the cases of the flows eval that are due (#652).
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
   `.codex-plugin/plugin.json`. An install from `@release` follows that branch,

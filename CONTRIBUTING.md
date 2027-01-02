@@ -73,13 +73,14 @@ A new scenario file needs its row in `tests/scenarios_text_eval.sh`, measured
 as the header of the eval says, and a case of `tests/flows_eval.sh`, with its
 line in `table` there.
 
-`/release` runs each case of `tests/flows_eval.sh` whose text changed since
-its last run, and `tests/flows_runs.tsv` holds the last runs. Between two
+`/release` runs the cases of `tests/flows_eval.sh` that are due, after the
+person's yes, and `tests/flows_runs.tsv` holds the last runs. Between two
 releases, `tests/flows_eval.sh --record` runs cases and writes their rows, for
 a new or changed case, or to find a failure before the release does.
-`.claude/skills/release/scripts/due.sh` prints what is due. `--record` takes
-the skills from the newest commit of `main` that the branch holds: to measure
-the skills of the branch, run the eval without it.
+`.claude/skills/release/scripts/due.sh` prints what is due, and its header
+says when a case is. `--record` takes the skills from the newest commit of
+`main` that the branch holds: to measure the skills of the branch, run the eval
+without it.
 
 An eval runs on a GLM model of Z.ai too, through `tests/glm.sh`: its header
 says how (#574). Keep the Z.ai Coding Plan API key in a file outside each
