@@ -27,14 +27,14 @@
 # waits on the task through any chain, or on a sub-issue of it with no
 # milestone of its own: a task in Later that an issue outside Later waits on
 # is still offered, so it would not be put off. sub refuses the same for a
-# child that goes into Later with its parent. Putting an issue into another
-# milestone needs no check: gh issue edit <n> --milestone '<title>'.
+# child that goes into Later with its parent, and stops with an error on a
+# child that has a parent already. Putting an issue into another milestone
+# needs no check: gh issue edit <n> --milestone '<title>'.
 #
 # DRY_RUN=1 prints the commands that would write, and runs none. It keeps the
 # new description in the file that the printed command names.
 # Needs only bash, gh and awk.
 
-# shellcheck disable=SC2016 # the single-quoted $ are GraphQL's
 set -euo pipefail
 
 usage() {
@@ -98,36 +98,27 @@ issue() {
   [[ ${1#\#} =~ ^[0-9]+$ ]] || usage
   echo "${1#\#}"
 }
-# Sets ida and idb, the node ids of issues a and b.
-ids() {
-  local got
-  got=$(gh api graphql -F owner='{owner}' -F name='{repo}' -F a="$a" -F b="$b" -f query='
-    query($owner: String!, $name: String!, $a: Int!, $b: Int!) {
-      repository(owner: $owner, name: $name) { a: issue(number: $a) { id } b: issue(number: $b) { id } }
-    }' --jq '.data.repository | "\(.a.id) \(.b.id)"')
-  ida=${got% *} idb=${got#* }
-}
+# Asks plan.awk about $list and $issues, with its variables as arguments.
+ask() { printf '%s\n%s\n' "$list" "$issues" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/plan.awk" "$@" -; }
+# Sets a and b, the issues of a link, and refuses one that breaks the plan.
 link() {
   a=$(issue "$1")
   b=$(issue "$2")
   [ "$a" != "$b" ] || refuse 'an issue cannot wait on itself'
   if [ "$act" != unblock ]; then
+    list=''
     issues=$(bash "$dir/read.sh" issues)
-    cycle=$(awk -F'\t' -v act="$act" -v a="$a" -v b="$b" -f "$dir/graph.awk" -f "$dir/cycle.awk" <<<"$issues")
+    cycle=$(ask act="$act" a="$a" b="$b")
     [ -z "$cycle" ] || refuse "it makes a cycle: $cycle"
   fi
   if [ "$act" = sub ]; then
     list=$(bash "$dir/read.sh" milestones)
-    waiting=$(waiting "$b" "$a")
+    waiting=$(ask act=later n="$b" parent="$a")
     [ -z "$waiting" ] || refuse "#$b goes into Later with #$a, and these wait on it outside Later: $waiting"
+    # gh takes a child from its old parent with no error, so this stops before.
+    parent=$(gh issue view "$b" --json parent --jq '.parent.url // ""')
+    [ -z "$parent" ] || { echo "plan.sh: #$b is a sub-issue of $parent already" >&2; exit 1; }
   fi
-  ids
-}
-# The open issues outside Later that would wait on issue $1 in Later, as
-# #20 <title>, #21 <title>, from $list and $issues; $2 is its new parent.
-waiting() {
-  printf '%s\n%s\n' "$list" "$issues" | awk -F'\t' -v n="$1" -v parent="${2:-}" -f "$dir/graph.awk" -f "$dir/later.awk" |
-    sort -n | awk -F'\t' '{ s = s (NR > 1 ? ", " : "") "#" $1 " " $2 } END { print s }'
 }
 
 [ $# -ge 1 ] || usage
@@ -184,10 +175,7 @@ case $act in
     milestone "$2"
     list=$(bash "$dir/read.sh" milestones)
     issues=$(bash "$dir/read.sh" issues)
-    # A sub-issue with no milestone counts in its parent's.
-    open=$(printf '%s\n%s\n' "$list" "$issues" |
-      awk -F'\t' -v m="$n" -f "$dir/graph.awk" -f <(printf '%s' 'END { for (i = 1; i <= isn; i++) if (ems(islist[i]) == m) print islist[i] "\t" istitle[islist[i]] }') |
-      sort -n | awk -F'\t' '{ s = s (NR > 1 ? ", " : "") "#" $1 " " $2 } END { if (NR) print NR " open issues: " s }')
+    open=$(ask act=close m="$n")
     [ -z "$open" ] || refuse "$title has $open"
     run gh api -X PATCH "repos/{owner}/{repo}/milestones/$n" -f state=closed --silent
     say "closed $title"
@@ -221,11 +209,11 @@ case $act in
     [ $# -eq 3 ] || usage
     link "$2" "$3"
     case $act in
-      block) call='addBlockedBy(input: {issueId: $i, blockingIssueId: $b})' msg="#$a is blocked by #$b" ;;
-      unblock) call='removeBlockedBy(input: {issueId: $i, blockingIssueId: $b})' msg="#$a is no longer blocked by #$b" ;;
-      sub) call='addSubIssue(input: {issueId: $i, subIssueId: $b})' msg="#$b is a sub-issue of #$a" ;;
+      block) flag=--add-blocked-by msg="#$a is blocked by #$b" ;;
+      unblock) flag=--remove-blocked-by msg="#$a is no longer blocked by #$b" ;;
+      sub) flag=--add-sub-issue msg="#$b is a sub-issue of #$a" ;;
     esac
-    run gh api graphql --silent -f i="$ida" -f b="$idb" -f query="mutation(\$i: ID!, \$b: ID!) { $call { issue { number } } }"
+    run gh issue edit "$a" "$flag" "$b"
     say "$msg"
     ;;
   later)
@@ -249,7 +237,7 @@ case $act in
       echo "#$a is in Later already"
       exit 0
     fi
-    waiting=$(waiting "$a")
+    waiting=$(ask act=later n="$a")
     [ -z "$waiting" ] || refuse "these wait on it outside Later: $waiting"
     if [ -n "$closed" ]; then
       run gh api -X PATCH "repos/{owner}/{repo}/milestones/${closed%%$'\t'*}" -f state=open --silent

@@ -14,12 +14,12 @@ put '19 20 21'
 blocks 20 21
 : >"$FAKE/calls"
 check 'block refuses a cycle' 'refused: it makes a cycle: #21 → #20 → #21' "$(bash "$scripts/plan.sh" block 21 20 2>&1 || true)"
-check 'a refused block sends no mutation' 0 "$(grep -c mutation "$FAKE/calls" || true)"
-out=$(DRY_RUN=1 bash "$scripts/plan.sh" block 19 21)
-case $out in *'dry run: gh api graphql'*addBlockedBy*) ;; *) fail 'block prints its mutation in a dry run' "$out" ;; esac
-out=$(DRY_RUN=1 bash "$scripts/plan.sh" unblock 20 21)
-case $out in *'dry run: gh api graphql'*removeBlockedBy*) ;; *) fail 'unblock prints its mutation in a dry run' "$out" ;; esac
-check 'a dry run sends no mutation' 0 "$(grep -c mutation "$FAKE/calls" || true)"
+check 'a refused block writes nothing' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
+check 'block prints its write in a dry run' 'dry run: gh issue edit 19 --add-blocked-by 21' "$(DRY_RUN=1 bash "$scripts/plan.sh" block 19 21)"
+check 'unblock prints its write in a dry run' 'dry run: gh issue edit 20 --remove-blocked-by 21' "$(DRY_RUN=1 bash "$scripts/plan.sh" unblock 20 21)"
+check 'a dry run writes nothing' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
+check 'block writes the link' '#19 is blocked by #21' "$(bash "$scripts/plan.sh" block 19 '#21')"
+check 'block writes it once' 'issue edit 19 --add-blocked-by 21' "$(grep 'issue edit' "$FAKE/calls")"
 check 'block to itself' 'refused: an issue cannot wait on itself' "$(bash "$scripts/plan.sh" block 19 19 2>&1 || true)"
 # A cycle through an inherited blocker: #11 is a sub-issue of #10, and #12
 # waits on #11. Blocking #10 on #12 makes #11 wait on #12.
@@ -37,8 +37,13 @@ blocks 20 21
 blocks 19 20
 check 'sub refuses a cycle through the parent blockers' 'refused: it makes a cycle: #21 → #20 → #21' \
   "$(bash "$scripts/plan.sh" sub 19 21 2>&1 || true)"
-out=$(DRY_RUN=1 bash "$scripts/plan.sh" sub 22 19)
-case $out in *'dry run: gh api graphql'*addSubIssue*) ;; *) fail 'sub prints its mutation in a dry run' "$out" ;; esac
+check 'sub prints its write in a dry run' 'dry run: gh issue edit 22 --add-sub-issue 19' "$(DRY_RUN=1 bash "$scripts/plan.sh" sub 22 19)"
+# gh issue edit --add-sub-issue takes a child from its old parent with no word.
+edit 19 '.parent = {number: 20, milestone: null, repository: {nameWithOwner: "kalinichenko88/agent-skills"}}'
+: >"$FAKE/calls"
+check 'sub leaves a child to the parent that it has' 'plan.sh: #19 is a sub-issue of https://github.com/kalinichenko88/agent-skills/issues/20 already' \
+  "$(bash "$scripts/plan.sh" sub 22 19 2>&1)"
+check 'sub writes nothing for a child that has a parent' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
 
 # plan.sh on milestones.
 reset

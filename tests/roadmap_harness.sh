@@ -22,12 +22,11 @@ cat >"$tmp/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE/calls"
 case "$*" in *"${FAKE_FAIL:-no failure asked}"*) echo 'gh: HTTP 502' >&2; exit 1 ;; esac
-filter=. a='' b=''
+filter=.
 for ((i = 1; i <= $#; i++)); do
   j=$((i + 1))
   case ${!i} in
     --jq) filter=${!j} ;;
-    -F | -f) case ${!j} in a=*) a=${!j#a=} ;; b=*) b=${!j#b=} ;; esac ;;
   esac
 done
 # Each answer comes from $FAKE when the file is there, else from the fixture.
@@ -49,8 +48,6 @@ case "$*" in
   'api graphql'*'milestones(states: OPEN'*) pages milestone-counts ;;
   'api graphql'*'issues(states: OPEN'*) pages issues ;;
   'api graphql'*'pullRequests(states: OPEN'*) pages prs ;;
-  'api graphql'*'a: issue(number'*)
-    jq -nr --arg a "$a" --arg b "$b" '{data: {repository: {a: {id: "I_\($a)"}, b: {id: "I_\($b)"}}}}' | jq -r "$filter" ;;
   # The body of issue <n> is $FAKE/body-<n>, else empty.
   'api graphql'*' issue(number: '*)
     for n in $(grep -oE ' issue\(number: [0-9]+' <<<"$*" | grep -oE '[0-9]+$'); do
@@ -80,6 +77,12 @@ case "$*" in
     for f in $(ls "$FAKE"/issues-*.json 2>/dev/null || ls "$FIXTURES"/issues-*.json); do
       jq '.data.repository.issues.nodes' "$f"
     done | jq -s 'add | map({number, url: "https://github.com/kalinichenko88/agent-skills/issues/\(.number)"})' | jq -r "$filter" ;;
+  # The parent of an open issue, as its node in the pages gives it.
+  'issue view '*' --json parent '*)
+    for f in $(ls "$FAKE"/issues-*.json 2>/dev/null || ls "$FIXTURES"/issues-*.json); do
+      jq '.data.repository.issues.nodes' "$f"
+    done | jq -s --argjson n "$3" 'add | {parent: (map(select(.number == $n).parent)[0]
+      | if . then {number, url: "https://github.com/\(.repository.nameWithOwner)/issues/\(.number)"} else null end)}' | jq -r "$filter" ;;
   'issue edit'*) ;;
   'project list'*) jq -r "$filter" "$(src project-list.json)" ;;
   'project view'* | 'project create'*) jq -r "$filter" "$(src project-view.json)" ;;
