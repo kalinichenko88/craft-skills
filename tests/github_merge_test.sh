@@ -132,8 +132,9 @@ for word in --anyway --admin; do
   check "merge.sh with $word reads no check" '' "$(grep '^pr checks' "$tmp/calls" || true)"
   says "merge.sh with $word merges" 'PR #96 is merged' "$out"
 done
-# gh merges at once with --auto when no rule holds the pull request back.
-for ready in CLEAN HAS_HOOKS UNSTABLE; do
+# gh merges at once with --auto when no rule holds the pull request back, and
+# GitHub can still be computing that state.
+for ready in CLEAN HAS_HOOKS UNSTABLE UNKNOWN; do
   state "mergeStateStatus=\"$ready\""
   echo '[{"bucket": "fail", "name": "lint", "link": "l3"}]' >"$tmp/checks.1"
   says "merge.sh looks at the checks with --auto in the state $ready" $'did not pass:\nfail lint l3' "$(merge --auto)"
@@ -148,7 +149,7 @@ out=$(merge --auto)
 check 'merge.sh gives --auto to gh' 'pr merge 96 --squash --auto' "$(args)"
 check 'merge.sh does not wait with --auto while a rule holds' '' "$(grep '^pr checks' "$tmp/calls" || true)"
 says 'merge.sh says that --auto leaves the pull request open' \
-  "PR #96 is not merged: GitHub merges it when the rules of the repository hold. After that, this command does the rest, with the same commit, $oid" "$out"
+  "PR #96 is not merged: GitHub merges it when the rules of the repository hold. Say here when it did: this command then does the rest, with the same commit, $oid" "$out"
 check 'merge.sh keeps the branch while --auto waits' "$branch" "$(remote)"
 
 state

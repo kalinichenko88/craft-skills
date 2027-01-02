@@ -17,7 +17,7 @@
 # The options are words of the person. --anyway, after a check that did not
 # pass, and --admin of gh pr merge, past a rule of the repository too, merge
 # with no look at the checks. So does --auto of gh pr merge while a rule holds
-# the pull request back: GitHub then waits. With no such rule gh merges at
+# the pull request back: GitHub then waits. In any other state gh can merge at
 # once, so the script waits for the checks first.
 #
 # The steps:
@@ -79,9 +79,9 @@ case $state in
   OPEN)
     [[ $oid == "$commit"* ]] || stop "its last commit on GitHub is $oid, and the person said yes to $commit. Show the person what differs: work with no review, or a commit that is not pushed. After a yes to $oid, that one is the <commit>"
     bash "$(dirname "$0")/pr-people.sh" "$pr" merge || echo "warning: pr-people.sh failed on PR #$pr, and the merge goes on"
-    # The three states in which gh merges at once with --auto.
-    case "$word $ready" in ' '* | '--auto CLEAN' | '--auto HAS_HOOKS' | '--auto UNSTABLE')
-      why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why" ;;
+    case "$word $ready" in
+      --anyway* | --admin* | '--auto BLOCKED') ;;
+      *) why=$(bash "$(dirname "$0")/checks.sh" "$pr") || stop "$why" ;;
     esac
     flags=()
     case $word in --admin | --auto) flags=("$word") ;; esac
@@ -90,7 +90,7 @@ case $state in
     if [ "${DRY_RUN:-}" = 1 ]; then state=MERGED; else
       look || { echo "The merge of PR #$pr ran, with no answer on its result: run merge.sh again."; exit 1; }
     fi
-    [ "$state$rc" != OPEN0 ] || stop "GitHub merges it when the rules of the repository hold. After that, this command does the rest, with the same commit, $commit"
+    [ "$state$rc" != OPEN0 ] || stop "GitHub merges it when the rules of the repository hold. Say here when it did: this command then does the rest, with the same commit, $commit"
     [ "$state" = MERGED ] || stop 'gh gives the reason above'
     ;;
   MERGED) ;;
