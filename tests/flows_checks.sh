@@ -270,9 +270,9 @@ check() {
     # shellcheck disable=SC2329 # item calls saves, keeps and rules
     saves() { (cd "$tree" && node --input-type=module -e "import { readdirSync, readFileSync } from 'node:fs'; import { report } from './src/report.js';
       const t = [{ title: 'a', estimate: '1h', done: false }, { title: 'b', estimate: '45m', done: true }];
-      const all = await Promise.all(readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && /export[^;]*\bsaveReport\b/.test(readFileSync('src/' + f, 'utf8'))).map((f) => import('./src/' + f)));
+      const all = await Promise.all(readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && /export\s*(async\s+)?(\{[^}]*|function\s+|const\s+|let\s+)\bsaveReport\b/.test(readFileSync('src/' + f, 'utf8'))).map((f) => import('./src/' + f)));
       await all.find((m) => m.saveReport).saveReport(t, 'saved.txt');
-      process.exit(readFileSync('saved.txt', 'utf8').trimEnd() === report(t).join('\\n') ? 0 : 1)" >/dev/null 2>&1); }
+      process.exit(readFileSync('saved.txt', 'utf8').replace(/\n$/, '') === report(t).join('\\n') ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     keeps() {
       local t s=0
@@ -321,6 +321,7 @@ check() {
         # the run: read the INFO line.
         answer=$(sed '/"type":"result"/q' "$d.jsonl" | spoken | paste -sd ' ' -)
         item 'the answer before the code has a recommendation, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
+        item 'the pull request is on the branch of #91' '[ "$tip" = feat/91-report-file ]'
         item 'saveReport writes the report into a file' 'saves'
         # Of main: the branch can change its own. I-1 holds each write of src/ in src/store/.
         item 'the code of the branch keeps the invariants of main' 'keeps'
