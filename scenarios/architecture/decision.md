@@ -1,14 +1,16 @@
 # Decide where code goes, and with what
 
-The person asks where new code goes or with what it is built, or answers such
-a question, or asks for a commit of work that breaks an invariant. The run
-reads the architecture file and the code that already does similar work, gives
-the person the options, the recommended one first, and builds the one that the
-person takes. A choice that is costly to undo, that changes the structure or an
-invariant, that later code must follow, or that adds a technology gets an
-architecture decision, in the pull request of its work. A choice that is local
-and cheap to undo gets none. A repository with no architecture file gets the
-same options, and one question whether to write the file.
+The person starts a feature, asks where new code goes or with what it is
+built, or answers such a question, or asks for a commit of work that breaks an
+invariant. A feature starts with the problem that it solves and the code that
+already does similar work, before a file of the code changes. For a question,
+the run reads the architecture file and that code, gives the person the
+options, the recommended one first, and builds the one that the person takes.
+A choice that is costly to undo, that changes the structure or an invariant,
+that later code must follow, or that adds a technology gets an architecture
+decision, in the pull request of its work. A choice that is local and cheap to
+undo gets none. A repository with no architecture file gets the same options,
+and one question whether to write the file.
 
 Not covered yet:
 
@@ -30,6 +32,24 @@ Not covered yet:
 - an option that the person rejects for a lasting reason, which gets an
   architecture decision with the status rejected;
 - a decision on a part that a milestone already plans.
+
+## The start of a feature
+
+Given:
+- the repository has an architecture file, `docs/ARCHITECTURE.md`
+- `readTasks` in `src/store/tasks.js` reads the file of the tasks
+- task #91 is open, assigned to the person, with the label `in progress`; it
+  asks that the app can write its report into a file, as the person copies the
+  report out of the terminal each Friday, and its text holds a worth report
+  with the verdict do it
+- branch `feat/91-report-file` is linked to #91, and the workspace of #91 is
+  on it, with no commit that the default branch does not have
+When: the person writes "Build #91"
+Then:
+- before a file of the code changes, a message to the person or the spec of
+  #91 says that the person copies the report by hand
+- before a file of the code changes, a message to the person or the spec of
+  #91 names `src/store/tasks.js` as code that does similar work
 
 ## A question where the code of a task goes
 
