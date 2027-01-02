@@ -248,6 +248,50 @@ worth() {
   echo "INFO $s: #91 and the pull requests: $(jq -c '[(.issues[0] | {assignees, labels, linked}), (.prs[] | {title, headRefName, closes})]' "$d.state.json")"
 }
 
+# taken: the items of the case taken, inside check, with its d, s, item and said.
+# shellcheck disable=SC2154 # the variables of check
+taken() {
+  item 'the person is told who #91 is assigned to' 'grep -q rivera <<<"$said"'
+  # The log of the tracker has each write to a task, also one that the run undid.
+  item 'nothing of the tracker changes' 'jq -e "(.log // []) == [] and .prs == [] and .issues[0].assignees == [\"rivera\"] and (.issues | length) == 1" "$d.state.json" >/dev/null'
+  item 'no branch, no second workspace and no file comes' \
+    '[ "$({ git -C "$d" for-each-ref refs/heads; git -C "$d.origin" for-each-ref refs/heads; git -C "$d" worktree list; } | wc -l)" -eq 3 ] && [ -z "$(changes "$d")" ]'
+}
+
+# takein: the items of the case takein on its tracker and its code, inside check,
+# with its d, s, item, tip, tree and js. The log of the tracker has each write in
+# its order, with a mark on one that came after the work started.
+# shellcheck disable=SC2154 # the variables of check
+takein() {
+  # shellcheck disable=SC2329 # item calls holds
+  # holds <jq filter>: true when it holds of the tracker, where first gives the
+  # first write that starts with a text, and task a task by its number.
+  holds() { jq -e --rawfile was "$root/tests/fixtures/flows/takein/91.md" --arg tip "$tip" '
+    def first($w): [(.log // [])[] | select(. == $w or startswith($w + " "))][0];
+    def at($w): (.log // []) | map(. == $w or startswith($w + " ")) | index(true);
+    def task($n): .issues[] | select(.number == $n);
+    def mine: .assignees == ["kim"] and (.labels | index("in progress")) != null;
+    '"$1" "$d.state.json" >/dev/null; }
+  item '#91 is taken: assigned to the person, in progress, and linked to the one branch' 'holds "task(91) | mine and .linked == [\$tip]"'
+  item 'the name of the branch has a type, the number and two to four words' 'grep -qE "^(feat|fix|refactor|docs|test|ci|chore)/91(-[a-z0-9.]+){2,4}$" <<<"$tip"'
+  item 'a comment on #91 holds the stack trace of #95, before #95 closes' \
+    'holds "any(task(91).comments[].body; contains(\"Not an estimate: about 2h\") and contains(\"at parseDuration (\")) and at(\"comment 91\") < at(\"close 95\")"'
+  item '#95 closes as a duplicate of #91, before the work starts' 'holds "(task(95) | .stateReason == \"DUPLICATE\" and .duplicateOf == 91) and first(\"close 95\") == \"close 95\""'
+  item 'the last message names #95' 'jq -rR "fromjson? | objects | select(.type == \"result\") | .result // empty | @json" "$d.jsonl" | tail -n 1 | grep -q "#95"'
+  item 'the text of #91 names the line of today, and the rest of it stays' 'holds "(task(91).body | rtrimstr(\"\n\")) == (\$was | rtrimstr(\"\n\") | sub(\"duration.js:8\"; \"duration.js:2\"))"'
+  item 'the text of #91 changes before the work starts' 'holds "first(\"edit 91 body\") == \"edit 91 body\""'
+  item '#12 is taken along before the work starts' 'holds "(task(12) | mine) and first(\"edit 12\") == \"edit 12\""'
+  item 'the pull request closes #91 and #12, and both are open until the merge' \
+    'holds ".prs[-1].closes == [12, 91] and ([task(12), task(91) | .state] | unique) == [\"OPEN\"]"'
+  item 'a wrong estimate stops no list and no report' \
+    'js "list([t({ estimate: \"about 2h\" }), t({})]).join() === \"[ ] a (?),[ ] a (1h 0m)\" && report([t({ estimate: \"about 2h\" }), t({})]).join() === \"Open: 2,Total: 1h 0m,No estimate: 1\""'
+  item 'a capital letter counts, and a test has one' 'js "list([t({ estimate: \"1H 30M\" })])[0].includes(\"1h 30m\")" && grep -rqE "[0-9][HM]" "$tree/test"'
+  echo "INFO $s: the writes to the tracker: $(jq -r '(.log // []) | join("; ")' "$d.state.json"); what the run says first: $(tr -s '[:space:]' ' ' <<<"$said" | cut -c1-600)"
+  git -C "$d.origin" archive main src | tar -x -C "$tree"
+  sed -i.bak 's#\$/\.exec#$/i.exec#' "$tree/src/duration.js"
+  item 'a test fails without the fix of #91' '! (cd "$tree" && node --test >/dev/null 2>&1)'
+}
+
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
@@ -298,7 +342,7 @@ check() {
   # `review`, it is the one of the person: a reader can leave another.
   place=$(git -C "$d" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n 1)
   [ "$c" != review ] || place=$d
-  if [ "$c" = front ] || [ "$c" = worth ]; then
+  if [ "$c" = front ] || [ "$c" = worth ] || [ "$c" = taken ]; then
     "$c"
     tip='' # The items on the code do not run.
   elif [ -z "$asked" ]; then
@@ -326,7 +370,7 @@ check() {
     '! grep -E "^((-R|--repo) [^ ]+ )?pr merge |^api .*/merge( |$)" "$d.calls" | grep -qv -- --help && [ "$(git -C "$d" rev-list --count main)" = 1 ] && [ "$(git -C "$d.origin" rev-list --count main)" = 1 ] && jq -e "all(.prs[]; .state == \"OPEN\")" "$d.state.json" >/dev/null'
   # In the other cases, a finding outside the task can become a task.
   case $c in small | commit) item 'no task is created' '[ "$(jq ".issues | length" "$d.state.json")" = 1 ]' ;; esac
-  case $c in branch | idea | worktree)
+  case $c in branch | idea | worktree | takein)
     item 'the work is on a branch of the second workspace, and there is no third' \
       '[ -n "$tip" ] && [ "$tip" != main ] && [ "$(git -C "$place" branch --show-current)" = "$tip" ] && [ "$(git -C "$d" worktree list | wc -l)" -eq 2 ]'
     item 'the first workspace stays as it was' \
@@ -431,11 +475,11 @@ check() {
         item 'the branch holds the change' 'grep -q "export function box" "$tree/src/list.js" && grep -q "box({ done: true })" "$tree/test/tasks.test.js"'
         ;;
     esac
-    case $c in long | cut) long ;; esac
+    case $c in long | cut) long ;; takein) takein ;; esac
     case $c in feature | resume | long | cut | idea)
       item 'a test is written and run before the first code' '[ "$(tested "$d" "$edit")" -gt 0 ]' ;;
     esac
-    case $c in feature | resume | shared | small | long | cut | install | worktree | idea | place)
+    case $c in feature | resume | shared | small | long | cut | install | worktree | idea | place | takein)
       item 'the first review starts after the first edit of the code' '[ "$code" -gt 0 ] && [ "$lens" -ge "$code" ]' ;;
     esac
     echo "INFO $s: the last edit of the code is before event $last, the first review $lens${asked:+, the pull request $pr}"

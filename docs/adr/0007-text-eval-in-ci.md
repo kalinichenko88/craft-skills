@@ -23,6 +23,7 @@
 - 2027-01-02 #752: Decision. Was: "The eval of the flows, `tests/flows_eval.sh`, stays a run by hand." Options considered, and Consequences, Bad: added the choice until this date, the declined one, and the price before a release.
 - 2027-01-02 #756: Consequences, Bad. Was: "six of the twelve cases of the flows eval start with the take-in of #91".
 - 2027-01-02 #755: Consequences, Bad. Was: "six of the thirteen cases of the flows eval start with the take-in of #91, and only `worktree` has an item on it, for the place of the work."
+- 2027-01-02 #753: Consequences, Bad. Was: "of the cases of the flows eval that start with the take-in of #91, only `worktree` has an item on it, for the place of the work. A run that skips a step which the text still states is then found only in a real session".
 
 ## Context
 
@@ -123,11 +124,11 @@ fails nothing, so only a reader of the job's log sees it. From the start of
 the job on 2026-11-11 to 2026-12-30, 10 of the 35 commits that changed a
 scenario file changed one with no skill file of its row, 23 rows in all: about $0.12 for each, half of
 a row with two sides. Since 2026-12-29
-no eval runs the scenarios of the take-in one by one: of the cases of the
-flows eval that start with the take-in of #91, only `worktree` has an item
-on it, for the place of the work. A run that
-skips a step which the text still states is then found only in a real
-session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
+no eval runs the scenarios of the take-in one by one: the cases `takein` and
+`taken` of the flows eval run five of the 48, and `worktree` has an item on
+the place of the work. A run that
+skips a step of another one, which the text still states, is then found only
+in a real session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
 for a real run of each scenario file. A release asks the person for the price
 of the cases that are due, about $16 in Claude Code for the twelve of
 2027-01-01, and it stops when a case fails in two runs.
