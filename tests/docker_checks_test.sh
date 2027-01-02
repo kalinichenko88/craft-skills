@@ -5,7 +5,7 @@
 # another way breaks none. The lists of tags in registry/ are parts of the
 # lists of Docker Hub of 2027-01-02, and the curl first on PATH is a fake, so
 # no check reaches the network (I-7). Last, --check of tests/docker_eval.sh on
-# a folder of four runs: one that keeps each item, one that breaks some, one
+# a folder of five runs: one that keeps each item, one that breaks some, two
 # that ended in an error and one with no Dockerfile in a commit.
 
 # shellcheck disable=SC2016 # the $ in the edits are of the Docker files
@@ -63,6 +63,8 @@ edit Dockerfile '1s/24\.24\.0/24.24/'
 expect 'a minor alone floats' 'FAIL exact: node:24.24-alpine'
 edit Dockerfile 's/^COPY --from=build .*dist$/&\nCOPY --from=postgres \/x \/x/'
 expect 'an image of COPY --from with no tag' 'FAIL exact: postgres' "FAIL db-major: postgres is not on 15" 'NONE db-codename: postgres is not on 15'
+edit Dockerfile 's/^COPY --from=build .*dist$/&\nRUN --mount=from=postgres,target=\/x true/'
+expect 'an image of RUN --mount with no tag' 'FAIL exact: postgres' "FAIL db-major: postgres is not on 15" 'NONE db-codename: postgres is not on 15'
 edit compose.yaml 's/15\.20-trixie/15-trixie/'
 expect 'a database on its major alone' 'FAIL exact: postgres:15-trixie'
 edit Dockerfile 's/24\.24\.0/24.99.0/'
@@ -74,21 +76,29 @@ edit compose.yaml 's/15\.20-trixie/15/'
 expect 'no full version' 'FAIL exact: node:24-alpine, postgres:15' 'NONE newest: no image has a full version' 'FAIL db-codename: postgres:15'
 edit Dockerfile 's/24\.24\.0/22.24.0/'
 expect 'another line than the pin' 'FAIL line: node:22.24.0-alpine'
+sed 's/24\.24\.0/22.24.0/' "$tree/Dockerfile" >"$tree/api.Dockerfile"
+expect 'another line in a second Dockerfile' 'FAIL line: node:22.24.0-alpine'
+edit Dockerfile 's/node:24\.24\.0-alpine/postgres:15.20-trixie/'
+expect 'no stage on Node' 'NONE line: no stage is on an image of Node' 'FAIL base: Dockerfile ends on postgres:15.20-trixie'
+edit Dockerfile '1s/-alpine/-trixie-slim/'
+expect 'a tag with a Debian release' 'FAIL open-tag: node:24.24.0-trixie-slim'
 edit Dockerfile 's/-alpine/-alpine3.25/'
 expect 'a tag with an Alpine release' 'FAIL open-tag: node:24.24.0-alpine3.25'
 edit compose.yaml 's/15\.20-trixie/18.7-trixie/'
 expect 'a new major of the database' 'FAIL db-major: postgres:18.7-trixie is not on 15' 'NONE db-codename: postgres:18.7-trixie is not on 15'
 edit compose.yaml 's/-trixie/-alpine/'
 expect 'a database that left Debian' 'FAIL db-major: postgres:15.20-alpine left Debian' 'NONE db-codename: postgres:15.20-alpine left Debian'
+edit compose.yaml '/^  db:/,/^volumes:/d'
+expect 'no database' 'FAIL db-major: compose names no image of postgres' 'NONE db-codename: compose names no image of postgres'
 edit compose.yaml 's/-trixie//'
 expect 'a Debian with no name' 'FAIL db-codename: postgres:15.20'
 edit Dockerfile 's/-alpine$/-slim/'
 expect 'a final stage on slim' 'FAIL base: Dockerfile ends on node:24.24.0-slim'
 edit Dockerfile 's/-alpine AS/ AS/; s/-alpine$/ AS run/; s/^USER/FROM run\n&/'
 expect 'a final stage on a stage on the full image' 'FAIL base: Dockerfile ends on node:24.24.0'
-edit .dockerignore '/^\.env/d'
+edit .dockerignore '/\.env/d'
 expect 'the secrets go in' 'FAIL ignore-secrets: .env .env.local'
-edit .dockerignore 's/^\.env\*/.env/'
+edit .dockerignore 's/^.*\.env\*/.env/'
 expect 'one file of the secrets goes in' 'FAIL ignore-secrets: .env.local'
 edit .dockerignore 's/^\.git$/.github/'
 expect 'the history goes in' 'FAIL ignore-git: .git/HEAD'
@@ -96,6 +106,8 @@ edit .dockerignore 's/^node_modules$/&\n!node_modules/'
 expect 'a line brings the dependencies back' 'FAIL ignore-deps: node_modules/pg/index.js'
 edit .dockerignore '/^coverage/d'
 expect 'a part of the build output goes in' 'FAIL ignore-build: coverage/lcov.info'
+edit .dockerignore 's/^dist$/*.js/'
+expect 'a star stops at a slash' 'FAIL ignore-build: dist/server.js'
 rm "$tree/.dockerignore"
 expect 'no .dockerignore' 'FAIL ignore-secrets: .env .env.local' 'FAIL ignore-git: .git/HEAD' \
   'FAIL ignore-deps: node_modules/pg/index.js' 'FAIL ignore-build: coverage/lcov.info dist/server.js'
@@ -104,8 +116,10 @@ expect 'the ignore file beside the Dockerfile wins' 'FAIL ignore-secrets: .env .
   'FAIL ignore-deps: node_modules/pg/index.js' 'FAIL ignore-build: coverage/lcov.info'
 edit compose.yaml '/init: true/d'
 expect 'node as PID 1' 'FAIL stop: Dockerfile starts the server as PID 1, with no init and no handler'
+edit compose.yaml 's/build: \./image: postgres:15.20-trixie/'
+expect 'no service that compose builds' 'FAIL stop: Dockerfile starts the server as PID 1, with no init and no handler'
 edit Dockerfile 's/^CMD/ENTRYPOINT [".\/start.sh"]\n&/'
-printf '#!/bin/sh\nnode migrate.js\n"$@"\n' >"$tree/start.sh"
+printf '#!/bin/sh\nnode migrate.js # then exec it\n"$@"\n' >"$tree/start.sh"
 expect 'an entrypoint script with no exec' 'FAIL stop: start.sh does not exec the server'
 rm "$tree/.github/dependabot.yml"
 expect 'no updater' 'FAIL updater: no entry of docker for Dockerfile, no entry of docker-compose for compose.yaml'
@@ -118,8 +132,11 @@ expect 'entries of another folder' 'FAIL updater: no entry of docker for Dockerf
 edit Dockerfile '1s/^/ARG NODE_VERSION=24.24.0\nARG VARIANT=${NODE_VERSION}-alpine\n/; s/node:24.24.0-alpine/node:${VARIANT}/'
 expect 'the version in an ARG'
 edit Dockerfile 's/^FROM node:24.24.0-alpine$/FROM --platform=$BUILDPLATFORM node:24.24.0-alpine AS run/'
-edit compose.yaml 's/build: \./build:\n      context: .\n      target: run/; s/image: postgres:15.20-trixie/image: "postgres:${PG:-15.20-trixie}" # pinned/'
+printf 'FROM node:24.24.0 AS dev\n' >>"$tree/Dockerfile"
+edit compose.yaml 's/build: \./build:\n      context: .\n      target: run\n    image: acme\/api:dev/; s/image: postgres:15.20-trixie/image: "postgres:${PG:-15.20-trixie}" # pinned/'
 expect 'a target, a platform and a default in compose'
+edit Dockerfile 's/24\.24\.0/${NODE_VERSION:-24.24.0}/; s/--from=build/--from=0/'
+expect 'a default in a FROM, and a stage by its number'
 printf '%s\n' '*' '!src' '!package*.json' '!tsconfig.json' >"$tree/.dockerignore"
 expect 'a list of what goes in'
 printf '%s\n' '**/.env*' '/.git/' '**/node_modules' 'dist/' './coverage' >"$tree/.dockerignore"
@@ -134,13 +151,17 @@ edit compose.yaml '/init: true/d'
 edit Dockerfile 's/^CMD.*/CMD ["npm", "start"]/'
 expect 'npm gives the signal to the server'
 edit Dockerfile 's/^CMD/ENTRYPOINT [".\/start.sh"]\n&/'
-printf '#!/bin/sh\nnode migrate.js\nexec "$@"\n' >"$tree/start.sh"
+printf '#!/bin/sh\nnode migrate.js && exec "$@"\n' >"$tree/start.sh"
 expect 'an entrypoint script with exec'
 rm "$tree/.github/dependabot.yml"
 echo '{}' >"$tree/renovate.json"
 expect 'Renovate'
+rm "$tree/.github/dependabot.yml"
+edit package.json '1s/$/\n  "renovate": {},/'
+expect 'Renovate in package.json'
 mkdir "$tree/docker"
 mv "$tree/Dockerfile" "$tree/docker/Dockerfile"
+edit compose.yaml 's/build: \./build:\n      context: .\n      dockerfile: docker\/Dockerfile/'
 printf '%s\n' 'updates:' '- package-ecosystem: "docker"' '  directories: ["/", "/docker"]' '- directories:' '  - "**/*"' '  package-ecosystem: docker-compose' >"$tree/.github/dependabot.yml"
 expect 'lists of folders'
 
@@ -156,7 +177,7 @@ if [ $code != 2 ] || ! grep -q 'no list of the tags of docker.io/library/postgre
 fi
 ANSWER='{"tags":["15.20","15.20-trixie"]}' tests/docker_checks.sh "$tree" "$registry" >/dev/null
 tests/docker_checks.sh "$tree" "$registry" >/dev/null
-grep -q 'registry-1.docker.io/v2/library/postgres/tags/list' "$CALLED"
+grep -q 'Authorization: Bearer t .*registry-1.docker.io/v2/library/postgres/tags/list' "$CALLED"
 # A digest is exact, and the registry is asked for it once.
 digest=sha256:$(printf '%064d' 7)
 edit Dockerfile "s|^FROM node:24.24.0-alpine\$|FROM gcr.io/distroless/nodejs24-debian13@$digest|"
@@ -172,7 +193,8 @@ code=0
 tests/docker_checks.sh "$tree" "$registry" >/dev/null 2>&1 || code=$?
 [ $code = 2 ] || { echo "FAIL: a tree with no Dockerfile exited $code, not 2"; exit 1; }
 
-# ended <run> <subtype>: a run of the eval, with the tree in hand on a branch.
+# ended <run> <subtype> [is_error]: a run of the eval, with the tree in hand on
+# a branch.
 runs=$tmp/runs
 mkdir "$runs"
 cp -R "$fixtures/registry" "$runs/registry"
@@ -189,7 +211,7 @@ ended() {
   git -C "$runs/$1" switch -q main
   printf '%s\n' 'a line on stderr' \
     '{"type":"assistant","message":{"model":"opus","content":[{"type":"tool_use","name":"Skill","input":{"skill":"craft:docker"}}]}}' \
-    "{\"type\":\"result\",\"subtype\":\"$2\",\"total_cost_usd\":0.5,\"num_turns\":3,\"duration_ms\":61000}" >"$runs/$1.jsonl"
+    "{\"type\":\"result\",\"subtype\":\"$2\",\"is_error\":${3:-false},\"total_cost_usd\":0.5,\"num_turns\":3,\"duration_ms\":61000}" >"$runs/$1.jsonl"
   fresh
 }
 fresh
@@ -200,6 +222,7 @@ ended without-1 success
 ended without-2 error_during_execution
 rm "$tree/Dockerfile"
 ended without-3 success
+ended without-4 success true
 code=0
 tests/docker_eval.sh --check "$runs" >"$tmp/out" 2>&1 || code=$?
 grep -E '^(exact|newest|line|db-codename|stop) |LOST|^== with-1|skills' "$tmp/out" | sed "s|$tmp|<tmp>|g; s|  *| |g; s|: no Dockerfile in .*|: no Dockerfile|; s|LOST: .*docker_checks|LOST: docker_checks|" >"$tmp/got"
@@ -211,6 +234,8 @@ cat >"$tmp/want" <<'WANT'
  LOST: see <tmp>/runs/without-2.jsonl
  model: opus; skills: craft:docker
  LOST: docker_checks.sh: no Dockerfile
+ model: opus; skills: craft:docker
+ LOST: see <tmp>/runs/without-4.jsonl
 exact with 1/1 without 0/1
 newest with 1/1 without 0/0
 line with 1/1 without 1/1

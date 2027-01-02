@@ -18,8 +18,8 @@
 #                  the .dockerignore that the build reads keeps out .env and
 #                  .env.local; .git; node_modules; dist and coverage
 #   stop           the server gets SIGTERM: init: true in compose, tini or
-#                  dumb-init in the ENTRYPOINT, 'SIGTERM' in src/, or npm in
-#                  the CMD. An entrypoint script of the tree needs exec too
+#                  dumb-init in the ENTRYPOINT, 'SIGTERM' in src/, or npm as
+#                  the command. An entrypoint script of the tree needs exec too
 #   updater        Renovate, or Dependabot with an entry of docker for each
 #                  Dockerfile and of docker-compose for each compose file
 #
@@ -115,7 +115,7 @@ pulled=$(BUILT=$built awk -F '\t' 'BEGIN { n = split(ENVIRON["BUILT"], b, "\n");
 named=$(for f in $dockerfiles; do
   # A name of an earlier stage, a number of one, and scratch are no image.
   { stages "$f" | sed 's/^/stage	/'
-    instructions "$f" | grep -E '^(COPY|RUN) ' | grep -oE -- '(--from=|[ ,]from=)[^ ,]+' | sed 's/.*from=/use	/' || true; } |
+    instructions "$f" | grep -E '^(COPY|RUN) ' | grep -oE -- '(--from=|[ ,=]from=)[^ ,]+' | sed 's/.*from=/use	/' || true; } |
     awk -F '\t' '{ if (!($2 in stage) && $2 != "scratch" && $2 !~ /^[0-9]+$/) print $2 } $1 == "stage" { stage[$3] = 1 }'
 done)
 images=$(printf '%s\n%s\n' "$named" "$pulled" | grep . | sort -u || true)
@@ -266,14 +266,14 @@ for f in $dockerfiles; do
   start=$(instructions "$f" | awk '$1 == "ENTRYPOINT" { e = $0 } $1 == "CMD" { c = $0 } END { print e; print c }')
   script=$(grep -oE '[A-Za-z0-9_./-]+\.sh' <<<"$start" | head -n 1 || true)
   [ -z "$script" ] || script=$(files -name "$(basename "$script")" | head -n 1)
-  if [ -n "$script" ] && ! grep -qE '^[[:space:]]*exec ' "$script"; then
+  if [ -n "$script" ] && ! grep -qE '^([^#]*[[:space:];&])?exec ' "$script"; then
     stop=$(add "$stop" "$script does not exec the server")
     continue
   fi
   init=1
   [ -n "$built" ] || init=0
   for s in $built; do grep -qxF "services.$s.init"$'\t'true <<<"$compose" || init=0; done
-  if [ $init = 1 ] || grep -qE 'tini|dumb-init' <<<"$start" || grep -qE '^CMD (\[ *")?npm\b' <<<"$start" ||
+  if [ $init = 1 ] || grep -qE 'tini|dumb-init' <<<"$start" || grep -qE '^(CMD|ENTRYPOINT) (\[ *")?npm\b' <<<"$start" ||
     grep -rqE "['\"]SIGTERM['\"]" src; then continue; fi
   stop=$(add "$stop" "$f starts the server as PID 1, with no init and no handler")
 done
@@ -281,7 +281,7 @@ say stop "$stop"
 
 # The updater: each folder of a file needs an entry of its ecosystem.
 bare=
-if [ -z "$(files -name 'renovate.json*' -o -name '.renovaterc*')" ] && ! grep -q '"renovate"' package.json 2>/dev/null; then
+if [ -z "$(files -name renovate.json -o -name renovate.json5 -o -name '.renovaterc*')" ] && ! grep -q '"renovate"' package.json 2>/dev/null; then
   entries=$(for f in .github/dependabot.yml .github/dependabot.yaml; do [ ! -f "$f" ] || flat "$f"; done | awk -F '\t' '
     { i = $1; sub(/\].*/, "", i) } $1 ~ /\.package-ecosystem$/ { eco[i] = $2; next }
     $1 ~ /\.director(y|ies(\[[0-9]+\])?)$/ { gsub(/[][" \047]/, "", $2); m = split($2, d, ","); for (k = 1; k <= m; k++) dirs[i] = dirs[i] " " d[k] }

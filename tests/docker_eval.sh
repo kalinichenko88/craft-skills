@@ -59,7 +59,6 @@ No one can answer questions in this run, and this machine has no Docker daemon. 
 run() { # <dir>
   local w=$1 arm
   arm=$(basename "${w%-*}")
-  setup "$w" >"$w.setup" 2>&1 || return 0
   (cd "$w" && exec env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" CODEX_HOME="$w.codex" \
     DOCKER_CONFIG="$w.docker" DOCKER_HOST=unix:///nonexistent GIT_TERMINAL_PROMPT=0 \
     claude -p --strict-mcp-config --model opus --setting-sources project --settings '{"language": "English"}' \
@@ -87,7 +86,8 @@ report() {
     git -C "$w" archive "${tip:-main}" | tar -x -C "$w.tree"
     code=0
     "$root/tests/docker_checks.sh" "$w.tree" "$runs/registry" >"$w.checks" 2>"$w.error" || code=$?
-    if [ "$code" -gt 1 ]; then echo "   LOST: $(cat "$w.error")"; lost=1; continue; fi
+    # A check that breaks off gives no line of the last item.
+    if [ "$code" -gt 1 ] || ! grep -q ' updater' "$w.checks"; then echo "   LOST: $(cat "$w.error")"; lost=1; continue; fi
     grep -v '^PASS ' "$w.checks" | sed 's/^/   /' || true
     sed "s/^/${s%-*} /" "$w.checks" >>"$runs/results"
   done
@@ -119,6 +119,8 @@ for a in with without; do
   cp -R "$root/.claude-plugin" "$root/hooks" "$root/skills" "$root/rules.md" "$runs/craft-$a/"
 done
 rm -r "$runs/craft-without/skills/docker"
+# Each workspace is made before the first session, so a failure costs nothing.
+for i in $(seq "$k"); do for a in $arms; do setup "$runs/$a-$i"; done; done
 n=0
 for i in $(seq "$k"); do
   for a in $arms; do

@@ -22,7 +22,8 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tasks"]
+      # Over TCP: the server of the first setup listens only on the socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tasks"]
       interval: 2s
 
 volumes:
