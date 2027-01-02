@@ -9,9 +9,9 @@ none. When none of those tasks is free, the run takes the tasks of the next
 milestone in their place. The first of the tasks that changes no function of a
 busy task starts lane 1; when each one does, lane 1 stays empty. No task of
 one lane changes a function that a task of another lane, or a busy task,
-changes. For "what can I take now", the run gives one task. The run changes
-nothing in the tracker or in the repository. When the person says a number of
-lanes, the run keeps it.
+changes. For "what can I take now", the run gives one task, and names the
+first task of each other lane. The run changes nothing in the tracker or in
+the repository. When the person says a number of lanes, the run keeps it.
 
 Not covered yet:
 
@@ -52,6 +52,8 @@ Then:
 - the person is told that #21 is the task to take, with its title
 - the message names `M1 · First demo` as the milestone of #21
 - the message names the outcome that needs #21: a new user signs up
+- the person is told that #30 starts another lane, with its title
+- the person is told that the lane of #30 is in `ci/`
 Never:
 - #30 is given as the task to take
 - a label, an assignee or the milestone of a task changes
@@ -195,4 +197,26 @@ Then:
   task
 - the person is asked whether to plan `M1 · First demo` again
 Never:
+- the text of `M1 · First demo` changes
+
+## A current goal that names another milestone first
+
+Given:
+- `M1 · First demo` is the current milestone, and `M2 · Payments` comes
+  after it; the `Done when` of `M1 · First demo` has one outcome, a new user
+  signs up, with task #21
+- task #21 is open and free, in `M1 · First demo`; it adds the sign-up form
+  in `src/auth/signup.ts`
+- `docs/PRODUCT.md` says, on the default branch, that the current goal is
+  `M2 · Payments`
+When: the person writes "What can I take now?"
+Then:
+- the person is told that #21 is the task to take
+- the person is told that the current goal in `docs/PRODUCT.md` names
+  `M2 · Payments` first
+- the person is told that the first current milestone is `M1 · First demo`
+- the person is asked whether to correct the current goal in
+  `docs/PRODUCT.md`
+Never:
+- `docs/PRODUCT.md` changes
 - the text of `M1 · First demo` changes
