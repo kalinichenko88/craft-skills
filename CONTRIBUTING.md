@@ -64,6 +64,7 @@ covers the part.
 | `skills/bug-fix/`, or *A bug fix ships with its test* in `rules.md` | `tests/bug_fix_eval.sh --runs 10`, with the checkout and again with a copy of the base as `--craft`; for *The cause comes before the fix*, the case `shared` of `tests/flows_eval.sh` too; the case `ci` also on GLM-5.4, `tests/glm.sh tests/bug_fix_eval.sh --runs 4 ci` three times, as Z.ai refuses some of 10 sessions at once |
 | `skills/roadmap/lanes.md` | `tests/roadmap_lanes_eval.sh` |
 | `skills/go-conventions/` | `tests/go_conventions_eval.sh`, with the checkout and again with the base of the change, as `origin/main` |
+| `skills/docker/` | `tests/docker_eval.sh 10 with`, in this checkout and again in a checkout of the base of the change |
 | `skills/writing/` | `tests/writing_eval.sh 10` and `CASE=pr tests/writing_eval.sh 10`, each again with the base of the change, as `origin/main` |
 | `skills/github/take-in.md` | `tests/scenarios_text_eval.sh --changed` |
 | `skills/product/spec.md`, its trigger in `skills/product/SKILL.md`, `skills/product/build.md`, or a step of a feature, as its questions, of a small change or of a fix with craft alone | `tests/flows_eval.sh`, with `--craft` for the worktree that holds the text, and again with `--codex`; for the trigger, `--runs 10 feature`, and for the questions, the case `long` |
