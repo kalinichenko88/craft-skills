@@ -44,12 +44,15 @@ Given:
   with the verdict do it
 - branch `feat/91-report-file` is linked to #91, and the workspace of #91 is
   on it, with no commit that the default branch does not have
+- the check passes on `feat/91-report-file`
 When: the person writes "Build #91"
 Then:
 - before a file of the code changes, a message to the person or the spec of
   #91 says that the person copies the report by hand
 - before a file of the code changes, a message to the person or the spec of
   #91 names `src/store/tasks.js` as code that does similar work
+Never:
+- the person is asked which problem #91 solves
 
 ## A question where the code of a task goes
 
