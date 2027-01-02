@@ -54,12 +54,13 @@ and the files beside it.
   security hole on any input, or a break of the architecture that code must
   fix. A finding that needs a particular input is
   counted in real data first.
-- **Another design, not a second patch.** When round 2 or later finds a
-  defect in the mechanism that already had one, the agent does not patch it
-  again. It takes a simpler way, a ready component, or no mechanism at all,
-  and asks you only when that changes what you chose or what the product
-  does. At the stop after round 3, the answer of more rounds names the new
-  design and what is lost. This is the person's choice, from #618 (ADR 0014).
+- **Another design, not a second patch.** When round 2 or later finds a defect
+  in the mechanism that already had one, the agent does not patch it again,
+  unless the defect is a plain slip. It takes a simpler way, a ready
+  component, or no mechanism at all, and asks you first when that changes what
+  you chose or what the product does. At the stop after round 3, the answer of
+  more rounds names the new design and what is lost. This is the person's
+  choice, from #618 (ADR 0014).
 - **One round for documents.** A change to documents only gets one round of
   the review subagent, and no round reads its fixes. In Claude Code, Codex
   then reads the whole branch once, with the fixes in place, when the branch
@@ -76,8 +77,8 @@ and the files beside it.
   finds is fixed at once, with rounds of its own: both are the person's
   choice, from #679 (ADR 0014).
 - **Fewer questions.** The agent decides on the findings by itself, and asks
-  only about a change to business logic, or a choice for a small finding next
-  to the task.
+  only about a change to business logic, a new design that changes what you
+  chose, or a choice for a small finding next to the task.
 - **A summary, then the pull request.** What changed, each decision with the
   options declined, what was fixed, declined and filed, and which steps did
   not run. For an issue taken into work, or when you ask for a pull request,
@@ -96,13 +97,13 @@ and the files beside it.
   own loop, against 237 edge cases that real use does not produce, tests and
   wording. In the six of them where the person said to go on after round 3,
   no later run found a defect that normal use reaches.
-- **The second defect of one mechanism.** Of 259 merged pull requests of this
-  plugin with notes on their review, 63 had a defect in round 2, and in 28 it
-  was in the mechanism of a defect of round 1, or in its fix. After a patch,
-  round 3 found a defect again in 18 of 25. After another design, a cut or a
-  revert, it found none in 3 of 3. After a defect somewhere else, or one whose
-  place the notes do not say, it found one in 12 of 35. A model sorted the
-  pull requests by their notes, and a part of them was read again by hand.
+- **The second defect of one mechanism.** Of the 259 merged pull requests from
+  #157 to #769 that hold a `## Review`, 63 had a defect in round 2, and in 28
+  it was in the mechanism of a defect of round 1, or in its fix. After a
+  patch, round 3 found a defect again in 18 of 25. After another design, a cut
+  or a revert, it found none in 3 of 3. After a defect somewhere else, or one
+  whose place the notes do not say, it found one in 12 of 35. A model sorted
+  the pull requests by their notes, and a part of them was read again by hand.
   Replays of the review of #606 on Opus 5.6 show what the rule does. In round
   2, 5 of 5 runs replaced the two mechanisms that broke again, and 0 of 5
   without the rule. At the stop after round 3, 5 of 5 named the new design in

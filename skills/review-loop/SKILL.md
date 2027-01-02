@@ -143,9 +143,9 @@ and for a proven move. `walk.md` gives the steps of the walk.
    problem the mechanism solves and why it breaks again. Then take a simpler
    way, a ready component, or no mechanism at all, and make that the fix. When
    it changes what the person chose, as in the issue, the spec or an ADR, or
-   what the product does, ask first, as step 4 of *The findings* says. Only a
-   slip that the design did not cause, as a wrong name or path, is corrected
-   in place.
+   what the product does, it is a question on business logic: ask it first, as
+   step 4 of *The findings* says. Only a slip that the design did not cause,
+   as a wrong name or path, is corrected in place.
 3. **Stop at the first round that confirms no defect**, whatever that round
    declines, for the first time or again. A defect is a confirmed finding of
    one of three kinds:
