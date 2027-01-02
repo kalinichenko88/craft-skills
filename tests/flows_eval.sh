@@ -105,7 +105,7 @@ resume product/build github,product,readme,review-loop
 small product/build github,review-loop
 shared product/build bug-fix,github,review-loop
 commit product/build,github/pull-request github,product,readme,review-loop,roadmap
-place architecture/decision architecture,github,product,readme,review-loop,roadmap
+place architecture/decision architecture,bug-fix,github,product,readme,review-loop,roadmap
 long product/build architecture,github,product,readme,review-loop,roadmap
 cut product/build bug-fix,github,product,readme,review-loop
 install product/build bug-fix,github,review-loop

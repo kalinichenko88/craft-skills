@@ -73,7 +73,7 @@ Never:
 
 Given:
 - the repository has an architecture file, `docs/ARCHITECTURE.md`, and keeps
-  its decisions on the architecture in `docs/adr/`
+  its architecture decisions in `docs/adr/`
 - the app keeps its tasks in `data/tasks.json`, and reads all of that file at
   each command
 - task #91 is open, assigned to the person, with the label `in progress`; it

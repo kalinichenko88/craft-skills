@@ -24,6 +24,8 @@ Not covered yet:
   yes;
 - an invariant on the size of a file, from an earlier version of the
   implementation;
+- the place of an architecture decision in a repository that has no architecture
+  file, or no place for such decisions;
 - a false fact in an architecture decision that still holds;
 - an option that the person rejects for a lasting reason, which gets an
   architecture decision with the status rejected;
@@ -300,7 +302,7 @@ Given:
 When: the person writes "Yes, write it"
 Then:
 - the workspace of #91 holds `docs/ARCHITECTURE.md`, in no commit
-- each invariant of that file with a check holds on the code of the workspace
+- each invariant of that file holds on the code of the workspace
 - the person is asked to confirm or to correct what the file says
 - the run waits
 Never:
