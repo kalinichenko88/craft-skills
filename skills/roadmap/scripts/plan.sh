@@ -107,27 +107,24 @@ ids() {
     }' --jq '.data.repository | "\(.a.id) \(.b.id)"')
   ida=${got% *} idb=${got#* }
 }
+# Asks plan.awk about $list and $issues, with its variables as arguments.
+ask() { printf '%s\n%s\n' "$list" "$issues" | awk -F'\t' -f "$dir/graph.awk" -f "$dir/plan.awk" "$@" -; }
+# Sets a and b, the issues of a link, and refuses one that breaks the plan.
 link() {
   a=$(issue "$1")
   b=$(issue "$2")
   [ "$a" != "$b" ] || refuse 'an issue cannot wait on itself'
   if [ "$act" != unblock ]; then
+    list=''
     issues=$(bash "$dir/read.sh" issues)
-    cycle=$(awk -F'\t' -v act="$act" -v a="$a" -v b="$b" -f "$dir/graph.awk" -f "$dir/cycle.awk" <<<"$issues")
+    cycle=$(ask act="$act" a="$a" b="$b")
     [ -z "$cycle" ] || refuse "it makes a cycle: $cycle"
   fi
   if [ "$act" = sub ]; then
     list=$(bash "$dir/read.sh" milestones)
-    waiting=$(waiting "$b" "$a")
+    waiting=$(ask act=later n="$b" parent="$a")
     [ -z "$waiting" ] || refuse "#$b goes into Later with #$a, and these wait on it outside Later: $waiting"
   fi
-  ids
-}
-# The open issues outside Later that would wait on issue $1 in Later, as
-# #20 <title>, #21 <title>, from $list and $issues; $2 is its new parent.
-waiting() {
-  printf '%s\n%s\n' "$list" "$issues" | awk -F'\t' -v n="$1" -v parent="${2:-}" -f "$dir/graph.awk" -f "$dir/later.awk" |
-    sort -n | awk -F'\t' '{ s = s (NR > 1 ? ", " : "") "#" $1 " " $2 } END { print s }'
 }
 
 [ $# -ge 1 ] || usage
@@ -184,10 +181,7 @@ case $act in
     milestone "$2"
     list=$(bash "$dir/read.sh" milestones)
     issues=$(bash "$dir/read.sh" issues)
-    # A sub-issue with no milestone counts in its parent's.
-    open=$(printf '%s\n%s\n' "$list" "$issues" |
-      awk -F'\t' -v m="$n" -f "$dir/graph.awk" -f <(printf '%s' 'END { for (i = 1; i <= isn; i++) if (ems(islist[i]) == m) print islist[i] "\t" istitle[islist[i]] }') |
-      sort -n | awk -F'\t' '{ s = s (NR > 1 ? ", " : "") "#" $1 " " $2 } END { if (NR) print NR " open issues: " s }')
+    open=$(ask act=close m="$n")
     [ -z "$open" ] || refuse "$title has $open"
     run gh api -X PATCH "repos/{owner}/{repo}/milestones/$n" -f state=closed --silent
     say "closed $title"
@@ -221,12 +215,23 @@ case $act in
     [ $# -eq 3 ] || usage
     link "$2" "$3"
     case $act in
-      block) call='addBlockedBy(input: {issueId: $i, blockingIssueId: $b})' msg="#$a is blocked by #$b" ;;
-      unblock) call='removeBlockedBy(input: {issueId: $i, blockingIssueId: $b})' msg="#$a is no longer blocked by #$b" ;;
-      sub) call='addSubIssue(input: {issueId: $i, subIssueId: $b})' msg="#$b is a sub-issue of #$a" ;;
+      block)
+        run gh issue edit "$a" --add-blocked-by "$b"
+        say "#$a is blocked by #$b"
+        ;;
+      unblock)
+        run gh issue edit "$a" --remove-blocked-by "$b"
+        say "#$a is no longer blocked by #$b"
+        ;;
+      sub)
+        # Not the --add-sub-issue of gh issue edit: it takes the child from a
+        # parent that it has. GitHub refuses this mutation for such a child.
+        ids
+        run gh api graphql --silent -f i="$ida" -f b="$idb" \
+          -f query='mutation($i: ID!, $b: ID!) { addSubIssue(input: {issueId: $i, subIssueId: $b}) { issue { number } } }'
+        say "#$b is a sub-issue of #$a"
+        ;;
     esac
-    run gh api graphql --silent -f i="$ida" -f b="$idb" -f query="mutation(\$i: ID!, \$b: ID!) { $call { issue { number } } }"
-    say "$msg"
     ;;
   later)
     [ $# -eq 2 ] || usage
@@ -249,7 +254,7 @@ case $act in
       echo "#$a is in Later already"
       exit 0
     fi
-    waiting=$(waiting "$a")
+    waiting=$(ask act=later n="$a")
     [ -z "$waiting" ] || refuse "these wait on it outside Later: $waiting"
     if [ -n "$closed" ]; then
       run gh api -X PATCH "repos/{owner}/{repo}/milestones/${closed%%$'\t'*}" -f state=open --silent

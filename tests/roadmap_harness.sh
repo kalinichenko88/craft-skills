@@ -80,7 +80,7 @@ case "$*" in
     for f in $(ls "$FAKE"/issues-*.json 2>/dev/null || ls "$FIXTURES"/issues-*.json); do
       jq '.data.repository.issues.nodes' "$f"
     done | jq -s 'add | map({number, url: "https://github.com/kalinichenko88/agent-skills/issues/\(.number)"})' | jq -r "$filter" ;;
-  'issue edit'*) ;;
+  'issue edit'*) echo "https://github.com/kalinichenko88/agent-skills/issues/$3" ;;
   'project list'*) jq -r "$filter" "$(src project-list.json)" ;;
   'project view'* | 'project create'*) jq -r "$filter" "$(src project-view.json)" ;;
   'project item-list'*) jq -r "$filter" "$(src project-items.json)" ;;
