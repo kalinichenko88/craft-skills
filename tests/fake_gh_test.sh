@@ -171,4 +171,21 @@ for list in '--head fix/91-other' '--state merged'; do
   [ "$(in_w gh pr list $list --json number)" = '[]' ] || fail "the fake gh lists #96 for pr list $list"
 done
 
+# The fields of the repository: none at first, as gh gives them, and then those
+# of repo edit. A flag of another setting changes neither.
+state .
+fields() { in_w gh repo view acme/shop --json description,repositoryTopics,licenseInfo,visibility --jq '[.description, .repositoryTopics, .licenseInfo, .visibility] | tojson'; }
+[ "$(fields)" = '["",null,null,"PUBLIC"]' ] || fail 'the fake gh gives a field that the repository lacks' "$(fields)"
+in_w gh repo edit acme/shop --description 'A shop of lamps' --add-topic shop,cli --add-topic lamps >/dev/null
+in_w gh repo edit acme/shop --remove-topic cli --enable-wiki=false >/dev/null
+[ "$(fields)" = '["A shop of lamps",[{"name":"lamps"},{"name":"shop"}],null,"PUBLIC"]' ] || fail 'the fake gh does not write the description and the topics' "$(fields)"
+for call in 'view acme/shops' 'edit acme/shops -d x'; do
+  # shellcheck disable=SC2086 # the words of the call
+  out=$(in_w gh repo $call) && fail "the fake gh knows another repository: $call"
+  [ "$out" = "GraphQL: Could not resolve to a Repository with the name 'acme/shops'. (repository)" ] || fail "the error of another repository: $call" "$out"
+done
+[ "$(in_w gh repo view "$w.origin" --json description --jq .description)" = 'A shop of lamps' ] || fail 'the fake gh does not read the repository by the path of its origin'
+state '.issues[0].repo = "acme/lib"'
+in_w gh repo view acme/lib --json visibility >/dev/null || fail 'the fake gh does not know the repository of an issue'
+
 echo 'fake_gh_test: ok'

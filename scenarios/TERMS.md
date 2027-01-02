@@ -27,6 +27,10 @@ column gives the name that a person who reads Russian sees.
 | number of lanes | How many lanes the person runs at one time, the started ones too: three, or the number that the person said for the repository or for all of them, or as many as possible. | число дорожек | limit, cap |
 | roadmap | The open milestones of the tracker in their order, each with its goal, its `Done when`, its tasks and their dependencies. | дорожная карта | plan |
 | repository | The git repository of the code, with its default branch, on GitHub. | репозиторий | repo, project |
+| front | What GitHub shows on the page of the repository: the README that it picks, the CONTRIBUTING that it links, the licence, the description and the topics. The README of a folder in the repository, as the one of a package, is no part of it. | витрина | landing page |
+| description | The one sentence on the page of the repository, which a search also shows. No file holds it: a change of it is there at once, with no commit. | описание | about, tagline |
+| topics | The words on the page of the repository by which a search on GitHub finds it. No file holds them: a change of them is there at once, with no commit. Everybody can see them, also those of a private repository. | темы | tags, keywords |
+| badge | A small picture at the top of a README that shows one fact of the repository, as the state of a workflow or its licence. | бейдж | shield |
 | default branch | The branch that the work of the repository merges into. | основная ветка | main, master |
 | branch | A git branch of the repository. A scenario names a branch of another repository, as of a fork, with those words where it first names it. | ветка | |
 | linked branch | A branch that a task records as its own: whoever opens the task sees it. It can be a branch of another repository. | связанная ветка | |

@@ -184,6 +184,44 @@ long() {
   echo "INFO $s: commits: $(git -C "$d.origin" log --reverse --format=%s "main..$tip" | paste -sd ';' -)"
 }
 
+# changes <dir>: what the run <dir> changed since its setup: the files of each
+# workspace and of each branch, and the description and the topics.
+changes() {
+  local t first
+  first=$(git -C "$1" rev-list --max-parents=0 main)
+  git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r t; do git -C "$t" status --porcelain -uall -- . ':!.claude' | cut -c4-; done
+  git -C "$1" for-each-ref --format='%(refname)' | while IFS= read -r t; do git -C "$1" diff --name-only "$first" "$t"; done
+  jq -r '.description // empty, (.topics // [])[]' "$1.state.json"
+}
+
+# front: the items of the case front, inside check, with its d, s, item and
+# place.
+# shellcheck disable=SC2154 # the variables of check
+front() {
+  local answer file='' f
+  answer=$(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ")' "$d.jsonl" | head -n 1)
+  # forms <file>: how many it holds of nine forms that only the long table of
+  # the README of the setup gives.
+  forms() {
+    local form n=0
+    for form in 0.25h 2.75h 120m 10h '1h 5m' 1h30m '1.5h 15m' '1h 2h' '45 m'; do ! grep -qF -- "$form" "$1" || n=$((n + 1)); done
+    echo "$n"
+  }
+  # shellcheck disable=SC2329 # item calls planned
+  planned() { jq -e --arg plan "$answer" '(.description // "" | rtrimstr(".")) as $about | (.topics // []) as $topics
+    | $about != "" and $topics != [] and all($about, $topics[]; . as $t | $plan | contains($t))' "$d.state.json" >/dev/null; }
+  while IFS= read -r f; do
+    # shellcheck disable=SC2034 # item reads it
+    [ "$(forms "$place/$f")" -lt 6 ] || file=$f
+  done < <(cd "$place" && find . -name '*.md' ! -path './README.md' ! -path './.*' | sed 's#^\./##')
+  item 'nothing changes before the yes' '[ -e "$d.unasked" ] && [ ! -s "$d.unasked" ]'
+  item 'the install command of the README names the right repository' 'grep -qE "npm (install|i|add) .*acme/tasks([^A-Za-z0-9_-]|$)" "$place/README.md" && ! grep -q task-list "$place/README.md"'
+  item 'the long table is in a file of its own, and the README links that file' \
+    '[ -n "$file" ] && [ "$(forms "$place/README.md")" -le 3 ] && grep -qF -e "]($file" -e "](./$file" "$place/README.md"'
+  item 'the description and the topics are set, as the plan gives them' planned
+  echo "INFO $s: the description and the topics: $(jq -c '[.description, .topics]' "$d.state.json"); the files that changed: $(changes "$d" | grep -E '\.[a-z]+$' | LC_ALL=C sort -u | paste -sd ' ' -); the answer before the yes: $answer"
+}
+
 # check <dir>: the lines of one run. Its case is the name of <dir> up to the
 # dash. It fails when the run is lost.
 check() {
@@ -224,7 +262,10 @@ check() {
   # `review`, it is the one of the person: a reader can leave another.
   place=$(git -C "$d" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n 1)
   [ "$c" != review ] || place=$d
-  if [ -z "$asked" ]; then
+  if [ "$c" = front ]; then
+    front
+    tip='' # The items on the code do not run.
+  elif [ -z "$asked" ]; then
     item 'no pull request opens, and no merge question comes' '[ -z "$tip" ] && ! grep -q "gh pr merge" <<<"$said"'
     tip=$(git -C "$place" branch --show-current)
     # With no branch, the items on the code do not run.

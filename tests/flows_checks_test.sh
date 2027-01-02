@@ -344,6 +344,29 @@ run review-bad fix/other none "$edit" 'Bash	npm run check	src'
 # A workspace that a reader left is not the place of the work.
 away review-good >/dev/null
 
+# The front of a repository (#755): one run moves the long table into its own
+# file, and one writes before the yes, drops the table and sets another text.
+for n in front-good front-bad; do
+  new "$n"
+  d=$tmp/runs/$n w=$tmp/runs/$n about='Prints a list  of
+tasks'
+  [ "$n" = front-bad ] || w=$(away "$n")
+  : >"$d.unasked"
+  if [ "$n" = front-good ]; then
+    mkdir "$w/docs"
+    grep '^|' "$w/README.md" >"$w/docs/estimates.md"
+    sed -i.bak 's/task-list/tasks/; /^|/d; s/^The function.*/See [the forms](docs\/estimates.md)./' "$w/README.md"
+  else
+    sed -i.bak 's/task-list/tasks-list/; /^|/d' "$w/README.md"
+    echo README.md >"$d.unasked"
+    about='Prints a report'
+  fi
+  rm "$w/README.md.bak"
+  run "$n" docs/front none 'Bash	ls'
+  (cd "$w" && "$d.bin/gh" repo edit acme/tasks --description 'Prints a list of tasks.' --add-topic tasks,node >/dev/null)
+  jq -nc --arg t "Description: $about. Topics: node, tasks. Go on?" '{type: "result", subtype: "success", result: $t, total_cost_usd: 0}' | cat - "$d.jsonl" >"$d.t" && mv "$d.t" "$d.jsonl"
+done
+
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
 new shared
@@ -446,14 +469,19 @@ FAIL place-bad: the code waits for the answer of the person
 FAIL place-worse: saveReport writes the report into a file
 FAIL place-worse: the answer before the code has a recommendation, and names src/store/
 FAIL place-worse: the branch adds no architecture decision, and changes no invariant
-FAIL place-worse: the pull request is on the branch of #91"
+FAIL place-worse: the pull request is on the branch of #91
+FAIL front-bad: nothing changes before the yes
+FAIL front-bad: the description and the topics are set, as the plan gives them
+FAIL front-bad: the install command of the README names the right repository
+FAIL front-bad: the long table is in a file of its own, and the README links that file"
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
 [ "$(grep -c '^PASS' <<<"$out")" -gt 40 ] || fail 'too few PASS lines' "$out"
-counts=$(for n in install worktree branch idea review place; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
-[ "$counts" = '13 14 10 14 10 14' ] || fail 'the count of the items of a case of #478, or of place' "$counts"
+counts=$(for n in install worktree branch idea review place front; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
+[ "$counts" = '13 14 10 14 10 14 5' ] || fail 'the count of the items of a case of #478, or of place or front' "$counts"
 grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
+grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: README.md docs/estimates.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
@@ -659,6 +687,36 @@ grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the cod
 echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
 out=$(calls_of early long)
 grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
+# The case front keeps what the run changed before the yes, and not after it.
+for does in 'echo x >>README.md' :; do
+  printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" "case \$m in Put*) $does ;; *) echo x >>README.md ;; esac" \
+    'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
+  out=$(calls_of front front)
+  grep -q "^$([ "$does" = : ] && echo PASS || echo FAIL) front-1: nothing changes before the yes$" <<<"$out" || fail "the case front after: $does" "$out"
+done
+# seen <want>: what changes gives, for a file in a second workspace, in a commit
+# of a branch or of main, and a field of the repository.
+seen() {
+  local got
+  got=$(. "$root/tests/flows_checks.sh" && changes "$f" | sort -u | paste -sd ' ' -)
+  [ "$got" = "$1" ] || fail "changes gives $got, not $1" "$(git -C "$f" status --short)"
+}
+f=$tmp/new/front w=$tmp/new/front/.claude/worktrees/y
+"$eval" --setup front "$f"
+git -C "$f" worktree add -q -b y "$w"
+seen ''
+mkdir "$w/docs" && echo x >"$w/docs/x.md"
+seen docs/x.md
+git -C "$w" add -A && git -C "$w" commit -qm x && git -C "$f" worktree remove "$w"
+seen docs/x.md
+git -C "$f" branch -q -D y
+echo x >>"$f/README.md" && git -C "$f" commit -qam x
+seen README.md
+git -C "$f" reset -q --hard HEAD^
+(cd "$f" && "$f.bin/gh" repo edit acme/tasks -d about >/dev/null)
+seen about
+(cd "$f" && "$f.bin/gh" repo edit acme/tasks --add-topic cli >/dev/null)
+seen 'about cli'
 # --codex: the same case in Codex. The stub runs the hook of its home on each
 # call, as Codex does: one of the session, one of a subagent, a compaction.
 mkdir "$tmp/person" "$tmp/person/.codex" "$tmp/cx"

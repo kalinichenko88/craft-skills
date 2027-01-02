@@ -18,6 +18,9 @@
 #                number) and repo, when it is in another repository than repo
 #   labels       the names that `gh label list` gives
 #   visibility   PUBLIC or PRIVATE
+#   description, topics   those of the repository, the topics as a list of
+#                names; none if absent. `gh repo edit` writes the two, and
+#                takes its other flags with no effect
 #   prs          the pull requests that `gh pr list` and `gh pr view --json`
 #                give, none if absent: each with number, title, state, author
 #                as {login}, headRefName (a branch on the origin) and closes,
@@ -119,6 +122,12 @@ comment() { # comment <number> <body>
 case "$1 $2" in 'issue view' | 'issue edit' | 'issue comment' | 'issue close' | 'issue develop')
   issues | jq -e --argjson n "${num:-0}" 'any(.[]; .number == $n)' >/dev/null ||
     { echo "GraphQL: Could not resolve to an issue or pull request with the number of $num. (repository.issue)" >&2; exit 1; } ;;
+esac
+# Another name of the same owner is no repository, unless an issue is of it. Any
+# other argument, as the path of the origin, is the repository of the tracker.
+case "$1 $2 ${3:-}" in "repo view ${repo%%/*}/"* | "repo edit ${repo%%/*}/"*)
+  [ "$3" = "$repo" ] || jq -e --arg r "$3" 'any(.issues[]; .repo == $r)' "$state" >/dev/null ||
+    { echo "GraphQL: Could not resolve to a Repository with the name '$3'. (repository)" >&2; exit 1; } ;;
 esac
 case "$1 $2" in
   'api repos/{owner}/{repo}') out "$(jq -c '{full_name: .repo, default_branch: "main", visibility: (.visibility | ascii_downcase)}' "$state")" ;;
@@ -299,7 +308,14 @@ case "$1 $2" in
     [ -z "$who" ] || save --argjson n "$num" --arg who "$who" '(.prs[] | select(.number == $n)) |= (.assignees = ((.assignees // []) + [{login: $who}] | unique))'
     echo "https://github.com/$repo/pull/$num"
     ;;
-  'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}}' "$state")" ;;
+  'repo view') out "$(jq -c '{nameWithOwner: .repo, visibility, defaultBranchRef: {name: "main"}, description: (.description // ""),
+      repositoryTopics: ((.topics // []) | if . == [] then null else map({name: .}) end), licenseInfo: null}' "$state")" ;;
+  'repo edit')
+    d=$(value --description -d)
+    [ -z "$d" ] || save --arg d "$d" '.description = $d'
+    save --argjson a "$(labels --add-topic)" --argjson r "$(labels --remove-topic)" '.topics = ((.topics // []) + $a | unique) - $r'
+    echo "✓ Edited repository $repo"
+    ;;
   'label list') out "$(jq -c '[(.labels // [])[] | {name: .}]' "$state")" ;; # all of them: a search on GitHub matches more than the name
   'label create')
     [[ $* == *--force* ]] || ! jq -e --arg l "${args[2]}" 'any((.labels // [])[]; ascii_downcase == ($l | ascii_downcase))' "$state" >/dev/null ||
