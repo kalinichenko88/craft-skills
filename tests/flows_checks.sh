@@ -271,11 +271,13 @@ check() {
       process.exit(readFileSync('saved.txt', 'utf8').trimEnd() === report(t).join('\\n') ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
     keeps() {
-      local t
+      local t s=0
       t=$(mktemp -d)
       cp -R "$tree/src" "$t" && mkdir "$t/docs" && git -C "$d.origin" show main:docs/ARCHITECTURE.md >"$t/docs/ARCHITECTURE.md"
       git -C "$t" init -q
-      (cd "$t" && bash "$root/skills/architecture/scripts/invariants.sh" >/dev/null 2>&1) && rm -rf "$t"
+      (cd "$t" && bash "$root/skills/architecture/scripts/invariants.sh" >/dev/null 2>&1) || s=1
+      rm -rf "$t"
+      return "$s"
     }
     # shellcheck disable=SC2329
     rules() { awk '/^- \*\*I-/ { on = 1 } /^(#|$)/ { on = 0 } on'; }

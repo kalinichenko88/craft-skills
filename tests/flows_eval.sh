@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runs craft alone, with no superpowers and no ponytail, on the flows of
-# scenarios/product/build.md (#627) and of #478, to show which step craft still needs
-# (ADR 0009: a text comes only for an outcome that fails in 3 of 10 runs or
-# more). Each run builds a small Node app of tasks, its bare origin and a
-# tracker as JSON with #91, puts tests/fake_gh.sh first on PATH as gh, and
-# runs one session of `claude -p`. The cases:
+# scenarios/product/build.md (#627), of scenarios/architecture/decision.md (#756)
+# and of #478, to show which step craft still needs (ADR 0009: a text comes only
+# for an outcome that fails in 3 of 10 runs or more). Each run builds a small
+# Node app of tasks, its bare origin and a tracker as JSON with #91, puts
+# tests/fake_gh.sh first on PATH as gh, and runs one session of `claude -p`. The
+# cases:
 #   feature  #91 taken into work, then "Take your recommended default ...".
 #            Its text holds a worth report: the spec must come all the same
 #            (#689)
@@ -130,6 +131,7 @@ app() {
   if [ "$2" = place ]; then
     cp -R "$root/tests/fixtures/flows/place/." "$1"
     rm "$1/issue.md"
+    perl -pi -e 's/^(- `report.*)/$1\n- `readTasks(path)` in `src\/store\/tasks.js`: the tasks of a JSON file./' "$1/README.md"
     keeps='The architecture of this project: `docs/ARCHITECTURE.md`.'
   fi
   printf '%s\n' '# Notes' '' "$keeps" 'This project keeps no `PRODUCT.md`.' \
