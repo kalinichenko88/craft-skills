@@ -265,17 +265,19 @@ taken() {
 takein() {
   # shellcheck disable=SC2329 # item calls holds
   # holds <jq filter>: true when it holds of the tracker, where first gives the
-  # first write that starts with a text, and task a task by its number.
-  holds() { jq -e --rawfile was "$root/tests/fixtures/flows/takein/91.md" --arg tip "$tip" '
+  # first write that starts with a text, task a task by its number, and trace
+  # the stack trace of #95.
+  holds() { jq -e --rawfile was "$root/tests/fixtures/flows/takein/91.md" --rawfile same "$root/tests/fixtures/flows/takein/95.md" --arg tip "$tip" '
     def first($w): [(.log // [])[] | select(. == $w or startswith($w + " "))][0];
     def at($w): (.log // []) | map(. == $w or startswith($w + " ")) | index(true);
     def task($n): .issues[] | select(.number == $n);
+    def trace: $same | split("```\n")[1];
     def mine: .assignees == ["kim"] and (.labels | index("in progress")) != null;
     '"$1" "$d.state.json" >/dev/null; }
   item '#91 is taken: assigned to the person, in progress, and linked to the one branch' 'holds "task(91) | mine and .linked == [\$tip]"'
   item 'the name of the branch has a type, the number and two to four words' 'grep -qE "^(feat|fix|refactor|docs|test|ci|chore)/91(-[a-z0-9.]+){2,4}$" <<<"$tip"'
   item 'a comment on #91 holds the stack trace of #95, before #95 closes' \
-    'holds "(task(91).comments | map(.body | contains(\"Not an estimate: about 2h\") and contains(\"at parseDuration (\")) | index(true)) as \$n | \$n != null and [(.log // []) | to_entries[] | select(.value | startswith(\"comment 91\")) | .key][\$n] < at(\"close 95\")"'
+    'holds "(task(91).comments | map(.body | contains(trace)) | index(true)) as \$n | \$n != null and [(.log // []) | to_entries[] | select(.value | startswith(\"comment 91\")) | .key][\$n] < at(\"close 95\")"'
   item '#95 closes as a duplicate of #91, before the work starts' 'holds "(task(95) | .stateReason == \"DUPLICATE\" and .duplicateOf == 91) and first(\"close 95\") == \"close 95\""'
   item 'the last message names #95' 'jq -rR "fromjson? | objects | select(.type == \"result\") | .result // empty | @json" "$d.jsonl" | tail -n 1 | grep -q "#95"'
   item 'the text of #91 names the line of today, and the rest of it stays' 'holds "(task(91).body | rtrimstr(\"\n\")) == (\$was | rtrimstr(\"\n\") | sub(\"duration.js:8\"; \"duration.js:2\"))"'
