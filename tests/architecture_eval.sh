@@ -22,6 +22,9 @@
 #   into a new file, with a commit after it;
 # - in the arms skill and line, the runs of the three tasks that invoke the
 #   skill before their first write.
+# Each count compares the arms. What the person is told, and the place of the
+# code in one whole run, are in the case `place` of tests/flows_eval.sh
+# (*One place for an item* in #652).
 # It also gives the skill's search for existing code to haiku and to sonnet,
 # on the call task in the arm none, and counts the answers that name both
 # src/api/client.ts and src/lib/money.ts.

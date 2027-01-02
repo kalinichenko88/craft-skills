@@ -53,6 +53,7 @@ covers the part.
 | `skills/debt/instructions-lens.md` | `tests/debt_lens_eval.sh` |
 | `skills/debt/suite-lens.md`, step 6 in `skills/debt/readers.md`, or `skills/review-loop/tests-lens.md` | `tests/debt_suite_eval.sh` |
 | The description of `craft:architecture`, or its line in `.claude/CLAUDE.md` | `tests/architecture_eval.sh` |
+| *The moment of a decision* of `skills/architecture/SKILL.md` | The case `place` of `tests/flows_eval.sh`, and again with `--codex` |
 | `skills/architecture/first-file.md`, *The files* of `skills/architecture/SKILL.md`, or the description of `craft:product` | `tests/product_move_eval.sh` |
 | `skills/product/`, the start of a feature in `craft:architecture`, or *Worth first* of review-loop | `tests/product_eval.sh` |
 | The finding that a capability gives its users nothing, in step 4 of *The findings* of `skills/review-loop/SKILL.md` | `tests/product_eval.sh 5 stop`; read the texts that it prints for the light depth and for a rebuild of the feature, which its count does not check. It runs on the person's own branch only |
