@@ -65,6 +65,8 @@ reasons.
   `fake_gh.sh`, the fake `gh` of the evals. Its header says what it does. A
   change to it changes each script that reaches it, also through an eval or a
   harness: `git grep` its name, and then the names that this gives.
+- `tests/flows_runs.tsv` — the last run of each case of the flows eval on each
+  host. `tests/flows_eval.sh --record` writes it, and `/release` reads it.
 - `tests/fixtures/<area>/` — the recorded payloads and trees that
   `tests/<area>_<kind>_test.sh`, `tests/<area>_eval.sh` and
   `tests/<area>_<kind>_eval.sh` read, where `<kind>` is one word, as
@@ -120,7 +122,7 @@ only what these names do not find.
 | writing | `skills/writing/` | |
 | scenarios | `scenarios/` | `tests/flows_*` and `tests/fixtures/flows/`, the flows of `scenarios/product/build.md` and of #478 with craft alone; `tests/fake_gh*`, which evals of other modules run too; the `scenarios` target of the `Makefile`, which `tests/makefile_test.sh` tests |
 | sessions | `.claude/skills/sessions/` | |
-| release | `.claude/skills/release/` | |
+| release | `.claude/skills/release/` | `tests/flows_eval.sh --cases` and `tests/flows_runs.tsv`, which `due.sh` reads |
 | infographic | `.claude/skills/infographic/` | text only |
 | plugin | `.claude-plugin/`, `.codex-plugin/`, `Makefile`, `.github/` | `tests/makefile_test.sh`, `tests/eval_sessions_test.sh`, `tests/glm*` |
 
@@ -293,7 +295,8 @@ and their numbers are not used again: a file does one job, at any length
   the project it reads. Nothing from a private source goes into a public
   repository (`craft:github`).
 - **Release.** `/release` alone moves `version` and the branch `release`, and
-  writes `CHANGELOG.md`.
+  writes `CHANGELOG.md`. Before that, and after the person's yes for the price,
+  it runs the cases of the flows eval that are due (#652).
   The `version` is one, in `.claude-plugin/plugin.json`, in the plugin's
   entry of `.claude-plugin/marketplace.json` and in
   `.codex-plugin/plugin.json`. An install from `@release` follows that branch,

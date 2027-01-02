@@ -20,6 +20,7 @@
 - 2026-12-30 #666: Consequences, Bad. Added the two sentences on `NO LINE` and on the cost of a change of a scenario file alone.
 - 2026-12-30 #682: Consequences, Bad. Was: "A renamed file of a row gives the base no line, so no item that it produces can be LOST in that pull request; no file of a row was renamed up to 2026-11-10."
 - 2027-01-01 #478: Consequences, Bad. Was: "four of the seven cases of the flows eval start with the take-in of #91, and none has an item on it."
+- 2027-01-02 #752: Decision. Was: "The eval of the flows, `tests/flows_eval.sh`, stays a run by hand." Options considered, and Consequences, Bad: added the choice until this date, the declined one, and the price before a release.
 
 ## Context
 
@@ -73,6 +74,12 @@ to 109 row runs in those 15 days, about $12 to $21 a week.
   item that no text of a skill gives passed with no sign.
 - A run by hand after such a change, and none in CI: no token in CI, but a
   step that an agent can skip. Declined by the person on 2026-12-30 (#666).
+- The eval of the flows only by hand: the choice of this ADR until 2027-01-02.
+  Dropped by the person (#652): no step asked for a run, and no file said when
+  a case had its last one.
+- Five cheap cases of it before each release, and the whole set once in 7 days
+  or once a month: a broken step could stay in a release for that time.
+  Declined by the person on 2027-01-01 (#652).
 
 ## Decision
 
@@ -88,7 +95,8 @@ LOST, and such a row runs on the working tree only. The eval prints `NO LINE`
 for each other item that most runs on the working tree find in no file of the
 row, and the job does not fail on it: some of these items stay so by a
 decision (#359, #367). The eval of the flows,
-`tests/flows_eval.sh`, stays a run by hand.
+`tests/flows_eval.sh`, stays out of CI: `/release` runs its due cases after
+the person's yes, and a person runs it by hand.
 
 ## Consequences
 
@@ -118,7 +126,9 @@ cases of the flows eval start with the take-in of #91, and only `worktree`
 has an item on it, for the place of the work. A run that
 skips a step which the text still states is then found only in a real
 session; the take-in eval found #317 so, in 14 of its 36 cases. #652 asks
-for a real run of each scenario file.
+for a real run of each scenario file. A release asks the person for the price
+of the cases that are due, about $16 in Claude Code for the twelve of
+2027-01-01, and it stops when a case fails in two runs.
 
 ## Invariants
 

@@ -19,7 +19,8 @@ compare that `version`.
 
 This skill is the only place `version` and `CHANGELOG.md` change; other pull
 requests leave them alone. It releases what is already on `main`: merging
-another pull request is a separate decision, never a step of the release. The
+another pull request is a separate decision, never a step of the release,
+except the table of the runs in step 3. The
 release commit itself reaches `main` through a pull request of its own, as
 every change does: the ruleset of `main` requires the checks.
 
@@ -28,19 +29,66 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
 (`v0.1.0`, `0.2.0`, a commit hash, a path) into every later command.
 
 1. **Start from `main`.** Run `git fetch origin --tags`. Stop and say why if the
-   branch is not `main` or the tree is dirty. Behind `origin/main`: `git merge
+   branch is not `main` or the tree is dirty. When its one change is
+   `tests/flows_runs.tsv`, it holds the rows of paid runs: offer the person to
+   bring them to `main` as step 3 does. Behind `origin/main`: `git merge
    --ff-only origin/main`. Stop if that fails, or if `HEAD` is still not
    `origin/main` — local commits the remote does not have. `git rev-parse HEAD`
    is `$base`, the commit that the release covers.
 2. **Read what is unreleased.** `last=$(git describe --tags --abbrev=0 --match 'v[0-9]*')`, then
    `git log --format='%h %s' "$last"..HEAD`.
-   A log line is the short hash, a space and the subject; steps 3 and 4 read
+   A log line is the short hash, a space and the subject; steps 4 and 5 read
    the subject. No commits since the tag: stop, there is nothing to release. If
    `jq -r .version .codex-plugin/plugin.json` is not `${last#v}`, stop: the field
    moved outside a release, and that has to be undone first. The same for
    `CHANGELOG.md`: if `grep -m1 '^## ' CHANGELOG.md` is not `## ${last#v} ...`,
    a section was written outside a release; stop.
-3. **Pick the level.** `$ARGUMENTS` when it is `major`, `minor` or `patch`;
+3. **Run the cases that the release can change** (#652). This script calls no
+   model:
+
+   ```sh
+   bash .claude/skills/release/scripts/due.sh
+   ```
+
+   For Claude Code and for Codex, it prints the cases of `tests/flows_eval.sh`
+   that are due, each with the mean cost of a run, or `no price` when none is
+   on record, as for each case in Codex. Its last heading names the evals of
+   `craft:writing` and of the conventions skills. With no case and no eval in
+   the list, go on to step 4. Else show the person the whole list, also when
+   the release starts again at step 1 and the person answered for a part of it
+   before: a text can have changed since. Ask one question for each of these two
+   that has an entry:
+
+   - **The cases.** Say that one that fails runs two more times, and that one
+     in Codex spends the weekly limit there, and its reader of a spec spends
+     Claude. A yes is for their price and for the merge of their table. A case
+     with a no stays due, and the release does not wait for it.
+   - **The evals under the last heading.** Name the pull request that changed
+     the text, and say whether the eval ran on the text as it is now, there or
+     in this release. Give a price only when an earlier pull request names
+     one. After a yes, run it as its row in `CONTRIBUTING.md` says, with `$last`
+     as the base where the row names one, and show the person the result: the
+     person decides whether the release goes on.
+
+   Run what got a yes, and take each other case out of its `run:` command. Run
+   one command after the other, with no other eval or review at the same time.
+   Each `run:` command writes the rows of its cases to
+   `tests/flows_runs.tsv`, and prints two kinds of lines to tell the person:
+
+   - `LOST`, with no `WAIT` for the same case: a run broke off, as at a used-up
+     limit. The case stays due, and the release does not wait for it.
+   - `WAIT`: the case failed in two runs or more, also when a third one broke
+     off. Show each `FAIL` line of it.
+
+   When the table changed, bring it to `main`, whatever else `main` got in the
+   meantime: commit it alone on a branch, as
+   `test(scenarios): record the last runs of the flows eval`, open its pull
+   request with no review, wait for its checks, and merge it, each as
+   `craft:github` says, with no *Finishing*. Then run `git switch main`. After
+   a line `WAIT`, the release stops here. Else start again at step 1, as a new
+   commit of `main` can make a case due. When the table did not change, go on
+   to step 4.
+4. **Pick the level.** `$ARGUMENTS` when it is `major`, `minor` or `patch`;
    empty, the highest that applies; anything else, stop and say it is not a
    level. A subject's type is everything before its first `:` —
    `feat(github)!` is type `feat`, scope `github`, breaking:
@@ -84,7 +132,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    the net lines, the two lines that count the copies and the documents with
    no name, each answer of the reader that is not `bought`, and the count of
    each answer after the drops. Wait for a yes: it is for the level.
-4. **Write the changelog section.** Insert it into `CHANGELOG.md` above the
+5. **Write the changelog section.** Insert it into `CHANGELOG.md` above the
    previous version's `## ` heading, under a heading `## $version - YYYY-MM-DD`
    with today's date. One line per subject from step 2, in `git log` order,
    grouped by type under `### Added` (`feat`), `### Changed` (every other type)
@@ -114,7 +162,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    alphabetical order, comma-separated: `(react, typescript)`. Four or more
    areas, or none, give `(plugin)`. Breaking subjects (`!`) get `(breaking)` at
    the end of the line.
-5. **Bump and check.** Set the three fields:
+6. **Bump and check.** Set the three fields:
 
    ```sh
    for f in .codex-plugin/plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
@@ -123,9 +171,9 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    ```
 
    Then `make check`, and `grep "^## $version - " CHANGELOG.md` for the heading
-   of step 4. If the loop or one of the two fails, restore the four files and
+   of step 5. If the loop or one of the two fails, restore the four files and
    stop.
-6. **Merge through a pull request, then tag the merge commit.** Commit on a
+7. **Merge through a pull request, then tag the merge commit.** Commit on a
    branch and push it:
 
    ```sh
@@ -142,7 +190,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    `gh pr close <PR> --delete-branch`, then `git switch main`. When the checks
    pass, run `git fetch origin main`. If `origin/main` is not `$base`, `main`
    moved, and the section misses its new commits: close the release the same
-   way, and start again at step 1; step 4 writes the section again. Otherwise
+   way, and start again at step 1; step 5 writes the section again. Otherwise
    merge, with no *Finishing* of `craft:github`, as the release closes no
    issue:
 
@@ -159,7 +207,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    not `$base`, commits landed between the check and the merge: the release
    holds them, but its section, and maybe its level, do not. Stop before the
    tag, and show the person `git log --oneline "$base..$merge^"` with the
-   level that step 3 gives for them: the person decides how to correct the
+   level that step 4 gives for them: the person decides how to correct the
    release. Otherwise:
 
    ```sh
@@ -169,7 +217,7 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    ```
 
    When the push is refused, stop and show the person why: never force it.
-7. **Write the notes and publish the GitHub release.** The notes are for a
+8. **Write the notes and publish the GitHub release.** The notes are for a
    user of the plugin; `CHANGELOG.md` keeps every line. Write them with
    `craft:writing`, from the new section and the pull requests that it names,
    to `$notes`, a new file in the scratchpad. `gh release view v3.0.0` shows
@@ -197,12 +245,12 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    followed by a digit: Claude Code replaces those with the skill's arguments
    before the model reads it. Without `--verify-tag`, a tag missing on the
    remote does not stop `gh`: it tags the default branch's HEAD and publishes
-   the release there. With it, `gh` stops: run the tag push from step 6, then
+   the release there. With it, `gh` stops: run the tag push from step 7, then
    run this again. A failed `gh release create` leaves nothing to undo: fix the
    cause and run it again.
-8. **Report** the new tag, the pull request, the release URL and the update steps from the
+9. **Report** the new tag, the pull request, the release URL and the update steps from the
    README's *Update* section, the trust in `/hooks` included. Before it, file
-   the `cut` answers of step 3 that the tree bears out, at most the three
+   the `cut` answers of step 4 that the tree bears out, at most the three
    that remove the most lines, each as an issue through `craft:github`: its
    `filing.md` gives the label. The report names them, and each other answer
    that is not `bought`.

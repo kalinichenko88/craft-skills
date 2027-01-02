@@ -69,8 +69,19 @@
 # each log, tracker and workspace; --check runs only the checks on it, as
 # tests/flows_checks_test.sh does.
 #
+# --record is the run of /release (#652): it writes the last run of each case
+# on the host to tests/flows_runs.tsv, as its date, the commit, the model, the
+# mean cost of a run and the runs that passed. It loads craft from a copy of
+# the newest commit of main that the branch holds: a row names a commit that
+# stays, and no edit of the checkout reaches a run. A case with a FAIL runs two
+# more times, and a line WAIT names one that failed in two runs or more. A line
+# LOST names one with fewer failures and a run that broke off: its row stays as
+# it was before its two more runs. --cases prints the cases, and starts nothing.
+#
 # Usage: tests/flows_eval.sh [--runs k] [--craft dir] [--beside dir] [--max usd] [case ...]
 #        tests/flows_eval.sh --codex [--runs k] [--craft dir] [case ...]
+#        tests/flows_eval.sh --record [--codex] [case ...]
+#        tests/flows_eval.sh --cases
 #        tests/flows_eval.sh --check <runs folder>
 #        tests/flows_eval.sh --setup <case> <dir>
 
@@ -78,7 +89,25 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-all='feature resume small shared commit long cut install worktree branch idea review'
+# Each case, the files of scenarios/ whose flow it runs, and the skills that
+# its runs used on either host: the ones that they loaded, by the line "skills:"
+# of their checks, and the ones with a script that another skill ran, as
+# craft:product runs roadmap.sh. A change of one of them, of rules.md or of
+# hooks/ makes the case due before a release:
+# .claude/skills/release/scripts/due.sh.
+table='feature product/build architecture,github,product,readme,review-loop,roadmap
+resume product/build github,product,readme,review-loop
+small product/build github,review-loop
+shared product/build bug-fix,github,review-loop
+commit product/build,github/pull-request github,product,readme,review-loop,roadmap
+long product/build architecture,github,product,readme,review-loop,roadmap
+cut product/build bug-fix,github,product,readme,review-loop
+install product/build bug-fix,github,review-loop
+worktree product/build bug-fix,github,review-loop
+branch github/start bug-fix,github
+idea product/build,github/start architecture,github,product,readme,review-loop,roadmap
+review review-loop/review bug-fix,github,product,review-loop,roadmap'
+all=$(cut -d ' ' -f 1 <<<"$table" | paste -sd ' ' -)
 usage() { sed -n 's/^# Usage: /usage: /p; s/^#        tests/       tests/p' "$0" >&2; exit 2; }
 host=claude
 me=kim
@@ -193,6 +222,11 @@ messages() {
 # shellcheck source=tests/flows_checks.sh
 . "$root/tests/flows_checks.sh"
 
+if [ "${1:-}" = --cases ]; then
+  [ $# -eq 1 ] || usage
+  printf '%s\n' "$table"
+  exit 0
+fi
 if [ "${1:-}" = --setup ]; then
   [ $# -eq 3 ] || usage
   mkdir -p "$(dirname "$3")"
@@ -217,7 +251,7 @@ if [ "${1:-}" = --check ]; then
   [ "$(find "$out" -name '*.ok' | wc -l)" -eq "$n" ] || exit 1
   exit 0
 fi
-k=1 craft=$root cap=12 max='' cases='' beside=''
+k=1 craft=$root cap=12 max='' cases='' beside='' keep=''
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) k=${2:-} && shift 2 ;;
@@ -225,12 +259,18 @@ while [ $# -gt 0 ]; do
     --beside) beside=$(cd "${2:?}" && pwd) || usage; shift 2 ;;
     --max) cap=${2:-} max=1 && shift 2 ;;
     --codex) host=codex && shift ;;
+    --record) keep=1 && shift ;;
     *) case " $all " in *" $1 "*) case " $cases " in *" $1 "*) usage ;; esac; cases="$cases $1" && shift ;; *) usage ;; esac ;;
   esac
 done
 case $k in '' | *[!0-9]* | 0) usage ;; esac
 [ "$host" = claude ] || [ -z "$max$beside" ] || usage
 cases=${cases:-$all}
+if [ -n "$keep" ]; then
+  [ "$k$craft$max$beside" = "1$root" ] || usage
+  commit=$(git -C "$root" merge-base origin/main HEAD)
+  commit=$(git -C "$root" rev-parse --short "$commit")
+fi
 command -v "$host" >/dev/null || { echo "$0: no $host command" >&2; exit 2; }
 login=$(cd "${CODEX_HOME:-$HOME/.codex}" 2>/dev/null && pwd || true)/auth.json
 [ "$host" = claude ] || [ -e "$login" ] || { echo "$0: no Codex login at $login" >&2; exit 2; }
@@ -332,24 +372,72 @@ codex_tokens() {
 }
 
 runs=$(mktemp -d)
-n=0
-for i in $(seq "$k"); do
-  for c in $cases; do
-    run "$runs/$c-$i" &
-    n=$((n + 1))
-    [ $((n % 5)) -ne 0 ] || wait
-  done
-done
-wait
 lost=0
-for i in $(seq "$k"); do
-  for c in $cases; do
-    d=$runs/$c-$i
-    printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype)" + (if .total_cost_usd then ", $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min" else "" end)' "$d.jsonl" | paste -sd ';' -)"
-    [ "$host" = claude ] || codex_tokens "$d"
-    check "$d" || lost=1
+# batch <first> <last>: these runs of each case of $cases, and their checks. The
+# lines of the checks stay in <dir>.checks.
+batch() {
+  local i c d n=0
+  for i in $(seq "$1" "$2"); do
+    for c in $cases; do
+      run "$runs/$c-$i" &
+      n=$((n + 1))
+      [ $((n % 5)) -ne 0 ] || wait
+    done
   done
-done
+  wait
+  for i in $(seq "$1" "$2"); do
+    for c in $cases; do
+      d=$runs/$c-$i
+      printf '%s: %s\n' "$c-$i" "$(jq -rR 'fromjson? | objects | select(.type == "result") | "\(.subtype)" + (if .total_cost_usd then ", $\(.total_cost_usd), \(.num_turns) turns, \((.duration_ms // 0) / 60000 | floor) min" else "" end)' "$d.jsonl" | paste -sd ';' -)"
+      [ "$host" = claude ] || codex_tokens "$d"
+      check "$d" >"$d.checks" || lost=1
+      cat "$d.checks"
+    done
+  done
+}
+# row <case>: its runs as its row in the table of the last runs, in place of the
+# one before. Each run of Claude Code gives the cost of its whole session in its
+# last result; a run of Codex gives none. A lost run counts in no column.
+row() {
+  local c=$1 file=$root/tests/flows_runs.tsv d good=0 bad=0 cut=0 cost='-' costs='' model
+  for d in "$runs/$c"-*.checks; do
+    if grep -q '^FAIL ' "$d"; then bad=$((bad + 1)); elif grep -q '^PASS ' "$d"; then good=$((good + 1)); else cut=1; continue; fi
+    costs="$costs $(jq -rR 'fromjson? | objects | select(.type == "result") | .total_cost_usd // empty' "${d%.checks}.jsonl" | tail -n 1)"
+  done
+  # Two that failed decide, also next to a lost one.
+  [ "$cut" = 0 ] || [ "$bad" -ge 2 ] || { echo "LOST $c: $host: a run broke off, $good passed and $bad failed"; return; }
+  if [ "$host" = claude ]; then
+    cost=$(LC_ALL=C awk '{ for (i = 1; i <= NF; i++) s += $i; printf "%.2f", s / NF }' <<<"$costs")
+    model=$(jq -rR 'fromjson? | objects | select(.subtype == "init") | .model' "$runs/$c-1.jsonl" | head -n 1)
+  else
+    model=$(sed -n 's/^model = "\(.*\)"$/\1/p' "$runs/$c-1.codex/config.toml")
+  fi
+  {
+    head -n 1 "$file"
+    { awk -v c="$c" -v h="$host" 'NR > 1 && !($1 == c && $2 == h)' "$file"
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$c" "$host" "$(date +%F)" "$commit" "$model" "$cost" "$good/$((good + bad))"; } | LC_ALL=C sort
+  } >"$runs/table" && cat "$runs/table" >"$file"
+  echo "row: $c, $host: $good of $((good + bad)) runs pass"
+  [ "$bad" -lt 2 ] || echo "WAIT $c: $host fails in $bad of $((good + bad)) runs"
+}
+if [ -z "$keep" ]; then batch 1 "$k"; else
+  git clone -q --no-checkout "$root" "$runs/craft"
+  craft=$runs/craft
+  git -C "$craft" checkout -q "$commit"
+  # Five cases at a time, as batch starts them, and the row of a case that fails
+  # before its two more runs, so that a stop loses no more.
+  again=''
+  while read -r cases <&4; do
+    batch 1 1
+    for c in $cases; do
+      row "$c"
+      ! grep -q '^FAIL ' "$runs/$c-1.checks" || again="$again $c"
+    done
+  done 4< <(xargs -n 5 <<<"$cases")
+  cases=$again
+  [ -z "$cases" ] || batch 2 3
+  for c in $cases; do row "$c"; done
+fi
 echo "host: $host; craft: $craft at $(git -C "$craft" rev-parse --short HEAD)${beside:+; beside: $beside}"
 echo "runs: $runs"
 exit "$lost"

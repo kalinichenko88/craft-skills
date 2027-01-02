@@ -32,6 +32,19 @@ yet.
 | [`roadmap/plan.md`](roadmap/plan.md) | The person asks for a roadmap, or to plan again after the last task of a milestone, and the run proposes the whole roadmap and writes it after one approval. |
 | [`roadmap/triage.md`](roadmap/triage.md) | The person asks to triage the open tasks with no label, no milestone or the label `question`, and the run proposes one table with a duplicate, a label, a milestone and a comment for each, and writes it after one approval. |
 
+Each file has a case of `tests/flows_eval.sh`, a real run of its flow, or is
+in the list of `tests/flows_runs_test.sh`, whose files wait for one.
+
+These skills have no file (#652):
+
+| Skill | Why it has no file |
+| --- | --- |
+| readme, architecture, debt | They get one: #755, #756 and #759. |
+| bug-fix | `product/build.md` holds the flow of a fix. |
+| go-conventions, typescript-conventions, react-conventions, writing | They hold rules for code or for a text, and a rule fails in a part of the runs. So their evals repeat a task and count. |
+| docker | It holds such rules too, and #760 counts them. |
+| skill-text | It is for those who write a skill, and no check is planned. |
+
 ## The shape of a scenario
 
 One scenario for each `##` heading. Its name is unique in `scenarios/`, over
