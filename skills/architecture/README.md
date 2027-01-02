@@ -29,7 +29,7 @@ and the files beside it.
   your open tasks will add to it.
 - **You choose the technologies, if you want to.** The agent asks once. With a
   no, it chooses them, asks nothing more about them, and names each choice in
-  one line of the summary before the merge.
+  one line of the summary before the merge (PDR 0006).
 - **Your invariants, checked.** `docs/ARCHITECTURE.md`, or `ARCHITECTURE.md`
   at the root, holds numbered invariants, and `scripts/invariants.sh` prints
   PASS or FAIL for each one with a pattern to check. A known breach goes into

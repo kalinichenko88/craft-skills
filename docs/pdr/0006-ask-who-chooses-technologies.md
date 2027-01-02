@@ -17,7 +17,7 @@ technology, as an external dependency, a framework, a build tool or a data
 store, before it chooses the first one: do you want to choose the
 technologies yourself? After a no, the agent chooses them and asks nothing
 more about them. It names each choice to the person in one line of the
-summary before the merge question, and not as a question. No other message
+summary before the merge question, and not as a question. No earlier message
 names it; the ADR and the pull request record it. After a yes, each choice
 goes to the person as a question with its options, before the first edit that
 uses it. With no person, the answer is no.
