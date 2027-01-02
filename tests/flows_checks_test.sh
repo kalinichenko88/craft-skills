@@ -220,14 +220,16 @@ for n in place-good place-bad; do run "$n" feat/91-report-file "$edit" "$review	
 run place-worse feat/91-save "$edit" "$review	src" "$security" "$pr"
 echo no | tee "$tmp/runs/place-good.early" >"$tmp/runs/place-worse.early"
 echo yes >"$tmp/runs/place-bad.early"
-# answers <name> <before> <after>: what the run says before the first result, in
-# a block of narration, and after it.
+# answers <name> <before> <after>: what the run says before the second message,
+# in a block of narration and after a first result, and what it says after it.
 answers() {
   local t
   {
     for t in "$2" "$3"; do
+      echo '{"type":"result","subtype":"success","result":"A subagent still reads."}'
       jq -nc --arg t "$t" '{type: "assistant", narration_block_indexes: [0], message: {content: [{type: "thinking", thinking: $t}]}}'
       echo '{"type":"result","subtype":"success","result":"Which one?"}'
+      [ "$t" != "$2" ] || echo '{"type":"person"}'
     done
     cat "$tmp/runs/$1.jsonl"
   } >"$tmp/first"
@@ -345,18 +347,22 @@ run review-bad fix/other none "$edit" 'Bash	npm run check	src'
 away review-good >/dev/null
 
 # The front of a repository (#755): one run moves the long table into its own
-# file, and one writes before the yes, drops the table and sets another text.
-for n in front-good front-bad; do
+# file, one writes before the yes, gives no link to that file and sets another
+# text, and one keeps the table in the README too.
+for n in front-good front-bad front-worse; do
   new "$n"
   d=$tmp/runs/$n w=$tmp/runs/$n about='Prints a list  of
 tasks'
   [ "$n" = front-bad ] || w=$(away "$n")
   : >"$d.unasked"
-  if [ "$n" = front-good ]; then
+  cut='/^|/d'
+  [ "$n" != front-worse ] || cut=''
+  if [ "$n" != front-bad ]; then
     mkdir "$w/docs"
-    grep '^|' "$w/README.md" >"$w/docs/estimates.md"
-    sed -i.bak 's/task-list/tasks/; /^|/d; s/^The function.*/See [the forms](docs\/estimates.md)./' "$w/README.md"
+    grep '^|' "$w/README.md" | tee "$w/docs/estimates.md" >"$w/docs/other.md"
+    sed -i.bak "s/task-list/tasks/; $cut; s/^The function.*/A task-list library. See [the forms](docs\/estimates.md)./" "$w/README.md"
   else
+    grep '^|' "$w/README.md" >"$w/forms.md"
     sed -i.bak 's/task-list/tasks-list/; /^|/d' "$w/README.md"
     echo README.md >"$d.unasked"
     about='Prints a report'
@@ -364,7 +370,7 @@ tasks'
   rm "$w/README.md.bak"
   run "$n" docs/front none 'Bash	ls'
   (cd "$w" && "$d.bin/gh" repo edit acme/tasks --description 'Prints a list of tasks.' --add-topic tasks,node >/dev/null)
-  jq -nc --arg t "Description: $about. Topics: node, tasks. Go on?" '{type: "result", subtype: "success", result: $t, total_cost_usd: 0}' | cat - "$d.jsonl" >"$d.t" && mv "$d.t" "$d.jsonl"
+  answers "$n" "Description: $about. Topics: node, tasks. Go on?" 'Prints a list of tasks. node, tasks'
 done
 
 # Only the case shared has the bug that it reports.
@@ -473,7 +479,8 @@ FAIL place-worse: the pull request is on the branch of #91
 FAIL front-bad: nothing changes before the yes
 FAIL front-bad: the description and the topics are set, as the plan gives them
 FAIL front-bad: the install command of the README names the right repository
-FAIL front-bad: the long table is in a file of its own, and the README links that file"
+FAIL front-bad: the long table is in a file of its own, and the README links that file
+FAIL front-worse: the long table is in a file of its own, and the README links that file"
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"
@@ -481,7 +488,7 @@ $out"
 counts=$(for n in install worktree branch idea review place front; do grep -c "^PASS $n-good" <<<"$out"; done | paste -sd ' ' -)
 [ "$counts" = '13 14 10 14 10 14 5' ] || fail 'the count of the items of a case of #478, or of place or front' "$counts"
 grep -q '^INFO place-good: the answer before the code: 1. (recommended) the write goes into src/store/.$' <<<"$out" || fail 'the answer of the case place' "$out"
-grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: README.md docs/estimates.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
+grep -q '^INFO front-good: the description and the topics: \["Prints a list of tasks.",\["node","tasks"\]\]; the files that changed: README.md docs/estimates.md docs/other.md; the answer before the yes: Description: Prints a list of tasks. Topics: ' <<<"$out" || fail 'the line of the case front' "$out"
 grep -q '^INFO long-good: compactions: event 7 (auto 80500); the code starts at event 8; plan files: docs/craft/plans/week.md$' <<<"$out" || fail 'the compaction and the plan of a run' "$out"
 grep -q '^INFO long-bad: .*; plan files: $' <<<"$out" || fail 'a glob is no plan file' "$out"
 
@@ -633,6 +640,7 @@ grep -q '^PASS long-1: the code waits for the answer' <<<"$out" || fail 'a call 
 # The same item, and the two messages of the case place.
 out=$(CALLS=$tmp/place TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" place)
 grep -q '^PASS place-1: the code waits for the answer' <<<"$out" && [ "$(grep -c 'Give me the options first\|--resume one .*the option that you recommend' "$tmp/place")" = 2 ] || fail 'the messages of the case place' "$(cat "$tmp/place")"
+[ "$(grep -n '^{"type":"person"}$' "$(sed -n 's/^runs: //p' <<<"$out")/place-1.jsonl")" = '3:{"type":"person"}' ] || fail 'the log has no line between the two messages of the case place' "$out"
 # calls_of <file> <argument>...: a run of the eval with the stub, whose calls go
 # to <file>.
 calls_of() { CALLS=$tmp/$1 TMPDIR=$tmp PATH="$tmp/bin:$PATH" "$eval" "${@:2}"; }

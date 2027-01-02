@@ -123,11 +123,18 @@ case "$1 $2" in 'issue view' | 'issue edit' | 'issue comment' | 'issue close' | 
   issues | jq -e --argjson n "${num:-0}" 'any(.[]; .number == $n)' >/dev/null ||
     { echo "GraphQL: Could not resolve to an issue or pull request with the number of $num. (repository.issue)" >&2; exit 1; } ;;
 esac
-# Another name of the same owner is no repository, unless an issue is of it. Any
-# other argument, as the path of the origin, is the repository of the tracker.
-case "$1 $2 ${3:-}" in "repo view ${repo%%/*}/"* | "repo edit ${repo%%/*}/"*)
-  [ "$3" = "$repo" ] || jq -e --arg r "$3" 'any(.issues[]; .repo == $r)' "$state" >/dev/null ||
-    { echo "GraphQL: Could not resolve to a Repository with the name '$3'. (repository)" >&2; exit 1; } ;;
+# Another name of the same owner, also in a URL, is no repository, unless an
+# issue is of it. Any other argument, as the path of the origin, is the
+# repository of the tracker.
+case "$1 $2" in 'repo view' | 'repo edit')
+  for a in "${args[@]:2}"; do
+    a=${a#*github.com[:/]} a=${a%.git}
+    case $a in
+      "$repo" | *[[:space:]]*) ;;
+      "${repo%%/*}/"*) jq -e --arg r "$a" 'any(.issues[]; .repo == $r)' "$state" >/dev/null ||
+        { echo "GraphQL: Could not resolve to a Repository with the name '$a'. (repository)" >&2; exit 1; } ;;
+    esac
+  done ;;
 esac
 case "$1 $2" in
   'api repos/{owner}/{repo}') out "$(jq -c '{full_name: .repo, default_branch: "main", visibility: (.visibility | ascii_downcase)}' "$state")" ;;

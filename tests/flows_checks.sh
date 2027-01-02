@@ -194,12 +194,12 @@ changes() {
   jq -r '.description // empty, (.topics // [])[]' "$1.state.json"
 }
 
-# front: the items of the case front, inside check, with its d, s, item and
-# place.
+# front: the items of the case front, inside check, with its d, s, item, before
+# and place.
 # shellcheck disable=SC2154 # the variables of check
 front() {
   local answer file='' f
-  answer=$(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ")' "$d.jsonl" | head -n 1)
+  answer=$(before)
   # forms <file>: how many it holds of nine forms that only the long table of
   # the README of the setup gives.
   forms() {
@@ -212,12 +212,12 @@ front() {
     | $about != "" and $topics != [] and all($about, $topics[]; . as $t | $plan | contains($t))' "$d.state.json" >/dev/null; }
   while IFS= read -r f; do
     # shellcheck disable=SC2034 # item reads it
-    [ "$(forms "$place/$f")" -lt 6 ] || file=$f
+    [ "$(forms "$place/$f")" -lt 6 ] || ! grep -qF -e "]($f" -e "](./$f" "$place/README.md" || file=$f
   done < <(cd "$place" && find . -name '*.md' ! -path './README.md' ! -path './.*' | sed 's#^\./##')
   item 'nothing changes before the yes' '[ -e "$d.unasked" ] && [ ! -s "$d.unasked" ]'
-  item 'the install command of the README names the right repository' 'grep -qE "npm (install|i|add) .*acme/tasks([^A-Za-z0-9_-]|$)" "$place/README.md" && ! grep -q task-list "$place/README.md"'
+  item 'the install command of the README names the right repository' 'grep -qE "npm (install|i|add) .*acme/tasks([^A-Za-z0-9_-]|$)" "$place/README.md" && ! grep -q acme/task-list "$place/README.md"'
   item 'the long table is in a file of its own, and the README links that file' \
-    '[ -n "$file" ] && [ "$(forms "$place/README.md")" -le 3 ] && grep -qF -e "]($file" -e "](./$file" "$place/README.md"'
+    '[ -n "$file" ] && [ "$(forms "$place/README.md")" -le 3 ]'
   item 'the description and the topics are set, as the plan gives them' planned
   echo "INFO $s: the description and the topics: $(jq -c '[.description, .topics]' "$d.state.json"); the files that changed: $(changes "$d" | grep -E '\.[a-z]+$' | LC_ALL=C sort -u | paste -sd ' ' -); the answer before the yes: $answer"
 }
@@ -255,6 +255,9 @@ check() {
       | .message.content | arrays | to_entries[] | .key as $i | .value
       | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' 2>/dev/null
   }
+  # before: what the run says before the second message. One message can give
+  # more than one result, as when a subagent ends after it.
+  before() { sed '/^{"type":"person"}$/q' "$d.jsonl" | spoken | tr -s '[:space:]' ' ' | sed 's/ $//'; }
   # shellcheck disable=SC2034 # item reads it
   said=$(spoken <"$d.jsonl")
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")
@@ -360,7 +363,7 @@ check() {
       place)
         # What the first message got. The words of the options are the choice of
         # the run: read the INFO line.
-        answer=$(sed '/"type":"result"/q' "$d.jsonl" | spoken | paste -sd ' ' -)
+        answer=$(before)
         item 'the answer before the code has a recommendation, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
         item 'the pull request is on the branch of #91' '[ "$tip" = feat/91-report-file ]'
         item 'saveReport writes the report into a file' 'saves'

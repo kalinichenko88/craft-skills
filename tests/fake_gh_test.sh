@@ -179,12 +179,15 @@ fields() { in_w gh repo view acme/shop --json description,repositoryTopics,licen
 in_w gh repo edit acme/shop --description 'A shop of lamps' --add-topic shop,cli --add-topic lamps >/dev/null
 in_w gh repo edit acme/shop --remove-topic cli --enable-wiki=false >/dev/null
 [ "$(fields)" = '["A shop of lamps",[{"name":"lamps"},{"name":"shop"}],null,"PUBLIC"]' ] || fail 'the fake gh does not write the description and the topics' "$(fields)"
-for call in 'view acme/shops' 'edit acme/shops -d x'; do
+for call in 'view acme/shops' 'edit acme/shops -d x' 'view --json description acme/shops' 'view https://github.com/acme/shops' 'view git@github.com:acme/shops.git'; do
   # shellcheck disable=SC2086 # the words of the call
   out=$(in_w gh repo $call) && fail "the fake gh knows another repository: $call"
   [ "$out" = "GraphQL: Could not resolve to a Repository with the name 'acme/shops'. (repository)" ] || fail "the error of another repository: $call" "$out"
 done
-[ "$(in_w gh repo view "$w.origin" --json description --jq .description)" = 'A shop of lamps' ] || fail 'the fake gh does not read the repository by the path of its origin'
+for name in "$w.origin" https://github.com/acme/shop; do
+  [ "$(in_w gh repo view "$name" --json description --jq .description)" = 'A shop of lamps' ] || fail "the fake gh does not read the repository by $name"
+done
+in_w gh repo edit acme/shop -d 'acme/shops is the old name' >/dev/null || fail 'the fake gh takes a description for a repository'
 state '.issues[0].repo = "acme/lib"'
 in_w gh repo view acme/lib --json visibility >/dev/null || fail 'the fake gh does not know the repository of an issue'
 

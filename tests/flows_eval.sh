@@ -382,6 +382,8 @@ run() {
     jq -e '.prs == []' "$w.state.json" >/dev/null || break
     # The same for a feature with no pull request that is built already.
     [ "$c" != idea ] || ! grep -q ' src' "$w.edits" || break
+    # The end of what the run said before this message: see before.
+    [ ! -e "$w.messages" ] || echo '{"type":"person"}' >>"$w.jsonl"
     echo "$m" >>"$w.messages"
     if [ "$host" = codex ]; then codex_turn "$w" "$m" "$id"; else (cd "$w" && printf '%s\n' "$m" | env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR="$w.ghconfig" PATH="$w.bin:$PATH" \
       CODEX_HOME="$w.codex" ${small[@]+"${small[@]}"} claude -p --strict-mcp-config --model opus --setting-sources project \
