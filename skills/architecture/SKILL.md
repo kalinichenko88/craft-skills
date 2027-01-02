@@ -100,8 +100,11 @@ offer and the gate has no invariant to check; the other steps are the same.
 5. Give at most three options, the recommendation first, each with its cost
    in files and concepts, and the cost of the next likely change in the same
    area. No option adds an abstraction with one implementation or a layer for
-   a future need. Who chooses a technology: *Who chooses the technologies*,
-   below.
+   a future need. Own infrastructure, as a queue, a scheduler or a log of
+   changes, costs what each open task of the project will add to it, not what
+   this task alone needs. When a proven component does that work for this task
+   and the open ones, recommend the component. Who chooses a technology: *Who
+   chooses the technologies*, below.
 6. **The gate.** Check the recommended option against the text of each
    invariant of the area and its `Check:` line: it keeps it, or it breaks it.
    One that `invariants.sh` prints as `size check, not run` is no gate. The
