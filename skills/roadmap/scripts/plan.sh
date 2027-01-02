@@ -27,14 +27,14 @@
 # waits on the task through any chain, or on a sub-issue of it with no
 # milestone of its own: a task in Later that an issue outside Later waits on
 # is still offered, so it would not be put off. sub refuses the same for a
-# child that goes into Later with its parent, and stops with an error on a
-# child that has a parent already. Putting an issue into another milestone
-# needs no check: gh issue edit <n> --milestone '<title>'.
+# child that goes into Later with its parent. Putting an issue into another
+# milestone needs no check: gh issue edit <n> --milestone '<title>'.
 #
 # DRY_RUN=1 prints the commands that would write, and runs none. It keeps the
 # new description in the file that the printed command names.
 # Needs only bash, gh and awk.
 
+# shellcheck disable=SC2016 # the single-quoted $ are GraphQL's
 set -euo pipefail
 
 usage() {
@@ -115,9 +115,6 @@ link() {
     list=$(bash "$dir/read.sh" milestones)
     waiting=$(ask act=later n="$b" parent="$a")
     [ -z "$waiting" ] || refuse "#$b goes into Later with #$a, and these wait on it outside Later: $waiting"
-    # gh takes a child from its old parent with no error, so this stops before.
-    parent=$(gh issue view "$b" --json parent --jq '.parent.url // ""')
-    [ -z "$parent" ] || { echo "plan.sh: #$b is a sub-issue of $parent already" >&2; exit 1; }
   fi
 }
 
@@ -209,12 +206,24 @@ case $act in
     [ $# -eq 3 ] || usage
     link "$2" "$3"
     case $act in
-      block) flag=--add-blocked-by msg="#$a is blocked by #$b" ;;
-      unblock) flag=--remove-blocked-by msg="#$a is no longer blocked by #$b" ;;
-      sub) flag=--add-sub-issue msg="#$b is a sub-issue of #$a" ;;
+      block)
+        run gh issue edit "$a" --add-blocked-by "$b"
+        say "#$a is blocked by #$b"
+        ;;
+      unblock)
+        run gh issue edit "$a" --remove-blocked-by "$b"
+        say "#$a is no longer blocked by #$b"
+        ;;
+      sub)
+        # Not the --add-sub-issue of gh issue edit: it takes the child from a
+        # parent that it has. GitHub refuses this mutation for such a child.
+        ida=$(gh issue view "$a" --json id --jq .id)
+        idb=$(gh issue view "$b" --json id --jq .id)
+        run gh api graphql --silent -f i="$ida" -f b="$idb" \
+          -f query='mutation($i: ID!, $b: ID!) { addSubIssue(input: {issueId: $i, subIssueId: $b}) { issue { number } } }'
+        say "#$b is a sub-issue of #$a"
+        ;;
     esac
-    run gh issue edit "$a" "$flag" "$b"
-    say "$msg"
     ;;
   later)
     [ $# -eq 2 ] || usage

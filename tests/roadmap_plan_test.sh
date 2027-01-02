@@ -18,7 +18,7 @@ check 'a refused block writes nothing' 0 "$(grep -c 'issue edit' "$FAKE/calls" |
 check 'block prints its write in a dry run' 'dry run: gh issue edit 19 --add-blocked-by 21' "$(DRY_RUN=1 bash "$scripts/plan.sh" block 19 21)"
 check 'unblock prints its write in a dry run' 'dry run: gh issue edit 20 --remove-blocked-by 21' "$(DRY_RUN=1 bash "$scripts/plan.sh" unblock 20 21)"
 check 'a dry run writes nothing' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
-check 'block writes the link' '#19 is blocked by #21' "$(bash "$scripts/plan.sh" block 19 '#21')"
+check 'block writes the link' "$(printf 'https://github.com/kalinichenko88/agent-skills/issues/19\n#19 is blocked by #21')" "$(bash "$scripts/plan.sh" block 19 '#21')"
 check 'block writes it once' 'issue edit 19 --add-blocked-by 21' "$(grep 'issue edit' "$FAKE/calls")"
 check 'block to itself' 'refused: an issue cannot wait on itself' "$(bash "$scripts/plan.sh" block 19 19 2>&1 || true)"
 # A cycle through an inherited blocker: #11 is a sub-issue of #10, and #12
@@ -37,13 +37,14 @@ blocks 20 21
 blocks 19 20
 check 'sub refuses a cycle through the parent blockers' 'refused: it makes a cycle: #21 → #20 → #21' \
   "$(bash "$scripts/plan.sh" sub 19 21 2>&1 || true)"
-check 'sub prints its write in a dry run' 'dry run: gh issue edit 22 --add-sub-issue 19' "$(DRY_RUN=1 bash "$scripts/plan.sh" sub 22 19)"
-# gh issue edit --add-sub-issue takes a child from its old parent with no word.
-edit 19 '.parent = {number: 20, milestone: null, repository: {nameWithOwner: "kalinichenko88/agent-skills"}}'
+out=$(DRY_RUN=1 bash "$scripts/plan.sh" sub 22 19)
+case $out in *'dry run: gh api graphql'*'i=I_22 -f b=I_19'*addSubIssue*) ;; *) fail 'sub prints its mutation in a dry run' "$out" ;; esac
+# --add-sub-issue of gh issue edit, and replaceParent in the mutation, take a
+# child from the parent that it has. Without them GitHub refuses, and sub stops.
 : >"$FAKE/calls"
-check 'sub leaves a child to the parent that it has' 'plan.sh: #19 is a sub-issue of https://github.com/kalinichenko88/agent-skills/issues/20 already' \
-  "$(bash "$scripts/plan.sh" sub 22 19 2>&1)"
-check 'sub writes nothing for a child that has a parent' 0 "$(grep -c 'issue edit' "$FAKE/calls" || true)"
+check 'sub writes the link' '#19 is a sub-issue of #22' "$(bash "$scripts/plan.sh" sub 22 19)"
+check 'sub leaves a child to the parent that it has' 0 "$(grep -cE 'issue edit|replaceParent' "$FAKE/calls" || true)"
+check 'sub stops when GitHub refuses the child' 'gh: HTTP 502' "$(FAKE_FAIL=addSubIssue bash "$scripts/plan.sh" sub 22 19 2>&1)"
 
 # plan.sh on milestones.
 reset
