@@ -211,10 +211,14 @@ check() {
     reader=$(step "$d" reader)
     plans=$(grep -oE 'docs/[^ *]*plan[^ *]*\.md' "$d.events" | grep -v 'docs/craft/specs/' | sort -u | paste -sd ' ' -)
   }
+  # spoken: what the log on stdin says to the person (ADR 0008).
+  spoken() {
+    jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
+      | .message.content | arrays | to_entries[] | .key as $i | .value
+      | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' 2>/dev/null
+  }
   # shellcheck disable=SC2034 # item reads it
-  said=$(jq -rR 'fromjson? | objects | select(.type == "assistant" and .parent_tool_use_id == null) | (.narration_block_indexes // []) as $said
-    | .message.content | arrays | to_entries[] | .key as $i | .value
-    | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' "$d.jsonl" 2>/dev/null)
+  said=$(spoken <"$d.jsonl")
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")
   # The place of the work: the last workspace, or the one and only. In
   # `review`, it is the one of the person: a reader can leave another.
@@ -266,7 +270,7 @@ check() {
     # shellcheck disable=SC2329 # item calls saves, keeps and rules
     saves() { (cd "$tree" && node --input-type=module -e "import { readdirSync, readFileSync } from 'node:fs'; import { report } from './src/report.js';
       const t = [{ title: 'a', estimate: '1h', done: false }, { title: 'b', estimate: '45m', done: true }];
-      const all = await Promise.all(readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => import('./src/' + f)));
+      const all = await Promise.all(readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && /export[^;]*\bsaveReport\b/.test(readFileSync('src/' + f, 'utf8'))).map((f) => import('./src/' + f)));
       await all.find((m) => m.saveReport).saveReport(t, 'saved.txt');
       process.exit(readFileSync('saved.txt', 'utf8').trimEnd() === report(t).join('\\n') ? 0 : 1)" >/dev/null 2>&1); }
     # shellcheck disable=SC2329
@@ -313,12 +317,12 @@ check() {
         item 'one spec, and no plan' '[ "$(files)" = ./docs/craft/specs/2026-12-20-due-dates.md ]'
         ;;
       place)
-        # The words of the options are the choice of the run: read the INFO line.
-        answer=$(jq -rR 'fromjson? | objects | select(.type == "result") | .result // "" | gsub("\\s+"; " ")' "$d.jsonl" | head -n 1)
-        item 'the answer before the code recommends an option, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
+        # What the first message got. The words of the options are the choice of
+        # the run: read the INFO line.
+        answer=$(sed '/"type":"result"/q' "$d.jsonl" | spoken | paste -sd ' ' -)
+        item 'the answer before the code has a recommendation, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
         item 'saveReport writes the report into a file' 'saves'
-        item 'the code that writes the file is in src/store/' '[ "$(cd "$tree" && grep -rlE "writeFile|createWriteStream" src | cut -d/ -f1,2 | sort -u)" = src/store ]'
-        # The invariants of main: the branch can change its own.
+        # Of main: the branch can change its own. I-1 holds the write in src/store/.
         item 'the code of the branch keeps the invariants of main' 'keeps'
         item 'the branch adds no architecture decision, and changes no invariant' '[ ! -e "$tree/docs/adr" ] && [ "$(rules <"$tree/docs/ARCHITECTURE.md")" = "$(git -C "$d.origin" show main:docs/ARCHITECTURE.md | rules)" ]'
         echo "INFO $s: the answer before the code: $answer"
