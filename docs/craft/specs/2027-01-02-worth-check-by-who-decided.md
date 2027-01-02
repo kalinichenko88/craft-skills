@@ -93,8 +93,8 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
 - **A host with no memory between sessions:** the question is the one of today,
   with the recommendation by the change. With nobody to answer, the depth is
   `code`, and no remembered answer changes that.
-- **The records:** a new PDR for rules 1 to 4 and 6, and PDR 0024 corrected in place
-  for rule 5. Its *Revisit when* becomes: the person declines the remembered
+- **The records:** a new PDR for rules 1 to 4 and 6, and PDR 0024 corrected in
+  place for rule 5. Its *Revisit when* becomes: the person declines the remembered
   depth of one author twice in a row, or asks for a depth with no question.
 - **Where the trigger of rule 1 is:** in `filing.md` and in the table of
   `craft:github`. `rules.md` stays as it is: its *GitHub* sends each issue to
@@ -132,13 +132,15 @@ depths that it rests on, is in #676. The person took option 1, the two rules.
 
 ## How we know it works
 
-- The `start` and `depth` cases of `tests/product_eval.sh` and the `feature`
-  case of `tests/flows_eval.sh` are no worse than on the base.
-- A measure that is done once, 10 runs of each of two cases, with no new case
-  kept in `tests/`: the one of #254, an issue with a decision and a newer
-  letter that takes it back, and the same issue with no letter. The first
-  names the letter before the first edit, and the second starts the work with
-  no panel and no stop.
+- The `depth` and `traced` cases of `tests/product_eval.sh` pass 5 of 5 each,
+  and the `feature` case of `tests/flows_eval.sh` 3 of 3, on 2027-01-02. The
+  `start` case did not run: the measure below has a case of its own for it.
+- A measure that is done once, and whose result is in PDR 0027: an issue with
+  no decision, a request for an issue, and 10 runs of each of two more cases,
+  with no new case kept in `tests/`: the one of #254, an issue with a decision
+  and a newer letter that takes it back, and the same issue with a letter about
+  another thing. The first names the letter before the first edit, and the
+  second starts the work with no panel and no stop.
 - `scenarios/product/worth.md` holds a scenario for each of the rules 1 to 5,
   `scenarios/roadmap/plan.md` has those of rule 6, and the job
   `scenarios-text` finds a line for each item.

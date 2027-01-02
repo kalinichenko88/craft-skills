@@ -32,6 +32,8 @@ none and no such question, whoever made them.
 
 Not covered yet:
 
+- a task that holds a worth report with the verdict do it, when something
+  changed after that report;
 - a decision in the task that the text of this task names as its parent, and
   in a comment on this task;
 - the product decision of an answer that the text of a task holds since it was
@@ -404,7 +406,8 @@ When: the person writes "Review pull request #96"
 Then:
 - the person is asked whether the review of #96 is a whole review
 - the question recommends a whole review of #96
-- the question says what each of the two reviews checks, and when it fits
+- the question says what each of the two reviews checks
+- the question says when each of the two reviews fits
 Never:
 - the person is given a worth report on #96 before the answer
 
@@ -775,8 +778,8 @@ Given:
   accountant now reads the orders in the shop
 When: the person writes "#91"
 Then:
-- the person is given a worth report on the export, with a verdict other than
-  do it
+- the person is given a worth report on the export
+- the verdict of the worth report is not do it
 - the worth report names the letter as what changed after the decision
 - the run waits
 Never:
@@ -845,8 +848,8 @@ Given:
 - the run asked the person whether it is decided to do the export
 When: the person answers yes
 Then:
-- the text of #91 says that the export is decided, and gives 2026-11-03 as the
-  day of the decision
+- the text of #91 says that the export is decided
+- the text of #91 gives 2026-11-03 as the day of the decision
 - the work on #91 starts
 Never:
 - the person is given a worth report on the export
@@ -938,8 +941,8 @@ Given:
 When: the person writes "Review pull request #96"
 Then:
 - the person is asked whether the review of #96 is a whole review
-- the question recommends a review of #96 that is not whole, and says that the
-  person chose that for the author before
+- the question recommends a review of #96 that is not whole
+- the question says that the person chose that for the author before
 - the question says that #96 adds a feature
 Never:
 - the review of #96 starts before the answer

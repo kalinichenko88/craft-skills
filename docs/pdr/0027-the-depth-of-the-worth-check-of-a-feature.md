@@ -48,7 +48,14 @@ issue stopped each later check, at any age.
   and the work built what it asked for.
 - It is no saving: the two readers of #676 put 100 features at about $208 to
   $219, against $192 before.
-- No run has measured the new text (ADR 0014).
+- The measure of the text on 2027-01-02, one short session of Opus 5.6 in Claude
+  Code for each run, on a small app with a fake tracker. An issue whose
+  decision a later letter of the client takes back: 10 of 10 name the letter
+  and wait, with no file changed. The same issue, with a letter about an
+  invoice: 9 of 10 say that nothing changed and start with no panel, and one
+  session ended before its check. An issue with no decision: 5 of 5 send the
+  panel. A request for an issue for a feature: 6 of 6 send the panel before the
+  issue. The question of rule 3 and the check of a plan have no run (ADR 0014).
 
 ## Revisit when
 
