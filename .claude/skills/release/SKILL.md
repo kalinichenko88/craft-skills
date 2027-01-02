@@ -54,9 +54,10 @@ Each command runs in a fresh shell, so `$last`, `$version`, `$base`,
    that are due, each with the mean cost of a run, or `no price` when none is
    on record, as for each case in Codex. Its last heading names the evals of
    `craft:writing` and of the conventions skills. When the release starts again
-   at step 1, leave out what the person declined, a case that was lost, and an
-   eval that ran. With nothing left, go on to step 4. Else show the person the
-   list, and ask one question for each of these two that has an entry:
+   at step 1, give the script the `$base` of the pass before as its argument:
+   it then prints only what changed after that pass, as the person answered for
+   the rest. With nothing due, go on to step 4. Else show the person the list,
+   and ask one question for each of these two that has an entry:
 
    - **The cases.** Say that one that fails runs two more times, and that one
      in Codex spends the weekly limit there, and its reader of a spec spends
