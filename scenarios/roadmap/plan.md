@@ -9,7 +9,7 @@ milestones. After a milestone with no open task, the proposal also says
 whether to close it. The run writes nothing to the tracker before the person
 approves the proposal, and one approval covers all of it. A proposal that
 adds a feature comes with one worth report on the whole of it, and the approval
-is the decision to do each of its features.
+is the decision to do each of its new features.
 
 Not covered yet:
 

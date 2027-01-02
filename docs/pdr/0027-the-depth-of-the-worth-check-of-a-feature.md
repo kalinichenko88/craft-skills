@@ -12,16 +12,17 @@ decision to build it is still open, and lightly where it is made:
 1. With no decision of the person and no worth report in the issue, or with no
    issue yet: the full depth, before the issue of the feature is filed or else
    before its work starts. The report and the answer go into the issue. An
-   issue that an agent files for a finding gets its check when its work starts,
-   and not when it is filed.
-2. With a decision or a report in the issue: the light depth, only on what came
+   issue that an agent files for a finding, or that the person wants filed as
+   it is, gets its check when its work starts, and not when it is filed.
+2. With a decision in the issue, or a report that says `do it` or that the
+   person answered: the light depth, only on what came
    after it and on what the decision rests on. With nothing new, no check. The
    report stops the work only when it names what changed.
 3. An issue of another person with neither: one question, whether it is decided
    to build this. Yes gives rule 2, no gives rule 1, and nobody to answer
    gives rule 1.
 4. A plan of `craft:roadmap` that adds a feature: one full check of the whole
-   plan before its approval. The approval is the decision on each feature.
+   plan before its approval. The approval is the decision on each new feature.
 
 Until this decision, each feature start got the full depth, and a report in the
 issue stopped each later check, at any age.
@@ -39,7 +40,8 @@ issue stopped each later check, at any age.
   the full depth gave 17 in full at least once and the light one 11. A full
   report cost $1.92 and a Codex run, a light one $0.68.
 - Of 138 feature issues that a pull request closed, 33 name a decision of the
-  person, and 2 hold a worth report (a text match, 2027-01-02). 45 waited three
+  person, and 2 hold a worth report (a text match over the closed issues of this
+  repository, 2027-01-02). 45 waited three
   days or more for their pull request. Of those over 14 days, the median is 98
   other pull requests merged in between.
 - #254: an input of two days later took the recorded decision of an issue back,

@@ -12,6 +12,9 @@ time.
 - You ask for a change that has no issue, before its first edit.
 - You find something worth fixing that is outside the task.
 - You check whether a finding is already filed.
+- You ask for an issue for a feature: its worth check comes first, unless you
+  want it filed as it is. This is the person's choice, from #676 (ADR 0014,
+  PDR 0027).
 - A rule, a skill or a script of this plugin is wrong.
 - You create or edit a GitHub Actions workflow.
 

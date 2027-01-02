@@ -6,14 +6,16 @@ a decision about the whole product; or the person asks for a task for a
 feature; or the run meets a question that
 chooses between two ways while it shapes a feature with the person; or a
 review of the work on a task reports that the feature gives its users
-nothing. The run gives the person a worth report: before the work, at the
-question, or at the review. A verdict other than do it is a question, and
+nothing. The run gives the person a worth report: before the work, before the
+task, at the question, or at the review. A verdict other than do it is a question, and
 the work goes no further before the answer; with no person to answer, the
 work goes on, and the report opens the last message. On the answer, the run
 writes the product decision, puts the task off to `Later`, or closes the
 task as not planned. A feature that the person decided already, or whose task
-holds a worth report, gets one at the start of its work only on what changed
-after that, and none when nothing did. A feature of a task that another person
+holds a worth report with the verdict do it or with the answer of the person,
+gets one at the start of its work only on what changed after that, and none
+when nothing did. When the worth report in its task waits for an answer, the
+person is asked for it. A feature of a task that another person
 created, with no decision in its text, gets one question first: whether it is
 decided to do it. A finding gets none when the run creates a task for it: its
 work gets one when it starts. After its start, a feature that has a worth
@@ -32,6 +34,9 @@ Not covered yet:
 
 - a decision in the task that the text of this task names as its parent, and
   in a comment on this task;
+- the product decision of an answer that the text of a task holds since it was
+  created, and the answers close and defer to a worth report before its task
+  exists;
 - a decision or a worth report with no date, and a worth report that is newer
   than the decision in the same task;
 - the review of a bump of a dependency of another person, and of a move of

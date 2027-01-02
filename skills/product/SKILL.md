@@ -14,7 +14,7 @@ whether to build it, and what.
 
 | Moment | Depth | Read first |
 | --- | --- | --- |
-| A feature starts, or an issue for it is filed on the person's word: a new capability, or a change of what the product does for its users | full, light or none, as *Who decided* says | *Who decided*, *The run*; `spec.md` before the first edit |
+| A feature starts, or the person asks for an issue for one: a new capability, or a change of what the product does for its users | full, light or none, as *Who decided* says | *Who decided*, *The run*; `spec.md` before the first edit |
 | A bug fix that changes business logic: a rule, a calculation, a state, a permission, the data | light | *The run* |
 | A review of someone else's branch or pull request that changes code or behaviour | full at a `whole` review of `craft:review-loop`; none at a `code` review | *The trace* |
 | A review of one's own branch that adds a capability or changes what the product does | none when a report for it exists; else the depth of its start | *The trace* |
@@ -45,29 +45,33 @@ search, and neither sees the other's answer. The main session merges them.
 
 Before the work on a feature starts, and before an issue that the person asks
 for is filed for it, look for the decision to build it. It is a line in the
-issue, in its comments or in its parent issue that says that the person chose
-this feature, or a report there with the verdict `do it` or with the person's
-answer. A decision on another part of the work is none. Nor is a report whose
-question has no answer: ask that question. The first of these that holds sets
-the depth:
+issue, in its comments or in its parent issue that says that the person, or
+someone who decides for the product, chose this feature. A report there with
+the verdict `do it`, or with the person's answer, is one too, and so is the
+approval of a plan of `craft:roadmap`, for each new feature in it. A decision
+on another part of the work is none. Nor is a report whose question has no
+answer: ask that question. The first of these that holds sets the depth:
 
-1. **The decision is there: light, on what came after it alone.** Read the
-   commits on the default branch since its date that touch the files of the
-   work or the decision records, the later comments, and each newer text of the
-   project that speaks against what the decision rests on. What a later report
-   weighed is not new. With no date, take the day when the issue was filed.
-   Nothing came after it that bears on the work: no run. Say "nothing changed
-   since the decision of <date>", and go on. A verdict other than `do it` names
-   what changed.
+1. **The decision is there: light, on what it rests on and on what came after
+   it.** Check that the ground that it names still holds. Read what was merged
+   since its day into the files of **Touches:** and into the decision records,
+   the later comments, and each newer text of the project that speaks against
+   that ground. Its day is the day of the report that it answers, else its own
+   date, and with no date, the day when the issue was filed. What a later
+   report weighed is not new. When the ground holds and nothing new bears on
+   the work: no run. Say "nothing changed since <that day>", and go on. A
+   verdict other than `do it` names what changed. An answer in the issue that
+   the store does not hold yet goes there with this work (`store.md`).
 2. **Another account than yours filed the issue:** ask the person once whether
-   it is decided to build this. Yes: write that into the issue, with the date
-   of today, and go on as in 1, from the day when the issue was filed. No, or
-   nobody answers: full.
-3. **Else: full.** When an issue is filed for the feature, the report and the
-   person's decision go into it, with the date.
+   it is decided to build this. Yes: write that into the text of the issue,
+   with the date of today, and go on as in 1, from the day when the issue was
+   filed. No, or nobody answers: full.
+3. **Else: full.** The report and the person's decision, with its date, go into
+   the text of the issue.
 
-An issue for a finding beside other work is filed with no run, and so is one
-that the person wants filed as it is: 3 holds when its work starts.
+An issue for a finding beside other work is filed with no run. So is one that
+the person wants filed as it is, and its text names no decision. Each gets its
+check when its work starts.
 
 ## The trace
 
@@ -172,6 +176,9 @@ After the answer:
   `craft:github` (`gh issue close <n> --reason "not planned"`), with
   the report in its comment.
 
+With no issue yet, a `close` files none, and a `defer` files it into Later,
+with the condition in its text.
+
 ## The panel
 
 Send both readers in one message, in the background:
@@ -194,8 +201,9 @@ Send both readers in one message, in the background:
 
 The prompt of each is the text of `<dir>/reader.md`, then the brief:
 
-- the task: the issue, the spec or the pull request, with its text; at a
-  review, also the branch and its range `<base>..HEAD`;
+- the task: the issue, the spec or the pull request, with its text, and with
+  none of them, the person's request or the proposed plan; at a review, also
+  the branch and its range `<base>..HEAD`;
 - the store: `PRODUCT.md`, or the project's own decisions file, or "no
   store";
 - the roadmap: what `roadmap.sh` printed, or "no roadmap";

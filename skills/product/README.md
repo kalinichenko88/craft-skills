@@ -12,8 +12,8 @@ ADRs.
 
 - A feature starts, or you ask for an issue for one: a new capability, or a
   change of what the product does for its users. With no decision in its issue,
-  the check is a full one. With a decision or an earlier report there, it is a
-  light one, only on what changed since, and none when nothing did. An issue of
+  the check is a full one. With a decision there, or a report that you answered
+  or that says to do it, it is a light one, only on what changed since, and none when nothing did. An issue of
   another person that says nothing gets one question first. A plan of
   [`craft:roadmap`](../roadmap/README.md) that adds a feature gets one full
   check before you approve it. These are the person's choices, from #676 (ADR

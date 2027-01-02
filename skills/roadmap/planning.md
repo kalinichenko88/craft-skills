@@ -47,7 +47,8 @@ until the person approves the whole plan. One approval covers the whole list.
      `bash <dir>/scripts/read.sh milestone M1` prints after the number and the
      tab, or into `Later` with `bash <dir>/scripts/plan.sh later <n>`. The body
      of each new feature says that the person decided it with this plan, and the
-     date. A feature that the plan only moves keeps the date that it has.
+     date, except of one that the person left open. An issue that the plan only
+     moves gets no such line.
    - Each `Done when` point then gets the numbers of the issues that it
      needs, with `plan.sh describe '<title>' description.md`. `next.sh`
      takes the path to the goal from them:
@@ -84,6 +85,7 @@ the person accepts the re-plan that the agent offers on a `note:` of
    - when it stays open, its `Done when` list with each point's issues;
    - the next milestone's issues and links, planned again from what the
      closed one taught, and its `Done when` list;
+   - when it adds a feature, the report of `craft:product`, as at the start;
    - the triage of the issues of *The list* in `triage.md`, with its rows in
      this one approval, written after every rename, every new milestone and
      every new description;

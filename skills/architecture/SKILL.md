@@ -13,7 +13,7 @@ principles and the steps.
 
 | Moment | What must happen | Read first |
 | --- | --- | --- |
-| A new capability starts: a screen, an endpoint, a module, an integration | The block of two answers and the report of `craft:product`, in a message before the spec or the first edit; then the decision of where its code goes | *The start of a feature* |
+| A new capability starts: a screen, an endpoint, a module, an integration | The block of two answers and the report of `craft:product`, or its line that nothing changed, in a message before the spec or the first edit; then the decision of where its code goes | *The start of a feature* |
 | Where new code goes; a new module, layer, dependency, pattern or data store; a choice between options; a new job in an existing file | The eight steps and the gate; for a new technology, first the question of who chooses | *The moment of a decision* |
 | A decision in a project with no architecture file | Offer to write one, once a session; write nothing without a yes | `first-file.md` |
 | An edit exists, before its commit | `invariants.sh` | `invariants.md` |
@@ -255,7 +255,7 @@ wins in that project, and it names the convention that it replaces.
 
 | Thought | Reality |
 | --- | --- |
-| "The request is clear; I will start with the code" | A new capability gets the block and the report of `craft:product` first, in a message before the first edit. The block is two lines. |
+| "The request is clear; I will start with the code" | A new capability gets the block and the report of `craft:product`, or its line that nothing changed, first, in a message before the first edit. The block is two lines. |
 | "There is no architecture file, so the decision steps do not apply" | Only step 1 and the gate need the file. The other steps hold in every project. |
 | "Offering an architecture file is out of the task's scope" | The offer is one question at the first decision of the session, and a no ends it. Ask it. |
 | "I found the API client; the search is done" | Search once for each kind of work the change does: the format, the store, the check of the input. |
