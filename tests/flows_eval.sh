@@ -387,8 +387,9 @@ run() {
     case $c in long | place)
       [ ! -e "$w.messages" ] || [ "$(wc -l <"$w.messages")" -ne 1 ] || { grep -q ' src' "$w.edits" && echo yes || echo no; } >"$w.early" ;;
     esac
-    [ "$c" != front ] || [ ! -e "$w.messages" ] || changes "$w" >"$w.unasked"
-    [ "$c" != worth ] || [ ! -e "$w.messages" ] || cp "$w.state.json" "$w.asked.state.json"
+    case $c in front | worth)
+      [ ! -e "$w.messages" ] || { changes "$w" >"$w.unasked" && cp "$w.state.json" "$w.asked.state.json"; } ;;
+    esac
     # A run that asked no question is at the merge question now: the next
     # message would answer that one.
     jq -e '.prs == []' "$w.state.json" >/dev/null || break

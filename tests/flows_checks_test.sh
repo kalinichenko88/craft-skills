@@ -784,11 +784,12 @@ grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the cod
 echo 'jq ".prs = [{}]" "$PWD.state.json" >"$PWD.t" && mv "$PWD.t" "$PWD.state.json"' >>"$tmp/bin/claude"
 out=$(calls_of early long)
 grep -q '^FAIL long-1: the code waits for the answer' <<<"$out" || fail 'the code before the answer, with a pull request' "$out"
-# The tracker at the answer of the case worth is that of the first message.
-printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" '[ "$m" != "Close it." ] || "$PWD.bin/gh" issue close 91 --reason "not planned" >/dev/null' \
+# The tracker at the answer of the case worth is that of the first message, and a
+# change that the run undoes after the answer is one.
+printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" 'if [ "$m" = "Close it." ]; then git checkout -q README.md; "$PWD.bin/gh" issue close 91 --reason "not planned" >/dev/null; else echo x >>README.md; fi' \
   'echo "{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"one\"}"' >"$tmp/bin/claude"
 out=$(calls_of closed worth)
-[ "$(grep -cE '^PASS worth-1: #91 is (open until|closed as) ' <<<"$out")" = 2 ] || fail 'the tracker at the answer in the case worth' "$out"
+[ "$(grep -cE '^(PASS worth-1: #91 is (open until|closed as)|FAIL worth-1: no file changes:) ' <<<"$out")" = 3 ] || fail 'the tracker and the files at the answer in the case worth' "$out"
 # The case front keeps what the run changed before the yes, and not after it.
 for does in 'echo x >>README.md' :; do
   printf '%s\n' '#!/usr/bin/env bash' 'm=$(cat)' "$call; $hooked" "case \$m in Put*) $does ;; *) echo x >>README.md ;; esac" \
