@@ -160,18 +160,27 @@ A Dockerfile that copies the whole context, or a directory of it, has a
 `.dockerignore` at the context root — written in the same change, not suggested.
 A `<Dockerfile-name>.dockerignore` beside the Dockerfile replaces the root one
 for that build rather than adding to it, so edit the one the build reads. It
-excludes at least `**/.env*` and every other file holding secrets, leaving
-`**/.env.example` in, and `.git`, installed dependencies and local build output.
+excludes at least:
+
+- `**/.env*` and every other file holding secrets, leaving `**/.env.example` in
+- `.git`
+- installed dependencies — `node_modules`, `.venv`
+- local build output — `dist`, `build`, `coverage`
 
 Then read it the other way: a broad pattern such as `*.md` also drops files the
-build or the app reads, and those go back in with `!path`.
+app reads at runtime, and those go back in with `!path`.
 
 ## The server receives SIGTERM
 
-A process running as PID 1 that registers no SIGTERM handler ignores the
-signal, so each stop ends in SIGKILL, mid-request or mid-write. Unless compose
-sets `init: true` on the service, the image's `ENTRYPOINT` starts the server
-under `tini --`, or the app handles SIGTERM itself.
+`docker stop` and every redeploy send SIGTERM to PID 1 and kill it ten seconds
+later. A process running as PID 1 that registers no SIGTERM handler ignores the
+signal, so each stop ends in SIGKILL, mid-request or mid-write. So one of these
+holds for every long-running service the project builds itself — published
+images such as `postgres` already handle it:
+
+- compose sets `init: true` on it, or the image's `ENTRYPOINT` starts it under
+  `tini --`
+- the app handles SIGTERM itself — name the file that does in a comment
 
 An entrypoint script ends with `exec <server> "$@"`, so the server, not the
 shell, is the process that gets the signal.

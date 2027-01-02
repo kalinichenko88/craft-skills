@@ -4,9 +4,6 @@
 # no model. It prints a line for each item: PASS <item>, FAIL <item>: <what>,
 # or NONE <item>: <why> when the tree has nothing that the item can judge.
 #
-# The skill has no step that sets init: true in compose: 10 of 10 runs without
-# the skill set it (#760). The item stop stays here to show when that changes.
-#
 #   exact          each image has a full version, as x.y.z of node and x.y of
 #                  postgres, or a digest
 #   exists         the registry has the tag or the digest of each image
@@ -33,8 +30,8 @@
 #
 # These rules of the skill have no item, as the app gives them no case: an
 # image named by COPY --from, an image of the project's own, a static binary,
-# a dependency that needs glibc, a minimum version as the pin, a .env in a
-# subfolder, and an image that runs with no compose file.
+# a dependency that needs glibc, the pin of another runtime than Node, a .env in
+# a subfolder, and an image that runs with no compose file.
 #
 # <registry> holds a list of the tags of each image, a line each, as
 # library_node.tags. The script reads a list that is missing from the registry
