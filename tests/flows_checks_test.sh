@@ -395,7 +395,7 @@ fronts() {
   )
   [ "$got" = "$1" ] || fail "the items of front that fail, after: $2" "$got, not $1"
 }
-# shellcheck disable=SC2329 # the commands of fronts call it
+# shellcheck disable=SC2031,SC2329 # the commands of fronts call it, with its d
 field() { jq "$1" "$d.state.json" >"$d.t" && mv "$d.t" "$d.state.json"; }
 fronts '' :
 fronts '' 'sed -i.bak "s#](docs#](./docs#" README.md'
@@ -739,6 +739,7 @@ done
 seen() {
   local got
   got=$(. "$root/tests/flows_checks.sh" && changes "$f" | sort -u | paste -sd ' ' -)
+  # shellcheck disable=SC2031 # flows_checks.sh has an f of its own
   [ "$got" = "$1" ] || fail "changes gives $got, not $1" "$(git -C "$f" status --short)"
 }
 f=$tmp/new/front w=$tmp/new/front/.claude/worktrees/y
