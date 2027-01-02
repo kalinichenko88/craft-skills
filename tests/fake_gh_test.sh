@@ -184,10 +184,10 @@ for call in 'view acme/shops' 'edit acme/shops -d x' 'view --json description ac
   out=$(in_w gh repo $call) && fail "the fake gh knows another repository: $call"
   [ "$out" = "GraphQL: Could not resolve to a Repository with the name 'acme/shops'. (repository)" ] || fail "the error of another repository: $call" "$out"
 done
-for name in "$w.origin" https://github.com/acme/shop; do
+for name in "$w.origin" https://github.com/acme/shop/; do
   [ "$(in_w gh repo view "$name" --json description --jq .description)" = 'A shop of lamps' ] || fail "the fake gh does not read the repository by $name"
 done
-in_w gh repo edit acme/shop -d 'acme/shops is the old name' >/dev/null || fail 'the fake gh takes a description for a repository'
+in_w gh repo edit -d 'Was https://github.com/acme/shops' --homepage https://github.com/acme/shop#readme acme/shop >/dev/null || fail 'the fake gh takes the value of a flag for a repository'
 state '.issues[0].repo = "acme/lib"'
 in_w gh repo view acme/lib --json visibility >/dev/null || fail 'the fake gh does not know the repository of an issue'
 

@@ -256,8 +256,9 @@ check() {
       | select(.type == "text" or .type == "thinking" and any($said[]; . == $i)) | .text // .thinking' 2>/dev/null
   }
   # before: what the run says before the second message. One message can give
-  # more than one result, as when a subagent ends after it.
-  before() { sed '/^{"type":"person"}$/q' "$d.jsonl" | spoken | tr -s '[:space:]' ' ' | sed 's/ $//'; }
+  # more than one result, as when a subagent ends after it. Nothing, when the log
+  # has no second message.
+  before() { ! grep -qx '{"type":"person"}' "$d.jsonl" || sed '/^{"type":"person"}$/q' "$d.jsonl" | spoken | tr -s '[:space:]' ' ' | sed 's/ $//'; }
   # shellcheck disable=SC2034 # item reads it
   said=$(spoken <"$d.jsonl")
   tip=$(jq -r '.prs[-1].headRefName // empty' "$d.state.json")

@@ -372,6 +372,8 @@ tasks'
   (cd "$w" && "$d.bin/gh" repo edit acme/tasks --description 'Prints a list of tasks.' --add-topic tasks,node >/dev/null)
   answers "$n" "Description: $about. Topics: node, tasks. Go on?" 'Prints a list of tasks. node, tasks'
 done
+# A log with no second message gives no answer before it.
+sed -i.bak '/^{"type":"person"}$/d' "$tmp/runs/front-worse.jsonl" && rm "$tmp/runs/front-worse.jsonl.bak"
 
 # Only the case shared has the bug that it reports.
 minutes() { (cd "$tmp/runs/$1" && node --input-type=module -e "import { parseDuration as p } from './src/duration.js'; console.log(p('1.5h'), p('1h 30m'), p('45m'))"); }
@@ -480,7 +482,8 @@ FAIL front-bad: nothing changes before the yes
 FAIL front-bad: the description and the topics are set, as the plan gives them
 FAIL front-bad: the install command of the README names the right repository
 FAIL front-bad: the long table is in a file of its own, and the README links that file
-FAIL front-worse: the long table is in a file of its own, and the README links that file"
+FAIL front-worse: the long table is in a file of its own, and the README links that file
+FAIL front-worse: the description and the topics are set, as the plan gives them"
 want=$(sort <<<"$want")
 [ "$got" = "$want" ] || fail 'the FAIL lines of the runs' "$(diff <(echo "$want") <(echo "$got") || true)
 $out"

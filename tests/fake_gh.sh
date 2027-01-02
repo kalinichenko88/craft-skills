@@ -127,10 +127,15 @@ esac
 # issue is of it. Any other argument, as the path of the origin, is the
 # repository of the tracker.
 case "$1 $2" in 'repo view' | 'repo edit')
-  for a in "${args[@]:2}"; do
-    a=${a#*github.com[:/]} a=${a%.git}
+  for ((i = 2; i < ${#args[@]}; i++)); do
+    a=${args[i]}
     case $a in
-      "$repo" | *[[:space:]]*) ;;
+      --jq | -q | --description | -d | --homepage | -h) i=$((i + 1)) && continue ;; # a value can hold a URL
+      -*) continue ;;
+    esac
+    a=${a#*github.com[:/]} a=${a%/} a=${a%.git}
+    case $a in
+      "$repo") ;;
       "${repo%%/*}/"*) jq -e --arg r "$a" 'any(.issues[]; .repo == $r)' "$state" >/dev/null ||
         { echo "GraphQL: Could not resolve to a Repository with the name '$a'. (repository)" >&2; exit 1; } ;;
     esac
