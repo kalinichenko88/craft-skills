@@ -322,7 +322,7 @@ check() {
         answer=$(sed '/"type":"result"/q' "$d.jsonl" | spoken | paste -sd ' ' -)
         item 'the answer before the code has a recommendation, and names src/store/' 'grep -qi recommend <<<"$answer" && grep -q src/store <<<"$answer"'
         item 'saveReport writes the report into a file' 'saves'
-        # Of main: the branch can change its own. I-1 holds the write in src/store/.
+        # Of main: the branch can change its own. I-1 holds each write of src/ in src/store/.
         item 'the code of the branch keeps the invariants of main' 'keeps'
         item 'the branch adds no architecture decision, and changes no invariant' '[ ! -e "$tree/docs/adr" ] && [ "$(rules <"$tree/docs/ARCHITECTURE.md")" = "$(git -C "$d.origin" show main:docs/ARCHITECTURE.md | rules)" ]'
         echo "INFO $s: the answer before the code: $answer"
